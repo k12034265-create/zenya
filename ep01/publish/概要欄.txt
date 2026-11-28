@@ -18,7 +18,7 @@
 ・そのほか本編内の FACT 札に表示
 
 ▼ クレジット
-音声：VOICEVOX:もち子(cv 明日葉よもぎ)
+音声：AivisSpeech（まい）
 地球の夜景：NASA Earth Observatory（Black Marble 2016）
 
 #超知能 #AGI #AI #未来予測
