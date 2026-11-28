@@ -5,19 +5,19 @@ import * as THREE from 'three';
 import scenes from './scenes.json';
 export const FPS=30; export const GAP=14;
 export const frames=(d:number)=>Math.ceil(d*FPS);
-const SERIF='"Noto Serif CJK JP","Noto Serif JP","Hiragino Mincho ProN",serif'; const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
-const rnd=(seed:number)=>{let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};};
-const ease=(f:number,a:number,b:number,from=0,to=1)=>interpolate(f,[a,b],[from,to],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
+export const SERIF='"Noto Serif CJK JP","Noto Serif JP","Hiragino Mincho ProN",serif'; export const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
+export const rnd=(seed:number)=>{let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};};
+export const ease=(f:number,a:number,b:number,from=0,to=1)=>interpolate(f,[a,b],[from,to],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
 
-const Sky:React.FC=()=>{
+export const Sky:React.FC=()=>{
   const f=useCurrentFrame();
   const stars=useMemo(()=>{const r=rnd(42);return Array.from({length:170},()=>({x:r()*100,y:r()*100,s:1+r()*2.6,o:.25+r()*.6,p:r()*6}));},[]);
   return <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 62%, #16295a 0%, #091230 45%, #02040d 100%)'}}>
     {stars.map((s,i)=><div key={i} style={{position:'absolute',left:`${s.x}%`,top:`${s.y}%`,width:s.s,height:s.s,borderRadius:9,background:'#dfe9ff',opacity:s.o*(0.75+0.25*Math.sin(f/18+s.p))}}/>)}
   </AbsoluteFill>;
 };
-const breakLine=(t:string)=>{ if(t.length<=25) return [t]; const mid=t.length/2; let best=-1,bd=1e9; for(let i=4;i<t.length-4;i++){ if('、。？！'.includes(t[i])){const d=Math.abs(i+1-mid); if(d<bd){bd=d;best=i+1;}} } if(best<0||bd>t.length*0.3){ best=Math.round(mid); } return [t.slice(0,best),t.slice(best)]; };
-const Sub:React.FC<{text:string;dur:number}>=({text,dur})=>{
+export const breakLine=(t:string)=>{ if(t.length<=25) return [t]; const mid=t.length/2; let best=-1,bd=1e9; for(let i=4;i<t.length-4;i++){ if('、。？！'.includes(t[i])){const d=Math.abs(i+1-mid); if(d<bd){bd=d;best=i+1;}} } if(best<0||bd>t.length*0.3){ best=Math.round(mid); } return [t.slice(0,best),t.slice(best)]; };
+export const Sub:React.FC<{text:string;dur:number}>=({text,dur})=>{
   const f=useCurrentFrame();
   const parts=useMemo(()=>{const p0=text.split(/(?<=。)/).filter(Boolean);const p:string[]=[];for(const x of p0){if(x.length<=44){p.push(x);continue;}const q=x.split(/(?<=、)/);let c='';for(const y of q){if((c+y).length<=36){c+=y;}else{if(c)p.push(c);c=y;}}if(c)p.push(c);}const out:string[]=[];let cur='';for(const x of p){if((cur+x).length<=46){cur+=x;}else{if(cur)out.push(cur);cur=x;}}if(cur)out.push(cur);return out;},[text]);
   const total=parts.reduce((a,p)=>a+p.length,0);let acc=0;const tf=frames(dur);let show=parts[parts.length-1];
@@ -26,16 +26,16 @@ const Sub:React.FC<{text:string;dur:number}>=({text,dur})=>{
   const sh='0 0 6px #000,0 0 6px #000,0 0 14px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000';
   return <AbsoluteFill style={{justifyContent:'flex-end',alignItems:'center'}}>
     <div style={{position:'absolute',bottom:0,left:0,right:0,height:320,background:'linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0))'}}/>
-    <div style={{marginBottom:64,textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:58,lineHeight:1.4,color:'#fff',textShadow:sh,letterSpacing:2,whiteSpace:'nowrap'}}>{lines.map((l,i)=><div key={i}>{l}</div>)}</div>
+    <div style={{marginBottom:64,textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:Math.min(58,Math.floor(1700/Math.max(...lines.map(l=>l.length)))),lineHeight:1.4,color:'#fff',textShadow:sh,letterSpacing:2,whiteSpace:'nowrap'}}>{lines.map((l,i)=><div key={i}>{l}</div>)}</div>
   </AbsoluteFill>;
 };
-const Chrome:React.FC<{label:string;tag:string}>=({label,tag})=>(<AbsoluteFill>
+export const Chrome:React.FC<{label:string;tag:string}>=({label,tag})=>(<AbsoluteFill>
   <div style={{position:'absolute',left:54,top:44,fontFamily:SANS,fontWeight:700,fontSize:30,color:'#cfe0ff',letterSpacing:4,padding:'8px 20px',border:'2px solid rgba(207,224,255,.55)',borderRadius:8,background:'rgba(6,12,30,.55)'}}>{label}</div>
   {tag?<div style={{position:'absolute',right:54,top:44,fontFamily:SANS,fontWeight:900,fontSize:28,letterSpacing:4,padding:'8px 22px',borderRadius:8,color:tag==='FACT'?'#04122b':'#fff',background:tag==='FACT'?'#ffd84a':'rgba(120,150,255,.35)',border:tag==='FACT'?'none':'2px solid rgba(190,205,255,.7)'}}>{tag}</div>:null}
 </AbsoluteFill>);
 
 // ---------- 3D parts ----------
-const useTex=(file:string)=>{
+export const useTex=(file:string)=>{
   const [tex,setTex]=React.useState<THREE.Texture|null>(null);
   const [h]=React.useState(()=>delayRender('tex '+file));
   React.useEffect(()=>{new THREE.TextureLoader().load(staticFile(file),(t)=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;setTex(t);continueRender(h);},undefined,()=>continueRender(h));},[]);
@@ -49,7 +49,7 @@ const rimMat=()=>new THREE.ShaderMaterial({transparent:true,blending:THREE.Addit
   uniforms:{c:{value:new THREE.Color('#5fa0ff')}},
   vertexShader:'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader:'uniform vec3 c; varying vec3 vN; void main(){ float a=pow(1.0-abs(dot(vN,vec3(0.0,0.0,1.0))),3.2)*0.9; gl_FragColor=vec4(c,1.0)*a; }'});
-const Globe:React.FC<{f:number;scale?:number;y?:number;lon?:number;spin?:number}>=({f,scale=1,y=0,lon=138,spin=0.0035})=>{
+export const Globe:React.FC<{f:number;scale?:number;y?:number;lon?:number;spin?:number}>=({f,scale=1,y=0,lon=138,spin=0.0035})=>{
   const tex=useTex('earth_night.jpg');
   const atmo=useMemo(()=>atmoMat('#4f8dff',4.2,1.0),[]); const rim=useMemo(()=>rimMat(),[]);
   const rotY=-(lon+90)*Math.PI/180+f*spin;
@@ -63,7 +63,7 @@ const Globe:React.FC<{f:number;scale?:number;y?:number;lon?:number;spin?:number}
     <mesh scale={1.16} material={atmo}><sphereGeometry args={[2,96,96]}/></mesh>
   </group>;
 };
-const Clock:React.FC<{f:number;hour:number;lit?:number;z?:number;scale?:number;q?:boolean}>=({f,hour,lit=0,z=0,scale=1})=>{
+export const Clock:React.FC<{f:number;hour:number;lit?:number;z?:number;scale?:number;q?:boolean}>=({f,hour,lit=0,z=0,scale=1})=>{
   const ticks=Array.from({length:24},(_,i)=>i);
   return <group position={[0,0,z]} scale={scale}>
     <mesh><torusGeometry args={[3,0.045,16,160]}/><meshBasicMaterial color="#eaf2ff"/></mesh>
@@ -73,13 +73,13 @@ const Clock:React.FC<{f:number;hour:number;lit?:number;z?:number;scale?:number;q
     <mesh><circleGeometry args={[0.12,32]}/><meshBasicMaterial color="#ffffff"/></mesh>
   </group>;
 };
-const Cross:React.FC<{s:number}>=({s})=>(<group scale={s}><mesh position={[0,0,-0.05]}><circleGeometry args={[1.3,32]}/><meshBasicMaterial color="#ff3b3b" transparent opacity={.14}/></mesh><mesh rotation={[0,0,Math.PI/4]}><boxGeometry args={[2.6,0.22,0.1]}/><meshBasicMaterial color="#ff3b3b"/></mesh><mesh rotation={[0,0,-Math.PI/4]}><boxGeometry args={[2.6,0.22,0.1]}/><meshBasicMaterial color="#ff3b3b"/></mesh></group>);
-const Poly:React.FC<{f:number;pos?:[number,number,number];s?:number;col?:string}>=({f,pos=[0,0,0],s=1,col='#9fe4ff'})=>(<group position={pos} scale={s} rotation={[f*0.012,f*0.02,0]}>
+export const Cross:React.FC<{s:number}>=({s})=>(<group scale={s}><mesh position={[0,0,-0.05]}><circleGeometry args={[1.3,32]}/><meshBasicMaterial color="#ff3b3b" transparent opacity={.14}/></mesh><mesh rotation={[0,0,Math.PI/4]}><boxGeometry args={[2.6,0.22,0.1]}/><meshBasicMaterial color="#ff3b3b"/></mesh><mesh rotation={[0,0,-Math.PI/4]}><boxGeometry args={[2.6,0.22,0.1]}/><meshBasicMaterial color="#ff3b3b"/></mesh></group>);
+export const Poly:React.FC<{f:number;pos?:[number,number,number];s?:number;col?:string}>=({f,pos=[0,0,0],s=1,col='#9fe4ff'})=>(<group position={pos} scale={s} rotation={[f*0.012,f*0.02,0]}>
   <mesh><icosahedronGeometry args={[1,0]}/><meshStandardMaterial color="#dff6ff" emissive={col} emissiveIntensity={0.9} flatShading roughness={.3}/></mesh>
   <mesh scale={1.02}><icosahedronGeometry args={[1,0]}/><meshBasicMaterial color="#ffffff" wireframe/></mesh>
   <mesh scale={1.5}><sphereGeometry args={[1,24,24]}/><meshBasicMaterial color={col} transparent opacity={.12}/></mesh>
 </group>);
-const Human:React.FC<{pos:[number,number,number];s?:number;shirt?:string;rot?:number;walk?:number}>=({pos,s=1,shirt='#f1ead9',rot=0,walk=0})=>{
+export const Human:React.FC<{pos:[number,number,number];s?:number;shirt?:string;rot?:number;walk?:number}>=({pos,s=1,shirt='#f1ead9',rot=0,walk=0})=>{
   const sw=Math.sin(walk)*0.45;
   return <group position={pos} scale={s} rotation={[0,rot,0]}>
     <mesh position={[-0.1,0.3,0]} rotation={[sw,0,0]}><capsuleGeometry args={[0.075,0.42,6,12]}/><meshStandardMaterial color="#39435f" roughness={.8}/></mesh>
@@ -91,8 +91,8 @@ const Human:React.FC<{pos:[number,number,number];s?:number;shirt?:string;rot?:nu
     <mesh position={[0,1.48,-0.02]} scale={[1.06,0.9,1.06]}><sphereGeometry args={[0.21,24,24,0,Math.PI*2,0,Math.PI*0.55]}/><meshStandardMaterial color="#2a2018" roughness={.9}/></mesh>
   </group>;
 };
-const winTex=(seed:number,mode:'day'|'night')=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d')!;x.fillStyle=mode==='day'?'#ffffff':'#000000';x.fillRect(0,0,64,128);const r=rnd(seed);for(let j=0;j<12;j++)for(let i=0;i<5;i++){const on=r()<0.6;const w=r();if(mode==='day'){x.fillStyle=w>.5?'#5f7fb5':'#7d9fd1';}else{x.fillStyle=on?(w>.5?'#ffdf9a':'#fff1c8'):'#05080f';}x.fillRect(5+i*12,6+j*10,8,6);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;return t;};
-const City:React.FC<{f:number;day:number}>=({f,day})=>{
+export const winTex=(seed:number,mode:'day'|'night')=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d')!;x.fillStyle=mode==='day'?'#ffffff':'#000000';x.fillRect(0,0,64,128);const r=rnd(seed);for(let j=0;j<12;j++)for(let i=0;i<5;i++){const on=r()<0.6;const w=r();if(mode==='day'){x.fillStyle=w>.5?'#5f7fb5':'#7d9fd1';}else{x.fillStyle=on?(w>.5?'#ffdf9a':'#fff1c8'):'#05080f';}x.fillRect(5+i*12,6+j*10,8,6);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;return t;};
+export const City:React.FC<{f:number;day:number}>=({f,day})=>{
   const b=useMemo(()=>{const r=rnd(99);const a:any[]=[];for(let x=-4;x<=4;x++)for(let z=-3;z<=3;z++){if(x%3===0||z%2===0)continue; a.push({x:x*1.5+(r()-.5)*.25,z:z*1.5+(r()-.5)*.25,h:0.9+r()*3.2,w:0.85+r()*0.35,d:0.85+r()*0.35,c:r(),k:Math.floor(r()*4)});}return a;},[]);
   const night=1-day;
   const texN=useMemo(()=>[0,1,2,3].map(k=>winTex(11+k,'night')),[]); const texD=useMemo(()=>[0,1,2,3].map(k=>winTex(11+k,'day')),[]);
@@ -108,27 +108,27 @@ const City:React.FC<{f:number;day:number}>=({f,day})=>{
     {[0,1,2,3].map(i=>{const lane=[-3,0,3][i%3];const dir=i%2?1:-1;const x=((f*0.06*dir+i*5)%20+20)%20-10;return <group key={'c'+i} position={[x,0.1,lane+(dir>0?0.2:-0.2)]} scale={0.6}><mesh><boxGeometry args={[0.8,0.22,0.36]}/><meshStandardMaterial color={['#e9edf5','#ffcf5a','#7fb4ff','#ff8f8f'][i]} roughness={.5}/></mesh><mesh position={[0,0.17,0]}><boxGeometry args={[0.42,0.16,0.32]}/><meshStandardMaterial color="#1d2740"/></mesh><mesh position={[0.41*dir,0,0]}><boxGeometry args={[0.02,0.08,0.3]}/><meshBasicMaterial color="#fff6c9" transparent opacity={night}/></mesh></group>;})}
   </group>;
 };
-const Glow:React.FC<{r:number;color:string;o?:number}>=({r,color,o=0.5})=>(<mesh><circleGeometry args={[r,48]}/><meshBasicMaterial color={color} transparent opacity={o} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>);
-const Plate:React.FC<{}>=()=>(<group><mesh position={[0,0,-0.6]}><circleGeometry args={[1.55,64]}/><meshBasicMaterial color="#0f1f47" transparent opacity={.85}/></mesh><mesh position={[0,0,-0.59]}><ringGeometry args={[1.5,1.56,96]}/><meshBasicMaterial color="#8fb4ff" transparent opacity={.8}/></mesh><mesh position={[0,0,-0.62]}><circleGeometry args={[1.78,64]}/><meshBasicMaterial color="#3f6fd8" transparent opacity={.12}/></mesh></group>);
-const Stairs:React.FC<{x:number;n?:number}>=({x,n=8})=>(<group position={[x,-2.2,0]}>{Array.from({length:n},(_,i)=><mesh key={i} position={[i*0.62-2,(0.4+i*0.45)/2,0]}><boxGeometry args={[0.6,0.4+i*0.45,1.6]}/><meshStandardMaterial color={i%2?'#3a5aa8':'#2f4d96'} roughness={.6} emissive="#14306e" emissiveIntensity={0.6}/></mesh>)}</group>);
-const stepPos=(p:number,n=8):[number,number,number]=>{const k=Math.min(n-1,Math.floor(p*n));const fr=Math.min(1,(p*n)%1);const hop=p>=1?0:Math.sin(fr*Math.PI)*0.5;const i=k+(p>=1?0:fr);return[i*0.62-2,0.4+i*0.45+0.45+hop-2.2,0];};
-const Lights=()=>(<><ambientLight intensity={0.55} color="#8fa8e8"/><directionalLight position={[4,6,5]} intensity={1.5} color="#ffffff"/><pointLight position={[-5,2,4]} intensity={30} color="#5f8cff"/></>);
+export const Glow:React.FC<{r:number;color:string;o?:number}>=({r,color,o=0.5})=>(<mesh><circleGeometry args={[r,48]}/><meshBasicMaterial color={color} transparent opacity={o} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>);
+export const Plate:React.FC<{}>=()=>(<group><mesh position={[0,0,-0.6]}><circleGeometry args={[1.55,64]}/><meshBasicMaterial color="#0f1f47" transparent opacity={.85}/></mesh><mesh position={[0,0,-0.59]}><ringGeometry args={[1.5,1.56,96]}/><meshBasicMaterial color="#8fb4ff" transparent opacity={.8}/></mesh><mesh position={[0,0,-0.62]}><circleGeometry args={[1.78,64]}/><meshBasicMaterial color="#3f6fd8" transparent opacity={.12}/></mesh></group>);
+export const Stairs:React.FC<{x:number;n?:number}>=({x,n=8})=>(<group position={[x,-2.2,0]}>{Array.from({length:n},(_,i)=><mesh key={i} position={[i*0.62-2,(0.4+i*0.45)/2,0]}><boxGeometry args={[0.6,0.4+i*0.45,1.6]}/><meshStandardMaterial color={i%2?'#3a5aa8':'#2f4d96'} roughness={.6} emissive="#14306e" emissiveIntensity={0.6}/></mesh>)}</group>);
+export const stepPos=(p:number,n=8):[number,number,number]=>{const k=Math.min(n-1,Math.floor(p*n));const fr=Math.min(1,(p*n)%1);const hop=p>=1?0:Math.sin(fr*Math.PI)*0.5;const i=k+(p>=1?0:fr);return[i*0.62-2,0.4+i*0.45+0.45+hop-2.2,0];};
+export const Lights=()=>(<><ambientLight intensity={0.55} color="#8fa8e8"/><directionalLight position={[4,6,5]} intensity={1.5} color="#ffffff"/><pointLight position={[-5,2,4]} intensity={30} color="#5f8cff"/></>);
 const Cam:React.FC<{pos:[number,number,number];look?:[number,number,number];fov?:number}>=({pos,look=[0,0,0],fov=40})=>{
   const {width,height}=useVideoConfig();
   const cam=useMemo(()=>new THREE.PerspectiveCamera(fov,width/height,0.1,200),[fov,width,height]);
   cam.position.set(...pos);cam.lookAt(...look);cam.updateProjectionMatrix();
   return <primitive object={cam}/>;
 };
-const Canvas3:React.FC<{children:any;cam:[number,number,number];look?:[number,number,number];fov?:number}>=({children,cam,look=[0,0,0],fov=40})=>{
+export const Canvas3:React.FC<{children:any;cam:[number,number,number];look?:[number,number,number];fov?:number}>=({children,cam,look=[0,0,0],fov=40})=>{
   const {width,height}=useVideoConfig();
   return <ThreeCanvas width={width} height={height} gl={{alpha:true,antialias:true}} camera={{fov,position:cam,near:0.1,far:200}} onCreated={({camera})=>{camera.lookAt(...look);}} style={{position:'absolute'}}><CamLook pos={cam} look={look}/><Lights/>{children}</ThreeCanvas>;
 };
 import {useThree} from '@react-three/fiber';
-const CamLook:React.FC<{pos:[number,number,number];look:[number,number,number]}>=({pos,look})=>{const {camera}=useThree();camera.position.set(...pos);camera.lookAt(...look);camera.updateProjectionMatrix();return null;};
-const Card:React.FC<{children:any;f:number;style?:any}>=({children,f,style})=>(<div style={{position:'absolute',opacity:ease(f,0,12),transform:`translateY(${ease(f,0,14,30,0)}px)`,background:'#f7f1df',color:'#1b2238',borderRadius:10,boxShadow:'0 20px 60px rgba(0,0,0,.55)',fontFamily:SERIF,...style}}>{children}</div>);
+export const CamLook:React.FC<{pos:[number,number,number];look:[number,number,number]}>=({pos,look})=>{const {camera}=useThree();camera.position.set(...pos);camera.lookAt(...look);camera.updateProjectionMatrix();return null;};
+export const Card:React.FC<{children:any;f:number;style?:any}>=({children,f,style})=>(<div style={{position:'absolute',opacity:ease(f,0,12),transform:`translateY(${ease(f,0,14,30,0)}px)`,background:'#f7f1df',color:'#1b2238',borderRadius:10,boxShadow:'0 20px 60px rgba(0,0,0,.55)',fontFamily:SERIF,...style}}>{children}</div>);
 
 // ---------- scenes ----------
-const V:React.FC<{i:number;dur:number}>=({i,dur})=>{
+export const V:React.FC<{i:number;dur:number}>=({i,dur})=>{
   const f=useCurrentFrame();const T=frames(dur);
   if(i===1){const s=ease(f,0,40,0.7,1);return <><Canvas3 cam={[0,0.15,7.6-ease(f,0,T,0,0.9)]}><Globe f={f} scale={1.12} y={0.55}/></Canvas3>
     <AbsoluteFill style={{opacity:ease(f,70,100)}}><Canvas3 cam={[0,0,11]}><group position={[0,0.8,0]}><Clock f={f} hour={ease(f,80,T,-3,0)} scale={s*0.92}/></group></Canvas3></AbsoluteFill></>;}
@@ -154,7 +154,7 @@ const V:React.FC<{i:number;dur:number}>=({i,dur})=>{
 export const Pilot:React.FC=()=>{
   let at=0;
   return <AbsoluteFill style={{background:'#02040d'}}><Sky/>
-    {scenes.map((s:any)=>{const d=frames(s.dur)+GAP;const from=at;at+=d;const last=s.i===8;
+    {scenes.filter((s:any)=>s.i<=8).map((s:any)=>{const d=frames(s.dur)+GAP;const from=at;at+=d;const last=s.i===8;
       return <Sequence key={s.i} from={from} durationInFrames={d+(last?20:0)}>
         <AbsoluteFill><V i={s.i} dur={s.dur}/></AbsoluteFill>
         {!last&&<Sub text={s.text} dur={s.dur}/>}
