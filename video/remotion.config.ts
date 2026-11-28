@@ -1,0 +1,5 @@
+import {Config} from '@remotion/cli/config';
+Config.setChromiumOpenGlRenderer('swangle');
+Config.setBrowserExecutable('/usr/bin/google-chrome');
+Config.setConcurrency(2);
+Config.setVideoImageFormat('jpeg');
