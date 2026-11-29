@@ -48,9 +48,9 @@ export const V1:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 4: {const cam=[2.7,2.6,12.4],look=[2.7,2.3,0];const x0=-1.6,w=0.96,h=0.46,n=9,y0=0.55;
       const tA=0.42,t1=0.46,t2=0.58,t3=0.63,t4=0.675;
       const A=ease(f,T*(tA-0.03),T*tA,1,0);const B=ease(f,T*(tA-0.01),T*(tA+0.04));
-      const sp=(q:number)=>{const v=stairPos(q,x0,w,h,0.28,n);return [v[0]+0.3*cl(q/3),v[1]+y0,0.42];};
+      const sp=(q:number)=>{const v=stairPos(q,x0,w,h,0.28,n);return [v[0]-0.28*cl(q/3)*cl(4-q),v[1]+y0,0.42];};
       let ai:number[];if(f<T*t2){const q=cl((f-T*t1)/(T*(t2-t1)))*3;ai=sp(q);}else if(f<T*t3){ai=sp(3);}else{const u=cl((f-T*t3)/(T*(t4-t3)));const e2=u*u*(3-2*u);const a0=sp(3),a1=sp(8);ai=[lerp(a0[0],a1[0],e2),lerp(a0[1],a1[1],e2)+Math.sin(e2*Math.PI)*0.25,0.42];}
-      const hx=x0+3*w+w/2-0.3,hy=4*h+y0;const aiP=proj(cam,look,40,[ai[0]+0.15,ai[1]+0.34,0.42]);const huP=proj(cam,look,40,[hx,hy+1.95,-0.45]);
+      const hx=x0+3*w+w/2+0.28,hy=4*h+y0;const aiP=proj(cam,look,40,[ai[0]-0.1,ai[1]+0.34,0.42]);const huP=proj(cam,look,40,[hx,hy+1.95,-0.45]);
       const s0=proj(cam,look,40,sp(3)),s1=proj(cam,look,40,[ai[0],ai[1],0.42]);const shot=f>=T*t3;const m0=proj(cam,look,40,sp(3)),m1=proj(cam,look,40,sp(8));const mid=[lerp(m0[0],m1[0],0.62),lerp(m0[1],m1[1],0.62)];
       return <><AbsoluteFill style={{opacity:B}}><Canvas3 cam={cam} look={look}><group position={[0,y0,0]}><StairsN x0={x0} n={n} w={w} h={h}/></group><Person p={[hx,hy,-0.45]} s={1.2} shirt="#f1ead9"/><AiNet f={f} p={ai} s={0.27}/></Canvas3>
           {shot&&<svg width={1920} height={1080} style={{position:'absolute'}}><line x1={s0[0]} y1={s0[1]} x2={s1[0]} y2={s1[1]} stroke="#ffd84a" strokeWidth={10} strokeLinecap="round" strokeDasharray="4 22" opacity={0.9}/></svg>}
