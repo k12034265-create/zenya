@@ -64,6 +64,21 @@ export const ThumbV2:React.FC<{v:number}>=({v})=>{
         <G size={76} color="#ffe6e0" w={700} ls={6} glow="rgba(255,140,120,.8)">消されそうになったAI</G>
         <Grad size={330} from="#ffffff" to="#ff6a55" glow="rgba(255,100,80,.85)" style={{marginTop:30}}>84%</Grad>
         <G size={128} style={{marginTop:26}} glow="rgba(255,140,120,.8)">が人間を<span style={{color:'#ffd27a'}}>脅した</span></G></div></AbsoluteFill>;}
+  // ep03: めくれた答案の下に本当の点
+  if(v===5){const cx=1380,cy=540;
+    return <AbsoluteFill style={{background:'#04030c'}}><Sky/><Nebula a="rgba(60,120,240,.45)" b="rgba(240,160,60,.3)" c="rgba(200,60,90,.15)"/>
+      <Rays cx={cx} cy={cy-60} col="rgba(255,220,160," o={0.6}/>
+      <Bloom blur={16} o={0.9}><Canvas3 cam={[0,0,14]} look={[0,0,0]}><AiNet f={30} p={[(cx-960)/106+2.6,2.6,-2]} s={2.0} n={150} power={1.6}/></Canvas3></Bloom>
+      <div style={{position:'absolute',left:cx-260,top:cy-250,width:520,height:600,background:'#fff',borderRadius:12,transform:'rotate(6deg)',boxShadow:'0 30px 80px rgba(0,0,0,.7), 0 0 60px rgba(255,220,160,.35)',display:'flex',flexDirection:'column',alignItems:'flex-end',justifyContent:'flex-end',padding:'0 40px 50px 0',boxSizing:'border-box'}}>
+        <div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:'#4d5b7c',letterSpacing:4}}>本当の点</div><div style={{fontFamily:SERIF,fontWeight:900,fontSize:180,color:'#e0453a',lineHeight:1}}>100</div></div>
+      <div style={{position:'absolute',left:cx-300,top:cy-260,width:520,height:600,transformOrigin:'0% 0%',transform:'rotate(-4deg) skewY(-2deg)',clipPath:'polygon(0 0,100% 0,100% 6%,8% 100%,0 100%)',background:'#fffdf6',borderRadius:12,boxShadow:'0 30px 80px rgba(0,0,0,.6)',backgroundImage:'repeating-linear-gradient(transparent 0 58px, #e3e9f3 58px 60px)'}}>
+        <div style={{position:'absolute',left:40,top:110,width:250,height:160,border:'8px solid #e0453a',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',transform:'rotate(-10deg)',fontFamily:SERIF,fontWeight:900,fontSize:130,color:'#e0453a'}}>40</div></div>
+      <Dust cx={cx} cy={cy} col="#ffe9c8" seed={9}/>
+      <AbsoluteFill style={{background:'linear-gradient(to right, rgba(4,3,12,.85) 0%, rgba(4,3,12,.45) 34%, transparent 54%)'}}/>
+      <div style={{position:'absolute',left:90,top:170}}>
+        <G size={110} color="#d8ecff" w={800} ls={6}>AIは、</G>
+        <Grad size={250} from="#ffffff" to="#ffb43a" style={{marginTop:24}}>わざと</Grad>
+        <G size={160} style={{marginTop:30}} glow="rgba(255,120,100,.8)"><span style={{color:'#ff7a6a'}}>負けて</span>いる</G></div></AbsoluteFill>;}
   // C: 夜の街の上に浮かぶ巨大なAIと、見上げる一人
   const cx=1236,cy=376;const r=rnd(11);
   const bld=Array.from({length:34},(_,i)=>({x:i*60-20+r()*20,w:46+r()*40,h:90+r()*230}));

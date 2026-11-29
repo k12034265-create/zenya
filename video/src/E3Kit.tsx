@@ -26,11 +26,11 @@ export const Sub3:React.FC<{text:string;dur:number}>=({text,dur})=>{const f=useC
   const parts=useMemo(()=>{const p0=text.split(/(?<=。)/).filter(Boolean);const p:string[]=[];for(const x of p0){if(x.length<=44){p.push(x);continue;}const q=x.split(/(?<=、)/);let c='';for(const y of q){if((c+y).length<=36){c+=y;}else{if(c)p.push(c);c=y;}}if(c)p.push(c);}const out:string[]=[];let cur='';for(const x of p){if((cur+x).length<=46){cur+=x;}else{if(cur)out.push(cur);cur=x;}}if(cur)out.push(cur);return out;},[text]);
   const total=parts.reduce((a,p)=>a+p.length,0);let acc=0;const tf=frames(dur);let show=parts[parts.length-1];let st=0;
   for(const p of parts){const end=acc+p.length;if(f<(end/total)*tf){show=p;st=(acc/total)*tf;break;}acc=end;st=(acc/total)*tf;}
-  const lines=breakLine(show);const k=Math.min(1,(f-st)/5);
+  const lines=breakLine(show);
   const sh='0 0 4px #0b1530,3px 3px 0 #0b1530,-3px 3px 0 #0b1530,3px -3px 0 #0b1530,-3px -3px 0 #0b1530,0 3px 0 #0b1530,0 -3px 0 #0b1530,3px 0 0 #0b1530,-3px 0 0 #0b1530,0 6px 14px rgba(0,0,0,.35)';
   return <AbsoluteFill style={{justifyContent:'flex-end',alignItems:'center'}}>
     <div style={{position:'absolute',bottom:0,left:0,right:0,height:300,background:'linear-gradient(to top, rgba(10,20,48,.55) 0%, rgba(10,20,48,.25) 55%, rgba(10,20,48,0) 100%)'}}/>
-    <div style={{position:'relative',zIndex:2,marginBottom:60,textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:Math.min(58,Math.floor(1700/Math.max(...lines.map(l=>l.length)))),lineHeight:1.4,color:'#fff',textShadow:sh,letterSpacing:2,whiteSpace:'nowrap',transform:`translateY(${(1-k)*10}px)`,opacity:0.4+0.6*k}}>{lines.map((l,i)=><div key={i}>{l}</div>)}</div>
+    <div style={{position:'relative',zIndex:2,marginBottom:60,textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:Math.min(58,Math.floor(1700/Math.max(...lines.map(l=>l.length)))),lineHeight:1.4,color:'#fff',textShadow:sh,letterSpacing:2,whiteSpace:'nowrap'}}>{lines.map((l,i)=><div key={i}>{l}</div>)}</div>
   </AbsoluteFill>;};
 export const Chrome3:React.FC<{label:string;tag:string}>=({label,tag})=>(<AbsoluteFill>
   <div style={{position:'absolute',left:54,top:44,fontFamily:SANS,fontWeight:800,fontSize:30,color:'#fff',letterSpacing:4,padding:'8px 22px',borderRadius:10,background:C.ink}}>{label}</div>
