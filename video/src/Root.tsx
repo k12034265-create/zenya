@@ -3,10 +3,11 @@ import scenes from './scenes.json';
 import {Pilot, FPS, GAP, frames} from './Pilot';
 import {Full, TAIL} from './Main';
 import {Thumb} from './Thumb';
+import {AIDesign} from './AIDesign';
 export const Root=()=>{
   const op=scenes.filter((s:any)=>s.i<=8).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+20;
-  const total=scenes.reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+TAIL;
+  const total=scenes.filter((s:any)=>s.i!==7).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+TAIL;
   return <><Composition id="Pilot" component={Pilot} durationInFrames={op} fps={FPS} width={1920} height={1080}/>
   <Composition id="Full" component={Full} durationInFrames={total} fps={FPS} width={1920} height={1080}/>
-  <Composition id="Part1" component={Full} defaultProps={{upto:15}} durationInFrames={scenes.filter((s:any)=>s.i<=15).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+TAIL} fps={FPS} width={1920} height={1080}/>{[1,2,3].map(v=><Composition key={v} id={`Thumb${v}`} component={Thumb} defaultProps={{v}} durationInFrames={1} fps={FPS} width={1920} height={1080}/>)}</>;
+  <Composition id="Part1" component={Full} defaultProps={{upto:15}} durationInFrames={scenes.filter((s:any)=>s.i<=15&&s.i!==7).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+TAIL} fps={FPS} width={1920} height={1080}/>{[1,2,3].map(v=><Composition key={v} id={`Thumb${v}`} component={Thumb} defaultProps={{v}} durationInFrames={1} fps={FPS} width={1920} height={1080}/>)}<Composition id="AIDesign" component={AIDesign} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
 };
