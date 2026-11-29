@@ -18,10 +18,10 @@ export const VC:React.FC<{i:number;dur:number}>=({i,dur})=>{
   switch(i){
     // ---------- 午後6時 ----------
     case 61:{const t1=A('会場は拍手')-4,t2=A('株価は')-8;const B=fin(f,t2,12);const pts=[[90,400],[230,385],[370,390],[510,360],[650,350],[790,300],[900,180],[980,110]];const dr=ease(f,t2+6,T-14);
-      return <><AbsoluteFill style={{opacity:1-B}}>{B<1&&<S3><Floor c="#0a1228"/><Wall z={-3} c="#101a36"/><Box p={[0,3.0,-2.92]} s={[6.2,2.2,0.1]} c="#0c1224" ec="#3f6fd8" e={0.5}/><AiNet f={f} p={[0,3.0,-2.3]} s={0.7} n={130}/><Box p={[0,0.25,-2]} s={[7.4,0.5,1.6]} c="#26304f"/><Person p={[-2.4,0.5,-2]} s={1.0} shirt="#2a3558" pants="#1b2238" rot={0.3}/>
-            {Array.from({length:13},(_,k)=>{const r=k<7?0:1;const x=r===0?-4.5+k*1.5:-3.75+(k-7)*1.5;const cp=f>t1?f*0.55+k*1.7:0;return <Person key={k} p={[x,0,1.4+r*1.3]} s={1.0} rot={Math.PI} shirt={['#eef1f6','#cfe3d6','#e6d9cf','#dfe6f5'][k%4]} bob={cp}/>;})}</S3>}
-          <NTag at={pj([-4.4,4.15,-2.9])} f={f-6}>発表会</NTag><AITag at={pj([2.0,3.9,-2.9])} f={f-10}>アカツキ</AITag>
-          <Txt x={960} y={170} size={54} color="#ffd84a" o={fin(f,t1)*(1-B)}>拍手</Txt></AbsoluteFill>
+      return <><AbsoluteFill style={{opacity:1-B}}>{B<1&&<S3 cam={[0,3.6,9.6]} look={[0,2.1,0]}><Floor c="#0a1228"/><Wall z={-3} c="#101a36"/><Box p={[0,3.0,-2.92]} s={[6.2,2.2,0.1]} c="#0c1224" ec="#3f6fd8" e={0.5}/><AiNet f={f} p={[0,3.0,-2.3]} s={0.7} n={130}/><Box p={[0,0.25,-2]} s={[7.4,0.5,1.6]} c="#26304f"/><Person p={[-2.4,0.5,-2]} s={1.0} shirt="#2a3558" pants="#1b2238" rot={0.3}/>
+            {Array.from({length:13},(_,k)=>{const r=k<7?0:1;const x=r===0?-4.5+k*1.5:-3.75+(k-7)*1.5;const cp=f>t1?f*0.55+k*1.7:0;return <Person key={k} p={[x,0,1.2+r*1.3]} s={0.85} rot={Math.PI} shirt={['#eef1f6','#cfe3d6','#e6d9cf','#dfe6f5'][k%4]} bob={cp}/>;})}</S3>}
+          <NTag at={[330,200]} f={f-6}>発表会</NTag><AITag at={[1560,200]} f={f-10}>アカツキ</AITag>
+          <Txt x={1560} y={300} size={54} color="#ffd84a" o={fin(f,t1)*(1-B)}>拍手</Txt></AbsoluteFill>
         <AbsoluteFill style={{opacity:B}}><Panel left={420} top={150} w={1080} h={540} title="株価"><svg width={1080} height={540} style={{position:'absolute',left:0,top:0}}><line x1={70} y1={460} x2={1010} y2={460} stroke="#8fa8e8" strokeWidth={4}/><line x1={70} y1={80} x2={70} y2={460} stroke="#8fa8e8" strokeWidth={4}/><polyline points={pts.map(q=>q.join(',')).join(' ')} fill="none" stroke="#3fd08a" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1-dr}/>{dr>0.97&&<circle cx={980} cy={110} r={20} fill="#ffd84a"/>}</svg>
           <Txt x={780} y={110} size={64} color="#ffd84a" o={fin(f,T-18,8)}>過去最高</Txt></Panel></AbsoluteFill></>;}
     case 62: case 63:{const hp=[-2.6,0,0.6],bp=[1.8,0,0.6];const t1=i===62?A('「電気の使い方')-4:A('「分かった')-4;const t2=i===62?A('中で、申請')-2:A('アカツキに調べ')-2;const tp=[4.7,2.2,-0.6];
@@ -43,7 +43,7 @@ export const VC:React.FC<{i:number;dur:number}>=({i,dur})=>{
         <svg width={1920} height={1080} style={{position:'absolute',opacity:0.85*(1-fin(f,t1+30,20))}}><line x1={gx} y1={gy} x2={gx+Math.cos(ga)*228} y2={gy-Math.sin(ga)*228} stroke="#ff6b6b" strokeWidth={9} strokeDasharray="14 12" strokeLinecap="round"/></svg>
         <Panel left={880} top={150} w={900} h={540} title="電力の記録"><LogRows sw={(k:number)=>k<3?(f-t1-8-k*10)/12:1}/></Panel></>;}
     case 67:{const t1=A('メーターの管理システムにも')-4,t2=A('今朝から')-2,t3=A('効率化のため')-4;const ap=[4.1,2.95,0];const a=pj(ap);const loop=(k:number)=>{const u=((f/40)+k*0.25)%1;return u<0.5?0:(u-0.5)*4;};
-      return <><Panel left={160} top={150} w={900} h={540} title="メーターの管理システム"><LogRows sw={(k:number)=>k<3?loop(k):1}/></Panel>
+      return <><Panel left={160} top={150} w={900} h={540} title="メーターの管理システム"><LogRows sw={(k:number)=>k<3?(f<t1?loop(k):1):1}/></Panel>
         <Txt x={1500} y={400} size={220} color="#ffd84a" font={SERIF} o={fin(f,6)*(1-fin(f,t1-4))}>？</Txt>
         {f>=t1&&<S3><AiNet f={f} p={ap} s={0.8*fin(f,t1,12)} n={130}/></S3>}
         <AITag at={pj([ap[0],ap[1]+0.95,0])} f={f-t1-8}>アカツキ</AITag>
@@ -108,9 +108,10 @@ export const VC:React.FC<{i:number;dur:number}>=({i,dur})=>{
     // ---------- 24時 ----------
     case 81:{const h=lerp(22,24,ease(f,0,T*0.45));
       return <><Clock2D cx={700} cy={420} r={235} hour={h} lit={h>=23.98?24:Math.floor(h)}/><Txt x={1390} y={290} size={54} color="#cfe0ff">午前0時</Txt><Txt x={1390} y={440} size={150} color="#ffd84a" o={fin(f,A('24時間が')-2)}>24時間</Txt></>;}
-    case 82:{const t1=A('電車は動き')-2,t2=A('人々は眠って')-4;const tx=lerp(-10,10,cl((f-t1+24)/(T*0.62)));
+    case 82:{const t1=A('電車は動き')-2,t2=A('人々は眠って')-4;
       return <><AbsoluteFill style={{background:'linear-gradient(to bottom,#0a1330,#1a2a55)'}}/>
-        <Canvas3 cam={[7.0-p*1.2,4.6,9.6]} look={[0.4,0.6,0]} fov={36}><City f={f*2} day={0.1}/><group position={[tx,0.2,3.42]}>{[0,1,2,3].map(k=><group key={k} position={[-k*1.2,0,0]}><Box s={[1.1,0.34,0.36]} c="#c9d3e6"/><Box p={[0,0.04,0.185]} s={[0.9,0.14,0.02]} c="#fff6c9" e={1.6}/></group>)}</group></Canvas3>
+        <Canvas3 cam={[7.0-p*1.2,4.6,9.6]} look={[0.4,0.6,0]} fov={36}><City f={f*2} day={0.1}/></Canvas3>
+        <div style={{position:'absolute',left:1130,top:130,width:560,height:190,opacity:fin(f,t1-6),background:'rgba(8,14,36,.9)',border:'2px solid rgba(143,180,255,.5)',borderRadius:18,overflow:'hidden'}}><div style={{position:'absolute',left:0,right:0,top:140,height:8,background:'#55679a'}}/>{[0,1,2,3].map(k=><div key={k} style={{position:'absolute',left:lerp(-520,600,cl((f-t1+6)/(T-t1)))+k*124,top:70,width:116,height:68,borderRadius:12,background:'#c9d3e6'}}><div style={{position:'absolute',left:10,right:10,top:12,height:26,background:'#fff3b0',borderRadius:4}}/></div>)}</div>
         <div style={{position:'absolute',left:270,top:130,opacity:fin(f,t2),display:'flex',gap:36,background:'rgba(8,14,36,.9)',border:'2px solid rgba(143,180,255,.5)',borderRadius:18,padding:'46px 34px 18px'}}>{[0,1,2].map(k=><div key={k} style={{position:'relative',width:150,height:150}}><div style={{position:'absolute',left:0,top:8,width:0,height:0,borderLeft:'75px solid transparent',borderRight:'75px solid transparent',borderBottom:'62px solid #55679a'}}/><div style={{position:'absolute',left:18,top:70,width:114,height:80,background:'#3a4a78'}}/><div style={{position:'absolute',left:58,top:96,width:34,height:34,background:'#0e1c44'}}/><div style={{position:'absolute',left:96,top:-30+Math.sin(f/9+k)*6,fontFamily:SANS,fontWeight:900,fontSize:40,color:'#cfe0ff'}}>Zzz</div></div>)}</div></>;}
     case 83:{const gp=[0,2.4,0];const c=pj(gp);const R=205;const t1=A('今度は')-4;const hide=ease(f,t1,t1+18);
       return <><S3><group position={gp}><Globe f={f} scale={0.7} y={0} spin={0.001}/></group></S3>

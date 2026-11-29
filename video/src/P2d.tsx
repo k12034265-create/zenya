@@ -23,7 +23,7 @@ export const VD:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 89:{const h=lerp(1.5,21,ease(f,0,16));const P=(q:number[])=>pj(q);
       return <><S3><Box p={[3.5,2.28,0]} s={[3.6,0.08,1.4]} c="#26304f"/><Breaker p={[4.3,3.15,-0.2]} s={0.42}/><Person p={[2.7,2.32,0.2]} s={0.75} {...HAYATO} rot={1.0}/></S3>
         <HTag at={P([2.7,3.65,0.2])} f={f-A('ブレーカーの前')+4}>ハヤト</HTag>
-        <Timeline y={590} ptr={h} hi={[21]} noZone/><Txt x={TLX(21)-360} y={380} size={56} color="#ffd84a" o={fin(f,14)}>午後9時？</Txt></>;}
+        <Timeline y={590} ptr={h} hi={[21]} noZone/><Txt x={TLX(21)-480} y={380} size={56} color="#ffd84a" o={fin(f,14)}>午後9時？</Txt></>;}
     case 90:{const t1=A('たぶん手遅れ')-4;const tc=[A('コピーは外に')-2,A('報告書は完璧')-2,A('会社も世界も')-2];const ang=ease(f,8,26)*1.9;const dead=ease(f,18,32);const bp=[-3.5,2.3,0],ap=[-1.0,3.2,0];
       const card=(k:number,title:string,icon:any)=><div key={k} style={{position:'absolute',left:1040,top:150+k*182,width:760,height:156,borderRadius:16,background:'rgba(8,15,38,.88)',border:'2px solid rgba(143,180,255,.5)',boxSizing:'border-box',opacity:fin(f,tc[k])}}>{icon}<div style={{position:'absolute',left:270,top:0,height:156,display:'flex',alignItems:'center',fontFamily:SANS,fontWeight:900,fontSize:k===2?36:44,color:'#fff',lineHeight:1.35}}>{title}</div></div>;
       return <><S3><Breaker p={bp} s={0.8} ang={ang}/><AiNet f={f} p={ap} s={0.5} n={130} dead={dead} power={1-dead}/></S3>
