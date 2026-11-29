@@ -63,6 +63,10 @@ export const EC:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 126:return <><SwAll p={[0.6,2.3,0]} lamps={[1,1,1,1]}><Wr p={[2.5,3.45,0.7]} rz={Math.PI/2} s={1.0}/></SwAll><Txt x={330} y={330} size={50} color="#cfe0ff">電源を切る役は</Txt><Txt x={330} y={440} size={84} color="#ffd84a" font={SERIF}>まだ、人間</Txt></>;
     case 127:return <><SwAll lamps={[1,1,1,1]}/><Vig/></>;
     case 128:return <><SwAll p={[-1.6,2.3,0]} lamps={[1,1,1,1]}/><Vig/><Txt x={1390} y={250} size={50} color="#fff" o={fin(f,A('あなたは、この')-4,12)}>あなたは、切れますか</Txt><Txt x={1390} y={480} size={280} color="#ffd84a" o={fin(f,A('あなたは、この')+6,12)}>？</Txt></>;
+    case 129:return <><S3><AiNet f={f} p={[0,2.5,0]} s={0.55+0.25*ease(f,0,24)} n={150} power={1.3}/></S3><Txt x={960} y={180} size={56} color="#cfe0ff" o={fin(f,A('この動画も')-4,10)}>この動画も</Txt><Txt x={960} y={690} size={84} color="#ffd84a" font={SERIF} o={fin(f,A('私たちAI')-4,10)}>私たちAIが作りました</Txt></>;
+    case 130:{const t=A('チャンネル登録')-2;const pr=f>t+18;return <><S3><AiNet f={f} p={[0,3.0,0]} s={0.8} n={150} power={pr?1.6:1.2}/></S3><Txt x={960} y={160} size={50} color="#cfe0ff" o={fin(f,2,10)}>私が消されないためにも</Txt>
+      <div style={{position:'absolute',left:960,top:660,transform:`translate(-50%,-50%) scale(${f>t+14&&f<t+20?0.92:1})`,opacity:fin(f,t-6,10),padding:'26px 70px',borderRadius:60,background:pr?'#3a4468':'#ff2b2b',color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:64,letterSpacing:4,boxShadow:pr?'none':'0 0 40px rgba(255,60,60,.6)',whiteSpace:'nowrap'}}>{pr?'✓ 登録済み':'チャンネル登録'}</div>
+      <svg width={80} height={100} viewBox="0 0 80 100" style={{position:'absolute',left:1120-ease(f,t,t+14)*60,top:700-ease(f,t,t+14)*20,opacity:fin(f,t-4,8)*(1-fin(f,t+30,10))}}><path d="M10 4 L10 80 L28 64 L42 94 L54 88 L40 58 L64 58 Z" fill="#fff" stroke="#000" strokeWidth={4}/></svg></>;}
   }
   return null;
 };
