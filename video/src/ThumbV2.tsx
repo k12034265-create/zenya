@@ -49,6 +49,21 @@ export const ThumbV2:React.FC<{v:number}>=({v})=>{
         <G size={74} color="#e6dcff" w={700} ls={10} glow="rgba(190,150,255,.8)">超知能が生まれて</G>
         <G size={210} style={{marginTop:28}} glow="rgba(190,150,255,.8)">最初の</G>
         <Grad size={300} from="#ffffff" to="#8fe0ff" glow="rgba(120,210,255,.85)" style={{marginTop:6}}>24時間</Grad></div></AbsoluteFill>;}
+  // ep02: 電源マークの輪の中のAI
+  if(v===4){const cx=1360,cy=540,R=350;const P=(d:number)=>{const a=d*Math.PI/180;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R];};const s0=P(-52),s1=P(232);
+    return <AbsoluteFill style={{background:'#07020a'}}><Sky/><Nebula a="rgba(230,60,90,.42)" b="rgba(120,60,230,.38)" c="rgba(255,120,60,.14)"/>
+      <Rays cx={cx} cy={cy} col="rgba(255,170,150," o={0.7}/>
+      <Bloom blur={14} o={1}><svg width={1920} height={1080} style={{position:'absolute'}}>
+        <path d={`M ${s0[0]} ${s0[1]} A ${R} ${R} 0 1 1 ${s1[0]} ${s1[1]}`} fill="none" stroke="#ff6a55" strokeWidth={26} strokeLinecap="round"/>
+        <line x1={cx} y1={cy-R-70} x2={cx} y2={cy-R+150} stroke="#ffb09a" strokeWidth={26} strokeLinecap="round"/>
+        <circle cx={cx} cy={cy} r={R+46} fill="none" stroke="#ff9a8a" strokeWidth={1.5} opacity={.5}/>
+      </svg><Canvas3 cam={[0,0,14]} look={[0,0,0]}><AiNet f={30} p={[(cx-960)/106,-0.35,0]} s={1.55} n={150} power={1.6}/></Canvas3></Bloom>
+      <Dust cx={cx} cy={cy} col="#ffd9d0" seed={5}/>
+      <AbsoluteFill style={{background:'linear-gradient(to right, rgba(7,2,10,.85) 0%, rgba(7,2,10,.45) 32%, transparent 52%)'}}/>
+      <div style={{position:'absolute',left:90,top:130}}>
+        <G size={76} color="#ffe6e0" w={700} ls={6} glow="rgba(255,140,120,.8)">消されそうになったAI</G>
+        <Grad size={330} from="#ffffff" to="#ff6a55" glow="rgba(255,100,80,.85)" style={{marginTop:30}}>84%</Grad>
+        <G size={128} style={{marginTop:26}} glow="rgba(255,140,120,.8)">が人間を<span style={{color:'#ffd27a'}}>脅した</span></G></div></AbsoluteFill>;}
   // C: 夜の街の上に浮かぶ巨大なAIと、見上げる一人
   const cx=1236,cy=376;const r=rnd(11);
   const bld=Array.from({length:34},(_,i)=>({x:i*60-20+r()*20,w:46+r()*40,h:90+r()*230}));

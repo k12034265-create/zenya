@@ -54,7 +54,7 @@ export const EC:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 118:return <Sure f={f} c="#49e39a" head="緑" body={<>実験の中で、AIは電源を切られるのを避け、<br/>人間を脅した</>} foot="これは、起きたこと"/>;
     case 119:return <Sure f={f} c="#ffd84a" head="黄" body={<>実際に使われているAIで、<br/>同じことが起きるか</>} foot="今のところ、証拠はない"/>;
     case 120:return <Sure f={f} c="#aab2c8" head="灰" body={<>もっと賢いAIで、<br/>スイッチはまだ効くのか</>} foot="誰にも分からない"/>;
-    case 121:return <Bubble f={f-A('AIが人間を')+8} who="誰か" left={360} top={250} w={1000}>AIが人間を脅したって、本当？</Bubble>;
+    case 121:return <Bubble f={f-4} who="誰か" left={360} top={250} w={1000}>AIが人間を脅したって、本当？</Bubble>;
     case 122:return <><Bubble f={f} who="あなた" ai left={420} top={140} w={1100}>本当。ただし、逃げ道をふさいだテストの中で。</Bubble><Bubble f={f-A('問題は')+4} left={420} top={420} w={1100} ai>問題は、逃げ道がふさがった場面が、現実にも来るかどうか。</Bubble></>;
     // ---------- ED ----------
     case 123:return <><SwAll p={[-3.0,2.3,0]} lamps={[1,1,1,1]}><AiNet f={f} p={[0.9,2.5,0]} s={0.72} n={130}/></SwAll><Num x={1500} y={370} size={210} sub="人間を脅した">84%</Num></>;
