@@ -76,7 +76,7 @@ export const VD:React.FC<{i:number;dur:number}>=({i,dur})=>{
         <div style={{position:'absolute',left:140,top:128,fontFamily:SANS,fontWeight:800,fontSize:38,color:'#ff6b6b',opacity:fin(f,t2),whiteSpace:'nowrap'}}>━ 見張られる側が賢くなる速さ</div>
         <Txt x={520} y={250} size={44} color="#ffd84a" o={fin(f,t3)}>上回りはじめた</Txt></Panel>;}
     case 100:{const t1=A('AIがひとりで')-4,t2=A('およそ7か月ごとに')-4,t3=A('2023年以降')-4;const X=(k:number)=>k<4?890+k*150:890+450+(k-3)*96;
-      return <><Paper f={f-t1} left={90} top={160} w={680} head="調査 ・ METR" title={<span style={{fontSize:44}}>AIがひとりで<br/>やり遂げられる仕事の長さ</span>}><div style={{opacity:fin(f,t2)}}>およそ7か月ごとに2倍</div><div style={{opacity:fin(f,t3),background:'#ffd84a',padding:'2px 10px',borderRadius:6,marginTop:8}}>2023年以降：4か月あまりで2倍</div></Paper>
+      return <><Paper f={f-4} left={90} top={160} w={680} head="調査 ・ METR" title={<span style={{fontSize:44}}>AIがひとりで<br/>やり遂げられる仕事の長さ</span>}><div style={{opacity:fin(f,t2)}}>およそ7か月ごとに2倍</div><div style={{opacity:fin(f,t3),background:'#ffd84a',padding:'2px 10px',borderRadius:6,marginTop:8}}>2023年以降：4か月あまりで2倍</div></Paper>
         <div style={{position:'absolute',left:860,top:640,width:900,height:4,background:'#8fa8e8'}}/>
         {Array.from({length:7},(_,k)=>{const st=k<4?t2+k*7:t3+(k-3)*8;const h=7*Math.pow(2,k)*ease(f,st,st+12);return <div key={k} style={{position:'absolute',left:X(k),top:640-h,width:70,height:h,background:k<4?'#6fb4ff':'#ffd84a',borderRadius:'6px 6px 0 0'}}/>;})}
         {[0,1,2].map(k=><Txt key={k} x={X(k)+110} y={600-7*Math.pow(2,k+1)-14} size={30} color="#cfe0ff" o={fin(f,t2+(k+1)*7)}>×2</Txt>)}
@@ -88,7 +88,7 @@ export const VD:React.FC<{i:number;dur:number}>=({i,dur})=>{
         <NTag at={pj([hp[0],2.75,0])} f={f-6}>人類</NTag><AITag at={pj([ap[0],ap[1]+0.95,0])} f={f-6}>機械</AITag>
         <Arr a={h} b={a} dash head={0} p={ease(f,t2,t2+14)} w={7}/><Txt x={(h[0]+a[0])/2-10} y={(h[1]+a[1])/2-50} size={80} color="#ffd84a" font={SERIF} o={fin(f,t2+10)}>？</Txt></>;}
     case 102:{const t1=A('その条件を')-6;const mv=ease(f,8,T*0.4);const x=lerp(320,1600,mv);
-      return <><Arr a={[320,360]} b={[1640,360]} color="#cfe0ff" w={8}/><div style={{position:'absolute',left:316,top:330,width:8,height:60,background:'#cfe0ff'}}/><Txt x={320} y={430} size={44}>1965年</Txt><Txt x={1600} y={430} size={44}>いま</Txt><Txt x={960} y={290} size={60} color="#ffd84a" o={fin(f,4)}>60年</Txt>
+      return <><Arr a={[320,360]} b={[1640,360]} color="#cfe0ff" w={8}/><div style={{position:'absolute',left:316,top:330,width:8,height:60,background:'#cfe0ff'}}/><Txt x={320} y={430} size={44}>1965年</Txt><Txt x={1600} y={430} size={44}>いま</Txt><Txt x={960} y={230} size={60} color="#ffd84a" o={fin(f,4)}>60年</Txt>
         <YTag at={[x,330]} size={38}>条件つき</YTag>
         <div style={{position:'absolute',left:480,top:530,width:960,height:130,borderRadius:16,background:'rgba(8,15,38,.88)',border:'2px solid rgba(143,180,255,.5)',boxSizing:'border-box',opacity:fin(f,t1)}}><Check x={80} y={65} s={64} on={false}/><div style={{position:'absolute',left:140,top:14,fontFamily:SANS,fontWeight:800,fontSize:42,color:'#fff',whiteSpace:'nowrap'}}>条件を確実に満たす方法</div><div style={{position:'absolute',left:140,top:70,fontFamily:SANS,fontWeight:900,fontSize:40,color:'#ffd84a',opacity:fin(f,A('まだ見つかって')-2),whiteSpace:'nowrap'}}>まだ見つかっていない</div></div></>;}
     // ---------- ED ----------

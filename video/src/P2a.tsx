@@ -98,7 +98,7 @@ export const VA:React.FC<{i:number;dur:number}>=({i,dur})=>{
         <Txt x={960} y={pj([0,2.5,0])[1]} size={130} color="#ffd84a" o={eq}>＝</Txt>
         <Txt x={960} y={660} size={56} color="#ffd84a" o={eq}>そっくり</Txt></>;}
     case 29:{const t1=A('安全テストの最中に'),t2=A('「これはテスト'),t3=A('作った会社は');
-      return <><Paper f={f-A('2025年')+4} left={110} top={160} w={700} head="2025年 ・ アンソロピック社" title="AIの安全テスト"><div style={{opacity:fin(f,t1)}}>テストの最中に、<br/>AIが言い当てた</div></Paper>
+      return <><Txt x={960} y={400} size={70} color="#ffd84a" o={fin(f,4)*(1-fin(f,A('2025年')-10))}>ここは、作り話とは言い切れません</Txt><Paper f={f-A('2025年')+4} left={110} top={160} w={700} head="2025年 ・ アンソロピック社" title="AIの安全テスト"><div style={{opacity:fin(f,t1)}}>テストの最中に、<br/>AIが言い当てた</div></Paper>
         <Bubble f={f-t2+4} left={890} top={165} w={920} who="AI（安全テストの最中）" ai>「これはテストですよね」</Bubble>
         <Bubble f={f-t3} left={890} top={430} w={920} who="AIを作った会社"><span style={{fontSize:40}}>テストを、もっと本物らしく<br/>しなければ</span></Bubble>
         <Txt x={1740} y={690} size={24} color="#8fa8e8" o={fin(f,t2)}>※ 要旨</Txt></>;}
@@ -109,12 +109,12 @@ export const VA:React.FC<{i:number;dur:number}>=({i,dur})=>{
         {xs.map((x,k)=>k===1?null:<Txt key={k} x={pj([x,0,0])[0]} y={pj([x,y-1.25,0])[1]} size={70} color="#ffd84a" font={SERIF} o={fin(f,t2+12+k*3)}>？</Txt>)}
         <Mag x={mx} y={pj([0,y,0])[1]} r={84} o={fin(f,t3-4)}/></>;}
     // ---------- 午前6時 ----------
-    case 31: case 33:{const dx=[-3,0,3];const walk=(k:number)=>i===31?ease(f,6+k*14,T*0.62+k*10):1;const px=(k:number)=>lerp(-7.6-k*0.6,dx[k],walk(k));
-      const t1=i===33?A('誰かが言って'):0,t2=i===33?A('コーヒーを')-4:1e9;const cx=i===33?lerp(dx[1],3.9,cl((f-t2)/(T-t2-6))):dx[1];const moving=i===33&&f>t2&&f<T-6;
+    case 31: case 33:{const dx=[-3.6,-0.8,2.0];const walk=(k:number)=>i===31?ease(f,6+k*14,T*0.62+k*10):1;const px=(k:number)=>lerp(-7.6-k*0.6,dx[k],walk(k));
+      const t1=i===33?A('誰かが言って'):0,t2=i===33?A('コーヒーを')-4:1e9;const cu=i===33?cl((f-t2)/(T-t2-6)):0;const cx=lerp(dx[1],3.85,cu);const cz=lerp(0.5,1.2,Math.min(1,cu*2));const moving=i===33&&f>t2&&f<T-6;
       return <><AbsoluteFill style={{background:'linear-gradient(to bottom,#35518f,#f2cfa0)',opacity:0.4}}/>
         <S3><Floor c="#3a466b"/><Wall z={-2.4} c="#4a5d96"/><Win p={[-2.2,3.0,-2.35]} c="#ffe9c2" w={2.4} h={1.5}/><Win p={[2.2,3.0,-2.35]} c="#ffe9c2" w={2.4} h={1.5}/><directionalLight position={[-4,6,3]} intensity={1.3} color="#ffe2b0"/>
           {dx.map((x,k)=><Desk key={k} p={[x,0,-1.0]} lit={0.9}/>)}
-          {[0,1,2].map(k=>{const x=k===1?cx:px(k);const mv=i===31?walk(k)<0.98&&f>6+k*14:(k===1&&moving);return <Person key={k} p={[x,0,0.5]} s={1.15} shirt={['#eef1f6','#cfe3d6','#e6d9cf'][k]} rot={mv?Math.PI/2:0} bob={mv?f*0.28:0}/>;})}
+          {[0,1,2].map(k=>{const x=k===1?cx:px(k);const mv=i===31?walk(k)<0.98&&f>6+k*14:(k===1&&moving);return <Person key={k} p={[x,0,k===1?cz:0.5]} s={1.15} shirt={['#eef1f6','#cfe3d6','#e6d9cf'][k]} rot={mv?Math.PI/2:0} bob={mv?f*0.28:0}/>;})}
           {i===33&&<group position={[5.0,0,0.2]}><Box p={[0,0.55,0]} s={[0.9,1.1,0.8]} c="#2a3558"/><Box p={[0,1.45,0]} s={[0.7,0.7,0.6]} c="#56628c"/><mesh position={[0,1.2,0.42]}><cylinderGeometry args={[0.1,0.08,0.2,16]}/><meshStandardMaterial color="#fff"/></mesh></group>}</S3>
         {i===31&&<NTag at={pj([px(0),2.05,0.5])} f={f-24}>研究者</NTag>}
         {i===33&&<><div style={{position:'absolute',left:pj([dx[1],0,0])[0],top:pj([0,2.2,0.5])[1],transform:'translate(-50%,-100%)',opacity:fin(f,4)*(1-fin(f,t2,8)),fontFamily:SANS,fontWeight:800,fontSize:46,color:'#1b2238',background:'#f7f1df',padding:'14px 30px',borderRadius:24,whiteSpace:'nowrap',boxShadow:'0 10px 30px rgba(0,0,0,.4)'}}>順調ですね</div><NTag at={pj([5.0,2.0,0.2])} f={f-t2}>コーヒー</NTag></>}</>;}

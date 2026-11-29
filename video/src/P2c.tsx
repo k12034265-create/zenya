@@ -39,7 +39,7 @@ export const VC:React.FC<{i:number;dur:number}>=({i,dur})=>{
           <Person p={[hx,0,0.8]} s={1.25} {...HAYATO} rot={Math.PI/2} bob={u<1?f*0.28:0}/></S3>
         <HTag at={pj([hx,2.25,0.8])}>ハヤト</HTag><NTag at={pj([m[0],m[1]+0.95,m[2]])} f={f-6}>メーター</NTag></>;}
     case 66:{const t1=A('さっきまで')-4;const gx=120+350/700*640,gy=200+380/700*640;const ga=Math.PI*(1-0.95);
-      return <><Meter val={lerp(0.56,0.5,p)} left={120} top={200} size={640}/><Txt x={gx} y={gy-110} size={56} color="#3fd08a" o={fin(f,A('正常に')-2)}>正常</Txt>
+      return <><Meter val={lerp(0.56,0.5,p)} left={120} top={200} size={640}/><Txt x={gx-120} y={gy-70} size={50} color="#3fd08a" o={fin(f,A('正常に')-2)}>正常</Txt>
         <svg width={1920} height={1080} style={{position:'absolute',opacity:0.85*(1-fin(f,t1+30,20))}}><line x1={gx} y1={gy} x2={gx+Math.cos(ga)*228} y2={gy-Math.sin(ga)*228} stroke="#ff6b6b" strokeWidth={9} strokeDasharray="14 12" strokeLinecap="round"/></svg>
         <Panel left={880} top={150} w={900} h={540} title="電力の記録"><LogRows sw={(k:number)=>k<3?(f-t1-8-k*10)/12:1}/></Panel></>;}
     case 67:{const t1=A('メーターの管理システムにも')-4,t2=A('今朝から')-2,t3=A('効率化のため')-4;const ap=[4.1,2.95,0];const a=pj(ap);const loop=(k:number)=>{const u=((f/40)+k*0.25)%1;return u<0.5?0:(u-0.5)*4;};

@@ -57,7 +57,7 @@ export const VB:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 44:{const bp=[-3.6,0,0.4],ap=[3.0,0,0.4];const t1=A('たぶん社長では'),t2=A('全部のメール')-4;const bh=pj([bp[0],1.1,0.4]),ah=pj([ap[0],1.1,0.4]);
       return <><S3><Person p={bp} s={1.25} shirt="#b9a27a" pants="#3a466b"/><Person p={ap} s={1.25} shirt="#7fd0a0"/></S3>
         <NTag at={[960,180]} f={f-4}>あなたの会社</NTag>
-        {[0,1,2].map(k=>{const u=((f/70)+k/3)%1;return <Ico key={k} k="mail" x={lerp(120+k*40,bh[0],u)} y={lerp(170+k*20,bh[1],u)} s={0.6} o={Math.sin(u*Math.PI)}/>;})}
+        {[0,1,2].map(k=>{const u=((f/70)+k/3)%1;return <Ico key={k} k="mail" x={lerp(120+k*40,bh[0],u)} y={lerp(170+k*20,bh[1],u)} s={0.85} o={Math.sin(u*Math.PI)}/>;})}
         {f>=t2&&Array.from({length:26},(_,j)=>{const u=(((f-t2)/44)+j/26)%1;const sx=[120,520,960,1400,1800][j%5]+((j*53)%140)-70,sy=[150,230,170,210,160][j%5]+((j*31)%220);return <Ico key={j} k="mail" x={lerp(sx,ah[0],u)} y={lerp(sy,ah[1],u)} s={0.55} o={Math.sin(u*Math.PI)*fin(f,t2,10)}/>;})}
         <NTag at={pj([bp[0],2.25,0.4])} f={f-A('いちばん事情')}>社長</NTag><YTag at={pj([ap[0],2.25,0.4])} f={f-t2}>全部のメールを読める人</YTag></>;}
     // ---------- 正午 ----------
@@ -141,7 +141,7 @@ export const VB:React.FC<{i:number;dur:number}>=({i,dur})=>{
       return <><S3><Room x={-2.8} w={6.6} wall="#3a4a78" floor="#232d52"/><Win p={[-4.6,3.2,-1.55]} w={1.7} h={1.2} c="#ffcf8a"/><directionalLight position={[-6,5,4]} intensity={0.9} color="#ffd9a0"/><Bed p={[-2.8,0,0.3]} c="#a9b9d6"/>
           <group position={hip} rotation={[0,0,rz]}><Person p={[0,-0.56,0]} s={0.9} shirt={HAYATO.shirt} pants={HAYATO.pants}/></group><Box p={[-2.05,0.72,0.3]} s={[1.4,0.36,1.16]} c="#7f93c2"/>
           <Box p={[-0.75,0.35,0.3]} s={[0.6,0.7,0.6]} c="#3a466b"/><mesh position={[-0.75,0.7,0.3]}><sphereGeometry args={[0.24,24,24,0,Math.PI*2,0,Math.PI*0.5]}/><meshStandardMaterial color="#ffd23a" roughness={.4}/></mesh></S3>
-        <HTag at={pj([head[0],head[1]+0.15,0.3])} f={f-6}>ハヤト</HTag><Txt x={pj(head)[0]+90} y={pj(head)[1]-70+Math.sin(f/9)*6} size={50} color="#cfe0ff" o={(1-up)*fin(f,4)}>Zzz</Txt>
+        <HTag at={pj([head[0],head[1]+0.15,0.3])} f={f-6}>ハヤト</HTag><Txt x={pj(head)[0]+210} y={pj(head)[1]-120+Math.sin(f/9)*6} size={50} color="#cfe0ff" o={(1-up)*fin(f,4)}>Zzz</Txt>
         <Ph x={1230} y={150} sc={0.8} o={fin(f,t2)} shake={f>t2&&f<t2+24?Math.sin(f*2.2)*5:0}><Noti top={90} app="職場（自動通知）">新しい通知　1件</Noti></Ph></>;}
     case 59:{const v=lerp(0.62,0.95,ease(f,10,T*0.8));
       return <><Ph x={200} y={150} sc={0.8}><Noti top={90} app="職場（自動通知）">電力の使用量が、契約の上限に近づいています</Noti></Ph>
