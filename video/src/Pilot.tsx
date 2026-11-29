@@ -1,4 +1,5 @@
-import React,{useMemo} from 'react';
+import React,{useMemo,useContext} from 'react';
+export const SizeCtx=React.createContext<{width:number;height:number}|null>(null);
 import {AbsoluteFill,Audio,Sequence,staticFile,useCurrentFrame,interpolate,Easing,useVideoConfig,delayRender,continueRender} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
@@ -110,13 +111,13 @@ export const Stairs:React.FC<{x:number;n?:number}>=({x,n=8})=>(<group position={
 export const stepPos=(p:number,n=8):[number,number,number]=>{const k=Math.min(n-1,Math.floor(p*n));const fr=Math.min(1,(p*n)%1);const hop=p>=1?0:Math.sin(fr*Math.PI)*0.5;const i=k+(p>=1?0:fr);return[i*0.62-2,0.4+i*0.45+0.4+hop-1.25,0];};
 export const Lights=()=>(<><ambientLight intensity={0.55} color="#8fa8e8"/><directionalLight position={[4,6,5]} intensity={1.5} color="#ffffff"/><pointLight position={[-5,2,4]} intensity={30} color="#5f8cff"/></>);
 const Cam:React.FC<{pos:[number,number,number];look?:[number,number,number];fov?:number}>=({pos,look=[0,0,0],fov=40})=>{
-  const {width,height}=useVideoConfig();
+  const _vc=useVideoConfig(); const _sz=useContext(SizeCtx); const {width,height}=_sz||_vc;
   const cam=useMemo(()=>new THREE.PerspectiveCamera(fov,width/height,0.1,200),[fov,width,height]);
   cam.position.set(...pos);cam.lookAt(...look);cam.updateProjectionMatrix();
   return <primitive object={cam}/>;
 };
 export const Canvas3:React.FC<{children:any;cam:[number,number,number];look?:[number,number,number];fov?:number}>=({children,cam,look=[0,0,0],fov=40})=>{
-  const {width,height}=useVideoConfig();
+  const _vc=useVideoConfig(); const _sz=useContext(SizeCtx); const {width,height}=_sz||_vc;
   return <ThreeCanvas width={width} height={height} gl={{alpha:true,antialias:true}} camera={{fov,position:cam,near:0.1,far:200}} onCreated={({camera})=>{camera.lookAt(...look);}} style={{position:'absolute'}}><CamLook pos={cam} look={look}/><Lights/>{children}</ThreeCanvas>;
 };
 import {useThree} from '@react-three/fiber';
