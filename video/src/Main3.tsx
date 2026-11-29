@@ -7,8 +7,7 @@ import {FA} from './E3a';
 import {FB} from './E3b';
 const LABEL:any={OP:'OPENING','答案用紙':'答案用紙','審査の日':'2027年 春','実験1：化学':'実験 1','合格のあと':'3か月後','実験2：かけ算':'実験 2','記録':'審査記録','実験3：見られている時だけ':'実験 3','なぜ？':'なぜ？','報告':'報告','現実':'現実では','ED':'ENDING'};
 export const TAIL3=80;
-const One:React.FC<any>=({s})=>{const f=useCurrentFrame();const T=frames(s.dur)+GAP;const z=1+0.03*Math.min(1,f/T);
-  return <><Bright tint={s.tag==='もしも'?1:0}/><AbsoluteFill style={{transform:`scale(${z})`}}>{s.i<=50?<FA i={s.i} dur={s.dur}/>:<FB i={s.i} dur={s.dur}/>}</AbsoluteFill>{s.i!==7&&<Sub3 text={s.text} dur={s.dur}/>}<Chrome3 label={LABEL[s.ch]||s.ch} tag={s.tag}/></>;};
+const One:React.FC<any>=({s})=>{return <><Bright tint={s.tag==='もしも'?1:0}/><AbsoluteFill>{s.i<=50?<FA i={s.i} dur={s.dur}/>:<FB i={s.i} dur={s.dur}/>}</AbsoluteFill>{s.i!==7&&<Sub3 text={s.text} dur={s.dur}/>}<Chrome3 label={LABEL[s.ch]||s.ch} tag={s.tag}/></>;};
 export const total3=(scenes as any[]).reduce((a,s)=>a+frames(s.dur)+GAP,0)+TAIL3;
 export const Full3:React.FC=()=>{let at=0;const f=useCurrentFrame();const L=scenes as any[];
   return <AbsoluteFill style={{background:'#fff'}}>
