@@ -3,6 +3,7 @@ import React from 'react';
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import * as K from './DKit';
 import * as Q from './DKit2';
+import * as R from './DKit3';
 const {D}=K;
 const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
 type It=[string,(f:number)=>any,number?];
@@ -29,6 +30,16 @@ const PAGES:It[][]=[
   ['レンガの壁',f=><Q.Wall w={3} h={1.8} broken/>,0.7],['バリケード',f=><Q.Barricade/>],['お墓',f=><Q.Grave text="人類"/>,1.2],['ガラスのドーム',f=><><Q.GlassDome r={1.3}/><K.House s={0.5}/></>,0.9],['地図とピン',f=><Q.MapBoard w={2.8} pins={[[0.86,0.36,D.red],[0.2,0.36,D.blue],[0.52,0.3,D.yel]]}/>,0.7]],
  [['大きな画面',f=><Q.BigScreen w={2.8} h={1.7}/>,0.7],['新聞',f=><Q.Newspaper/>,1.1],['カメラ・マイク',f=><><Q.TVCamera p={[-0.5,0,0]} rot={0.4}/><Q.Mic p={[0.6,0,0]}/></>,0.85],['ATM',f=><Q.ATM/>,0.85],['トロフィー・王冠',f=><><Q.Trophy p={[-0.5,0,0]} s={1.2}/><Q.Crown p={[0.6,0.2,0]} s={1.3}/></>],
   ['盾',f=><Q.Shield s={0.9}/>],['爆弾・爆発',f=><><Q.Bomb p={[-0.7,0,0]} f={f}/><Q.Boom p={[0.8,0,0]} t={0.3} s={0.6}/></>,0.9],['火',f=><Q.Fire s={1.5} f={f}/>],['ドミノ',f=><Q.Domino n={7} fall={0.45} p={[-1.2,0,0]}/>,0.9],['チェス・サイコロ',f=><><Q.ChessPiece p={[-0.7,0,0]} kind="king"/><Q.ChessPiece p={[-0.1,0,0.2]} c="#4b4a52"/><Q.Dice p={[0.7,0,0]}/></>,1.1]],
+ [['ニューラルネット',f=><R.NeuralNet f={f} hi={0} s={0.8}/>,0.75],['GPU',f=><R.GPU f={f} p={[0,0.4,0]} rx={-0.5}/>,0.9],['学習データの漏斗',f=><R.DataFunnel f={f}/>,0.7],['操作盤',f=><R.Mixer/>,0.85],['考えの鎖',f=><R.ThoughtChain steps={['読む','知ってる','隠す']} hide={2} p={[-1.9,0,0]} s={0.75}/>,0.8],
+  ['ブラックボックス',f=><R.BlackBox open={0.7}><K.Orb s={0.4} f={f} ring={false}/></R.BlackBox>,0.75],['AIの顔の画面',f=><R.AIFaceMon talk={f*0.3}/>,0.9],['AIの顔（悪）',f=><R.AIFaceMon face="evil"/>,0.9],['手・握手',f=><R.Handshake p={[0,1,0]} s={1.5}/>],['非常停止ボタン',f=><R.EStop cover={0.6}/>]],
+ [['首輪とリード',f=><><K.Doll p={[-1,0,0]} rot={Math.PI/2} armR={1.2}/><K.Robot p={[1,0,0]} rot={-Math.PI/2} s={0.9}/><R.Leash a={[-0.6,0.95,0.27]} b={[1,1.15,0]} sag={0.3}/></>,0.8],['操り人形の糸',f=><><K.Doll kind="m" suit armL={1.4} armR={0.6} base={false}/><R.PuppetBar p={[0,3.3,0]} to={[[-0.3,0.9,0.3],[0,1.75,0],[0.3,1.1,0.2]]} sway={f*0.1}/></>,0.7],['鏡',f=><R.Mirror><K.Robot rot={0}/></R.Mirror>,0.8],['仮面',f=><><R.MaskFace p={[-0.5,1,0]} s={1.3}/><R.MaskFace p={[0.5,1,0]} s={1.3} kind="evil"/></>],['監視カメラ',f=><R.CCTV pan={Math.sin(f*0.05)*0.6} pole={2}/>,0.9],
+  ['目',f=><R.EyeMark p={[0,1,0]} look={Math.sin(f*0.05)}/>],['契約書',f=><R.Contract s={1.6} signed/>],['レース場',f=><R.RaceTrack len={5} s={0.6} f={f}/>,0.75],['クレーン',f=><R.Crane h={4} s={0.55} f={f}/>,0.8],['建設中のビル',f=><R.Scaffold w={2} h={3.6} d={1.8} prog={0.5}/>,0.6]],
+ [['パイプ',f=><R.Pipe pts={[[-1.2,0.2,0],[0,0.2,0],[0,0.2,0.9],[0,1.4,0.9],[1.2,1.4,0.9]]}/>,0.9],['電力メーター',f=><R.PowerMeter spin={f*0.3}/>,0.75],['打ち上げ台',f=><><R.LaunchPad h={3.4}/><K.Rocket p={[0,0.75,0]}/></>,0.55],['オフィスの机',f=><R.OfficeRow n={3} empty={[1]} robot={[2]} f={f} s={0.5}/>,0.85],['去る人',f=><R.BoxCarrier rot={0.5}/>],
+  ['履歴書の山',f=><R.ResumePile/>,1.2],['掲示板',f=><R.NoticeBoard cross={[0,1,2,4]}/>,0.6],['ロボットアーム',f=><R.RobotArm a1={0.5} hold={<K.Box s={0.4}/>} s={0.75}/>,0.75],['配達ロボ',f=><R.DeliveryBot rot={0.6} s={1.4}/>],['株価ボード',f=><R.StockBoard/>,0.6]],
+ [['増える箱',f=><R.CopyBoxes n={11.5} cols={4} p={[0,0,-0.6]}/>,0.75],['試験管と危険の印',f=><><R.TubeRack p={[-0.5,0,0.3]}/><R.HazardSign p={[0.9,0,-0.2]}/></>,0.9],['ウイルス',f=><R.Virus p={[0,1,0]} f={f}/>],['クリップの山',f=><R.Paperclips/>,0.9],['砂の城',f=><R.SandCastle crumble={0.5}/>,0.75],
+  ['ひび割れた地球',f=><R.CrackedEarth p={[0,1.2,0]} crack={0.6}/>,0.9],['薬の棚',f=><R.MedShelf/>,0.75],['核融合炉',f=><R.Fusion f={f}/>,0.6],['冷凍カプセル',f=><R.CryoPod><K.Doll kind="m" face="sleep" base={false} body="#cfe0e8"/></R.CryoPod>,0.7],['脳ヘッドセット',f=><><K.Doll kind="m" body="#e8e0cc"/><R.Headset p={[0,1.5,0]} rot={Math.PI/2} f={f}/></>]],
+ [['チェス盤',f=><R.ChessBoard/>,0.85],['囲碁盤',f=><R.GoBoard hi={5}/>,0.85],['昔のコンピュータ',f=><R.OldComputer f={f}/>,0.6],['ついたて',f=><R.Partition/>,0.75],['進化の行進',f=><R.EvolutionRow p={[-1.6,0,0]} gap={0.85} s={0.75}/>,0.9],
+  ['シーソー',f=><R.Seesaw tilt={0.25} L={<K.Robot s={0.6}/>} R={<K.Doll s={0.6} base={false}/>} s={0.8}/>,0.85],['風船',f=><><R.Balloon p={[-0.3,0,0]} f={f}/><R.Balloon p={[0.4,0.2,0]} c={D.blue} f={f+20}/></>],['宇宙エレベーター',f=><R.SpaceElevator h={5} car={0.5} s={0.6}/>,0.8],['給料袋',f=><><R.PayEnvelope p={[-0.7,0,0]}/><R.PayEnvelope p={[0.7,0,0]} thin text="薄い"/></>],['仮面を持つAI',f=><><K.Robot evil c="#4b4a52" armR={1.9}/><R.MaskFace p={[0.42,1.75,0.5]} s={0.9}/></>]],
 ];
 export const catPages=PAGES.length;
 const CAM=[0,14.5,19],LOOK=[0,0.4,0.3],FOV=30;

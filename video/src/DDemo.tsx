@@ -3,6 +3,7 @@ import React from 'react';
 import {AbsoluteFill,useCurrentFrame,interpolate} from 'remotion';
 import * as K from './DKit';
 import * as Q from './DKit2';
+import * as R from './DKit3';
 const {D}=K;
 const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
 const Float:React.FC<any>=({at,cam,look,fov,children,dy=0,style})=>{const n=K.proj3(cam,look,fov,at);return <div style={{position:'absolute',left:n[0],top:n[1]+dy,transform:'translate(-50%,-50%)',whiteSpace:'nowrap',...style}}>{children}</div>;};
@@ -66,6 +67,35 @@ export const DDemo:React.FC<{v:number}>=({v})=>{const f=useCurrentFrame();const 
       <K.Rocket p={[-3.4,0.45,-1.5]} s={1.5}/><Q.Astronaut p={[0.4,0.1+Math.abs(Math.sin(f*0.08))*0.25,1.2]} rot={-0.4}/><K.Robot p={[2.2,0,0.6]} rot={-0.8} s={0.9} armR={2.4}/><K.Flag p={[3.6,0,-1.2]} f={f} c="#5b8fb8"/>
       <Q.GlassDome p={[5.6,0,-4.5]} r={2.6}/><K.House p={[5.2,0,-4.8]} s={0.7} lit/><K.Tree p={[6.9,0,-3.9]} s={0.8}/><K.Rock p={[-1.5,0,3]} s={1.2}/><K.Rock p={[-5,0,1.6]} s={0.8}/><K.Rock p={[4,0,3.4]}/>
       <K.OrbStand p={[-0.8,0,-3.2]} s={0.8} f={f}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===9){const cam=K.camMix([8,7.6,12],[6.6,7,11.2],t),look=[0,1.6,-0.6];
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={32}><K.RoomShell w={13} d={9.5} wallL="#dfe8ee" wallB="#eef0f2" win={[2.4,5.8]} floor="tile"/>
+      <R.NeuralNet p={[0,0,-1]} f={f} hi={f>80?1:0} evil={f>80} s={1.25}/><R.DataFunnel p={[-4.6,0,-2.6]} f={f} s={1.1}/><R.Pipe pts={[[-4.6,0.3,-1.9],[-4.6,0.3,-0.6],[-3.4,0.3,-0.6],[-2.6,0.3,-1]]} r={0.1}/>
+      <R.Mixer p={[3.0,0,0.9]} rot={-0.5} vals={[0.3,0.7,0.5+Math.sin(f*0.1)*0.3,0.9,0.2,0.6]}/><K.Doll p={[2.4,0,2.0]} rot={2.5} kind="m" coat glasses hair="#2a2420" armR={1.3} face={f>80?'surprise':'normal'}/>{f>80&&<Q.Mark p={[2.8,2.3,2.0]} t="!"/>}
+      <R.BlackBox p={[-3.6,0,2.6]} rot={0.5} evil={f>80}/><K.Doll p={[-1.9,0,3.2]} rot={-1.2} glasses armL={1.0} nod={0.1}/>
+      <K.Rack p={[5.6,0,-3.6]} f={f}/><K.Rack p={[4.7,0,-3.6]} f={f+5} seed={3}/><R.GPU p={[-0.6,0.05,2.6]} rot={0.4} f={f}/><K.Board p={[-6.44,2.0,0.4]} rot={Math.PI/2} stand={false} w={2.6} h={1.4} text={'中で何を\n考えている？'}/>
+      <K.Town f={f}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===10){const cam=K.camMix([7.5,6.4,11.5],[6.2,5.8,10.6],t),look=[0,1.4,-0.8];const n=3+f*0.11;const pr=Math.max(0,Math.min(1,(f-95)/10));
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={34} mood="night" sun={[-6,12,6]}><K.BaseBoard w={14} d={11} kind="night"/>
+      <R.CopyBoxes p={[-2.6,0,-3.6]} n={n} cols={6} evil/><K.Rack p={[4.6,0,-4]} f={f} evil/><K.Rack p={[5.5,0,-4]} f={f+7} evil seed={4}/>
+      <K.Robot p={[0.6,0,0.2]} rot={0.5} evil c="#4b4a52" armR={1.9}/><R.MaskFace p={[1.25,1.72,0.55]} rot={0.5} s={0.9}/>
+      <R.EStop p={[3.6,0,2.4]} rot={-0.5} cover={1} press={pr}/><R.Hand p={[3.75,2.4-pr*0.9-Math.min(1,f/90)*0.55,2.3]} rx={Math.PI} s={1.3}/>
+      <K.Doll p={[-3.2,0,2.6]} rot={0.9} kind="m" coat glasses hair="#2a2420" face="fear" lean={-0.12} armL={1.6} armR={1.6}/><R.CCTV p={[-5.8,0,-0.5]} rot={1.2} pan={Math.sin(f*0.05)*0.5}/><R.EyeMark p={[5.4,3.4,-1.5]} rot={-0.6} s={0.9} evil look={-0.6} blink={Math.abs(Math.sin(f*0.03))>0.97?1:0}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===11){const cam=K.camMix([-10,10,19],[-8,9.2,18],t),look=[0.5,1.6,-1];const g=Math.min(1,f/140);
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={34} area={20}><K.BaseBoard w={30} d={20} kind="grass"/>
+      <R.RaceTrack p={[0,0,2.2]} len={13} s={1.4} lanes={[0.25+g*0.5,0.3+g*0.62,0.2+g*0.4]} f={f}/><K.Crowd p={[-4,0,7.6]} n={30} cols={15} f={f} rot={Math.PI}/><K.Crowd p={[5,0,7.6]} n={20} cols={10} f={f+9} rot={Math.PI} seed={3}/>
+      <R.Scaffold p={[-8,0,-5]} w={3.4} h={6.3} d={2.6} prog={0.3+g*0.5}/><R.Crane p={[-4.6,0,-5.5]} h={8} f={f}/><K.DataCenter p={[1.5,0,-6.4]} rows={2} cols={5} f={f}/><R.PowerMeter p={[6.4,0,-3]} s={1.3} text={String(84210+f*37).replace(/(\d{3})$/,',$1')} spin={f*0.4}/>
+      <Q.Pole p={[9,0,-5]}/><Q.Pole p={[13,0,-5]}/>{[-0.65,0,0.65].map(z=><Q.Wire key={z} a={[9,3.8,-5+z]} b={[13,3.8,-5+z]}/>)}<Q.PowerPlant p={[12,0,-9]} f={f}/><R.StockBoard p={[11,0,-1.2]} rot={-0.5} pct={'+'+Math.round(20+g*40)+'%'}/>
+      <K.Signboard p={[-11.5,0,-0.2]} rot={0.5} text="開発競争" sub="止まれない"/><K.Cloud p={[-6,11,-14]} s={3}/><K.Cloud p={[9,12,-16]} s={2.4}/><K.Mountain p={[-16,0,-16]} h={8} r={7}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===12){const cam=K.camMix([8,7.8,12],[6.8,7.2,11.2],t),look=[0,1.1,-0.2];const wx=-1+f*0.035;
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={32}><K.RoomShell w={13} d={9.5} wallL="#f1e0d6" wallB="#eaf0e4" win={[1.6,5.6]}/>
+      <R.OfficeRow p={[-1.6,0,-2.6]} n={4} empty={[1]} robot={[2,3]} f={f}/><R.OfficeRow p={[-1.6,0,0.6]} n={4} empty={[0,2]} robot={[3]} f={f+4}/>
+      <R.BoxCarrier p={[wx,0,2.7]} rot={Math.PI/2} step={f*0.25}/><K.Door p={[6.45,0,2.7]} rot={-Math.PI/2} open={0.7}/>
+      <R.NoticeBoard p={[-6.42,0.2,1.6]} rot={Math.PI/2} s={0.8} title="人間の仕事" cross={f>60?[0,1,2,4]:[0,1]}/><R.ResumePile p={[4.6,0,-3.4]} n={18}/><K.Pot p={[5.6,0,-1.2]} s={1.5} sway={f*0.04}/><K.Calendar p={[-6.44,2.4,-2.6]} rot={Math.PI/2} s={0.5} wall top="2028年" big="1" sub="月曜日"/>
+      <K.Town f={f}/>
     </K.DStage></AbsoluteFill>;}
   const cam=K.camMix([10,9,17],[8.5,9.6,16],t),look=[0,2,0];const st=Math.min(5,Math.floor(f/26));
   return <AbsoluteFill><K.DStage cam={cam} look={look} fov={34} mood="dusk" area={16}><K.BaseBoard w={18} d={18} kind="sand" round/>
