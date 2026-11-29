@@ -2,6 +2,7 @@
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame,interpolate} from 'remotion';
 import * as K from './DKit';
+import * as Q from './DKit2';
 const {D}=K;
 const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
 const Float:React.FC<any>=({at,cam,look,fov,children,dy=0,style})=>{const n=K.proj3(cam,look,fov,at);return <div style={{position:'absolute',left:n[0],top:n[1]+dy,transform:'translate(-50%,-50%)',whiteSpace:'nowrap',...style}}>{children}</div>;};
@@ -35,6 +36,37 @@ export const DDemo:React.FC<{v:number}>=({v})=>{const f=useCurrentFrame();const 
       <K.OrbStand p={[0,0,-0.6]} f={f} evil={ev}/><K.Doll p={[-2.2,0,1.6]} rot={0.9} kind="m" coat glasses hair="#2a2420" sad={ev} lean={ev?-0.12:0}/><K.Desk p={[2.6,0,1.4]} w={1.8} rot={-0.4} drawer={false}/><K.Laptop p={[2.6,0.8,1.4]} rot={-0.4} screen={ev?'停止 不可':'停止 する?'}/><K.Lever p={[-4.4,0,2.6]} rot={0.6} on={ev?0:1}/>
       <K.Cage p={[-5.2,0,-0.4]} s={0.9}/>
     </K.DStage>{ev&&<AbsoluteFill style={{boxShadow:'inset 0 0 260px 60px rgba(160,0,0,.55)'}}/>}</AbsoluteFill>;}
+  if(v===5){const cam=K.camMix([7.6,7.6,11],[6.4,6.8,10.2],t),look=[0,1.1,-0.4];
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={32} mood="dusk"><K.RoomShell w={11} d={8.5} wallL="#f6e6c4" wallB="#f1e0d6" win={[-4.4,-1.2]}/>
+      <K.Rug p={[0.2,0,0.6]} s={[4.6,3.6]} c="#b9d6e6"/><Q.DiningSet p={[0.2,0,0.6]} steam={f}/>
+      <K.Doll kind="m" sit p={[-0.35,-0.02,-0.3]} body="#e8e0cc" hair="#2a2420" face="happy" armR={1.3+Math.sin(f*0.15)*0.2} base={false}/><K.Doll sit p={[0.75,0.1,-0.3]} face="happy" base={false} nod={Math.sin(f*0.1)*0.08}/>
+      <K.Doll kind="kid" sit p={[-0.35,0.22,1.5]} rot={Math.PI} body={D.yel} hair="#3a2a1e" face="happy" armL={2.4} armR={2.4} base={false}/><K.Robot p={[2.6,0,1.6]} rot={-1.9} s={0.85} armL={1.3}/><Q.Dish p={[2.2,1.05,1.5]} food="#e9b65a"/>
+      <Q.Kitchen p={[2.6,0,-3.85]} w={3.2}/><Q.Fridge p={[4.9,0,-3.8]}/><K.TV p={[-5.1,0,1.2]} rot={Math.PI/2} screen={'AIが\n家事をする時代'}/><K.Sofa p={[-3.2,0,1.2]} rot={-Math.PI/2} c="#e8b4ac"/>
+      <K.Clock p={[0.6,2.6,-4.2]} s={0.4} wall hour={19.2+f/900}/><K.Pot p={[-4.9,0,-3.6]} s={1.5} sway={f*0.04}/><K.Calendar p={[-5.44,2.3,-1.4]} rot={Math.PI/2} s={0.5} wall top="2030年" big="24" sub="日曜日"/><K.Shelf p={[-5.2,0,-2.6]} w={1.3} h={1.2} n={3} rot={Math.PI/2}/>
+      <K.Town z={-12} lit={0.6} f={f}/><K.Moon p={[-6,9,-26]} s={1.6}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===6){const cam=K.camMix([7.5,7.2,10.5],[6.2,6.6,10],t),look=[0,1.2,-0.6];const hands=f>60;
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={32}><K.RoomShell w={12} d={9} wallL="#dfe8ee" wallB="#eef0f2" win={[1.5,5.2]} floor="tile"/>
+      <Q.Meeting p={[-0.3,0,0.6]} n={8} len={5}/>{Array.from({length:8},(_,i)=>{const q=Q.seatPos(8,i,5);const yes=hands&&i!==5;return <K.Doll key={i} p={[q[0]-0.3,-0.02,q[2]+0.6+(q[2]>0?-0.05:0.05)]} rot={q[3]} sit base={false} kind={i%3?'m':'w'} suit={i%3===1} body={['#f2a3b3','#e8e0cc','#8cb4d9','#9cc9a0'][i%4]} hair={['#2a2420','#7a5132','#3a2a1e'][i%3]} glasses={i===2} armR={yes?2.9:0} face={i===5?(hands?'fear':'normal'):'normal'}/>;})}
+      <Q.BigScreen p={[-5.86,1.4,0.4]} rot={Math.PI/2} stand={false} w={4} h={2.3} title="AIに任せる仕事" grow={Math.min(1,f/70)} vals={[0.08,0.1,0.14,0.2,0.32,0.55,0.95]}/><K.OrbStand p={[4.4,0,-1.6]} s={0.8} f={f}/><K.Pot p={[5.3,0,-3.6]} s={1.5}/><K.Board p={[-2.5,1.9,-4.44]} stand={false} w={2.6} h={1.3} text={'議題\n人間は必要か'}/>
+      <K.Town f={f}/><K.Cloud p={[6,8,-24]} s={2.6}/>
+    </K.DStage>{hands&&(()=>{const n=K.proj3(cam,look,32,[1.0,2.9,0.6]);return <div style={{position:'absolute',left:n[0],top:n[1],transform:'translate(-50%,-50%) skewX(-8deg)',fontFamily:SANS,fontWeight:900,fontSize:54,color:'#fff',background:'#d6453a',padding:'6px 30px',borderRadius:10}}>賛成 7 ／ 反対 1</div>;})()}</AbsoluteFill>;}
+  if(v===7){const cam=K.camMix([9,7,15],[7,6.4,14],t),look=[0,1.4,0.5];const tx=Math.min(0,-16+f*0.16);
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={34} area={20}><K.BaseBoard w={30} d={18} kind="grass"/>
+      <Q.Station p={[0,0,-1.6]} len={11} name="みらい駅"/><K.Rails p={[0,0,1.2]} rot={Math.PI/2} len={30}/><K.Train p={[tx+4,0.12,1.2]} rot={Math.PI/2} cars={3} spin={tx<0?f*0.4:0} c="#5b8fb8"/>
+      {[0,1,2,3,4].map(k=><K.Doll key={k} p={[-3.6+k*1.7,0.4,-1.0+(k%2)*0.35]} rot={0.2*(k-2)} s={0.8} kind={['m','w','m','old-m','kid'][k]} suit={k===0||k===2} body={['#3d4660','#f2a3b3','#3d4660','#9cc9a0','#f1c75b'][k]} base={false} face={k===2?'sleep':'normal'} nod={k===2?0.3:0}/>)}
+      <K.Robot p={[4.2,0.4,-0.9]} rot={-0.3} s={0.75} armR={1.2+Math.sin(f*0.2)*0.3}/><K.Signboard p={[-9,0,3.6]} rot={0.4} text="通勤" sub="あと何年？"/>
+      {[-12,-8,7,11].map((x,k)=><React.Fragment key={k}><Q.Pole p={[x,0,-4.2]}/>{k<3&&[-0.65,0,0.65].map(z=><Q.Wire key={z} a={[x,3.8,-4.2+z]} b={[[-8,7,11][k],3.8,-4.2+z]} sag={k===1?1.1:0.4}/>)}</React.Fragment>)}
+      <K.Bldg p={[-9,0,-7]} w={3} h={7} d={2.4} c="#b9d6e6" seed={2}/><K.Bldg p={[-4.5,0,-7.5]} w={2.6} h={9} d={2.4} c="#f0c4ae" seed={4}/><K.Bldg p={[1,0,-7.5]} w={3} h={6} d={2.4} c="#f5dca0" seed={6} sign="会社"/><K.Bldg p={[6,0,-7]} w={2.6} h={8} d={2.4} c="#d8c4ea" seed={8}/><K.House p={[10.5,0,-6]} c="#cfe2b4"/>
+      {[-13,-11,9,13].map((x,k)=><K.Tree key={k} p={[x,0,-2.5]} kind={k%2?'pine':'round'} sway={f*0.05+k}/>)}<K.Cloud p={[-5,11,-14]} s={3}/><K.Cloud p={[9,12,-16]} s={2.4}/><Q.Plane p={[-6+f*0.05,10,-10]} rot={Math.PI/2} s={0.7}/>
+    </K.DStage></AbsoluteFill>;}
+  if(v===8){const cam=K.camMix([6,4.5,12],[5,4,11],t),look=[0,2.2,0];
+    return <AbsoluteFill><K.DStage cam={cam} look={look} fov={36} mood="night" bg="#0d1430" sun={[8,10,6]} tilt={3}><Q.MoonGround r={11}/><Q.Stars f={f}/>
+      <K.Globe p={[-7,7.5,-16]} s={3} stand={false} spin={f*0.004}/><Q.Planet p={[9,8,-20]} s={2.2} spin={f*0.01}/><Q.Satellite p={[2.5+Math.sin(f*0.02)*0.6,5.6,-3]} rot={f*0.01} s={0.8}/>
+      <K.Rocket p={[-3.4,0.45,-1.5]} s={1.5}/><Q.Astronaut p={[0.4,0.1+Math.abs(Math.sin(f*0.08))*0.25,1.2]} rot={-0.4}/><K.Robot p={[2.2,0,0.6]} rot={-0.8} s={0.9} armR={2.4}/><K.Flag p={[3.6,0,-1.2]} f={f} c="#5b8fb8"/>
+      <Q.GlassDome p={[5.6,0,-4.5]} r={2.6}/><K.House p={[5.2,0,-4.8]} s={0.7} lit/><K.Tree p={[6.9,0,-3.9]} s={0.8}/><K.Rock p={[-1.5,0,3]} s={1.2}/><K.Rock p={[-5,0,1.6]} s={0.8}/><K.Rock p={[4,0,3.4]}/>
+      <K.OrbStand p={[-0.8,0,-3.2]} s={0.8} f={f}/>
+    </K.DStage></AbsoluteFill>;}
   const cam=K.camMix([10,9,17],[8.5,9.6,16],t),look=[0,2,0];const st=Math.min(5,Math.floor(f/26));
   return <AbsoluteFill><K.DStage cam={cam} look={look} fov={34} mood="dusk" area={16}><K.BaseBoard w={18} d={18} kind="sand" round/>
     <K.Stairs p={[-4.6,0,-0.5]} rot={-Math.PI/2} n={7} hi={st} w={2.6} sh={0.55} sd={1.0} labels={['計算','会話','試験','研究','発明','？','？']}/>

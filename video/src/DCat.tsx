@@ -2,6 +2,7 @@
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import * as K from './DKit';
+import * as Q from './DKit2';
 const {D}=K;
 const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
 type It=[string,(f:number)=>any,number?];
@@ -20,6 +21,14 @@ const PAGES:It[][]=[
   ['薬・実験',f=><><K.Pill p={[-0.5,0,0]}/><K.Flask p={[0.5,0,0]} s={1.3} f={f}/></>,1.2],['檻',f=><K.Cage><K.Orb p={[0,0.95,0]} s={0.5} ring={false} f={f}/></K.Cage>,0.9],['紙とハンコ',f=><><K.Paper text={'査読\n結果'} stamp="不合格" p={[-0.2,0,-0.2]}/><K.Stamp p={[1,0,0.4]}/></>,0.85],['吹き出し',f=><><K.Robot s={0.8}/><K.Bubble p={[0.5,2.3,0]} text="わざと間違えました" w={2.4} h={0.9}/></>,0.75],['旗・演台',f=><><K.Flag p={[-0.8,0,-0.2]} f={f}/><K.Podium p={[0.4,0,0]}/></>,0.75]],
  [['机・椅子',f=><><K.Desk p={[0,0,-0.2]}/><K.Chair p={[-0.2,0,0.7]} rot={Math.PI}/><K.Laptop p={[-0.2,0.8,-0.2]} screen="40点"/><K.Lamp p={[0.8,0.8,-0.3]}/></>,0.75],['本棚',f=><K.Shelf/>,0.65],['モニター',f=><><K.Mon s={1.6} screen="正解率 99%"/></>,1.1],['ソファ',f=><K.Sofa/>,0.8],['ベッド',f=><K.Bed rot={0.7}/>,0.7],
   ['テレビ',f=><K.TV screen={'ニュース\n速報'} red/>,0.8],['黒板',f=><K.Board black text={'1+1=?'}/>,0.75],['ホワイトボード',f=><K.Board text={'計画A'}/>,0.75],['丸テーブル',f=><><K.Table/><K.Pot p={[0,0.76,0]} s={0.8}/></>,0.9],['ドア',f=><K.Door open={0.5}/>,0.8]],
+ [['表情：笑う',f=><K.Doll face="happy" armL={2.6} armR={2.6}/>],['表情：驚く',f=><><K.Doll kind="m" face="surprise" body="#e8e0cc"/><Q.Mark p={[0.5,2.1,0]} t="!"/></>],['表情：怒る',f=><K.Doll kind="m" suit face="angry" armR={1.4}/>],['表情：悲しむ',f=><K.Doll face="sad" body={D.blue} nod={0.25}/>],['表情：怖がる',f=><K.Doll kind="m" coat face="fear" lean={-0.15} armL={1.8} armR={1.8}/>],
+  ['表情：眠る',f=><K.Doll kind="old-m" face="sleep" body="#9cc9a0" nod={0.3}/>],['座る',f=><><K.Chair/><K.Doll kind="m" sit p={[0,-0.02,0.05]} body="#e8e0cc"/></>],['食卓',f=><Q.DiningSet steam={f}/>,0.8],['台所・冷蔵庫',f=><><Q.Kitchen w={2.2} p={[-0.3,0,0]}/><Q.Fridge p={[1.4,0,0]}/></>,0.65],['病院のベッド',f=><Q.HospitalBed rot={0.6}/>,0.75]],
+ [['会議室',f=><Q.Meeting n={6} len={3.4}/>,0.6],['学校の机',f=><Q.SchoolDesk/>,1.1],['裁判の台',f=><><Q.JudgeBench/><Q.Gavel p={[0.8,1.57,0.1]} s={0.6}/></>,0.6],['駅',f=><Q.Station len={6}/>,0.45],['噴水',f=><Q.Fountain f={f}/>,0.8],
+  ['すべり台',f=><Q.Slide rot={0.8}/>,0.8],['電柱と電線',f=><><Q.Pole p={[-1.2,0,0]} h={3}/><Q.Pole p={[1.2,0,0]} h={3}/>{[-0.65,0,0.65].map(z=><Q.Wire key={z} a={[-1.2,2.87,z]} b={[1.2,2.87,z]} sag={0.3}/>)}</>,0.6],['発電所',f=><Q.PowerPlant f={f}/>,0.5],['太陽光・風車',f=><><Q.Solar p={[-0.7,0,0.4]}/><Q.Windmill p={[0.8,0,-0.3]} f={f} h={3}/></>,0.7],['ベルトコンベア',f=><Q.Conveyor len={4} f={f} n={3}/>,0.6]],
+ [['飛行機',f=><Q.Plane p={[0,1,0]} rot={0.8} s={0.7}/>],['船',f=><Q.Ship rot={0.7} s={0.7}/>],['惑星',f=><Q.Planet p={[0,1.3,0]} s={0.8}/>,0.8],['人工衛星',f=><Q.Satellite p={[0,1.2,0]} s={0.7}/>],['宇宙飛行士',f=><Q.Astronaut/>],
+  ['レンガの壁',f=><Q.Wall w={3} h={1.8} broken/>,0.7],['バリケード',f=><Q.Barricade/>],['お墓',f=><Q.Grave text="人類"/>,1.2],['ガラスのドーム',f=><><Q.GlassDome r={1.3}/><K.House s={0.5}/></>,0.9],['地図とピン',f=><Q.MapBoard w={2.8} pins={[[0.86,0.36,D.red],[0.2,0.36,D.blue],[0.52,0.3,D.yel]]}/>,0.7]],
+ [['大きな画面',f=><Q.BigScreen w={2.8} h={1.7}/>,0.7],['新聞',f=><Q.Newspaper/>,1.1],['カメラ・マイク',f=><><Q.TVCamera p={[-0.5,0,0]} rot={0.4}/><Q.Mic p={[0.6,0,0]}/></>,0.85],['ATM',f=><Q.ATM/>,0.85],['トロフィー・王冠',f=><><Q.Trophy p={[-0.5,0,0]} s={1.2}/><Q.Crown p={[0.6,0.2,0]} s={1.3}/></>],
+  ['盾',f=><Q.Shield s={0.9}/>],['爆弾・爆発',f=><><Q.Bomb p={[-0.7,0,0]} f={f}/><Q.Boom p={[0.8,0,0]} t={0.3} s={0.6}/></>,0.9],['火',f=><Q.Fire s={1.5} f={f}/>],['ドミノ',f=><Q.Domino n={7} fall={0.45} p={[-1.2,0,0]}/>,0.9],['チェス・サイコロ',f=><><Q.ChessPiece p={[-0.7,0,0]} kind="king"/><Q.ChessPiece p={[-0.1,0,0.2]} c="#4b4a52"/><Q.Dice p={[0.7,0,0]}/></>,1.1]],
 ];
 export const catPages=PAGES.length;
 const CAM=[0,14.5,19],LOOK=[0,0.4,0.3],FOV=30;
