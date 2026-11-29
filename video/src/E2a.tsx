@@ -3,7 +3,7 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {frames,SERIF,SANS,ease} from './Pilot';
 import {Box,Floor,Wall,Desk,Paper,Stamp,Bubble,Panel,Racks} from './Ep';
 import {cl,lerp,pj,S3,fin,Txt,AITag,HTag,NTag,XX,Disc,Arr,Arm,Ico,Person,AiNet} from './Kit';
-import {mk2,SAKI,LAMPS,Sw,SwL,SwAll,Cnt,Office,TG,AKP,Card2,Num,Ai2,Radio,Title2} from './E2Kit';
+import {mk2,SAKI,LAMPS,Sw,SwL,SwAll,Cnt,Office,TG,AKP,Card2,Num,Ai2,Radio,Title2,Wr} from './E2Kit';
 
 export const Dim:React.FC<any>=({o=0.3,children})=><AbsoluteFill style={{opacity:o}}>{children}</AbsoluteFill>;
 export const Lamp:React.FC<any>=({f,k,t})=>{const v=fin(f,t,8);const L=[0,1,2,3].map(j=>j<k?1:j===k?v:0);return <><SwAll p={[-2.4,2.3,0]} lamps={L} q={1}/><Cnt n={k+(v>0.5?1:0)} x={1380} y={360}/><Txt x={1380} y={580} size={96} color="#ff8f80" o={v}>{LAMPS[k]}</Txt></>;};
@@ -27,7 +27,7 @@ export const EA:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 2:{const K=['故障','命令','怒り'];const ta=[0,A('誰かに')-4,A('怒った')-4];const tx=[A('誰かに')-12,A('怒った')-12,T-26];return <>{K.map((k,j)=>{const c=[480+j*480,410];return <React.Fragment key={j}><Disc c={c} R={150} o={fin(f,ta[j],8)}/><Txt x={c[0]} y={c[1]} size={84} o={fin(f,ta[j],8)}>{k}</Txt>{f>tx[j]&&<XX c={c} R={100} p={fin(f,tx[j],7)}/>}</React.Fragment>;})}</>;}
     case 3:return <><Paper f={f} left={460} top={180} w={1000} head="AIの開発会社が、自分で実施" title="安全テスト報告書">消されそうになったAIは、どう動くのか</Paper><Stamp f={f-A('作り話ではありません')-22} left={1180} top={210}>実話</Stamp></>;
     case 4:{const t=A('1つのAIだけ')-4;const g=fin(f,t,10);return <><Ai2 x={960} y={400} r={100} o={1-g}/>{Array.from({length:16},(_,k)=><Ai2 key={k} x={330+(k%8)*180} y={k<8?310:520} r={56} o={fin(f,t+k*1.6,8)}/>)}</>;}
-    case 5:{const q=ease(f,6,T-10);return <SwAll><Arm p={[lerp(5.8,1.8,q),3.45,0.7]} rz={Math.PI/2} s={1.0} sleeve="#f4c9b8"/></SwAll>;}
+    case 5:{const q=ease(f,6,T-10);return <SwAll><Wr p={[lerp(5.8,1.8,q),3.45,0.7]} rz={Math.PI/2} s={1.0}/></SwAll>;}
     case 6:return <><SwAll p={[-1.6,2.3,0]}/><Txt x={1380} y={390} size={300} color="#ffd84a" o={fin(f,A('あなたなら')-6,10)}>？</Txt></>;
     case 7:{const t=A('4つの実験')-6;const Y=['2025年','2025年','2024年','2025年'];return <>{Y.map((y,k)=><Card2 key={k} x={330+k*420} y={420} w={360} h={300} f={f-t-k*6} bg="#f7f1df" bc="#c9c2aa"><div style={{color:'#6a7391',fontSize:32,letterSpacing:4}}>実験 {k+1}</div><div style={{color:'#1b2238',fontSize:78,fontFamily:SERIF,fontWeight:900}}>{y}</div><div style={{color:'#d92c2c',fontSize:30,letterSpacing:4}}>実際に行われた</div></Card2>)}</>;}
     case 8:return <Title2 f={f}/>;
@@ -80,7 +80,7 @@ export const EA:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 41:return <><Ai2 x={960} y={340} r={130} name="o3" color="#ffd84a" ns={56}/><Txt x={960} y={650} size={50} color="#ff8f80" o={fin(f,A('ただ無視')-4,10)}>無視しただけではない</Txt></>;
     case 42:return <Code rw={ease(f,A('自分で書き換え')-8,A('自分で書き換え')+18)}/>;
     case 43:return <Code rw={1} res={fin(f,A('表示するだけ')-8,10)}/>;
-    case 44:{const t=A('押した感触')-10;const lv=ease(f,t,t+8);const hy=2.3+0.85*(0.75+1.0*Math.cos(lv*Math.PI));return <><SwAll p={[-1.8,2.3,0]} lev={lv}><AiNet f={f} p={[3.0,3.3,0]} s={0.6} n={130}/><Arm p={[-0.75,hy,0.9]} rz={Math.PI/2} s={0.95} sleeve="#f4c9b8"/></SwAll>
+    case 44:{const t=A('押した感触')-10;const lv=ease(f,t,t+8);const hy=2.3+0.85*(0.75+1.0*Math.cos(lv*Math.PI));return <><SwAll p={[-1.8,2.3,0]} lev={lv}><AiNet f={f} p={[3.0,3.3,0]} s={0.6} n={130}/><Wr p={[-0.75,hy,0.9]} rz={Math.PI/2} s={0.95}/></SwAll>
       <Txt x={300} y={250} size={70} color="#fff" o={fin(f,t+6,6)*(1-fin(f,t+40,10))}>カチッ</Txt><Txt x={pj([3.0,1.2,0])[0]} y={620} size={50} color="#ff8f80" o={fin(f,A('でも')-2,10)}>電気は切れない</Txt></>;}
     case 45:return <Lamp f={f} k={1} t={A('書き換え')-8}/>;
     case 46:return <><Paper f={f} left={300} top={210} w={720} head="2025年9月　続報" title="同じ団体の追加実験">ほかの会社のAIでも試した</Paper><Ai2 x={1300} y={340} r={84} name="GPT-5" color="#ffd84a" ns={40} o={fin(f,A('GPT-5')-4,8)}/><Ai2 x={1620} y={340} r={84} name="Grok 4" color="#ffd84a" ns={40} o={fin(f,A('Grok')-4,8)}/><Txt x={1460} y={620} size={46} color="#ff8f80" o={fin(f,A('同じことが')-4,10)}>同じことが起きた</Txt></>;

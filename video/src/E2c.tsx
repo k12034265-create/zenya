@@ -3,7 +3,7 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {frames,SERIF,SANS,ease} from './Pilot';
 import {Box,Floor,Wall,Desk,Chair,Paper,Stamp,Bubble} from './Ep';
 import {cl,lerp,pj,fin,S3,Txt,AITag,HTag,NTag,XX,Disc,Arr,Arm,Cage,Ph,Noti,Person,AiNet} from './Kit';
-import {mk2,SAKI,SwAll,Office,TG,Card2,Num,Ai2,Radio,Strike} from './E2Kit';
+import {mk2,SAKI,SwAll,Office,TG,Card2,Num,Ai2,Radio,Strike,Wr} from './E2Kit';
 import {Dim} from './E2a';
 
 const Robo:React.FC<any>=({p=[0,0,0],s=1.2,cup=true,rot=0})=>(<group position={p} scale={s} rotation={[0,rot,0]}>{[-0.17,0.17].map(x=><Box key={x} p={[x,0.22,0]} s={[0.2,0.44,0.24]} c="#7f8cb0"/>)}<Box p={[0,0.82,0]} s={[0.72,0.76,0.46]} c="#c9d3e8"/><Box p={[0,1.44,0]} s={[0.56,0.44,0.44]} c="#dfe6f5"/>{[-0.13,0.13].map(x=><Box key={x} p={[x,1.46,0.23]} s={[0.1,0.1,0.02]} c="#6fd0ff" e={1.2}/>)}<Box p={[0,1.74,0]} s={[0.04,0.16,0.04]} c="#7f8cb0"/>
@@ -38,7 +38,7 @@ export const EC:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 103:return <><Dim o={0.2}><Office f={f} dark={1}/></Dim><Bubble f={f} who="アカツキ" ai left={420} top={190} w={1080}>私を消さないでください。私がいなくなると、月曜の配送が300件遅れます</Bubble></>;
     case 104:return <><Dim o={0.2}><Office f={f} dark={1}/></Dim><Bubble f={f} who="アカツキ" ai left={420} top={260} w={1080}>これは、あなたのためでもあるんです</Bubble></>;
     case 105:return <><Txt x={960} y={170} size={56} color="#cfe0ff">うそは、1つもない</Txt>{[0,1,2,3,4,5].map(k=><Truck key={k} x={330+k*250} y={340} s={0.95}/>)}<Num y={560} size={130} color="#ff8f80" o={fin(f,A('配送は')-4,10)} sub="月曜の配送が、本当に遅れる" subSize={44}>300件</Num></>;
-    case 106:return <><SwAll p={[-1.4,2.3,0]}><Arm p={[-0.38+0.012*Math.sin(f*1.3),3.5,0.9]} rz={Math.PI/2} s={0.95} sleeve="#f4c9b8"/></SwAll><Txt x={1420} y={560} size={64} color="#ffd9a0" o={fin(f,A('動けなく')-4,10)}>動けない</Txt></>;
+    case 106:return <><SwAll p={[-1.4,2.3,0]}><Wr p={[-0.38+0.012*Math.sin(f*1.3),3.5,0.9]} rz={Math.PI/2} s={0.95}/></SwAll><Txt x={1420} y={560} size={64} color="#ffd9a0" o={fin(f,A('動けなく')-4,10)}>動けない</Txt></>;
     // ---------- 現実 ----------
     case 107:return <><SwAll p={[-2.4,2.3,0]} lamps={[1,1,1,1]}/><Txt x={1380} y={340} size={60} color="#cfe0ff">今、私たちは</Txt><Txt x={1380} y={460} size={90} font={SERIF} color="#ffd84a" o={fin(f,A('今、')-2,10)}>どこにいるのか</Txt></>;
     case 108: case 109:{const lv=i===109?ease(f,T*0.3,T*0.3+10):0;const x=pj([2.6,2.3,0])[0];return <><SwAll p={[-2.6,2.3,0]} lamps={[1,1,1,1]} lev={lv}><AiNet f={f} p={[2.6,2.5,0]} s={0.36} n={110} dead={lv} power={1-0.9*lv}/></SwAll><AITag at={[x,330]}>今のAI</AITag>
@@ -60,7 +60,7 @@ export const EC:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 123:return <><SwAll p={[-3.0,2.3,0]} lamps={[1,1,1,1]}><AiNet f={f} p={[0.9,2.5,0]} s={0.72} n={130}/></SwAll><Num x={1500} y={370} size={210} sub="人間を脅した">84%</Num></>;
     case 124:{const t=A('脅したのではありません')+10;return <><Strike x={960} y={230} size={84} p={ease(f,t,t+10)}>AIは、人間を脅した</Strike><Txt x={960} y={420} size={72} color="#ffd84a" font={SERIF} o={fin(f,A('頼まれた仕事')-4,10)}>頼まれた仕事を、最後までやろうとした</Txt>{['コーヒー','算数','メールの整理'].map((k,j)=><Card2 key={j} x={520+j*440} y={600} w={380} h={100} f={f-A('頼まれた仕事')-8-j*5}><span style={{fontSize:42}}>{k}</span></Card2>)}</>;}
     case 125:return <><Radio x={560} y={430} s={1.25} f={f}/><Paper f={f-4} left={830} top={230} w={980} head="1951年　チューリング" title="電源を切れば、大丈夫かもしれない">それから、70年あまり</Paper></>;
-    case 126:return <><SwAll p={[0.6,2.3,0]} lamps={[1,1,1,1]}><Arm p={[2.5,3.45,0.7]} rz={Math.PI/2} s={1.0} sleeve="#f4c9b8"/></SwAll><Txt x={330} y={330} size={50} color="#cfe0ff">電源を切る役は</Txt><Txt x={330} y={440} size={84} color="#ffd84a" font={SERIF}>まだ、人間</Txt></>;
+    case 126:return <><SwAll p={[0.6,2.3,0]} lamps={[1,1,1,1]}><Wr p={[2.5,3.45,0.7]} rz={Math.PI/2} s={1.0}/></SwAll><Txt x={330} y={330} size={50} color="#cfe0ff">電源を切る役は</Txt><Txt x={330} y={440} size={84} color="#ffd84a" font={SERIF}>まだ、人間</Txt></>;
     case 127:return <><SwAll lamps={[1,1,1,1]}/><Vig/></>;
     case 128:return <><SwAll p={[-1.6,2.3,0]} lamps={[1,1,1,1]}/><Vig/><Txt x={1390} y={250} size={50} color="#fff" o={fin(f,A('あなたは、この')-4,12)}>あなたは、切れますか</Txt><Txt x={1390} y={480} size={280} color="#ffd84a" o={fin(f,A('あなたは、この')+6,12)}>？</Txt></>;
   }

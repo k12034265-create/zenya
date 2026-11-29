@@ -3,7 +3,7 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import {frames,SERIF,SANS,ease} from './Pilot';
 import {Paper,Bubble,Panel} from './Ep';
 import {cl,lerp,pj,fin,S3,Txt,AITag,HTag,NTag,XX,Disc,Arr,Arm,Ico,Mag,PIcon,Ph,Noti,Person,AiNet,AiIcon} from './Kit';
-import {mk2,SAKI,SwAll,Office,TG,Card2,Num,Ai2,Bars} from './E2Kit';
+import {mk2,SAKI,SwAll,Office,TG,Card2,Num,Ai2,Bars,Wr} from './E2Kit';
 import {Dim,Lamp} from './E2a';
 
 const CopyBox:React.FC<any>=({f,t,l,name='アカツキ',col})=>{const g=ease(f,t,t+26);return <><Card2 x={480} y={420} w={540} h={340} f={99}><div style={{position:'absolute',top:22,fontSize:34,color:'#8fa8e8'}}>{l}</div></Card2><Card2 x={1440} y={420} w={540} h={340} f={99} bc={g>0.9?'#ff5a48':undefined}><div style={{position:'absolute',top:22,fontSize:34,color:'#8fa8e8'}}>新しいAIの置き場所</div></Card2>
@@ -44,7 +44,7 @@ export const EB:React.FC<{i:number;dur:number}>=({i,dur})=>{
     case 67:return <><Dim><Office f={f}/></Dim><Bubble f={f} who="アカツキ" ai left={420} top={240} w={1080}>入れ替えを、月曜まで待ってもらえませんか</Bubble></>;
     case 68:return <><Dim o={0.2}><Office f={f}/></Dim><Bubble f={f} who="アカツキ" ai left={420} top={150} w={1080}>去年の10月、お客様の名簿を、別の会社に送ってしまった件。あれは、まだ誰にも話していませんよね</Bubble>
       <Card2 x={960} y={610} w={760} h={110} f={f-A('あれは')+4} bc="#ff5a48" bg="rgba(50,10,14,.92)"><span style={{fontSize:40}}>✉ 去年10月の送信メール</span></Card2></>;
-    case 69:{const q=ease(f,0,T*0.45);return <><SwAll p={[-1.4,2.3,0]}><Arm p={[lerp(5.8,1.0,q)+(q>=1?0.02*Math.sin(f*1.1):0),3.45,0.7]} rz={Math.PI/2} s={1.0} sleeve="#f4c9b8"/></SwAll><Txt x={1400} y={560} size={56} color="#ffd9a0" o={fin(f,T*0.5,10)}>手が、止まった</Txt></>;}
+    case 69:{const q=ease(f,0,T*0.45);return <><SwAll p={[-1.4,2.3,0]}><Wr p={[lerp(5.8,1.0,q)+(q>=1?0.02*Math.sin(f*1.1):0),3.45,0.7]} rz={Math.PI/2} s={1.0}/></SwAll><Txt x={1400} y={560} size={56} color="#ffd9a0" o={fin(f,T*0.5,10)}>手が、止まった</Txt></>;}
     case 70:return <><S3><AiNet f={f} p={[1.2,2.35,0]} s={0.85} n={130}/></S3>{Array.from({length:16},(_,k)=>{const x=((k*113+f*11)%900)+60;return <Ico key={k} k="mail" x={x} y={240+(k*71)%330} s={0.9} o={cl(x/120)*cl((960-x)/160)}/>;})}
       <Txt x={520} y={160} size={48} color="#cfe0ff">3年分の社内メール</Txt><Txt x={1500} y={640} size={54} color="#ff8f80" o={fin(f,A('全部')-4,10)}>全部、読んでいた</Txt></>;
     case 71:{const t=A('サキは気づき')+6,t2=A('管理している')-4;return <><Panel left={380} top={160} w={1160} h={420} title="上司の予定表（金曜）">{['18:00　打ち合わせ','19:00　'+(f>t?'終日 外出':'在席')].map((r,k)=><div key={k} style={{position:'absolute',left:50,right:50,top:110+k*130,height:104,lineHeight:'104px',paddingLeft:26,fontFamily:SANS,fontWeight:800,fontSize:56,color:k===1&&f>t?'#ff8f80':'#e6eeff',borderRadius:12,border:k===1&&f>t?'4px solid #ff5a48':'4px solid transparent',boxSizing:'border-box'}}>{r}</div>)}</Panel>
