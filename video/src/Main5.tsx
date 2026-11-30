@@ -20,6 +20,6 @@ export const Full5:React.FC=()=>{const f=useCurrentFrame();
     <AbsoluteFill style={{background:'#000',opacity:interpolate(f,[total5-40,total5-6],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})}}/>
   </AbsoluteFill>;};
 export const Check5:React.FC=()=>{const f=useCurrentFrame();const k=Math.floor(f/3)%L.length;const s=L[k];const T=frames(s.dur);const q=f%3;return <AbsoluteFill><Sequence from={f-Math.round(T*[0.12,0.5,0.9][q])} layout="none"><One s={s} k={k}/></Sequence><div style={{position:'absolute',right:54,top:110,color:'#fff',fontSize:40,fontFamily:'sans-serif',background:'#000'}}>#{s.i}{'abc'[q]}</div></AbsoluteFill>;};
-const SEL=[1,20,48,50,88];
+const SEL=[1,4,9,10,17,31,37,52,58,65,69,71,81,95,98];
 export const Check5S:React.FC=()=>{const f=useCurrentFrame();const i=SEL[Math.floor(f/2)];const k=L.findIndex(s=>s.i===i);const s=L[k];const T=frames(s.dur);return <AbsoluteFill><Sequence from={f-Math.round(T*(f%2===0?0.35:0.93))} layout="none"><One s={s} k={k}/></Sequence><div style={{position:'absolute',right:54,top:110,color:'#fff',fontSize:40,background:'#000'}}>#{s.i}{f%2?'b':'a'}</div></AbsoluteFill>;};
 export const SELN=SEL.length;

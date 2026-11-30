@@ -293,7 +293,7 @@ export const Town:React.FC<any>=({p=[0,0,0],z=-13,x0=-12,x1=16,rows=3,lit=0,f=0,
 
 // ================= 舞台（カメラ・光・影・ボケ） =================
 // mood: day / dusk / night / horror。tilt=上下のボケの強さ。cam/look はフレームごとに変えてよい
-const MOOD:any={day:{top:'#a9d6f5',bg:'#e3f2fb',hemi:['#fff6ea','#f0e2d0',1.5],amb:0.3,sun:'#fff3df',si:2.3,exp:1},dusk:{top:'#f2b48a',bg:'#fbe3c8',hemi:['#ffe2c2','#e8c4a8',1.2],amb:0.25,sun:'#ffb87a',si:2.4,exp:1},night:{top:'#141d3c',bg:'#2c3b66',hemi:['#9fb4e4','#46507a',1.25],amb:0.2,sun:'#a9c0ff',si:1.1,exp:0.95},horror:{top:'#1c0a0c',bg:'#4a1a1c',hemi:['#f0a8a0','#6a3030',1.5],amb:0.3,sun:'#ffa090',si:1.7,exp:1}};
+const MOOD:any={day:{top:'#a9d6f5',bg:'#e3f2fb',hemi:['#fff6ea','#f0e2d0',1.5],amb:0.3,sun:'#fff3df',si:2.3,exp:1},dusk:{top:'#f2b48a',bg:'#fbe3c8',hemi:['#ffe2c2','#e8c4a8',1.2],amb:0.25,sun:'#ffb87a',si:2.4,exp:1},night:{top:'#141d3c',bg:'#2c3b66',hemi:['#9fb4e4','#46507a',1.25],amb:0.2,sun:'#a9c0ff',si:1.1,exp:0.95},file:{top:'#0b0f15',bg:'#151b24',hemi:['#e6edf8','#2a3140',1.35],amb:0.25,sun:'#fff1dc',si:2.1,exp:1},horror:{top:'#1c0a0c',bg:'#4a1a1c',hemi:['#f0a8a0','#6a3030',1.5],amb:0.3,sun:'#ffa090',si:1.7,exp:1}};
 export const DStage:React.FC<any>=({cam=[7.5,8.6,11.5],look=[0,1,0],fov=32,mood='day',bg,tilt=5,sun=[-8,14,9],area=14,sky=true,children,style})=>{const {width,height}=useVideoConfig();const m=MOOD[mood];const b=bg??m.bg;
   return <AbsoluteFill style={{background:`linear-gradient(to bottom, ${m.top} 0%, ${b} 62%, ${b} 100%)`,...style}}>
     <ThreeCanvas width={width} height={height} shadows gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:m.exp}} camera={{fov,position:cam as any,near:0.1,far:300}}>

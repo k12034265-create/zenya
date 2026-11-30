@@ -4,9 +4,11 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import * as K from './DKit';
 import * as Q from './DKit2';
 import * as R from './DKit3';
-import {C,sc,fo,Sfx,T3,Tel,Cd} from './E3Kit';
+import {C,sc,fo,Sfx,T3 as T3b,Tel,Cd} from './E3Kit';
+const T3:React.FC<any>=(p)=><T3b color="#fff" {...p}/>;
 import {SERIF,SANS} from './Pilot';
-import {Panel,Cnt,Big,BarsH,Gauge,Quote,Hor,Dim,Tag,FlatPaper,Campfire} from './E4C';
+import {Panel,Cnt,Big,BarsH,Gauge,Quote,Hor,Dim,FlatPaper,Campfire} from './E4C';
+import {World5,cam5} from './E5W';
 import scenes from './scenes5.json';
 const {D}=K;
 const cl=(x:number)=>Math.max(0,Math.min(1,x));
@@ -181,7 +183,11 @@ const Saw:React.FC<any>=({f,t,upto=1})=>{const pts:[number,number][]=[];const se
   return <svg width={960} height={430} viewBox="0 0 800 360"><line x1={60} y1={320} x2={780} y2={320} stroke={C.line} strokeWidth={4}/><line x1={60} y1={40} x2={60} y2={320} stroke={C.line} strokeWidth={4}/><text x={10} y={64} fontSize={24} fill={C.sub} fontFamily={SANS}>65%</text><text x={20} y={324} fontSize={24} fill={C.sub} fontFamily={SANS}>0%</text>{[0.3,0.62].map((x,k)=>p>x?<text key={k} x={60+x*700-34} y={30} fontSize={26} fill={C.org} fontFamily={SANS} fontWeight={900}>休憩</text>:null)}{pts.length>0&&<circle cx={pts[pts.length-1][0]} cy={pts[pts.length-1][1]} r={12} fill={C.red}/>}<polyline points={pts.map(q=>q.join(',')).join(' ')} fill="none" stroke={C.red} strokeWidth={8}/><text x={60} y={352} fontSize={22} fill={C.sub} fontFamily={SANS}>朝</text><text x={720} y={352} fontSize={22} fill={C.sub} fontFamily={SANS}>夕方</text></svg>;};
 const Chat:React.FC<any>=({f,q,a,ta=40})=>(<div style={{position:'absolute',left:560,top:170,width:800}}><div style={{background:'#fff',border:`4px solid ${C.line}`,borderRadius:28,padding:'22px 30px',fontFamily:SANS,fontWeight:800,fontSize:42,color:C.ink,width:'fit-content',marginLeft:'auto',opacity:fo(f,2,6)}}>{q}</div>{a&&<div style={{background:C.blue,borderRadius:28,padding:'22px 30px',fontFamily:SANS,fontWeight:800,fontSize:42,color:'#fff',marginTop:24,width:'fit-content',opacity:fo(f,ta,6)}}>{a}</div>}</div>);
 
-const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
+
+// 3Dに文字を置かない：ラベルは画面上の帯で出す（左右の位置だけ物に合わせる）
+let tagN=0;
+const Tag:React.FC<any>=({at=[0,0,0],f,t=0,children,bg=C.ink,color='#fff',size=40})=>{const n=tagN++;const x=at[0]<-1?560:at[0]>1?1360:960;const y=x===960?330+n*86:330;return f<t?null:<div style={{position:'absolute',left:x,top:y,transform:`translate(-50%,-50%) scale(${0.8+0.2*sc(f,t)})`,opacity:fo(f,t,5),fontFamily:SANS,fontWeight:900,fontSize:size,color,background:bg,padding:'8px 26px',borderRadius:12,whiteSpace:'nowrap',boxShadow:'0 8px 20px rgba(0,0,0,.35)'}}>{children}</div>;};
+const Over:React.FC<any>=({i,f,T,A,cv})=>{tagN=0;switch(i){
  case 1:return <><Tel f={f} t={2} y={170}>2013年　アメリカ・ウィスコンシン州</Tel><Tag at={[3.2,2.4,-0.6]} cv={cv} f={f} t={A('懲役6年')} bg={C.red}>懲役6年</Tag><Sfx at={A('懲役6年')} s="pop"/></>;
  case 2:return <><Dim o={0.1}/><Panel f={f} t={A('再び')-6} x={1340} y={430} w={720} h={420} title="AIの判定：再び罪を犯す危険"><div style={{textAlign:'center',marginTop:20}}><Big color={C.red} size={170}>高</Big></div></Panel><Sfx at={A('再び')} s="ding"/></>;
  case 3:return <><Tag at={[-1,2.5,-3.3]} cv={cv} f={f} t={A('企業秘密')} bg={C.ink}>中身は企業秘密</Tag><Sfx at={A('企業秘密')} s="pop"/></>;
@@ -245,7 +251,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 66:return <><Tel f={f} t={2} y={170}>2023年　アメリカの弁護士</Tel><Sfx at={2} s="whoosh"/></>;
  case 67:return <><T3 x={960} y={230} size={80} color={C.red} f={f} t={A('6件')} font={SERIF} stroke>存在しない判例　6件</T3><Sfx at={A('6件')} s="ding"/></>;
  case 68:return <><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('5,000')} bg={C.red}>罰金5,000ドル</Tag><Sfx at={A('5,000')} s="stamp"/></>;
- case 69:return <><Tel f={f} t={2} y={170}>2024年　エア・カナダ</Tel><Sfx at={2} s="whoosh"/></>;
+ case 69:return <><Tel f={f} t={2} y={170}>2024年　エア・カナダ</Tel><div style={{position:'absolute',left:200,top:300,background:'#fff',border:`4px solid ${C.line}`,borderRadius:24,padding:'18px 28px',fontFamily:SANS,fontWeight:800,fontSize:40,color:C.ink,opacity:fo(f,A('AIチャット'),6)}}>AIチャット：「忌引の割引、、あとから申請できます」</div><Sfx at={2} s="whoosh"/></>;
  case 70:return <><Tag at={[3.2,2.7,-0.6]} cv={cv} f={f} t={A('独立')} bg={C.ink}>「チャットボットは独立した主体」</Tag><Sfx at={A('独立')} s="pop"/></>;
  case 71:return <><T3 x={960} y={240} size={72} color={C.red} f={f} t={A('驚くべき')} font={SERIF} stroke>「驚くべき主張だ」</T3><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('812')} bg={C.ink}>約812カナダドル</Tag><Sfx at={A('驚くべき')} s="stamp"/></>;
  case 72:return <><T3 x={960} y={240} size={60} f={f} t={A('今のところ')} font={SERIF} stroke>少なくとも、今のところは</T3><Sfx at={A('今のところ')} s="pop"/></>;
@@ -257,7 +263,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 78:return <><T3 x={960} y={220} size={60} color={C.red} f={f} t={A('何万回')} font={SERIF} stroke>偏りを、何万回でも</T3><Sfx at={A('何万回')} s="pop"/></>;
  case 79:return <><Tag at={[-2.2,2.0,1.2]} cv={cv} f={f} t={A('揺れます')} bg={C.sub}>人間：揺れる</Tag><Tag at={[2.2,2.0,1.2]} cv={cv} f={f} t={A('揺れません')} bg={C.red}>AI：揺れない</Tag><Sfx at={A('揺れません')} s="pop"/></>;
  case 80:return <><T3 x={960} y={220} size={60} color="#fff" f={f} t={2} font={SERIF} stroke>どちらがましか、まだ分からない</T3></>;
- case 81:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">もしも</Tel><T3 x={960} y={300} size={64} color="#ffdede" f={f} t={A('もしも')} font={SERIF} stroke>AIが、人類を裁いたら</T3></>;
+ case 81:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">もしも</Tel><T3 x={960} y={640} size={64} color="#ffdede" f={f} t={A('もしも')} font={SERIF} stroke>AIが、人類を裁いたら</T3></>;
  case 82:return <><Tag at={[0,3.6,-4]} cv={cv} f={f} t={A('AIです')} bg={C.red}>被告：AI</Tag><Sfx at={A('AIです')} s="pop"/></>;
  case 83:return <><Tel f={f} t={2} y={170}>2022年　アンソロピック「憲法AI」</Tel><Sfx at={2} s="whoosh"/></>;
  case 84:return <><Tag at={[0,3.7,-4]} cv={cv} f={f} t={A('原則')} bg={C.blue}>原則のリストを読んだAI</Tag><Sfx at={A('判定')} s="ding"/></>;
@@ -275,6 +281,6 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 101:{const t=A('チャンネル');return <><Dim o={0.35}/><div style={{position:'absolute',left:0,right:0,top:330,display:'flex',justifyContent:'center',gap:40,opacity:fo(f,t,8),transform:`scale(${0.8+0.2*sc(f,t)})`}}><div style={{background:'#e0302a',color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:64,padding:'26px 60px',borderRadius:60}}>チャンネル登録</div><div style={{background:'#fff',color:C.ink,border:`5px solid ${C.ink}`,fontFamily:SANS,fontWeight:900,fontSize:64,padding:'20px 50px',borderRadius:60}}>👍 高評価</div></div><div style={{position:'absolute',left:0,right:0,top:560,display:'flex',justifyContent:'center',opacity:fo(f,2,6)}}><div style={{background:C.ink,color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:42,padding:'14px 44px',borderRadius:16}}>AIの裁判官に、有利な証拠を</div></div><Sfx at={t} s="pop"/></>;}
  default:return null;}};
 
-export const SceneE5:React.FC<{s:any;g0:number}>=({s,g0})=>{const f=useCurrentFrame();const T=Math.ceil(s.dur*30);const A=mkA(s.i,T);const p=PLAN5[s.i];const [Comp,mood0]=WORLDS[p[0]];const cv=camOf(s.i,f,T);
-  const mood=HORROR5.includes(s.i)?'horror':mood0;
-  return <AbsoluteFill><K.DStage cam={cv.cam} look={cv.look} fov={cv.fov} mood={mood} tilt={0} area={14}><Comp i={s.i} f={f} g={g0+f} T={T} A={A} mode={p[3]}/></K.DStage><Over i={s.i} f={f} T={T} A={A} cv={cv}/></AbsoluteFill>;};
+export const SceneE5:React.FC<{s:any;g0:number}>=({s,g0})=>{const f=useCurrentFrame();const T=Math.ceil(s.dur*30);const A=mkA(s.i,T);const cv=cam5(s.i,f,T);
+  const mood=HORROR5.includes(s.i)?'horror':'file';
+  return <AbsoluteFill><K.DStage cam={cv.cam} look={cv.look} fov={cv.fov} mood={mood} tilt={0} area={14}><World5 i={s.i} f={f} g={g0+f} T={T} A={A}/></K.DStage><Over i={s.i} f={f} T={T} A={A} cv={cv}/></AbsoluteFill>;};
