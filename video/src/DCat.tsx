@@ -4,6 +4,7 @@ import {AbsoluteFill,useCurrentFrame} from 'remotion';
 import * as K from './DKit';
 import * as Q from './DKit2';
 import * as R from './DKit3';
+import * as V from './DKit4';
 const {D}=K;
 const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
 type It=[string,(f:number)=>any,number?];
@@ -40,6 +41,10 @@ const PAGES:It[][]=[
   ['ひび割れた地球',f=><R.CrackedEarth p={[0,1.2,0]} crack={0.6}/>,0.9],['薬の棚',f=><R.MedShelf/>,0.75],['核融合炉',f=><R.Fusion f={f}/>,0.6],['冷凍カプセル',f=><R.CryoPod><K.Doll kind="m" face="sleep" base={false} body="#cfe0e8"/></R.CryoPod>,0.7],['脳ヘッドセット',f=><><K.Doll kind="m" body="#e8e0cc"/><R.Headset p={[0,1.5,0]} rot={Math.PI/2} f={f}/></>]],
  [['チェス盤',f=><R.ChessBoard/>,0.85],['囲碁盤',f=><R.GoBoard hi={5}/>,0.85],['昔のコンピュータ',f=><R.OldComputer f={f}/>,0.6],['ついたて',f=><R.Partition/>,0.75],['進化の行進',f=><R.EvolutionRow p={[-1.6,0,0]} gap={0.85} s={0.75}/>,0.9],
   ['シーソー',f=><R.Seesaw tilt={0.25} L={<K.Robot s={0.6}/>} R={<K.Doll s={0.6} base={false}/>} s={0.8}/>,0.85],['風船',f=><><R.Balloon p={[-0.3,0,0]} f={f}/><R.Balloon p={[0.4,0.2,0]} c={D.blue} f={f+20}/></>],['宇宙エレベーター',f=><R.SpaceElevator h={5} car={0.5} s={0.6}/>,0.8],['給料袋',f=><><R.PayEnvelope p={[-0.7,0,0]}/><R.PayEnvelope p={[0.7,0,0]} thin text="薄い"/></>],['仮面を持つAI',f=><><K.Robot evil c="#4b4a52" armR={1.9}/><R.MaskFace p={[0.42,1.75,0.5]} s={0.9}/></>]],
+ [['歯車の連鎖',f=><V.Gears spin={f*0.03} s={0.55}/>,0.75],['S字のビーズ',f=><V.BeadCurve prog={0.8} mark={30} labels={[[0.25,'手伝う'],[0.75,'任せる']]} s={0.55}/>,0.85],['グラフ板',f=><V.GraphBoard prog={0.8} fc={[[0.6,0.4],[1,0.7]]} rider="car" s={0.55} title="売上"/>,0.85],['ビー玉の山',f=><V.MarbleHeap n={160} grow={1}/>,0.9],['数の階段',f=><V.NumStairs hi={2} who={2} s={0.75}/>,0.8],
+  ['撚りロープ',f=><V.TwistRope p={[0,0.6,0]} len={3}/>,0.8],['虫眼鏡',f=><V.Magnifier p={[0,1.2,0]}/>],['モザイク壁',f=><><V.MosaicWall cols={12} rows={8}/><V.Magnifier p={[0.4,1.1,0.4]} s={0.7}/></>,0.85],['付箋ボード',f=><V.StickyBoard big={'1つ目\nここが大事'} title="作業の掲示板" s={0.6}/>,0.85],['番号タグ',f=><V.TagBoard items={['その1','その2','その3','その4','その5']} shown={4} hi={1} s={0.55}/>,0.85]],
+ [['電光表示',f=><V.LedSign tab="料金" s={0.6}/>,0.9],['立体の数字',f=><V.BigNum3D s={0.6} p={[0,0,0]}/>,0.9],['観客スタンド',f=><V.Grandstand banner="ここから急ブレーキ" n={12} s={0.6}/>,0.8],['観客スタンド2',f=><V.Grandstand sign="使う側の人" c={D.blue} n={12} s={0.6} cheer={f*0.2}/>,0.8],['○×ボード',f=><V.OXBoard s={0.55}/>,0.9],
+  ['縦ゲージ',f=><V.ThermoGauge v={0.62} top="目標" h={2.4} s={0.7}/>,0.85],['計器盤',f=><V.GaugePanel s={0.65}/>,0.9],['天秤＋金貨',f=><K.Scale tilt={0.5} L={<K.Coins s={0.6} n={4}/>} R={<K.Coins s={0.6} n={10}/>}/>,0.6],['日めくり（答え合わせ）',f=><K.Calendar s={1.3} top="2027年11月" big="11" sub="答え合わせの日"/>],['黒板',f=><K.Board black text={'リーマン予想？'}/>,0.75]],
 ];
 export const catPages=PAGES.length;
 const CAM=[0,14.5,19],LOOK=[0,0.4,0.3],FOV=30;
