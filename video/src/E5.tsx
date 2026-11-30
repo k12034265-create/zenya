@@ -251,7 +251,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{tagN=0;switch(i){
  case 66:return <><Tel f={f} t={2} y={170}>2023年　アメリカの弁護士</Tel><Sfx at={2} s="whoosh"/></>;
  case 67:return <><T3 x={960} y={230} size={80} color={C.red} f={f} t={A('6件')} font={SERIF} stroke>存在しない判例　6件</T3><Sfx at={A('6件')} s="ding"/></>;
  case 68:return <><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('5,000')} bg={C.red}>罰金5,000ドル</Tag><Sfx at={A('5,000')} s="stamp"/></>;
- case 69:return <><Tel f={f} t={2} y={170}>2024年　エア・カナダ</Tel><div style={{position:'absolute',left:200,top:300,background:'#fff',border:`4px solid ${C.line}`,borderRadius:24,padding:'18px 28px',fontFamily:SANS,fontWeight:800,fontSize:40,color:C.ink,opacity:fo(f,A('AIチャット'),6)}}>AIチャット：「忌引の割引、、あとから申請できます」</div><Sfx at={2} s="whoosh"/></>;
+ case 69:return <><Tel f={f} t={2} y={170}>2024年　エア・カナダ</Tel><div style={{position:'absolute',left:200,top:300,background:'#fff',border:`4px solid ${C.line}`,borderRadius:24,padding:'18px 28px',fontFamily:SANS,fontWeight:800,fontSize:40,color:C.ink,opacity:fo(f,A('AIチャット'),6)}}>AIチャット：「忌引の割引、あとから申請できます」</div><Sfx at={2} s="whoosh"/></>;
  case 70:return <><Tag at={[3.2,2.7,-0.6]} cv={cv} f={f} t={A('独立')} bg={C.ink}>「チャットボットは独立した主体」</Tag><Sfx at={A('独立')} s="pop"/></>;
  case 71:return <><T3 x={960} y={240} size={72} color={C.red} f={f} t={A('驚くべき')} font={SERIF} stroke>「驚くべき主張だ」</T3><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('812')} bg={C.ink}>約812カナダドル</Tag><Sfx at={A('驚くべき')} s="stamp"/></>;
  case 72:return <><T3 x={960} y={240} size={60} f={f} t={A('今のところ')} font={SERIF} stroke>少なくとも、今のところは</T3><Sfx at={A('今のところ')} s="pop"/></>;
