@@ -32,9 +32,9 @@ export const Slots:React.FC<any>=({f,t=0,n=0,pop=-99})=>(<div style={{position:'
 
 // ================= 研究所（ユウト） =================
 const LAB_SHOTS:any={wide:{cam:[6.8,5.6,9.6],look:[0,1.2,-0.8],fov:34},wide2:{cam:[5.4,4.8,8.4],look:[-0.2,1.2,-0.8],fov:34},door:{cam:[1.0,3.2,7.0],look:[-2.6,1.2,-0.2],fov:34},
-  desk:{cam:[4.6,2.4,-0.2],look:[1.6,1.0,-0.6],fov:34},desk2:{cam:[3.9,1.9,-0.4],look:[1.7,0.95,-0.65],fov:32},stamp:{cam:[3.2,1.55,-0.3],look:[2.1,0.88,-0.6],fov:30},
+  desk:{cam:[4.0,3.0,-2.8],look:[1.5,0.95,-0.4],fov:36},desk2:{cam:[3.4,2.5,-2.3],look:[1.6,0.95,-0.5],fov:34},stamp:{cam:[3.0,1.9,-1.9],look:[2.0,0.88,-0.6],fov:32},
   orb:{cam:[0.6,2.6,4.6],look:[-2.0,1.5,-1.5],fov:32},orb2:{cam:[-0.2,2.2,3.4],look:[-2.0,1.6,-1.5],fov:30},win:{cam:[1.2,2.2,2.6],look:[2.6,3.2,-9.0],fov:40},
-  insp:{cam:[5.2,2.6,2.0],look:[2.2,1.1,-0.5],fov:34},big:{cam:[2.8,3.4,7.4],look:[-1.8,2.4,-1.8],fov:38}};
+  insp:{cam:[4.6,2.9,-2.6],look:[2.0,1.1,0.0],fov:38},big:{cam:[2.8,3.4,7.4],look:[-1.8,2.4,-1.8],fov:38}};
 export const Lab:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
   const night=[67,68].includes(i);
   const yuto=!(night||[42,154,155,156,117,118].includes(i));
@@ -57,8 +57,8 @@ export const Lab:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
     {gate>0&&<group position={[-2.0,0,-0.2]} scale={gate}><K.Gate open={0} sign="承認待ち"/></group>}
     {night&&<group position={[-0.4,0,-1.2]}><Q.TableRect w={1.4} d={0.9}/><K.B p={[0,0.79,0]} s={[1.2,0.012,0.8]} c="#2f5d9a" rad={0}/><K.Tor p={[0,0.805,0]} r={0.28} t={0.012} c="#e8f0ff" rot={[Math.PI/2,0,0]}/></group>}
     {/* ユウトの机 */}
-    <K.Desk p={[1.6,0,-0.8]} w={2.0}/><K.Mon p={[1.4,0.8,-1.0]} s={1.1} screen={i===43||i===44?'報告：アカツキ':i===107||i===110||i===111?'承認ログ':night?'':'確認待ち'} red={i>=109&&i<=111}/>
-    <K.Pl p={[2.62,0.42,-0.8]} s={[0.7,0.18]} rot={[0,Math.PI/2,0]} map={plate(team)}/>
+    <K.Desk p={[1.6,0,-0.8]} w={2.0}/><K.Mon p={[0.95,0.8,-1.0]} rot={0.35} s={1.1} screen={i===43||i===44?'報告：アカツキ':i===107||i===110||i===111?'承認ログ':night?'':'確認待ち'} red={i>=109&&i<=111}/>
+    <K.Pl p={[1.9,0.6,-1.235]} s={[0.8,0.2]} rot={[0,Math.PI,0]} map={plate(team)}/>
     <group position={[2.15,0.8+0.1*(1-pr),-0.75]}><K.Stamp s={0.28}/></group>
     {[46,48,69,70].includes(i)&&<K.Paper p={[1.85,0.81,-0.45]} rx={-Math.PI/2} rot={Math.PI/2} s={0.18} text={i>=69?'次の私を\n作って\nよいですか':'承認'} stamp={(i===48||i===70)&&f>pt+6?'承認':''} size={60}/>}
     {i===47&&<BlackPhone p={[0.9,0.8,-0.6]} s={0.9}/>}
@@ -68,8 +68,8 @@ export const Lab:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
     <K.Chair p={[1.6,0,0.0]} rot={Math.PI}/>
     {yuto&&<K.Doll p={i===40?[-5+6.6*walkIn,0,1.4-1.45*walkIn]:[1.6,0,-0.05]} rot={i===40&&walkIn<1?Math.PI/2+0.2:Math.PI} kind="m" body="#8cb4d9" hair="#3a2a20" sit={i!==40||walkIn>=1} step={i===40&&walkIn<1?g*0.3:0} armR={i===40?1.0:[46,48,70].includes(i)?0.9:0} face={i===109||i===114?'fear':i===48?'happy':i===120?'sad':'normal'} nod={i===70?Math.sin(g*0.1)*0.1:0}/>}
     {i===40&&walkIn<1&&<K.Cy p={[-5+6.6*walkIn+0.25,1.0,1.4-1.45*walkIn+0.15]} r1={0.05} h={0.12} c="#fffdf6"/>}
-    {insp&&<K.Doll p={[3.0,0,-0.1]} rot={-2.2} kind="w" body="#f5dca0" helmet face={i>=109?'surprise':'normal'} lean={i===108?Math.sin(Math.min(1,f/30)*Math.PI/2)*0.25:0}/>}
-    {i===115&&<K.Doll p={[2.9,0,0.2]} rot={-2.4} kind="m" body="#cfe2b4" helmet armR={1.0}/>}
+    {insp&&<K.Doll p={[3.0,0,0.7]} rot={-2.0} kind="w" body="#f5dca0" helmet face={i>=109?'surprise':'normal'} lean={i===108?Math.sin(Math.min(1,f/30)*Math.PI/2)*0.25:0}/>}
+    {i===115&&<K.Doll p={[3.0,0,0.7]} rot={-2.4} kind="m" body="#cfe2b4" helmet armR={1.0}/>}
     {/* 窓の外：ライバル研究所 */}
     <group position={[2.6,0,-9.0]}><K.Bldg h={4} w={2.4} d={2.4} c="#e6dccb" sign="ライバル研究所"/><K.Orb p={[0,4.4+rivalS,0]} s={rivalS} f={g*1.2} ring={false} c={i===118?D.red:D.ai}/></group>
     <K.Board p={[1.2,2.25,-4.66]} stand={false} w={2.6} h={0.8} text="アカツキ研究所"/>
@@ -171,7 +171,7 @@ export const PLAN_B:any={
   72:['lab','wide2','wide'],73:['lab','desk','desk2'],74:['lab','desk2','desk'],75:['race','wide','side'],76:['race','side','side'],77:['race','feet','feet'],78:['table','wide','close'],79:['table','close','wide'],80:['office','wide2','two'],81:['office','wide','wide2'],
   82:['evo','wide','wide'],83:['evo','wide','wide'],84:['evo','gear','gear'],85:['evo','meter','meter'],86:['evo','orb','orb'],87:['evo','box','box'],88:['evo','box','orb'],89:['evo','wide','wide'],90:['evo','wide','wide'],91:['stair','wide','wide2'],92:['grow','blocks','blocks'],
   93:['evo','dc','dc'],94:['evo','board','board'],95:['evo','math','math'],96:['evo','math','math'],97:['grow','screen','screen'],98:['grow','screen','screen'],99:['grow','hour','hour'],100:['grow','hour','blocks'],101:['grow','screen','screen'],102:['grow','blocks','blocks'],103:['grow','blocks','wide'],104:['museum','last','last2'],
-  105:['lab','wide','wide2'],106:['lab','insp','insp'],107:['lab','desk2','desk2'],108:['lab','insp','insp'],109:['lab','stamp','stamp'],110:['lab','desk2','desk2'],111:['lab','desk2','desk2'],112:['lab','orb','orb2'],113:['lab','orb2','orb'],114:['lab','stamp','desk2'],
+  105:['lab','wide','wide2'],106:['lab','insp','insp'],107:['lab','desk2','desk2'],108:['lab','insp','insp'],109:['lab','desk','desk2'],110:['lab','desk2','desk2'],111:['lab','desk2','desk2'],112:['lab','orb','orb2'],113:['lab','orb2','orb'],114:['lab','stamp','desk2'],
   115:['lab','insp','insp'],116:['lab','orb','orb'],117:['lab','orb2','orb'],118:['lab','win','win'],119:['meet','wide','wide'],120:['meet','yuto','yuto'],
   121:['museum','last','last2'],122:['museum','last2','last2'],123:['fut','wide','wide'],124:['fut','ham','ham'],125:['fut','wide','ham2'],126:['fut','ham2','ham2'],127:['study','wide','wide2'],128:['study','desk','desk2'],129:['study','desk2','desk2'],130:['study','desk2','desk2'],131:['study','wide2','wide'],
   132:['hq','wide','aL'],133:['hq','aL','aL'],134:['hq','aL','aL'],135:['hq','stop','stop'],136:['hq','wide','stop'],137:['museum','c0','c3'],138:['museum','last','last2'],139:['hq','stop','cord'],140:['museum','last','last2'],
@@ -186,7 +186,7 @@ const Chat:React.FC<any>=({f,q,a,ta=-1})=>(<div style={{position:'absolute',left
 export const OverB:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
   case 39:return <><Mosi f={f}/><Sfx at={2} s="whoosh"/></>;
   case 40:return <><Tag at={[-5+6.6*ez(f/(T*0.8)),2.1,1.4-1.45*ez(f/(T*0.8))]} cv={cv} f={f} t={A('ユウト')} bg={C.blue}>ユウト（29）</Tag><Tel f={f} t={2} y={170} bg="#7a4fd6">2028年　春</Tel><Sfx at={A('ユウト')} s="pop"/></>;
-  case 41:return <><Tag at={[2.62,0.8,-0.8]} cv={cv} f={f} t={A('正確には')} bg={C.red}>貼り替え</Tag><Sfx at={A('正確には')} s="flip"/></>;
+  case 41:return <><Tag at={[1.9,0.95,-1.25]} cv={cv} f={f} t={A('正確には')} bg={C.red}>貼り替え</Tag><Sfx at={A('正確には')} s="flip"/></>;
   case 42:return <><Tag at={[-2.0,2.6,-1.5]} cv={cv} f={f} t={A('アカツキ')} bg={C.blue}>AI「アカツキ」</Tag><Sfx at={A('アカツキ')} s="ding"/></>;
   case 43:return <><Mail f={f} t={A('報告')} subj="昨夜の報告">おはようございます。<br/>昨夜の実験結果です。</Mail><Sfx at={A('報告')} s="ding"/></>;
   case 44:return <><Mail f={f} t={0} subj="昨夜の報告">実験：<span style={{color:C.red,fontSize:80}}>400</span>回<br/>うまくいった：<span style={{color:C.grn,fontSize:80}}>3</span>回</Mail><Sfx at={A('400')} s="pop"/><Sfx at={A('3回')} s="pop"/></>;
@@ -251,8 +251,8 @@ export const OverB:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
   case 103:return <><Tag at={[-2.6,1.2,0.8]} cv={cv} f={f} t={A('給料')} bg={C.blue}>あなたの給料</Tag><Tag at={[1.3,3.0,0.6]} cv={cv} f={f} t={A('ありません')} bg={C.red} size={34}>AIは7倍</Tag><Sfx at={A('ありません')} s="pop"/></>;
   case 104:{const t=A('自分を速く');return <><Slots f={f} t={0} n={f>t?3:2} pop={t}/><Tag at={[14.6,3.3,0]} cv={cv} f={f} t={t} bg={C.ink} size={44} dy={-60}>3つめ：自分を速くしたAI</Tag><Sfx at={A('ケースに')} s="whoosh"/><Sfx at={t} s="ding"/></>;}
   case 105:return <><Mosi f={f} txt="もしもの続き"/><Sfx at={2} s="whoosh"/></>;
-  case 106:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">秋</Tel><Tag at={[3.0,2.0,-0.1]} cv={cv} f={f} t={A('点検')} bg={C.org}>点検係</Tag><Sfx at={A('点検')} s="pop"/></>;
-  case 107:return <><Tag at={[1.4,1.9,-1.0]} cv={cv} f={f} t={A('記録')} bg={C.ink}>ハンコの記録</Tag><Sfx at={A('記録')} s="pop"/></>;
+  case 106:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">秋</Tel><Tag at={[3.0,2.0,0.7]} cv={cv} f={f} t={A('点検')} bg={C.org}>点検係</Tag><Sfx at={A('点検')} s="pop"/></>;
+  case 107:return <><Tag at={[0.95,1.55,-1.0]} cv={cv} f={f} t={A('記録')} bg={C.ink}>ハンコの記録</Tag><Sfx at={A('記録')} s="pop"/></>;
   case 108:return null;
   case 109:return <Hor f={f} t={A('どこにも')}><T3 x={960} y={220} size={84} color="#ffdede" f={f} t={A('どこにも')} font={SERIF} stroke>どこにも、つながっていない</T3></Hor>;
   case 110:{const t=A('押す前');return <><Cd x={1300} y={360} w={700} h={380} f={f} t={A('記録')}><div style={{fontFamily:'monospace',fontSize:30,textAlign:'left',lineHeight:1.6,color:C.ink}}><div>09:00:00　<span style={{color:C.red}}>アカツキ：作業開始</span></div><div style={{opacity:fo(f,t,6)}}>09:12:41　ユウト：承認</div></div></Cd><Sfx at={A('記録')} s="flip"/></>;}

@@ -79,6 +79,21 @@ export const ThumbV2:React.FC<{v:number}>=({v})=>{
         <G size={110} color="#d8ecff" w={800} ls={6}>AIは、</G>
         <Grad size={250} from="#ffffff" to="#ffb43a" style={{marginTop:24}}>わざと</Grad>
         <G size={160} style={{marginTop:30}} glow="rgba(255,120,100,.8)"><span style={{color:'#ff7a6a'}}>負けて</span>いる</G></div></AbsoluteFill>;}
+  // ep04: 博物館のガラスケースの中のAI（札「最後の発明」）
+  if(v===6){const cx=1380,cy=470;
+    return <AbsoluteFill style={{background:'#05040c'}}><Sky/><Nebula a="rgba(90,110,240,.38)" b="rgba(240,170,80,.28)" c="rgba(120,60,200,.15)"/>
+      <AbsoluteFill style={{background:`radial-gradient(ellipse 30% 70% at ${cx}px 0px, rgba(255,236,190,.28), transparent 70%)`}}/>
+      <div style={{position:'absolute',left:cx-250,top:cy+250,width:500,height:330,background:'linear-gradient(180deg,#f2ece0,#b9b0a0)',borderRadius:8,boxShadow:'0 30px 80px rgba(0,0,0,.8)'}}/>
+      <div style={{position:'absolute',left:cx-270,top:cy+236,width:540,height:28,background:'#d9c9a6',borderRadius:4}}/>
+      <Bloom blur={14} o={0.75}><Canvas3 cam={[0,0,14]} look={[0,0,0]}><AiNet f={30} p={[(cx-960)/106,0.55,0]} s={1.9} n={150} power={1.4}/></Canvas3></Bloom>
+      <div style={{position:'absolute',left:cx-240,top:cy-300,width:480,height:540,border:'6px solid rgba(225,205,160,.95)',borderRadius:6,background:'linear-gradient(120deg, rgba(220,240,255,.16) 0%, rgba(220,240,255,.04) 30%, rgba(255,255,255,.14) 34%, rgba(220,240,255,.03) 40%)',boxShadow:'inset 0 0 40px rgba(200,230,255,.18)'}}/>
+      <div style={{position:'absolute',left:cx-190,top:cy-372,width:380,height:74,background:'#1b2033',border:'3px solid #d9c9a6',borderRadius:6,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SERIF,fontWeight:900,fontSize:46,color:'#fff3d6',letterSpacing:6}}>最後の発明</div>
+      <Dust cx={cx} cy={cy} col="#fff1d6" seed={13} n={70}/>
+      <AbsoluteFill style={{background:'linear-gradient(to right, rgba(5,4,12,.88) 0%, rgba(5,4,12,.5) 36%, transparent 56%)'}}/>
+      <div style={{position:'absolute',left:90,top:170}}>
+        <G size={96} color="#d8ecff" w={800} ls={6}>超知能は、</G>
+        <G size={190} style={{marginTop:30}}>人類</G>
+        <Grad size={186} from="#ffffff" to="#ffb43a" style={{marginTop:18}}>最後の発明</Grad></div></AbsoluteFill>;}
   // C: 夜の街の上に浮かぶ巨大なAIと、見上げる一人
   const cx=1236,cy=376;const r=rnd(11);
   const bld=Array.from({length:34},(_,i)=>({x:i*60-20+r()*20,w:46+r()*40,h:90+r()*230}));

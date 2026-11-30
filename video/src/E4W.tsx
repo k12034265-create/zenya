@@ -111,7 +111,7 @@ const X_EVEN=[0,2.6,5.2,7.8,10.4];const X_TIME=[-6.0,3.0,8.4,11.2,12.6];
 const MUSEUM_SHOTS:any={wide:{cam:[5.2,6.6,13.6],look:[6.2,1.4,-0.4],fov:40},wide2:{cam:[9.6,5.0,11.8],look:[8.6,1.4,-0.6],fov:38},c0:{cam:[0.5,2.2,5.4],look:[0,1.75,0],fov:32},c1:{cam:[3.1,2.2,5.4],look:[2.6,1.75,0],fov:32},c2:{cam:[5.7,2.2,5.4],look:[5.2,1.75,0],fov:32},c3:{cam:[8.3,2.2,5.4],look:[7.8,1.75,0],fov:32},c4:{cam:[10.9,2.2,5.4],look:[10.4,1.75,0],fov:32},last:{cam:[13.2,2.8,6.2],look:[14.6,1.8,0],fov:34},last2:{cam:[14.0,2.5,5.2],look:[14.6,1.9,0],fov:32},
   pan0:{cam:[0.4,3.4,6.6],look:[1.0,1.4,0],fov:34},pan1:{cam:[10.2,3.4,6.6],look:[10.0,1.4,0],fov:34},
   time:{cam:[3.4,6.4,12.0],look:[3.6,1.0,-0.2],fov:42},time2:{cam:[3.6,8.6,14.6],look:[3.6,1.0,-0.4],fov:44},near:{cam:[13.6,3.4,7.2],look:[13.2,1.6,0],fov:36},title:{cam:[6.4,4.4,13.2],look:[7.2,2.0,-0.4],fov:40}};
-const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
+export const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
   const tm=i===17?ez((f-10)/50):i>=18&&i<=22?1:0;const xs=X_EVEN.map((x,k)=>x+(X_TIME[k]-x)*tm);
   const ghost=i===22?ez((f-A('次の'))/30):0;
   const prophecy=i===38?ez((f-A('ケースに'))/(A('予言。')-A('ケースに')+10)):i>38?1:0;
@@ -137,7 +137,7 @@ const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
     {i===151&&<group position={[13.4,0,1.2]}><K.Doll p={[0,0,0]} rot={0.6} kind="m" body="#8cb4d9" armR={1.0}/><K.Orb p={[1.2,1.2,0.2]} s={0.3} f={g} ring={false}/></group>}
     {![11,12,13,14,15,22,23,24,38,62,104,121,122,138,140,149,150].includes(i)&&[0,1,2,3].map(k=><K.Doll key={k} p={[walk(k),0,2.6+(k%2)*0.7]} rot={Math.PI/2} kind={['w','m','kid','old'][k]} body={['#f2a3b3','#8cb4d9','#f5dca0','#cfe2b4'][k]} step={g*0.25+k} s={0.9}/>)}
     {[-3,3,9,15].map((x,k)=><K.Bench key={k} p={[x+1.3,0,3.4]} s={0.9}/>)}
-    <K.Pot p={[-3.6,0,-3.8]} s={1.3} sway={g*0.03}/><K.Pot p={[18.0,0,-3.8]} s={1.3}/>
+    <K.Pot p={[-3.6,0,-3.8]} s={1.3} sway={g*0.03}/><K.Pot p={[20.5,0,-3.8]} s={1.3}/>
   </>;};
 // 5) 家（あなた）
 const HOME_SHOTS:any={sofa:{cam:[2.4,2.6,4.8],look:[0,1.1,-0.4],fov:32},wide:{cam:[5.4,4.6,8.0],look:[0,1.0,-0.6],fov:32}};
