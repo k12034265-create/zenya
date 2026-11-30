@@ -7,6 +7,7 @@ import * as R from './DKit3';
 import {C,sc,fo,Sfx,T3,Tel,Cd,Typ,typSfx} from './E3Kit';
 import {SERIF,SANS} from './Pilot';
 import scenes from './scenes4.json';
+import {WORLDS_B,PLAN_B,HORROR_B,OverB,Gear3,CodeBox as CodeBoxB} from './E4B';
 const {D}=K;
 const cl=(x:number)=>Math.max(0,Math.min(1,x));
 const ez=(x:number)=>{const t=cl(x);return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;};
@@ -66,6 +67,7 @@ const Office:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
     <K.Board p={[-1.5,2.25,-4.66]} stand={false} w={3.0} h={0.8} text="AI研究室"/>
     <K.Shelf p={[-5.95,0,-2.2]} w={1.6} h={2.4} n={4} rot={Math.PI/2}/><K.Rack p={[-5.6,0,1.6]} rot={Math.PI/2} f={g}/>
     <K.Clock p={[-6.0,2.7,0.2]} rot={Math.PI/2} s={0.4} wall hour={10.2+g/1800}/><K.Pot p={[5.6,0,-3.8]} s={1.5} sway={g*0.04}/><K.Pot p={[-5.6,0,3.8]} s={1.2}/>
+    {i===81&&Array.from({length:Math.floor(cl(f/(T*0.8))*22)+2},(_,k)=><K.B key={'st'+k} p={[1.2+Math.sin(k*1.3)*0.05,k*0.05+0.025,1.6]} s={[0.4,0.04,0.4]} r={[0,k*0.4,0]} c={k%3?'#ffe27a':'#ffd2a0'} rad={0}/>)}
     {i===6&&<group position={[-6+paperIn*5.4,2.6-paperIn*0.6,1.0]} rotation={[0,0,Math.sin(g*0.2)*0.3*(1-paperIn)]}><K.Paper s={0.35} text={'最後の\n発明'} size={70}/></group>}
     <K.Town f={g}/><K.Cloud p={[-4,9,-24]} s={3}/><K.Cloud p={[9+g*0.003,10,-26]} s={2.4}/>
   </>;};
@@ -77,7 +79,7 @@ const Study:React.FC<W&{shot:any;mode:string}>=({i,f,g,T,A})=>{const out=i===5?c
     <K.Desk p={[0,0,-0.9]} w={2.2}/><Typewriter p={[0,0.8,-0.85]} out={out} f={g}/>
     {[0,1,2,3].map(k=><K.B key={k} p={[0.7,0.81+k*0.012,-0.8]} s={[0.3,0.01,0.4]} r={[0,k*0.07,0]} c="#fffdf6" rad={0}/>)}
     <K.Lamp p={[-0.8,0.8,-1.1]} on={false}/><K.Chair p={[0,0,-0.1]} rot={Math.PI}/>
-    <K.Calendar p={[1.4,2.3,-4.48]} s={0.5} wall top="1965年" big="" sub="" c="#8a5f4a"/>
+    <K.Calendar p={[1.4,2.3,-4.48]} s={0.5} wall top={i>=129&&i<=131?'1998年':'1965年'} big="" sub="" c="#8a5f4a"/>
     <K.Shelf p={[-5.45,0,-1.6]} w={1.6} h={2.6} n={5} rot={Math.PI/2}/><K.Shelf p={[-3.2,0,-4.2]} w={1.6} h={2.6} n={5}/>
     <K.Clock p={[-5.5,2.8,1.2]} rot={Math.PI/2} s={0.36} wall hour={21.5}/>
     {/* 暗号機（模型）と空の椅子2つ */}<group position={[-2.6,0,-1.4]}><K.Table p={[0,0,0]} r={0.6}/><K.B p={[0,0.84,0]} s={[0.5,0.18,0.42]} c="#5a4a38"/>{Array.from({length:10},(_,k)=><K.Cy key={k} p={[-0.2+(k%5)*0.1,0.95,-0.05+Math.floor(k/5)*0.1]} r1={0.03} h={0.02} c="#efe6d0"/>)}{[0,1,2].map(k=><K.Cy key={'r'+k} p={[-0.12+k*0.12,0.97,-0.16]} r1={0.05} h={0.05} r={[0,0,Math.PI/2]} c="#b8a07a"/>)}
@@ -114,12 +116,13 @@ const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
   const ghost=i===22?ez((f-A('次の'))/30):0;
   const prophecy=i===38?ez((f-A('ケースに'))/(A('予言。')-A('ケースに')+10)):i>38?1:0;
   const countV=i>=38&&prophecy>0.95?1:0;
-  const lit=(k:number)=>(i===11&&k===0)||(i===12&&k===1)||(i===13&&k===2)||(i===14&&k===3)||(i===15&&k===4);
+  const lit=(k:number)=>(i===11&&k===0)||(i===12&&k===1)||(i===13&&k===2)||(i===14&&k===3)||(i===15&&k===4)||(i===137&&(k===0||k===3));
+  const nIn=i<38?0:i<62?1:i<104?2:i<140?3:4;const dropT=[38,62,104,140].includes(i)?ez((f-A('ケースに'))/(Math.max(20,T*0.55))):1;
   const walk=(k:number)=>(((g*0.018+k*5.3)%22)+22)%22-5;
   return <><group position={[6,0,0]}><K.BaseBoard w={32} d={10} kind="tile"/></group>
     <K.B p={[6,0.0,0]} s={[30,0.04,9]} c="#efe9de" rad={0}/>
     <K.B p={[6,2.2,-4.6]} s={[30,4.4,0.3]} c="#f4efe6"/>
-    {![11,12,13,14,15].includes(i)&&<K.Pl p={[6,3.6,-4.44]} s={[7.2,0.9]} map={K.txt('人類の発明 展',{w:1024,h:128,size:96,bg:'#fffdf6',fg:'#22283a'})}/>}
+    {![11,12,13,14,15,137].includes(i)&&<K.Pl p={[6,3.6,-4.44]} s={[7.2,0.9]} map={K.txt('人類の発明 展',{w:1024,h:128,size:96,bg:'#fffdf6',fg:'#22283a'})}/>}
     {[-2,3.9,9.1].map((x,k)=><K.Pl key={k} p={[x,2.0,-4.42]} s={[2.2,1.0]} map={K.txt(['石器の時代','古代','近代'][k],{w:512,h:232,size:80,bg:['#e8d9c0','#d9e4ee','#e6dccb','#dfe8d8'][k],fg:'#5a4a38'})}/>)}
     {xs.map((x,k)=><Case key={k} p={[x,0,0]} name={CN[k]} lit={lit(k)}>
       {k===0&&<Q.Fire p={[0,0,0]} s={0.55} f={g}/>}
@@ -130,8 +133,9 @@ const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
     </Case>)}
     {tm>0.05&&i<=21&&[[0,1,'数十万年'],[1,2,'数千年'],[2,3,'数百年'],[3,4,'数十年']].map((q:any,k)=>{const a=xs[q[0]]+0.7,b=xs[q[1]]-0.7;return b>a?<K.B key={k} p={[(a+b)/2,0.03,1.2]} s={[b-a,0.02,0.18]} c={['#e0453a','#e07b00','#f2b632','#1f9d61'][k]} rad={0}/>:null;})}
     {i===22&&<group position={[xs[4]+1.5,0,0]} scale={0.2+0.8*ghost}><Case ghost/></group>}
-    <group position={[14.4+tm*3.2,0,0]}><Case name="最後の発明" empty>{prophecy>0&&<group position={[0,0.35+2.4*(1-prophecy),0.0]} rotation={[-0.35,0,0]}><K.Paper s={0.36} text={'予言\n1965'} size={70}/></group>}</Case></group>
-    {![11,12,13,14,15,22,23,24,38].includes(i)&&[0,1,2,3].map(k=><K.Doll key={k} p={[walk(k),0,2.6+(k%2)*0.7]} rot={Math.PI/2} kind={['w','m','kid','old'][k]} body={['#f2a3b3','#8cb4d9','#f5dca0','#cfe2b4'][k]} step={g*0.25+k} s={0.9}/>)}
+    <group position={[14.4+tm*3.2,0,0]}><Case name="最後の発明" empty>{[0,1,2,3].map(k=>{if(k>=nIn)return null;const dp=k===nIn-1?dropT:1;const pos:[number,number,number]=[[-0.28,0,-0.18],[0.28,0,-0.18],[-0.28,0,0.22],[0.28,0,0.22]][k] as any;return <group key={k} position={[pos[0],pos[1]+2.2*(1-dp),pos[2]]}>{k===0&&<group rotation={[-0.35,0,0]}><K.Paper s={0.2} text={'予言\n1965'} size={70}/></group>}{k===1&&<CodeBoxB s={0.26}/>}{k===2&&<Gear3 p={[0,0.26,0]} s={0.5} spin={g*0.03}/>}{k===3&&<R.EStop s={0.32} cover={0}/>}</group>;})}</Case>{i===138&&<group position={[0,0.7,0.62]}><R.EStop s={0.35} cover={0}/></group>}</group>
+    {i===151&&<group position={[13.4,0,1.2]}><K.Doll p={[0,0,0]} rot={0.6} kind="m" body="#8cb4d9" armR={1.0}/><K.Orb p={[1.2,1.2,0.2]} s={0.3} f={g} ring={false}/></group>}
+    {![11,12,13,14,15,22,23,24,38,62,104,121,122,138,140,149,150].includes(i)&&[0,1,2,3].map(k=><K.Doll key={k} p={[walk(k),0,2.6+(k%2)*0.7]} rot={Math.PI/2} kind={['w','m','kid','old'][k]} body={['#f2a3b3','#8cb4d9','#f5dca0','#cfe2b4'][k]} step={g*0.25+k} s={0.9}/>)}
     {[-3,3,9,15].map((x,k)=><K.Bench key={k} p={[x+1.3,0,3.4]} s={0.9}/>)}
     <K.Pot p={[-3.6,0,-3.8]} s={1.3} sway={g*0.03}/><K.Pot p={[18.0,0,-3.8]} s={1.3}/>
   </>;};
@@ -139,7 +143,7 @@ const Museum:React.FC<W&{shot:any}>=({i,f,g,T,A})=>{
 const HOME_SHOTS:any={sofa:{cam:[2.4,2.6,4.8],look:[0,1.1,-0.4],fov:32},wide:{cam:[5.4,4.6,8.0],look:[0,1.0,-0.6],fov:32}};
 const Home:React.FC<W&{shot:any}>=({i,f,g})=>(<><K.RoomShell w={11} d={8} wallL="#f3e3d8" wallB="#eef2e4" win={[-1.0,4.2]}/>
   <K.Rug p={[0,0,0]} s={[4,3]} c="#e7c8b8"/><K.Sofa p={[0,0,-1.2]} c="#8cb4d9"/>
-  <K.Doll p={[0.1,0,-1.0]} kind="w" body="#f5dca0" sit face="normal" armR={1.2}/><K.Phone p={[0.32,0.95,-0.62]} s={0.5} screen="AI" rx={-0.6}/>
+  <K.Doll p={[0.1,0,-1.0]} kind="w" body="#f5dca0" sit face={i===153?'surprise':'normal'} armR={0.9}/><K.Phone p={[0.3,0.72,-0.5]} s={0.32} screen="AI" rx={-1.1}/>
   <K.Table p={[0,0,0.6]} r={0.5}/><K.TV p={[0,0,2.6]} rot={Math.PI} screen=""/><K.Lamp p={[-1.6,0,-1.6]} s={1.6} on={false}/><K.Pot p={[2.6,0,-2.6]} s={1.2} sway={g*0.04}/>
   <K.Town f={g}/><K.Cloud p={[-4,9,-24]} s={3}/>
 </>);
@@ -150,11 +154,12 @@ const PLAN:any={1:['office','wide','wide2'],2:['office','orb','orb2'],3:['office
   17:['museum','wide','time'],18:['museum','time','time'],19:['museum','time','time'],20:['museum','time','time2'],21:['museum','time2','time2'],22:['museum','near','near'],23:['museum','last','last2'],24:['museum','last2','last'],
   25:['study','wide','wide2'],26:['study','code','code'],27:['study','film','film'],28:['study','desk','desk2'],29:['study','desk2','desk2'],30:['stair','plan','plan2'],31:['stair','plan2','plan'],32:['stair','wide','wide'],33:['stair','wide','wide2'],34:['study','desk2','desk'],
   35:['museum','wide2','wide'],36:['study','desk','desk2'],37:['study','wide2','wide2'],38:['museum','last','last2']};
-const HORROR:number[]=[];
+Object.assign(WORLDS,WORLDS_B);Object.assign(PLAN,PLAN_B);
+const HORROR:number[]=[...HORROR_B];
 export const camOf=(i:number,f:number,T:number)=>{const p=PLAN[i];const S=WORLDS[p[0]][1];const a=S[p[1]],b=S[p[2]];const t=ez(f/T);return {cam:K.camMix(a.cam,b.cam,t),look:K.camMix(a.look,b.look,t),fov:a.fov+(b.fov-a.fov)*t};};
 
 // ---------- 場面ごとの重ね物 ----------
-const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
+const Over:React.FC<any>=({i,f,T,A,cv})=>{if(i>=39)return <OverB i={i} f={f} T={T} A={A} cv={cv}/>;switch(i){
   case 1:return <><Fl at={[-3.2,2.4,-0.6]} cv={cv} f={f} t={A('8割')} size={150}>8割<span style={{fontSize:70}}>以上</span></Fl><Tag at={[0.5,1.6,-0.9]} cv={cv} f={f} t={A('AIが')} bg={C.blue}>AIが書いたプログラム</Tag><Sfx at={A('8割')} s="pop"/>{typSfx('プログラムの',A('プログラム'),0.6,1).map((t,k)=><Sfx key={k} at={t} s="type" v={0.35}/>)}</>;
   case 2:return <><Tag at={[0.6,1.9,-0.9]} cv={cv} f={f} t={A('次の')+30} bg={C.grn}>次のAI</Tag><Sfx at={A('次の')+30} s="ding"/></>;
   case 3:return <><Tag at={[-1.4,2.6,-1.0]} cv={cv} f={f} t={A('自分の')} bg={C.blue}>親</Tag><Tag at={[0.6,1.8,-0.9]} cv={cv} f={f} t={A('子ども')} bg={C.grn}>子</Tag><Sfx at={A('子ども')} s="pop"/></>;
