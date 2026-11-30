@@ -13,11 +13,13 @@ import {CmpA,CmpB} from './CmpA';
 import {CmpC} from './CmpC';
 import {DCat,catPages} from './DCat';
 import {DDemo} from './DDemo';
-import {DDemo4} from './DDemo4';
 import {Full3W,Check3W,total3W} from './Main3W';
 import {Full4W,Check4W,total4W,UPTO4,Dbg4} from './Main4W';
+import {Thumb3S} from './Thumb3S';
 import {Thumb3R} from './Thumb3R';
 import {Full4C,Check4C,total4C,L4C} from './Main4C';
+import {Full5,Check5,total5,L5,Check5S,SELN} from './Main5';
+import {Short5,totalS5} from './Short5';
 export const Root=()=>{
   const op=scenes.filter((s:any)=>s.i<=8).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+20;
   const total=scenes.filter((s:any)=>s.i!==7).reduce((a:number,s:any)=>a+frames(s.dur)+GAP,0)+TAIL;
@@ -28,5 +30,5 @@ export const Root=()=>{
   {[1,2,3].map(v=><Composition key={'t4h'+v} id={`Thumb4h${v}`} component={Thumb4H} defaultProps={{v}} durationInFrames={1} fps={FPS} width={1920} height={1080}/>)}
   <Composition id="Full4W" component={Full4W} durationInFrames={total4W} fps={FPS} width={1920} height={1080}/>
   <Composition id="Dbg4" component={Dbg4} durationInFrames={2} fps={FPS} width={1920} height={1080}/>
-  <Composition id="Thumb3r1" component={()=><Thumb3R v={1}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3r2" component={()=><Thumb3R v={2}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3r3" component={()=><Thumb3R v={3}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Full4C" component={Full4C} durationInFrames={total4C} fps={FPS} width={1920} height={1080}/><Composition id="Check4C" component={Check4C} durationInFrames={L4C.length*2} fps={FPS} width={1920} height={1080}/><Composition id="Check4W" component={Check4W} durationInFrames={UPTO4*2} fps={FPS} width={1920} height={1080}/><Composition id="CmpB" component={CmpB} durationInFrames={1} fps={FPS} width={1920} height={1080}/>{[1,2,3].map(v=><Composition key={"d4"+v} id={`Demo4-${v}`} component={DDemo4} defaultProps={{v}} durationInFrames={60} fps={FPS} width={1920} height={1080}/>)}<Composition id="AIDesign" component={AIDesign} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
+  <Composition id="Thumb3r1" component={()=><Thumb3R v={1}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3r2" component={()=><Thumb3R v={2}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3r3" component={()=><Thumb3R v={3}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3s1" component={()=><Thumb3S v={1}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3s2" component={()=><Thumb3S v={2}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3s3" component={()=><Thumb3S v={3}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Thumb3s4" component={()=><Thumb3S v={4}/>} durationInFrames={1} fps={30} width={1920} height={1080}/><Composition id="Check5S" component={Check5S} durationInFrames={SELN*2} fps={FPS} width={1920} height={1080}/><Composition id="Short5" component={Short5} durationInFrames={totalS5} fps={FPS} width={1080} height={1920}/><Composition id="Full5" component={Full5} durationInFrames={total5} fps={FPS} width={1920} height={1080}/><Composition id="Check5" component={Check5} durationInFrames={L5.length*2} fps={FPS} width={1920} height={1080}/><Composition id="Full4C" component={Full4C} durationInFrames={total4C} fps={FPS} width={1920} height={1080}/><Composition id="Check4C" component={Check4C} durationInFrames={L4C.length*2} fps={FPS} width={1920} height={1080}/><Composition id="Check4W" component={Check4W} durationInFrames={UPTO4*2} fps={FPS} width={1920} height={1080}/><Composition id="CmpB" component={CmpB} durationInFrames={1} fps={FPS} width={1920} height={1080}/><Composition id="AIDesign" component={AIDesign} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
 };
