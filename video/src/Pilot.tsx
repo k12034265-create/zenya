@@ -17,7 +17,7 @@ export const Sky:React.FC=()=>{
     {stars.map((s,i)=><div key={i} style={{position:'absolute',left:`${s.x}%`,top:`${s.y}%`,width:s.s,height:s.s,borderRadius:9,background:'#dfe9ff',opacity:s.o*(0.75+0.25*Math.sin(f/18+s.p))}}/>)}
   </AbsoluteFill>;
 };
-export const breakLine=(t:string)=>{ if(t.length<=25) return [t]; const mid=t.length/2; let best=-1,bd=1e9; for(let i=4;i<t.length-4;i++){ if('、。？！'.includes(t[i])){const d=Math.abs(i+1-mid); if(d<bd){bd=d;best=i+1;}} } if(best<0||bd>t.length*0.3){ best=Math.round(mid); } return [t.slice(0,best),t.slice(best)]; };
+export const breakLine=(t:string)=>{ if(t.length<=25) return [t]; const mid=t.length/2; const ok=(i:number)=>!'」』）、。？！'.includes(t[i]); let best=-1,bd=1e9; for(let i=4;i<t.length-4;i++){ const a=t[i-1]; if(('、。？！」』'.includes(a)||t[i]==='「'||t[i]==='『')&&ok(i)){const d=Math.abs(i-mid); if(d<bd){bd=d;best=i;}} } if(best<0||bd>t.length*0.3){ best=Math.round(mid); } return [t.slice(0,best),t.slice(best)]; };
 export const Sub:React.FC<{text:string;dur:number}>=({text,dur})=>{
   const f=useCurrentFrame();
   const parts=useMemo(()=>{const p0=text.split(/(?<=。)/).filter(Boolean);const p:string[]=[];for(const x of p0){if(x.length<=44){p.push(x);continue;}const q=x.split(/(?<=、)/);let c='';for(const y of q){if((c+y).length<=36){c+=y;}else{if(c)p.push(c);c=y;}}if(c)p.push(c);}const out:string[]=[];let cur='';for(const x of p){if((cur+x).length<=46){cur+=x;}else{if(cur)out.push(cur);cur=x;}}if(cur)out.push(cur);return out;},[text]);

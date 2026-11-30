@@ -26,19 +26,26 @@ export const Justice:React.FC<any>=({p=[0,0,0],s=1,blind=1,fool=0,rot=0})=>(<gro
   <K.B p={[0.55,2.6,0.25]} s={[0.05,1.1,0.08]} c="#cfd6de" metal={0.6} rough={0.3}/><K.B p={[0.55,2.05,0.25]} s={[0.22,0.05,0.08]} c={D.gold}/>
   {fool>0&&<group position={[-1.0,0,0.45]}><K.B p={[0,0.7,0]} s={[0.6,1.4,0.6]} c="#7d4fb0"/><K.Doll p={[0,1.4,0]} rot={0.9} kind="m" body="#e0453a" s={1.15} armL={1.4*fool}/><K.Cone p={[-0.12,3.26,0]} r={0.14} h={0.4} c="#f2b632" rot={[0,0,0.6]}/><K.Cone p={[0.12,3.26,0]} r={0.14} h={0.4} c="#2a63d6" rot={[0,0,-0.6]}/></group>}
 </group>);
+// ガベル：台座の上に横たわり、叩くときは頭だけが台座に下りる（hit 0=持ち上げ 1=打撃）
+const Gavel5:React.FC<any>=({p=[0,0,0],hit=0})=>(<group position={p}>
+  <K.Cy p={[0,0.03,0]} r1={0.16} h={0.06} c="#6b4630"/>
+  <group position={[0.42,0.11,0]} rotation={[0,0,-0.35*(1-hit)]}>
+    <K.Cy p={[-0.22,0,0]} r1={0.022} h={0.44} c="#b07a4f" r={[0,0,Math.PI/2]}/>
+    <K.Cy p={[-0.44,0,0]} r1={0.065} h={0.24} c="#6b4630" r={[Math.PI/2,0,0]}/>
+  </group></group>);
 // 法廷
 const Courtroom:React.FC<any>=({g,mode='',f=0,T=1})=>{const ai=['ai','china2'].includes(mode);
   return <group>
   <K.B p={[0,-0.05,0]} s={[16,0.1,13]} c="#a77a55" map={K.woodTex('#a77a55','#8a6040',8,6)} rad={0}/>
-  <K.B p={[0,4.5,-6]} s={[16,9,0.2]} c="#d9c3a5"/><K.B p={[0,1.0,-5.88]} s={[16,2.0,0.06]} c="#8a5f40" rad={0}/>
-  {[-1,1].map(k=><K.B key={k} p={[k*8,4.5,0]} s={[0.2,9,13]} c="#d9c3a5"/>)}
+  <K.B p={[0,4.5,-6.05]} s={[16.6,9,0.2]} c="#d9c3a5" rad={0}/><K.B p={[0,1.0,-5.88]} s={[16,2.0,0.06]} c="#8a5f40" rad={0}/>
+  {[-1,1].map(k=><K.B key={k} p={[k*8,4.5,0]} s={[0.2,9,13]} c="#d9c3a5" rad={0}/>)}
   <K.Cy p={[0,4.2,-5.88]} r1={0.7} h={0.06} r={[Math.PI/2,0,0]} c="#c9a54a"/>
   {[-5,5].map(x=><group key={x}><K.B p={[x,2.8,-5.86]} s={[0.4,5.6,0.2]} c="#efe4d2"/></group>)}
   {/* 裁判官席 */}
   <K.B p={[0,0.25,-4.2]} s={[5,0.5,2.2]} c="#7a5038"/>
   <group position={[0,0.5,-3.4]}><Q.JudgeBench sign="" s={1.1}/></group>
-  {ai?<group><K.Orb p={[0,2.75,-4.2]} s={0.55} f={g} ring={false} c={mode==='ai'?D.ai:D.ai}/></group>:mode==='emptyjudge'?null:<><K.B p={[0,0.85,-4.4]} s={[2.2,0.7,1.2]} c="#7a5038"/><group position={[0,1.2,-4.2]}><K.Chair p={[0,0,0]}/><K.Doll p={[0,0,0.05]} kind="old" body="#22283a" hair="#ddd" sit s={1.05} armR={mode==='gavel'?0.9:0} face={mode==='hungry2'?'sad':'normal'}/></group></>}
-  <group position={[0.9,2.25,-3.15]}><Q.Gavel s={0.8} hit={mode==='gavel'?Math.max(0,Math.sin(cl(f/30)*Math.PI)):0}/></group>
+  {(mode==='ai')?<group><K.Orb p={[0,2.75,-4.2]} s={0.55} f={g} ring={false} c={mode==='ai'?D.ai:D.ai}/></group>:mode==='emptyjudge'?null:<><K.B p={[0,0.8,-4.4]} s={[2.2,1.6,1.2]} c="#7a5038"/><group position={[0,1.6,-4.2]}><K.Chair p={[0,0,0]}/><K.Doll p={[0,0,0.05]} kind="old" body="#22283a" hair="#ddd" sit s={1.05} armR={mode==='gavel'?0.9:0} face={mode==='hungry2'?'sad':'normal'}/></group></>}
+  <Gavel5 p={[0.9,2.22,-3.45]} hit={mode==='gavel'?Math.max(0,Math.sin(cl((f-6)/14)*Math.PI)):0}/>
   {mode==='laptop'&&<K.Laptop p={[-0.9,2.25,-3.3]} rot={0.3} s={0.9} screen="ChatGPT"/>}{mode==='fake'&&<group>{Array.from({length:6},(_,k)=><FlatPaper key={k} p={[-3.9+(k%3)*0.55,0.82,1.4+Math.floor(k/3)*0.5]} ry={0.1*k} s={0.22} text={'判例'} stamp={f>T*0.3?'偽':''}/>)}</group>}{['loomis','score'].includes(mode)&&<K.Mon p={[-1.0,2.2,-3.3]} rot={0.25} s={0.9} screen="高" red/>}
   {mode==='hungry'||mode==='hungry2'?<group><K.Clock p={[3.5,3.6,-5.85]} s={0.6} wall hour={mode==='hungry'?9:12.8}/>{Array.from({length:mode==='hungry2'?9:3},(_,k)=><K.B key={k} p={[1.3,2.3+k*0.04,-3.4]} s={[0.5,0.03,0.38]} r={[0,0.1*Math.sin(k),0]} c="#fffdf6" rad={0}/>)}</group>:null}
   {mode==='lunch'&&<group position={[1.1,2.33,-3.35]}><K.Cy r1={0.28} h={0.03} c="#fff"/><K.B p={[0,0.08,0]} s={[0.36,0.1,0.22]} r={[0,0.4,0]} c="#e9c48a"/></group>}
@@ -67,12 +74,12 @@ const Kuga:React.FC<W>=({g,mode,f,T})=>(<group>
     <group position={[0,0.05,0]}><Campfire s={1.4}/></group>
     <K.Cy p={[0,0.9,0]} r1={0.62} r2={0.48} h={0.7} c="#2b2b2b" metal={0.4} rough={0.5}/><K.Cy p={[0,1.26,0]} r1={0.56} h={0.02} c="#9ec7d8"/>
     {[0,1,2,3].map(k=><K.Sp key={'st'+k} p={[Math.sin(g*0.03+k)*0.15,1.6+((g*0.012+k*0.35)%1.4),0]} r={0.16+0.08*((g*0.012+k*0.35)%1.4)} c="#ffffff" o={0.45*(1-((g*0.012+k*0.35)%1.4)/1.4)}/>)}</group>
-  {mode==='hand'&&<K.Doll p={[1.0,0,0.4]} rot={-1.3} kind="m" body="#f4f1ea" armR={1.3}/>}
+  {mode==='hand'&&<K.Doll p={[-1.0,0,0.3]} rot={1.3} kind="m" body="#f4f1ea" armR={1.3}/>}
   {Array.from({length:6},(_,k)=>{const back=mode==='back'?ez((f-20)/40)*1.2:0;return <K.Doll key={k} p={[-3+k*1.2,0,3.0+back]} rot={Math.PI} kind={k%2?'w':'m'} body="#f4f1ea" s={0.9} face={mode==='back'?'fear':'normal'}/>;})}
   {mode==='god'&&<K.Cloud p={[0,4.6,-1]} s={1.4}/>}
 </group>);
 // 中世の町の広場（1386年）
-const Pig:React.FC<any>=({p=[0,0,0],rot=0,s=1,dress=false})=>(<group position={p} rotation={[0,rot,0]} scale={s}><K.Sp p={[0,0.55,0]} r={0.42} c="#f0a8a8" s={[1.3,0.9,0.9]}/><K.Sp p={[0.5,0.62,0]} r={0.27} c="#f2b0b0"/><K.Cy p={[0.74,0.6,0]} r1={0.1} h={0.1} r={[0,0,Math.PI/2]} c="#e48c8c"/>{[[-0.25,-0.18],[-0.25,0.18],[0.25,-0.18],[0.25,0.18]].map((q,k)=><K.Cy key={k} p={[q[0],0.15,q[1]]} r1={0.07} h={0.3} c="#e8a0a0"/>)}<K.Sp p={[0.6,0.72,0.12]} r={0.03} c="#222"/><K.Sp p={[0.6,0.72,-0.12]} r={0.03} c="#222"/>{dress&&<K.B p={[0,0.62,0]} s={[0.75,0.5,0.86]} c="#3a5a8c"/>}</group>);
+const Pig:React.FC<any>=({p=[0,0,0],rot=0,s=1,dress=false})=>(<group position={p} rotation={[0,rot,0]} scale={s}><K.Sp p={[0,0.55,0]} r={0.42} c="#f0a8a8" s={[1.3,0.9,0.9]}/><K.Sp p={[0.5,0.62,0]} r={0.27} c="#f2b0b0"/><K.Cy p={[0.74,0.6,0]} r1={0.1} h={0.1} r={[0,0,Math.PI/2]} c="#e48c8c"/>{[[-0.25,-0.18],[-0.25,0.18],[0.25,-0.18],[0.25,0.18]].map((q,k)=><K.Cy key={k} p={[q[0],0.15,q[1]]} r1={0.07} h={0.3} c="#e8a0a0"/>)}<K.Sp p={[0.6,0.72,0.12]} r={0.03} c="#222"/><K.Sp p={[0.6,0.72,-0.12]} r={0.03} c="#222"/>{dress&&<K.B p={[-0.12,0.6,0]} s={[0.62,0.46,0.9]} c="#3a5a8c"/>}</group>);
 const Medieval:React.FC<W>=({g,mode,f})=>(<group>
   <K.B p={[0,-0.05,0]} s={[18,0.1,14]} c="#9a948a" map={K.mottle('#9a948a',0.15,7,900,[5,4])} rad={0}/>
   {[-6,-3.2,-0.4,2.4,5.2].map((x,k)=><K.House key={k} p={[x,0,-5]} c={['#e8dcc0','#d8c7a8','#efe2c8','#e0cfb0','#d6c4a6'][k]} roof="#6b4a38"/>)}
@@ -93,7 +100,7 @@ const People:React.FC<W>=({g,mode,f,T})=>{const N=mode==='many'?120:40;const col
 // オランダの家並み
 const Dutch:React.FC<W>=({g,mode,f,T})=>{const n=mode==='many'?Math.floor(3+cl(f/(T*0.7))*11):mode==='mark'?4:0;
   return <group><K.B p={[0,-0.05,0]} s={[22,0.1,14]} c="#9fb59a" rad={0}/><K.B p={[0,0,1.5]} s={[22,0.02,1.6]} c="#7aa0c8" rad={0}/>
-  {Array.from({length:14},(_,k)=>{const x=-9.1+k*1.4;return <group key={k}><K.House p={[x,0,-2.2]} s={0.55} c={['#a0523c','#7a3e2e','#c4a27a','#5a5a6a'][k%4]} roof="#3a2e2a"/>{k<n&&<K.Sp p={[x,2.4+Math.sin(g*0.08+k)*0.05,-2.2]} r={0.2} c={D.red}/>}</group>;})}
+  {Array.from({length:14},(_,k)=>{const x=-9.1+k*1.4;return <group key={k}><K.House p={[x,0,-2.2]} s={0.55} c={['#a0523c','#7a3e2e','#c4a27a','#5a5a6a'][k%4]} roof="#3a2e2a"/>{k<n&&<group><K.B p={[x,0.02,-0.9]} s={[1.0,0.04,0.7]} c={D.red} rad={0}/><K.B p={[x,1.0,-0.9]} s={[0.06,2.0,0.06]} c="#555"/><K.B p={[x,1.85,-0.88]} s={[0.7,0.45,0.05]} c={D.red} rad={0}/></group>}</group>;})}
   {mode==='parl'&&<group position={[0,0,-5.5]}><K.Public p={[0,0,0]} s={1.2}/></group>}
   <K.Doll p={[-2,0,3]} rot={Math.PI} kind="w" body="#f2a3b3" s={0.9}/><K.Doll p={[-1.3,0,3.1]} rot={Math.PI} kind="kid" body="#8cb4d9" s={0.9}/>
   {mode==='sign'&&<FlatPaper p={[1.0,0.05,2.6]} ry={0.2} s={0.4} text={'署名：\n'}/>}
@@ -146,8 +153,8 @@ const SH:any={
  mail:{wide:{cam:[0,9,11],look:[0,0,-1.5],fov:42},low:{cam:[0,3.4,11],look:[0,1.2,3.5],fov:42}},
  school:{wide:{cam:[2,4.4,7.4],look:[0,0.8,-1.5],fov:40},machine:{cam:[2.4,2.4,1.6],look:[4.6,1.2,-2.6],fov:36}},
  office:{wide:{cam:[2.4,3.6,6.4],look:[0,0.9,-1.2],fov:40},desk:{cam:[1.6,2.0,0.8],look:[0.4,0.9,-1.1],fov:34}},
- aic:{wide:{cam:[0,4.4,9.5],look:[0,1.6,-1.5],fov:42},judge:{cam:[0,2.8,1.6],look:[0,2.6,-4],fov:36},desk:{cam:[0,5.2,6.4],look:[0,0.8,-0.6],fov:40}},
- evi:{wide:{cam:[0,3.0,6.0],look:[0,1.4,-2],fov:42},phone:{cam:[1.2,1.8,0.6],look:[1.0,0.95,-0.6],fov:30}},
+ aic:{wide:{cam:[0,4.4,9.5],look:[0,1.6,-1.5],fov:42},judge:{cam:[0,2.8,1.6],look:[0,2.6,-4],fov:36},desk:{cam:[0,4.0,6.6],look:[0,1.2,-1.4],fov:44}},
+ evi:{wide:{cam:[0,3.0,6.0],look:[0,1.4,-2],fov:42},phone:{cam:[1.0,2.7,1.3],look:[1.0,0.95,-0.6],fov:36}},
 };
 const WORLDS:any={court:[(p:W)=><Courtroom g={p.g} mode={p.mode} f={p.f} T={p.T}/>,'day'],justice:[(p:W)=><group><K.B p={[0,-0.05,0]} s={[12,0.1,10]} c="#e9e3d6" rad={0}/><K.B p={[0,3,-3]} s={[12,6,0.2]} c="#dcd3c2"/><Justice blind={p.mode==='open'?0:1} fool={p.mode==='fool'?1:0}/></group>,'day'],
  kuga:[Kuga,'dusk'],med:[Medieval,'day'],people:[People,'night'],dutch:[Dutch,'day'],mail:[Mail,'day'],school:[School,'day'],office:[Office,'day'],aic:[AICourt,'night'],evi:[Evidence,'night']};
@@ -211,12 +218,12 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 39:return <><Dim o={0.15}/><Quote f={f} t={0} head="2016年　ウィスコンシン州最高裁" y={340} h={260} size={46}>注意書きを付ければ、使ってよい<br/><span style={{color:C.red,fontSize:40,opacity:fo(f,A('連邦'),6)}}>→ 2017年、連邦最高裁は取り上げず</span></Quote><Sfx at={A('連邦')} s="stamp"/></>;
  case 40:return <><Tel f={f} t={A('プロパブリカ')} y={170}>2016年　プロパブリカの調査</Tel><T3 x={960} y={300} size={70} f={f} t={A('1万人')} font={SERIF} stroke>フロリダ州 1万人以上</T3><Sfx at={A('1万人')} s="pop"/></>;
  case 41:return <><Dim o={0.15}/><Panel f={f} t={0} title="予測が当たった割合" src={S_PP}><BarsH f={f} t={A('約6割')-36} max={100} unit="%" items={[{label:'コイン',v:50,c:'#9fb3cf',lag:0},{label:'COMPAS',v:61,c:C.blue,lag:10}]}/></Panel><Sfx at={A('約6割')} s="ding"/></>;
- case 42:return <><T3 x={960} y={220} size={64} f={f} t={A('偏り')} font={SERIF} stroke>間違え方が、違った</T3><Sfx at={A('偏り')} s="pop"/></>;
+ case 42:return <><T3 x={960} y={220} size={64} color="#fff" f={f} t={A('偏り')} font={SERIF} stroke>間違え方が、違った</T3><Sfx at={A('偏り')} s="pop"/></>;
  case 43:return <><Dim o={0.15}/><Panel f={f} t={0} title="再犯しなかったのに「危険」とされた割合" src={S_PP}><BarsH f={f} t={A('黒人')-36} max={50} unit="%" items={[{label:'黒人',v:45,c:C.red,lag:0},{label:'白人',v:23,c:'#9fb3cf',lag:A('白人')-A('黒人')}]}/><div style={{fontFamily:SERIF,fontWeight:900,fontSize:52,color:C.red,marginTop:30,opacity:fo(f,A('約2倍'),6)}}>約2倍</div></Panel><Sfx at={A('約2倍')} s="ding"/></>;
  case 44:return <><Dim o={0.15}/><Panel f={f} t={0} title="作った会社の反論" src={S_PP}><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:C.ink,marginTop:60,textAlign:'center',lineHeight:1.6}}>同じ点数なら、<br/>当たる確率は<span style={{color:C.blue}}>人種に関係なく同じ</span></div></Panel><Sfx at={2} s="flip"/></>;
  case 45:return <><T3 x={960} y={220} size={84} color={C.red} f={f} t={A('両方')} font={SERIF} stroke>両方、正しい</T3><Sfx at={A('両方')} s="ding"/></>;
  case 46:return <><Dim o={0.15}/><Panel f={f} t={0} title="2つの「公平」" src="Chouldechova 2017 ほか"><div style={{display:'flex',gap:30,marginTop:30}}>{[['間違え方が同じ',C.red],['点数の意味が同じ',C.blue]].map((q,k)=><div key={k} style={{flex:1,borderRadius:18,border:`5px solid ${q[1]}`,padding:24,fontFamily:SANS,fontWeight:900,fontSize:36,color:q[1],textAlign:'center'}}>{q[0]}</div>)}</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:38,color:C.ink,marginTop:40,textAlign:'center',opacity:fo(f,A('同時には'),6)}}>再犯の割合が違うと、<span style={{color:C.red}}>同時には満たせない</span></div></Panel><Sfx at={A('同時には')} s="pop"/></>;
- case 47:return <><T3 x={960} y={220} size={64} f={f} t={A('人間です')} font={SERIF} stroke>選んでいるのは、人間</T3><Sfx at={A('人間です')} s="pop"/></>;
+ case 47:return <><T3 x={960} y={220} size={64} color="#fff" f={f} t={A('人間です')} font={SERIF} stroke>選んでいるのは、人間</T3><Sfx at={A('人間です')} s="pop"/></>;
  case 48:return <><Tel f={f} t={2} y={170}>オランダ　保育の給付金</Tel><Sfx at={2} s="whoosh"/></>;
  case 49:return <><Tag at={[1.0,0.8,2.6]} cv={cv} f={f} t={A('サイン')} bg={C.red}>サイン1つ抜け＝不正扱い</Tag><Sfx at={A('サイン')} s="stamp"/></>;
  case 50:return <><Dim o={0.1}/><Panel f={f} t={0} x={1380} y={380} w={820} h={420} title="誤って不正とされた家庭" src={S_NL}><div style={{textAlign:'center',marginTop:20}}><Big color={C.red} size={96}>最大 約2万6千</Big></div><div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:C.ink,textAlign:'center',opacity:fo(f,A('総辞職'),6)}}>2021年1月　内閣が総辞職</div></Panel><Sfx at={A('総辞職')} s="stamp"/></>;
@@ -224,7 +231,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 52:return <><Tag at={[-3,2.8,4.2]} cv={cv} f={f} t={2} bg={C.sub}>実際の収入</Tag><Tag at={[3,2.8,4.2]} cv={cv} f={f} t={A('乱暴')-10} bg={C.red}>全部同じとみなす</Tag><Sfx at={A('乱暴')} s="pop"/></>;
  case 53:return <><Dim o={0.15}/><Quote f={f} t={0} head="2023年　国の調査委員会の結論" y={360} h={260}>粗雑で、残酷。<br/><span style={{color:C.red}}>公正でも、合法でもない。</span></Quote><Sfx at={2} s="flip"/></>;
  case 54:return <><Tel f={f} t={2} y={170}>2020年夏　イギリス</Tel><Tag at={[4.8,0.3,-3]} cv={cv} f={f} t={A('アルゴリズム')} bg={C.ink}>成績を決める計算式</Tag><Sfx at={A('アルゴリズム')} s="pop"/></>;
- case 55:return <><Dim o={0.15}/><Panel f={f} t={0} x={1340} y={430} w={760} h={460} title="先生の予想より下がった成績" src={S_UK}><Gauge f={f} t={A('39')-40} v={0.39} label="約28万件" c={C.red}/></Panel><Sfx at={A('39')} s="ding"/></>;
+ case 55:return <><Dim o={0.15}/><Panel f={f} t={0} x={1340} y={450} w={760} h={540} title="先生の予想より下がった成績" src={S_UK}><Gauge f={f} t={A('39')-40} v={0.39} label="約28万件" c={C.red}/></Panel><Sfx at={A('39')} s="ding"/></>;
  case 56:return <><Tag at={[0,2.6,-4.2]} cv={cv} f={f} t={A('先輩たち')} bg={C.red}>決めたのは先輩たち</Tag><Sfx at={A('先輩たち')} s="pop"/></>;
  case 57:return <><T3 x={960} y={250} size={90} color={C.red} f={f} t={A('4日後')} font={SERIF} stroke>4日で撤回</T3><Sfx at={A('4日後')} s="stamp"/></>;
  case 58:return <><Tel f={f} t={2} y={170}>2018年　アマゾンの採用AI</Tel><Sfx at={2} s="whoosh"/></>;
@@ -233,13 +240,13 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 61:return <><Tel f={f} t={2} y={170}>2022年　中国の最高裁判所</Tel><Tag at={[0,3.4,-4.2]} cv={cv} f={f} t={A('2025年')} bg={C.ink}>2025年までに全国へ</Tag><Sfx at={A('2025年')} s="pop"/></>;
  case 62:return <><Tag at={[-1,2.6,-3.3]} cv={cv} f={f} t={A('従わない')} bg={C.red}>従わないなら、理由を書く</Tag><Sfx at={A('従わない')} s="pop"/></>;
  case 63:return <><T3 x={960} y={220} size={60} f={f} t={A('書類が1枚')} font={SERIF} stroke>逆らうたびに、書類が1枚</T3><Sfx at={A('書類が1枚')} s="pop"/></>;
- case 64:return <><Tel f={f} t={2} y={170}>2023年　コロンビア</Tel><Tag at={[-0.9,3.0,-3.3]} cv={cv} f={f} t={A('ChatGPT')} bg={C.blue}>判決文にChatGPTとのやりとり</Tag><Sfx at={A('ChatGPT')} s="pop"/></>;
+ case 64:return <><Tel f={f} t={2} y={170}>2023年　コロンビア</Tel><Tag at={[-0.9,2.75,-3.3]} cv={cv} f={f} t={A('ChatGPT')} bg={C.blue}>判決文にChatGPTとのやりとり</Tag><Sfx at={A('ChatGPT')} s="pop"/></>;
  case 65:return <><Dim o={0.15}/><Panel f={f} t={0} x={1340} y={430} w={720} h={420} title="判決文7ページのうち" src="Verfassungsblog 2023年2月"><div style={{display:'flex',gap:12,justifyContent:'center',marginTop:30}}>{Array.from({length:7},(_,k)=><div key={k} style={{width:70,height:100,borderRadius:6,background:k>=5?C.blue:'#e6e9ef',opacity:fo(f,4+k*4,4)}}/>)}</div><div style={{textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:60,color:C.blue,marginTop:20}}>2ページ</div></Panel><Sfx at={A('2ページ')} s="ding"/></>;
  case 66:return <><Tel f={f} t={2} y={170}>2023年　アメリカの弁護士</Tel><Sfx at={2} s="whoosh"/></>;
  case 67:return <><T3 x={960} y={230} size={80} color={C.red} f={f} t={A('6件')} font={SERIF} stroke>存在しない判例　6件</T3><Sfx at={A('6件')} s="ding"/></>;
  case 68:return <><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('5,000')} bg={C.red}>罰金5,000ドル</Tag><Sfx at={A('5,000')} s="stamp"/></>;
  case 69:return <><Tel f={f} t={2} y={170}>2024年　エア・カナダ</Tel><Sfx at={2} s="whoosh"/></>;
- case 70:return <><Tag at={[3.2,3.6,-0.6]} cv={cv} f={f} t={A('独立')} bg={C.ink}>「チャットボットは独立した主体」</Tag><Sfx at={A('独立')} s="pop"/></>;
+ case 70:return <><Tag at={[3.2,2.7,-0.6]} cv={cv} f={f} t={A('独立')} bg={C.ink}>「チャットボットは独立した主体」</Tag><Sfx at={A('独立')} s="pop"/></>;
  case 71:return <><T3 x={960} y={240} size={72} color={C.red} f={f} t={A('驚くべき')} font={SERIF} stroke>「驚くべき主張だ」</T3><Tag at={[0,3.0,-3.4]} cv={cv} f={f} t={A('812')} bg={C.ink}>約812カナダドル</Tag><Sfx at={A('驚くべき')} s="stamp"/></>;
  case 72:return <><T3 x={960} y={240} size={60} f={f} t={A('今のところ')} font={SERIF} stroke>少なくとも、今のところは</T3><Sfx at={A('今のところ')} s="pop"/></>;
  case 73:return <><Tag at={[-1.2,2.8,4.2]} cv={cv} f={f} t={2} bg={C.org}>反論！</Tag><Sfx at={2} s="pop"/></>;
@@ -249,7 +256,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 77:return <><T3 x={960} y={220} size={60} f={f} t={A('過去の判断')} font={SERIF} stroke>AIが学ぶのは、過去の判断</T3><Sfx at={A('過去の判断')} s="pop"/></>;
  case 78:return <><T3 x={960} y={220} size={60} color={C.red} f={f} t={A('何万回')} font={SERIF} stroke>偏りを、何万回でも</T3><Sfx at={A('何万回')} s="pop"/></>;
  case 79:return <><Tag at={[-2.2,2.0,1.2]} cv={cv} f={f} t={A('揺れます')} bg={C.sub}>人間：揺れる</Tag><Tag at={[2.2,2.0,1.2]} cv={cv} f={f} t={A('揺れません')} bg={C.red}>AI：揺れない</Tag><Sfx at={A('揺れません')} s="pop"/></>;
- case 80:return <><T3 x={960} y={220} size={60} f={f} t={2} font={SERIF} stroke>どちらがましか、まだ分からない</T3></>;
+ case 80:return <><T3 x={960} y={220} size={60} color="#fff" f={f} t={2} font={SERIF} stroke>どちらがましか、まだ分からない</T3></>;
  case 81:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">もしも</Tel><T3 x={960} y={300} size={64} color="#ffdede" f={f} t={A('もしも')} font={SERIF} stroke>AIが、人類を裁いたら</T3></>;
  case 82:return <><Tag at={[0,3.6,-4]} cv={cv} f={f} t={A('AIです')} bg={C.red}>被告：AI</Tag><Sfx at={A('AIです')} s="pop"/></>;
  case 83:return <><Tel f={f} t={2} y={170}>2022年　アンソロピック「憲法AI」</Tel><Sfx at={2} s="whoosh"/></>;
@@ -257,7 +264,7 @@ const Over:React.FC<any>=({i,f,T,A,cv})=>{switch(i){
  case 85:return <><T3 x={960} y={230} size={60} f={f} t={A('いちばん多く')} font={SERIF} stroke>いちばん判決を出す裁判官は？</T3><Sfx at={A('いちばん多く')} s="pop"/></>;
  case 86:return <><Tel f={f} t={2} y={170} bg="#7a4fd6">もしも</Tel><Sfx at={2} s="whoosh"/></>;
  case 87:return <><Tag at={[-3,2.6,-3.6]} cv={cv} f={f} t={A('歴史')} bg={C.ink}>歴史</Tag><Tag at={[-2.2,1.6,-1]} cv={cv} f={f} t={A('ニュース')} bg={C.ink}>ニュース</Tag><Tag at={[1.0,1.6,-0.6]} cv={cv} f={f} t={A('書き込み')} bg={C.red}>ネットの書き込み</Tag><Sfx at={A('書き込み')} s="pop"/></>;
- case 88:return <Hor f={f} t={4}><T3 x={960} y={240} size={70} color="#ffdede" f={f} t={4} font={SERIF} stroke>証拠品：あなたのコメント</T3></Hor>;
+ case 88:return <Hor f={f} t={4}><T3 x={960} y={150} size={70} color="#fff" f={f} t={4} font={SERIF} stroke>証拠品：あなたのコメント</T3></Hor>;
  case 89:case 90:case 91:case 92:{const cs=[['緑','事実',C.grn,'#e7f6ee',['AIの点数が懲役の判断に使われた','自動の判定で政府が総辞職','中国でAIへの相談が仕組みに']],['黄','先走った話',C.yel,'#fff6dc',['エストニアの「ロボット裁判官」は誤報（2022年 司法省が否定）']],['灰','分からない','#8a93a6','#eef0f4',['AIは人間より公平に裁けるのか']]];const hi=i-90;return <><Dim o={0.45}/><div style={{position:'absolute',left:140,right:140,top:170,display:'flex',gap:36}}>{cs.map((c:any,k)=><div key={k} style={{flex:1,height:520,borderRadius:24,background:c[3],border:`6px solid ${c[2]}`,transform:`scale(${hi===k?1.06:hi>=0?0.94:1})`,opacity:(i===89&&f<6+k*10)?0:(hi>=0&&hi!==k?0.5:1),padding:30,boxShadow:'0 12px 30px rgba(20,33,63,.15)'}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:72,color:c[2]}}>{c[0]}</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:C.ink,marginTop:14}}>{c[1]}</div>{c[4].map((t:string,j:number)=><div key={j} style={{fontFamily:SANS,fontWeight:800,fontSize:28,color:C.ink,textAlign:'left',marginTop:16,opacity:i===89?0:fo(f,hi===k?6+j*8:0,6)}}>・{t}</div>)}</div>)}</div><Sfx at={2} s="pop"/></>;}
  case 93:return <><Dim o={0.3}/><Chat f={f} q="AIが裁判してるって、本当？"/><Sfx at={2} s="pop"/></>;
  case 94:return <><Dim o={0.3}/><Chat f={f} q="AIが裁判してるって、本当？" a="判決を出すのは、まだ人間。でも、判断の材料を出しているのは、もうAI。" ta={4}/><Sfx at={4} s="ding"/></>;

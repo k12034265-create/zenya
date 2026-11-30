@@ -19,7 +19,7 @@ export const Full5:React.FC=()=>{const f=useCurrentFrame();
     {L.map((s:any,k:number)=>{const d=frames(s.dur)+GAP;const last=k===L.length-1;return <Sequence key={s.i} from={starts[k]} durationInFrames={d+(last?TAIL:0)}><One s={s} k={k}/><Audio src={staticFile(`e5/${String(s.i).padStart(3,'0')}.wav`)}/></Sequence>;})}
     <AbsoluteFill style={{background:'#000',opacity:interpolate(f,[total5-40,total5-6],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})}}/>
   </AbsoluteFill>;};
-export const Check5:React.FC=()=>{const f=useCurrentFrame();const k=Math.floor(f/2)%L.length;const s=L[k];const T=frames(s.dur);return <AbsoluteFill><Sequence from={f-Math.round(T*(f%2===0?0.35:0.93))} layout="none"><One s={s} k={k}/></Sequence><div style={{position:'absolute',right:54,top:110,color:'#fff',fontSize:40,fontFamily:'sans-serif',background:'#000'}}>#{s.i}{f%2?'b':'a'}</div></AbsoluteFill>;};
-const SEL=[1,2,10,12,24,25,26,33,49,50,52,54,64,66,67,68,79,83,84,95,96,98,100];
+export const Check5:React.FC=()=>{const f=useCurrentFrame();const k=Math.floor(f/3)%L.length;const s=L[k];const T=frames(s.dur);const q=f%3;return <AbsoluteFill><Sequence from={f-Math.round(T*[0.12,0.5,0.9][q])} layout="none"><One s={s} k={k}/></Sequence><div style={{position:'absolute',right:54,top:110,color:'#fff',fontSize:40,fontFamily:'sans-serif',background:'#000'}}>#{s.i}{'abc'[q]}</div></AbsoluteFill>;};
+const SEL=[1,20,48,50,88];
 export const Check5S:React.FC=()=>{const f=useCurrentFrame();const i=SEL[Math.floor(f/2)];const k=L.findIndex(s=>s.i===i);const s=L[k];const T=frames(s.dur);return <AbsoluteFill><Sequence from={f-Math.round(T*(f%2===0?0.35:0.93))} layout="none"><One s={s} k={k}/></Sequence><div style={{position:'absolute',right:54,top:110,color:'#fff',fontSize:40,background:'#000'}}>#{s.i}{f%2?'b':'a'}</div></AbsoluteFill>;};
 export const SELN=SEL.length;
