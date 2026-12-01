@@ -292,7 +292,7 @@ const Card:React.FC<any>=({s,a,b,name,meta,x=420,y=430})=>{const o=fo(s,a,b);ret
 
 const starPts=(cx:number,cy:number,r:number,rot=-Math.PI/2)=>Array.from({length:10},(_,k)=>{const a=rot+k*Math.PI/5,rr=k%2?r*0.4:r;return `${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;}).join(' ');
 const UJ:React.FC<{w:number,h:number}>=({w,h})=><g><rect width={w} height={h} fill="#1f3a7a"/><path d={`M0,0L${w},${h}M${w},0L0,${h}`} stroke="#fff" strokeWidth={h*0.2}/><path d={`M0,0L${w},${h}M${w},0L0,${h}`} stroke="#c8202f" strokeWidth={h*0.07}/><path d={`M${w/2},0V${h}M0,${h/2}H${w}`} stroke="#fff" strokeWidth={h*0.33}/><path d={`M${w/2},0V${h}M0,${h/2}H${w}`} stroke="#c8202f" strokeWidth={h*0.2}/></g>;
-const FLAG:Record<string,React.ReactNode>={
+export const FLAG:Record<string,React.ReactNode>={
  us:<g>{Array.from({length:13},(_,k)=><rect key={k} y={k*60/13} width={90} height={60/13} fill={k%2?'#fff':'#b22234'}/>)}<rect width={38} height={60*7/13} fill="#3c3b6e"/>{Array.from({length:20},(_,k)=><circle key={k} cx={4+(k%5)*7.5} cy={4+Math.floor(k/5)*7.5} r={1.3} fill="#fff"/>)}</g>,
  il:<g><rect width={90} height={60} fill="#fff"/><rect y={6} width={90} height={9} fill="#0038b8"/><rect y={45} width={90} height={9} fill="#0038b8"/><polygon points="45,19 53,33 37,33" fill="none" stroke="#0038b8" strokeWidth={2.4}/><polygon points="45,41 53,27 37,27" fill="none" stroke="#0038b8" strokeWidth={2.4}/></g>,
  gb:<UJ w={90} h={60}/>,
@@ -304,6 +304,7 @@ const FLAG:Record<string,React.ReactNode>={
  co:<g><rect width={90} height={30} fill="#fcd116"/><rect y={30} width={90} height={15} fill="#003893"/><rect y={45} width={90} height={15} fill="#ce1126"/></g>,
  fr:<g><rect width={30} height={60} fill="#002395"/><rect x={30} width={30} height={60} fill="#fff"/><rect x={60} width={30} height={60} fill="#ed2939"/></g>,
  jp:<g><rect width={90} height={60} fill="#fff"/><circle cx={45} cy={30} r={18} fill="#bc002d"/></g>,
+ se:<g><rect width={90} height={60} fill="#006aa7"/><rect x={25} width={11} height={60} fill="#fecc00"/><rect y={24.5} width={90} height={11} fill="#fecc00"/></g>,
  ee:<g><rect width={90} height={20} fill="#0072ce"/><rect y={20} width={90} height={20} fill="#000"/><rect y={40} width={90} height={20} fill="#fff"/></g>,
 };
 const CTRY:[number,number,string,string,string][]=[[8,10,'us','アメリカ','ウィスコンシン州の裁判'],[17,23,'il','イスラエル','2011年の研究'],[24,26,'us','アメリカ','判事たちの実験'],[29,36,'us','アメリカ','フロリダ州の調査'],[38,41,'gb','イギリス','大学入試の成績'],[42,43,'us','アメリカ','アマゾンの採用AI'],[49,50,'ch','スイス','バーゼルの本『阿呆船』'],[53,55,'cn','中国','裁判所のAI'],[56,59,'nl','オランダ','保育手当の不正判定'],[60,62,'au','オーストラリア','国の自動通知'],[64,66,'ca','カナダ','航空会社のAIチャット'],[67,68,'us','アメリカ','ChatGPTの偽判例'],[69,69,'co','コロンビア','判決文にChatGPT'],[72,73,'fr','フランス','裁判官の分析を禁止'],[77,79,'jp','日本','盟神探湯（くかたち）'],[80,81,'fr','フランス','ファレーズの豚の裁判'],[84,86,'us','アメリカ','アンソロピックの研究'],[92,92,'ee','エストニア','「ロボット裁判官」の噂']];
@@ -319,7 +320,7 @@ const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([i,k,o,d],n)=>{const a=st(
 const Woodcut:React.FC<{s:number}>=({s})=>{const a=at(49,'1494')-0.2,b=at(49,'道化')+2.6;if(s<a||s>b)return null;const t=(s-a)/(b-a);const op=Math.min(cl((s-a)/0.6),cl((b-s)/0.6));
   return <AbsoluteFill style={{opacity:op,background:'rgba(5,7,12,.82)'}}><div style={{position:'absolute',left:'50%',top:'43%',width:560,height:700,transform:'translate(-50%,-50%)',overflow:'hidden',boxShadow:'0 10px 60px rgba(0,0,0,.8)'}}><Img src={staticFile('e5s/narr.jpg')} style={{width:'100%',height:'100%',objectFit:'cover',transformOrigin:'62% 30%',transform:`scale(${1+0.35*ease(t)})`,filter:'sepia(.45) brightness(.88) contrast(1.05)'}}/></div><div style={{position:'absolute',left:'50%',top:840,transform:'translateX(-50%)',fontFamily:SANS,fontSize:18,color:'#8a93a6',letterSpacing:2,whiteSpace:'nowrap'}}>『阿呆船』の挿絵　道化が女神に目隠しをする（画像は1509年英語版より）</div></AbsoluteFill>;};
 
-export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;
+export const LongestSecondF:React.FC<{clean?:boolean,at0?:number}>=({clean=false,at0})=>{const f0=useCurrentFrame();const f=at0!==undefined?Math.round(at0*FPS):f0;const {width,height}=useVideoConfig();const s=f/FPS;
   const sec=[...SEC].reverse().find(q=>s>=q[0])!;const so=cl((s-sec[0])/0.6);
   const tsec=s<T_GO?0:Math.min(0.18,0.18*Math.pow(cl((s-T_GO)/(T_END-T_GO)),1.15));
   const fadeIn=cl(s/1.2),fadeOut=cl((END-s)/1.2);
@@ -331,6 +332,7 @@ export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width
     <div style={{position:'absolute',left:0,right:0,top:0,height:'16%',backdropFilter:'blur(3px)',WebkitMaskImage:'linear-gradient(to bottom, black, transparent)'}}/>
     <div style={{position:'absolute',left:0,right:0,bottom:0,height:'16%',backdropFilter:'blur(3px)',WebkitMaskImage:'linear-gradient(to top, black, transparent)'}}/>
     <Grain f={f}/>
+    {!clean&&<>
     {/* 左上：時刻と場面 */}
     <div style={{position:'absolute',left:70,top:60,opacity:fadeIn}}>
       {s<st(4)?<div style={{fontFamily:MONO,fontSize:46,color:'#f2f2f2',letterSpacing:2}}>{tsec.toFixed(3)} <span style={{color:'#6d7484',fontSize:34}}>s</span></div>:<div style={{fontFamily:MONO,fontSize:46,color:'#f2f2f2',letterSpacing:2,opacity:so}}>{sec[1]}</div>}
@@ -439,7 +441,10 @@ export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width
     <Subs s={s}/>
     {L.map((q,k)=><Sequence key={q.i} from={Math.round(ST[k]*FPS)} durationInFrames={frames(q.dur)+GAP}><Audio src={staticFile(`e5c/${String(q.i).padStart(3,'0')}.wav`)}/></Sequence>)}
     <AbsoluteFill style={{background:'#000',opacity:1-Math.min(fadeIn,fadeOut)}}/>
+  </>}
   </AbsoluteFill>;};
 const CK=[140,362,790];
 export const LSF_CHECK=CK.length;
 export const LongestSecondFCheck:React.FC=()=>{const f=useCurrentFrame();return <Sequence from={-Math.round(CK[f]*FPS)} layout="none"><LongestSecondF/></Sequence>;};
+
+export const LSFStill:React.FC<{t:number}>=({t})=><LongestSecondF clean at0={t}/>;
