@@ -30,9 +30,9 @@ export const Room:React.FC<any>=({phoneOn})=>(<group>
   {[-0.75,0.75].map(x=><mesh key={x} position={[x,0.86,-1.6]} scale={[0.62,0.16,0.36]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#d4d7de" roughness={1}/></mesh>)}
   <mesh position={[0,1.1,-2.25]}><boxGeometry args={[3.4,1.6,0.12]}/><meshStandardMaterial color="#1a1c22"/></mesh>
   {/* 壁と窓（左） */}
-  <mesh position={[-3,2,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[12,5]}/><meshStandardMaterial color="#101219" side={THREE.DoubleSide}/></mesh>
+  {[[-4.0,2,4,5],[2.8,2,6.4,5],[-1.2,3.8,1.6,1.4],[-1.2,0.3,1.6,1.6]].map((q,k)=><mesh key={'w'+k} position={[-3,q[1],q[0]]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[q[2],q[3]]}/><meshStandardMaterial color="#101219" side={THREE.DoubleSide}/></mesh>)}
   <mesh position={[0,2,-4]}><planeGeometry args={[8,5]}/><meshStandardMaterial color="#0e1016"/></mesh>
-  <mesh position={[-2.98,2.1,-1.2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[1.6,2.0]}/><meshBasicMaterial color="#1d2c55" transparent opacity={0.22} side={THREE.DoubleSide}/></mesh>
+  
   {[-2.25,-0.15].map(z=><mesh key={z} position={[-2.9,2.1,z]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.7,2.9,10,1]}/><meshStandardMaterial color="#232838" side={THREE.DoubleSide}/></mesh>)}
   {/* スマホ */}
   <group position={[0.3,0.74,0.25]} rotation={[-Math.PI/2,0,0.4]}><mesh><boxGeometry args={[0.16,0.32,0.015]}/><meshStandardMaterial color="#0b0c10" metalness={0.5} roughness={0.3}/></mesh><mesh position={[0,0,0.009]}><planeGeometry args={[0.145,0.3]}/><meshBasicMaterial color={new THREE.Color('#ffe9c8').multiplyScalar(0.15+0.85*phoneOn)}/></mesh></group>
