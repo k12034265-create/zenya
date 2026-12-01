@@ -129,11 +129,10 @@ const Statue:React.FC<any>=({p,blind=1,jester=0,s=1})=>{const m='#cfcac0';return
   <mesh position={[0,2.1,0]}><coneGeometry args={[0.62,2.4,32]}/><meshStandardMaterial color={m} roughness={0.55}/></mesh>
   <mesh position={[0,3.4,0]}><cylinderGeometry args={[0.16,0.24,0.5,24]}/><meshStandardMaterial color={m} roughness={0.55}/></mesh>
   <mesh position={[0,3.85,0]}><sphereGeometry args={[0.27,32,24]}/><meshStandardMaterial color={m} roughness={0.5}/></mesh>
-  {blind>0&&<mesh position={[0,3.88,0]} rotation={[Math.PI/2,0,0]} scale={[1,1,0.9*blind+0.1]}><torusGeometry args={[0.275,0.055,10,32]}/><meshStandardMaterial color="#a4322a" roughness={0.7}/></mesh>}
+  {blind>0&&<group position={[0,3.86,0]} scale={[1,1,1]}><mesh><cylinderGeometry args={[0.285,0.285,0.11,40,1,true]}/><meshStandardMaterial color="#a4322a" roughness={0.75} side={THREE.DoubleSide} transparent opacity={Math.min(1,blind*1.5)}/></mesh>{blind>0.9&&<group position={[0,-0.02,-0.29]}><mesh position={[-0.06,-0.12,-0.02]} rotation={[0.3,0,0.25]}><boxGeometry args={[0.05,0.24,0.012]}/><meshStandardMaterial color="#a4322a"/></mesh><mesh position={[0.06,-0.12,-0.02]} rotation={[0.3,0,-0.25]}><boxGeometry args={[0.05,0.24,0.012]}/><meshStandardMaterial color="#a4322a"/></mesh></group>}</group>}
   <mesh position={[-0.55,3.2,0.15]} rotation={[0,0,1.1]}><cylinderGeometry args={[0.06,0.07,0.9,12]}/><meshStandardMaterial color={m}/></mesh>
   <group position={[-0.95,3.65,0.15]}><mesh><cylinderGeometry args={[0.02,0.02,0.6,8]}/><meshStandardMaterial color="#d4b06a" metalness={0.8} roughness={0.3}/></mesh><mesh position={[0,0.3,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.015,0.015,1.0,8]}/><meshStandardMaterial color="#d4b06a" metalness={0.8}/></mesh>{[-0.5,0.5].map(x=><mesh key={x} position={[x,-0.05,0]}><cylinderGeometry args={[0.16,0.11,0.03,24]}/><meshStandardMaterial color="#d4b06a" metalness={0.8} roughness={0.3}/></mesh>)}</group>
   <mesh position={[0.6,2.9,0.2]}><boxGeometry args={[0.05,1.3,0.08]}/><meshStandardMaterial color="#c9cfd8" metalness={0.7} roughness={0.25}/></mesh>
-  {jester>0&&<group position={[0,4.15+0.6*(1-jester),0]}>{[-1,1].map(k=><mesh key={k} position={[k*0.18,0.15,0]} rotation={[0,0,-k*0.6]}><coneGeometry args={[0.12,0.5,16]}/><meshStandardMaterial color={k<0?'#b88a2c':'#3d5aa0'} roughness={0.6}/></mesh>)}</group>}
 </group>;};
 const House:React.FC<any>=({p,mark=0,lit=1})=>(<group position={p}><mesh position={[0,0.35,0]}><boxGeometry args={[0.8,0.7,0.8]}/><meshStandardMaterial color="#2a2f3b" roughness={0.8}/></mesh><mesh position={[0,0.86,0]} rotation={[0,Math.PI/4,0]}><coneGeometry args={[0.66,0.4,4]}/><meshStandardMaterial color={mark?'#7a2a24':'#3a404d'} roughness={0.8}/></mesh><mesh position={[0,0.36,0.41]}><planeGeometry args={[0.2,0.24]}/><meshBasicMaterial color={new THREE.Color('#f3c87a').multiplyScalar(0.25+0.6*lit)}/></mesh>{mark>0&&<mesh position={[0,0.01,0.6]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.35,24]}/><meshBasicMaterial color="#d0483c" transparent opacity={0.55*mark}/></mesh>}</group>);
 const Hall:React.FC<any>=({p,lit=1})=>(<group position={p}><mesh position={[0,1.6,0]}><boxGeometry args={[6,3.2,2]}/><meshStandardMaterial color="#232834" roughness={0.7}/></mesh><mesh position={[0,3.5,0]} rotation={[0,0,0]}><coneGeometry args={[1.2,1.2,4]}/><meshStandardMaterial color="#2a303d"/></mesh>{Array.from({length:16},(_,k)=><mesh key={k} position={[-2.6+(k%8)*0.74,1.0+Math.floor(k/8)*1.2,1.01]}><planeGeometry args={[0.36,0.6]}/><meshBasicMaterial color={new THREE.Color('#f3c87a').multiplyScalar(0.1+0.8*Math.max(0,Math.min(1,lit*16-k)))}/></mesh>)}</group>);
@@ -233,7 +232,7 @@ const World:React.FC<{s:number}>=({s})=>{CAMZ=poseAt(s).cam.z;const vis=(a:numbe
   {vis(42,43)&&<><Spot p={P2.amz.toArray()} r={3.4}/>{s<st(43)?<><Paper p={add(P2.amz,0,1.4,0).toArray()} r={[-0.2,0,0]} s={2.2}/>{s>=at(42,'女性')-0.5&&<mesh position={add(P2.amz,-0.05,1.62,0.25).toArray()} rotation={[-0.2,0,0]}><planeGeometry args={[0.95,0.08]}/><meshBasicMaterial color="#d0483c" transparent opacity={0.7}/></mesh>}</>:<>{Array.from({length:10},(_,k)=><group key={k} position={add(P2.amz,-2.7+k*0.6,0,-0.6).toArray()}>{Array.from({length:6+(k*3)%7},(_,j)=><mesh key={j} position={[0,0.02+j*0.025,0]} rotation={[-Math.PI/2,0,Math.sin(j+k)*0.05]}><planeGeometry args={[0.5,0.68]}/><meshStandardMaterial color={k%3===1?'#cfd3db':'#d8d6cf'} side={THREE.DoubleSide}/></mesh>)}</group>)}<group position={add(P2.amz,-2.6,2.2,-3).toArray()} scale={0.8}><Orb f={s*30} ring={false}/></group>{Array.from({length:16},(_,k)=>{const q=((s*0.5+k/16)%1);const a=add(P2.amz,-2.7+(k%10)*0.6,0.3,-0.6),b=add(P2.amz,-2.6,2.2,-3);return <Glow key={k} tex={tex} p={a.clone().lerp(b,q).toArray()} s={0.18} c="#9fc2ff" o={0.6*(1-q)}/>;})}</>}</>}
   {vis(44,44)&&<><Spot p={P2.you3.toArray()}/><Person p={P2.you3.toArray()}/>{Array.from({length:6},(_,k)=><Person key={k} p={add(P2.you3,(k%2?1:-1)*(0.5+Math.floor(k/2)*0.4),0,-0.6-k*0.5).toArray()} c="#3a4152" s={0.98}/>)}<Bar10 p={add(P2.you3,0,2.55,0).toArray()} n={7} red s={1.1}/></>}
   {vis(45,45)&&<><Spot p={P2.bal5.toArray()} r={2.6}/><Balance p={P2.bal5.toArray()} tex={tex}/><Person p={add(P2.bal5,-2.2-ease((s-st(45)-0.8)/3)*3,0,0.4).toArray()} c="#4a5164" ry={-Math.PI/2}/></>}
-  {vis(46,51)&&<><Spot p={P2.just.toArray()} r={3} li={3.4} h={6}/><Statue p={P2.just.toArray()} blind={1} jester={s>=at(49,'道化')-0.5&&s<st(51)?ease((s-at(49,'道化')+0.5)/1.5):0} s={1.05}/>{s>=st(49)&&s<st(51)&&<group position={add(P2.just,-2.4,0,1.6).toArray()}><mesh position={[0,0.06,0]}><boxGeometry args={[1.6,0.12,1.1]}/><meshStandardMaterial color="#3a2a20"/></mesh><mesh position={[-0.36,0.14,0]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.7,1.0]}/><meshStandardMaterial color="#d8cdb4"/></mesh><mesh position={[0.36,0.14,0]} rotation={[-Math.PI/2,0,-0.05]}><planeGeometry args={[0.7,1.0]}/><meshStandardMaterial color="#d8cdb4"/></mesh></group>}</>}
+  {vis(46,51)&&<><Spot p={P2.just.toArray()} r={3} li={3.4} h={6}/><Statue p={P2.just.toArray()} blind={s>=st(49)&&s<at(49,'道化')+1.6?(s<at(49,'道化')-0.2?0:ease((s-at(49,'道化')+0.2)/1.8)):1} s={1.05}/>{s>=st(49)&&s<st(51)&&<group position={add(P2.just,1.25,0,0.7).toArray()}><mesh position={[0,0.65,0]}><boxGeometry args={[0.9,1.3,0.9]}/><meshStandardMaterial color="#2a2622"/></mesh><group position={[0,1.3,0]} scale={1.35}><Person p={[0,0,0]} c="#8a7aa8" ry={-0.6}/>{[-1,1].map(k=><group key={k} position={[k*0.1,1.78,0]} rotation={[0,0,-k*1.0]}><mesh position={[0,0.18,0]}><coneGeometry args={[0.1,0.38,16]}/><meshStandardMaterial color={k<0?'#b88a2c':'#3d5aa0'}/></mesh><mesh position={[0,0.38,0]}><sphereGeometry args={[0.045,12,8]}/><meshStandardMaterial color="#d4b06a" metalness={0.8}/></mesh></group>)}</group></group>}{s>=st(49)&&s<st(51)&&<group position={add(P2.just,-2.4,0,1.6).toArray()}><mesh position={[0,0.06,0]}><boxGeometry args={[1.6,0.12,1.1]}/><meshStandardMaterial color="#3a2a20"/></mesh><mesh position={[-0.36,0.14,0]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.7,1.0]}/><meshStandardMaterial color="#d8cdb4"/></mesh><mesh position={[0.36,0.14,0]} rotation={[-Math.PI/2,0,-0.05]}><planeGeometry args={[0.7,1.0]}/><meshStandardMaterial color="#d8cdb4"/></mesh></group>}</>}
   {vis(52,52)&&<><Spot p={P2.you4.toArray()}/><Person p={P2.you4.toArray()}/><Paper p={add(P2.you4,0.45,1.5+0.5*ease((s-st(52))/1.5),0.3).toArray()} s={0.8}/></>}
   {vis(53,53)&&<>{Array.from({length:90},(_,k)=>{const a=k*2.399,r=Math.sqrt(k)*1.0;const on=cl((s-st(53)-1)/(L[52].dur*0.7)*90-k);return <Glow key={k} tex={tex} p={add(P2.cn,Math.cos(a)*r,0.15,Math.sin(a)*r).toArray()} s={0.35} c="#9fc2ff" o={0.7*on}/>;})}<group position={add(P2.cn,0,1.2,0).toArray()} scale={0.9}><Orb f={s*30} ring={false}/></group></>}
   {vis(54,55)&&<><Spot p={P2.desk.toArray()} r={3}/><mesh position={add(P2.desk,0,0.75,0).toArray()}><boxGeometry args={[2.2,0.08,1.1]}/><meshStandardMaterial color="#2a2520" roughness={0.6}/></mesh><Judge p={add(P2.desk,0,0,-1.0).toArray()}/><group position={add(P2.desk,1.6,1.8,-0.6).toArray()} scale={0.6}><Orb f={s*30} ring={false}/></group>{Array.from({length:s>=st(55)?Math.min(40,2+Math.floor((s-st(55))*4.5)):2},(_,j)=><mesh key={j} position={add(P2.desk,-0.6,0.8+j*0.03,0.1).toArray()} rotation={[-Math.PI/2,0,Math.sin(j*3)*0.06]}><planeGeometry args={[0.5,0.68]}/><meshStandardMaterial color="#d8d6cf" side={THREE.DoubleSide}/></mesh>)}</>}
@@ -275,14 +274,14 @@ const World:React.FC<{s:number}>=({s})=>{CAMZ=poseAt(s).cam.z;const vis=(a:numbe
 const MONO='"DejaVu Sans Mono","Menlo",monospace';const SERIF='"Noto Serif CJK JP",serif';const SANS='"Noto Sans CJK JP",sans-serif';
 const fo=(s:number,a:number,b=99)=>Math.min(cl((s-a)/0.5),cl((b-s)/0.5));
 const SEC:[number,string,string,string][]=[[0,'07:00','YOUR ROOM','あなたの部屋'],[T_GO+0.6,'07:00','THE SIGNAL','通知の行き先'],[st(4),'07:00','THE JUDGE','裁判官'],[st(6),'07:30','YOUR SCORE','あなたの点数'],[st(8),'2013','WISCONSIN','実際の事件'],[st(11),'08:00','THE BLACK BOX','中身'],[st(16),'09:00','WHY AI','なぜAIなのか'],[st(17),'2011','ISRAEL','実際の研究'],[st(24),'1974','USA','実際の実験'],[st(27),'09:00','WHY AI','なぜAIなのか'],[st(28),'10:00','ACCURACY','当たるのか'],[st(29),'2016','FLORIDA','実際の調査'],[st(37),'11:00','THE DATA','材料は誰か'],[st(38),'2020','UNITED KINGDOM','実際の出来事'],[st(42),'2018','AMAZON','実際の出来事'],[st(44),'11:00','THE DATA','材料は誰か'],[st(45),'12:00','LUNCH BREAK','昼休み'],[st(49),'1494','BASEL','阿呆船'],[st(51),'12:00','LUNCH BREAK','昼休み'],[st(52),'13:00','OBJECTION','異議を出す'],[st(53),'2022','CHINA','実際の出来事'],[st(56),'2021','NETHERLANDS','実際の出来事'],[st(60),'2023','AUSTRALIA','実際の出来事'],[st(63),'15:00','RESPONSIBILITY','誰の責任か'],[st(64),'2024','CANADA','実際の出来事'],[st(67),'2023','USA','実際の出来事'],[st(69),'2023','COLOMBIA','実際の出来事'],[st(70),'15:00','RESPONSIBILITY','誰の責任か'],[st(71),'17:00','MEASURE','測ると'],[st(72),'2019','FRANCE','実際の法律'],[st(74),'17:00','MEASURE','測ると'],[st(76),'19:00','BEFORE','昔の裁き'],[st(77),'5TH C.','JAPAN','盟神探湯'],[st(80),'1386','FALAISE','豚の裁判'],[st(83),'21:00','AI JUDGES AI','AIを裁くAI'],[st(84),'2022','ANTHROPIC','実際の研究'],[st(87),'23:00','EVIDENCE','証拠'],[st(90),'00:00','VERDICT','判決'],[st(95),'00:00','THE BLINDFOLD','目隠し']];
-const Num:React.FC<any>=({s,a,b=99,x=960,y=300,size=110,color='#f2f2f2',children,sub})=>{const o=fo(s,a,b);return o>0?<div style={{position:'absolute',left:x,top:y,transform:`translate(-50%,-50%)`,opacity:o,textAlign:'center',whiteSpace:'nowrap'}}><div style={{fontFamily:SERIF,fontWeight:600,fontSize:size,color,letterSpacing:2,textShadow:'0 2px 18px rgba(0,0,0,.7)'}}>{children}</div>{sub&&<div style={{fontFamily:MONO,fontSize:20,color:'#9aa3b5',letterSpacing:6,marginTop:6}}>{sub}</div>}</div>:null;};
+const Num:React.FC<any>=({s,a,b=99,x=960,y=300,size=110,color='#f2f2f2',children,sub,head})=>{const o=fo(s,a,b);return o>0?<div style={{position:'absolute',left:x,top:y,transform:`translate(-50%,-50%)`,opacity:o,textAlign:'center',whiteSpace:'nowrap'}}>{head&&<div style={{fontFamily:SANS,fontWeight:500,fontSize:28,color:'#d8dce6',letterSpacing:2,marginBottom:8,textShadow:'0 2px 10px rgba(0,0,0,.8)'}}>{head}</div>}<div style={{fontFamily:SERIF,fontWeight:600,fontSize:size,color,letterSpacing:2,textShadow:'0 2px 18px rgba(0,0,0,.7)',lineHeight:1.1}}>{children}</div>{sub&&<div style={{fontFamily:SANS,fontSize:20,color:'#9aa3b5',letterSpacing:2,marginTop:8}}>{sub}</div>}</div>:null;};
 const Graph:React.FC<any>=({s})=>{if(s<st(19)||s>=st(24))return null;const p=s<st(20)?0.02:s<st(21)?0.02+0.28*ease((s-st(20))/(L[19].dur*0.8)):s<st(22)?0.3+0.34*ease((s-st(21))/(L[20].dur*0.9)):0.64+0.31*ease((s-st(22))/(L[21].dur*0.6));
   const segs=[[0,65],[0.3,2],[0.3,65],[0.62,2],[0.62,65],[0.95,3]];const pts:number[][]=[];for(let k=0;k<segs.length;k++){const sx=segs[k][0];if(k>0&&sx>p+1e-4){const a=segs[k-1];const t=(p-a[0])/Math.max(1e-4,sx-a[0]);pts.push([p,a[1]+(segs[k][1]-a[1])*cl(t)]);break;}pts.push([sx,segs[k][1]]);}
   const w=860,h=300,X=(v:number)=>v*w,Yy=(v:number)=>h-v/65*h;const o=fo(s,st(19),st(24));
-  return <svg style={{position:'absolute',left:960-w/2,top:150,overflow:'visible',opacity:o}} width={w} height={h}><line x1={0} y1={h} x2={w} y2={h} stroke="#3a4256" strokeWidth={1.5}/><text x={-12} y={8} textAnchor="end" fontFamily={MONO} fontSize={20} fill="#8a93a6">65%</text><text x={-12} y={h} textAnchor="end" fontFamily={MONO} fontSize={20} fill="#8a93a6">0%</text><text x={0} y={h+30} fontFamily={SANS} fontSize={20} fill="#8a93a6">朝</text><text x={w} y={h+30} textAnchor="end" fontFamily={SANS} fontSize={20} fill="#8a93a6">夕方</text>
+  return <svg style={{position:'absolute',left:960-w/2,top:190,overflow:'visible',opacity:o}} width={w} height={h}><text x={w/2} y={-96} textAnchor="middle" fontFamily={SANS} fontWeight={500} fontSize={32} fill="#e9ecf2">仮釈放が認められた割合</text><text x={w/2} y={-62} textAnchor="middle" fontFamily={SANS} fontSize={20} fill="#8a93a6">イスラエル・裁判官8人・2011年の研究</text><text x={w/2} y={h+30} textAnchor="middle" fontFamily={SANS} fontSize={20} fill="#8a93a6">その日の審査の順番 →</text><line x1={0} y1={h} x2={w} y2={h} stroke="#3a4256" strokeWidth={1.5}/><text x={-12} y={8} textAnchor="end" fontFamily={MONO} fontSize={20} fill="#8a93a6">65%</text><text x={-12} y={h} textAnchor="end" fontFamily={MONO} fontSize={20} fill="#8a93a6">0%</text><text x={0} y={h+30} fontFamily={SANS} fontSize={20} fill="#8a93a6">朝</text><text x={w} y={h+30} textAnchor="end" fontFamily={SANS} fontSize={20} fill="#8a93a6">夕方</text>
     {[0.3,0.62].map((v,k)=>p>=v?<g key={k}><line x1={X(v)} y1={h} x2={X(v)} y2={-6} stroke="#e9b979" strokeWidth={1} strokeDasharray="3 6"/><text x={X(v)} y={-14} textAnchor="middle" fontFamily={SANS} fontSize={20} fill="#e9b979">休憩</text></g>:null)}
     <polyline points={pts.map(q=>`${X(q[0])},${Yy(q[1])}`).join(' ')} fill="none" stroke="#f0d9b0" strokeWidth={3}/>{pts.length>0&&<circle cx={X(pts[pts.length-1][0])} cy={Yy(pts[pts.length-1][1])} r={6} fill="#ffe7bf"/>}
-    {s>=at(23,'反論')&&<text x={w} y={-40} textAnchor="end" fontFamily={SANS} fontSize={24} fill="#9aa3b5">反論：難しい事件ほど後回しだった？</text>}</svg>;};
+    {s>=at(23,"反論")&&<text x={w} y={-130} textAnchor="end" fontFamily={SANS} fontSize={24} fill="#9aa3b5">反論：難しい事件ほど後回しだった？</text>}</svg>;};
 const Subs:React.FC<{s:number}>=({s})=>{let i=0;for(let k=1;k<=L.length;k++)if(s>=st(k))i=k;if(!i)return null;const tx=L[i-1].text as string;const d=L[i-1].dur;if(s>en(i)+0.3)return null;
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-st(i)<acc/tot*d){show=x;break;}}
   return <div style={{position:'absolute',left:0,right:0,bottom:120,textAlign:'center',fontFamily:SERIF,fontWeight:600,fontSize:40,color:'#e9ecf2',letterSpacing:3,textShadow:'0 2px 12px rgba(0,0,0,.9)'}}>{show}</div>;};
@@ -313,33 +312,33 @@ export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width
     <Num s={s} a={st(5)} b={en(5)+0.3} y={420} size={120}>もしもAIが人類を裁いたら？</Num>
     <Num s={s} a={at(4,'人間の裁判官')} b={en(4)} x={620} y={300} size={44} color="#c9ced8">人間の裁判官</Num>
     <Num s={s} a={at(4,'AIの裁判官')} b={en(4)} x={1300} y={300} size={44} color="#bcd6ff">AIの裁判官</Num>
-    <Num s={s} a={st(7)+L[6].dur*0.75} b={en(7)+0.3} x={1420} y={200} size={130} color="#e46a5c" sub="RISK OF REOFFENDING">7<span style={{fontSize:60,color:'#8a93a6'}}> /10</span></Num>
+    <Num s={s} a={st(7)+L[6].dur*0.75} b={en(7)+0.3} x={1420} y={200} size={130} color="#e46a5c" head="再び罪を犯す危険度（10段階）">7<span style={{fontSize:60,color:'#8a93a6'}}> /10</span></Num>
     <Card s={s} a={st(9)+0.4} b={st(11)} name="エリック・ルーミス" meta="2013年　ウィスコンシン州"/>
     <Num s={s} a={at(9,'懲役6年')} b={st(10)} x={1360} y={330} size={120} color="#e46a5c">懲役6年</Num>
-    <Num s={s} a={at(10,'COMPAS')} b={en(10)} x={960} y={200} size={64} sub="RECIDIVISM RISK SOFTWARE">COMPAS</Num>
+    <Num s={s} a={at(10,'COMPAS')} b={en(10)} x={960} y={200} size={64} head="再犯を予測するソフト">COMPAS</Num>
     <Num s={s} a={at(10,'10段階')} b={en(10)} x={960} y={880} size={36} color="#c9ced8">質問の答え・前科　→　10段階の点数</Num>
     <Num s={s} a={at(11,'なぜ7')} b={en(11)} x={960} y={240} size={56}>「なぜ7なんですか」</Num>
     <Num s={s} a={at(12,'企業秘密')} b={en(12)} x={960} y={220} size={80} color="#e46a5c">企業秘密</Num>
     <Card s={s} a={st(13)+0.3} b={en(13)} name="エリック・ルーミス" meta="「中身を確かめられない計算で裁くな」"/>
-    <Num s={s} a={at(14,'2016')} b={en(14)} x={560} y={240} size={36} sub="WISCONSIN SUPREME COURT, 2016">「注意書きを付ければ使ってよい」</Num>
-    <Num s={s} a={at(14,'次の年')} b={en(14)} x={1400} y={240} size={36} color="#e46a5c" sub="U.S. SUPREME COURT, 2017">取り上げず</Num>
-    <Num s={s} a={at(18,'8人')} b={en(18)} x={600} y={260} size={110} sub="JUDGES">8人</Num>
-    <Num s={s} a={at(18,'1,100')} b={en(18)} x={1320} y={260} size={110} sub="PAROLE DECISIONS / 10 MONTHS">1,100件</Num>
+    <Num s={s} a={at(14,'2016')} b={en(14)} x={560} y={240} size={36} head="州の最高裁（2016年）">「注意書きを付ければ使ってよい」</Num>
+    <Num s={s} a={at(14,'次の年')} b={en(14)} x={1400} y={240} size={36} color="#e46a5c" head="連邦最高裁（2017年）">取り上げず</Num>
+    <Num s={s} a={at(18,'8人')} b={en(18)} x={600} y={260} size={110} head="審査した裁判官" sub="イスラエル・2011年の研究">8人</Num>
+    <Num s={s} a={at(18,'1,100')} b={en(18)} x={1320} y={260} size={110} head="10か月の仮釈放の審査" sub="イスラエル・2011年の研究">1,100件</Num>
     <Graph s={s}/>
-    <Num s={s} a={at(19,'65')} b={en(19)} x={560} y={560} size={90} color="#f0d9b0">約65%</Num>
-    <Num s={s} a={at(20,'ほぼ0')} b={en(20)} x={1360} y={560} size={90} color="#e46a5c">ほぼ0%</Num>
+    <Num s={s} a={at(19,'65')} b={en(19)} x={560} y={560} size={90} color="#f0d9b0" head="朝いちばん">約65%</Num>
+    <Num s={s} a={at(20,'ほぼ0')} b={en(20)} x={1360} y={560} size={90} color="#e46a5c" head="休憩の直前">ほぼ0%</Num>
     <Num s={s} a={at(24,'まったく同じ')} b={en(24)} x={960} y={230} size={48}>まったく同じ事件の資料</Num>
-    <Num s={s} a={at(25,'懲役1年')} b={en(25)} x={520} y={300} size={100}>1年</Num>
-    <Num s={s} a={at(25,'懲役10年')-1} b={en(25)} x={1440} y={220} size={100} color="#e46a5c">10年</Num>
-    <Num s={s} a={at(26,'10倍')} b={en(26)} x={960} y={230} size={110} color="#e46a5c" sub="SAME CRIME">×10</Num>
+    <Num s={s} a={at(25,'懲役1年')} b={en(25)} x={520} y={300} size={100} head="判事A の判決">懲役1年</Num>
+    <Num s={s} a={at(25,'懲役10年')-1} b={en(25)} x={1440} y={220} size={100} color="#e46a5c" head="判事B の判決">懲役10年</Num>
+    <Num s={s} a={at(26,'10倍')} b={en(26)} x={960} y={230} size={110} color="#e46a5c" head="同じ罪なのに、刑期は">10倍</Num>
     <Num s={s} a={at(27,'お腹')} b={en(27)+1} x={1340} y={250} size={40} color="#bcd6ff">お腹が空かない／同じ資料なら同じ答え</Num>
 
-    <Num s={s} a={at(28,'7')} b={en(28)} x={1380} y={240} size={120} color="#e46a5c">7<span style={{fontSize:56,color:'#8a93a6'}}> /10</span></Num>
-    <Num s={s} a={at(29,'1万人')} b={en(29)} x={960} y={220} size={110} sub="DEFENDANTS IN FLORIDA">10,000+</Num>
-    <Num s={s} a={at(30,'コイン')} b={en(30)} x={660} y={250} size={70} color="#9aa3b5" sub="COIN FLIP">50%</Num>
-    <Num s={s} a={at(30,'約6割')} b={en(30)} x={1260} y={250} size={70} color="#f0d9b0" sub="COMPAS">61%</Num>
-    <Num s={s} a={at(32,'黒人')} b={en(32)} x={640} y={250} size={90} color="#e46a5c" sub="BLACK DEFENDANTS">45%</Num>
-    <Num s={s} a={at(32,'白人')} b={en(32)} x={1280} y={250} size={90} color="#c9ccd4" sub="WHITE DEFENDANTS">23%</Num>
+    <Num s={s} a={at(28,'7')} b={en(28)} x={1380} y={240} size={120} color="#e46a5c" head="あなたの点数（再犯の危険度）">7<span style={{fontSize:56,color:'#8a93a6'}}> /10</span></Num>
+    <Num s={s} a={at(29,'1万人')} b={en(29)} x={960} y={220} size={110} head="調べた被告の数" sub="プロパブリカ・フロリダ州・2016年">1万人以上</Num>
+    <Num s={s} a={at(30,'コイン')} b={en(30)} x={660} y={250} size={70} color="#9aa3b5" head="予測が当たった割合：コイン投げ">50%</Num>
+    <Num s={s} a={at(30,'約6割')} b={en(30)} x={1260} y={250} size={70} color="#f0d9b0" head="予測が当たった割合：COMPAS">約61%</Num>
+    <Num s={s} a={at(32,'黒人')} b={en(32)} x={640} y={250} size={90} color="#e46a5c" head="黒人">45%</Num>
+    <Num s={s} a={at(32,'白人')} b={en(32)} x={1280} y={250} size={90} color="#c9ccd4" head="白人">23%</Num>
     <Num s={s} a={at(32,'約2倍')} b={en(32)} x={960} y={420} size={60} color="#e46a5c">×2</Num>
     <Num s={s} a={at(33,'同じ点数')} b={en(33)} x={960} y={200} size={40} color="#c9ccd4">「同じ点数なら、当たる確率は同じ」</Num>
     <Num s={s} a={at(34,'両方')} b={en(34)+0.5} x={960} y={230} size={84}>両方、正しい</Num>
@@ -347,52 +346,52 @@ export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width
     <Num s={s} a={at(35,'2つ')+0.6} b={en(35)} x={1320} y={220} size={36} color="#8fb4e8">点数の意味が同じ</Num>
     <Num s={s} a={at(35,'同時には')} b={en(35)} x={960} y={330} size={46}>同時には満たせない</Num>
     <Num s={s} a={at(36,'人間です')} b={en(36)+0.5} x={960} y={240} size={56}>選んでいるのは、人間</Num>
-    <Num s={s} a={at(38,'2020')} b={en(38)} x={960} y={200} size={40} color="#c9ccd4" sub="UK A-LEVEL ALGORITHM, 2020">成績をアルゴリズムが決めた</Num>
-    <Num s={s} a={at(39,'39')} b={en(39)} x={700} y={230} size={110} color="#e46a5c" sub="DOWNGRADED">39%</Num>
-    <Num s={s} a={at(39,'28万件')} b={en(39)} x={1260} y={230} size={80} sub="RESULTS">約28万件</Num>
+    <Num s={s} a={at(38,'2020')} b={en(38)} x={960} y={200} size={40} color="#c9ccd4" sub="イギリス・2020年 大学入試の成績">成績をアルゴリズムが決めた</Num>
+    <Num s={s} a={at(39,'39')} b={en(39)} x={700} y={230} size={110} color="#e46a5c" head="先生の予想より成績が下がった割合">39%</Num>
+    <Num s={s} a={at(39,'28万件')} b={en(39)} x={1260} y={230} size={80} head="件数にすると">約28万件</Num>
     <Num s={s} a={at(40,'先輩')} b={en(40)} x={960} y={220} size={56}>決めたのは、先輩たち</Num>
-    <Num s={s} a={at(41,'4日後')} b={en(41)+0.4} x={960} y={230} size={96} color="#e46a5c" sub="WITHDRAWN">4日で撤回</Num>
-    <Num s={s} a={at(42,'女性')} b={en(42)} x={1350} y={240} size={56} color="#e46a5c">★★★★★ → ★★★</Num>
-    <Num s={s} a={at(42,'2018')} b={en(42)} x={560} y={240} size={40} color="#c9ccd4" sub="AMAZON, 2018">「女子チェス部 部長」</Num>
+    <Num s={s} a={at(41,'4日後')} b={en(41)+0.4} x={960} y={230} size={96} color="#e46a5c" head="アルゴリズムの成績は">4日で撤回</Num>
+    <Num s={s} a={at(42,'女性')} b={en(42)} x={1350} y={240} size={56} color="#e46a5c" head="「女性の」を含む履歴書の評価">★★★★★ → ★★★</Num>
+    <Num s={s} a={at(42,'2018')} b={en(42)} x={560} y={240} size={40} color="#c9ccd4" sub="アマゾンの採用AI・2018年">「女子チェス部 部長」</Num>
     <Num s={s} a={at(43,'10年分')} b={en(43)} x={960} y={220} size={56} sub="10 YEARS OF RESUMES">過去のクセを、そのまま写す</Num>
     <Num s={s} a={at(47,'3つ')} b={at(47,'3つ')+1} x={1500} y={420} size={200} color="#f0d9b0">3</Num>
     <Num s={s} a={at(47,'3つ')+1} b={at(47,'3つ')+2} x={1500} y={420} size={200} color="#f0d9b0">2</Num>
     <Num s={s} a={at(47,'3つ')+2} b={en(47)+0.4} x={1500} y={420} size={200} color="#f0d9b0">1</Num>
     <Num s={s} a={st(48)+0.4} b={en(48)+0.6} x={1400} y={300} size={130} color="#e46a5c">悪口</Num>
-    <Num s={s} a={at(49,'1494')} b={en(49)} x={560} y={220} size={40} sub="DAS NARRENSCHIFF, 1494">『阿呆船』の挿絵</Num>
+    <Num s={s} a={at(49,'1494')} b={en(49)} x={560} y={220} size={40} sub="1494年・風刺の本">『阿呆船』の挿絵</Num>
     <Num s={s} a={st(50)+0.4} b={en(50)} x={1400} y={300} size={50} color={s>=at(50,'それが今')?'#6d7484':'#f2f2f2'}>{s>=at(50,'それが今')?<s>目が見えていない</s>:'目が見えていない'}</Num>
     <Num s={s} a={at(50,'それが今')} b={en(50)} x={1400} y={390} size={56} color="#bcd6ff">誰もひいきしない</Num>
-    <Num s={s} a={at(53,'2025')} b={en(53)} x={960} y={200} size={44} sub="SUPREME PEOPLE'S COURT, 2022">2025年までに全国の裁判所へ</Num>
+    <Num s={s} a={at(53,'2025')} b={en(53)} x={960} y={200} size={44} sub="中国・最高人民法院・2022年の方針">2025年までに全国の裁判所へ</Num>
     <Num s={s} a={at(54,'従わない')} b={en(54)} x={960} y={220} size={48}>従わないなら、理由を書く</Num>
     <Num s={s} a={at(55,'書類が1枚')} b={en(55)} x={1380} y={220} size={48}>逆らうたびに、書類が1枚</Num>
     <Num s={s} a={at(57,'サイン')} b={en(57)} x={960} y={200} size={50} color="#e46a5c">サイン1つ抜け＝不正扱い</Num>
-    <Num s={s} a={at(58,'約2万6千')} b={en(58)+0.5} x={960} y={220} size={110} color="#e46a5c" sub="FAMILIES WRONGLY ACCUSED">約26,000</Num>
-    <Num s={s} a={at(59,'総辞職')} b={en(59)+0.5} x={960} y={220} size={56} sub="RUTTE CABINET RESIGNED, JAN 2021">内閣、総辞職</Num>
-    <Num s={s} a={at(60,'40万人')} b={en(60)} x={960} y={220} size={100} sub="ROBODEBT NOTICES">約40万人</Num>
+    <Num s={s} a={at(58,'約2万6千')} b={en(58)+0.5} x={960} y={220} size={110} color="#e46a5c" head="誤って不正とされた家庭（最大）" sub="オランダ・保育の給付金">約2万6千</Num>
+    <Num s={s} a={at(59,'総辞職')} b={en(59)+0.5} x={960} y={220} size={56} head="責任を取って（2021年1月）" sub="オランダ・ルッテ内閣">内閣、総辞職</Num>
+    <Num s={s} a={at(60,'40万人')} b={en(60)} x={960} y={220} size={100} head="返金を求める通知が届いた人" sub="オーストラリア・ロボデット">約40万人</Num>
     <Num s={s} a={at(62,'粗雑')} b={en(62)+0.5} x={960} y={230} size={54}>粗雑で、残酷。<span style={{color:'#e46a5c'}}>公正でも、合法でもない。</span></Num>
-    <Num s={s} a={at(64,'2024')} b={en(64)} x={560} y={260} size={38} color="#c9ccd4" sub="AIR CANADA, 2024">AIチャット：「忌引の割引、あとから申請できます」</Num>
+    <Num s={s} a={at(64,'2024')} b={en(64)} x={560} y={260} size={38} color="#c9ccd4" sub="エア・カナダのサイト・2024年">AIチャット：「忌引の割引、あとから申請できます」</Num>
     <Num s={s} a={at(65,'独立')} b={en(65)} x={960} y={220} size={40}>「チャットボットは、独立した法的な主体です」</Num>
     <Num s={s} a={at(66,'驚くべき')} b={en(66)} x={960} y={200} size={56} color="#e46a5c">「驚くべき主張だ」</Num>
-    <Num s={s} a={at(66,'812')} b={en(66)} x={960} y={300} size={60} sub="CAD">約812カナダドル</Num>
-    <Num s={s} a={at(67,'6件')} b={en(67)} x={960} y={220} size={80} color="#e46a5c" sub="FAKE CASES">存在しない判例 6件</Num>
-    <Num s={s} a={at(68,'5,000')} b={en(68)} x={960} y={220} size={80} sub="FINE">5,000ドル</Num>
-    <Num s={s} a={at(69,'7ページ')} b={en(69)} x={960} y={220} size={70} color="#8fb4e8" sub="COLOMBIA, 2023">7ページ中 2ページ</Num>
+    <Num s={s} a={at(66,'812')} b={en(66)} x={960} y={300} size={60} head="会社に命じられた支払い">約812カナダドル</Num>
+    <Num s={s} a={at(67,'6件')} b={en(67)} x={960} y={220} size={80} color="#e46a5c" head="ChatGPTが作った、存在しない判例" sub="アメリカ・2023年">6件</Num>
+    <Num s={s} a={at(68,'5,000')} b={en(68)} x={960} y={220} size={80} head="弁護士への罰金">5,000ドル</Num>
+    <Num s={s} a={at(69,'7ページ')} b={en(69)} x={960} y={220} size={70} color="#8fb4e8" head="判決文のうち、ChatGPTとのやりとり" sub="コロンビア・2023年">7ページ中 2ページ</Num>
     <Num s={s} a={at(70,'今のところ')} b={en(70)+0.4} x={960} y={240} size={50}>少なくとも、今のところは</Num>
-    <Num s={s} a={at(72,'禁止')} b={en(72)} x={960} y={210} size={50} sub="FRANCE, 2019">判事のクセの分析・公表を禁止</Num>
-    <Num s={s} a={at(73,'懲役5年')} b={en(73)} x={1380} y={240} size={90} color="#e46a5c">最大 懲役5年</Num>
+    <Num s={s} a={at(72,'禁止')} b={en(72)} x={960} y={210} size={50} sub="フランス・2019年の法律">判事のクセの分析・公表を禁止</Num>
+    <Num s={s} a={at(73,'懲役5年')} b={en(73)} x={1380} y={240} size={90} color="#e46a5c" head="違反した人への罰">最大 懲役5年</Num>
     <Num s={s} a={at(74,'揺れます')} b={en(74)} x={620} y={240} size={50} color="#c9ccd4">人間：揺れる</Num>
     <Num s={s} a={at(74,'揺れません')} b={en(74)} x={1300} y={240} size={50} color="#e46a5c">AI：揺れない</Num>
     <Num s={s} a={at(75,'何万回')} b={en(75)} x={960} y={220} size={56} color="#e46a5c">同じ偏りを、何万回でも</Num>
-    <Num s={s} a={at(77,'盟神探湯')} b={en(77)} x={560} y={220} size={60} sub="KUGATACHI">盟神探湯</Num>
+    <Num s={s} a={at(77,'盟神探湯')} b={en(77)} x={560} y={220} size={60} sub="くかたち・古代の日本">盟神探湯</Num>
     <Num s={s} a={at(77,'ただれたら')} b={en(77)} x={1400} y={230} size={40} color="#c9ccd4">ただれたら嘘つき／無事なら正直者</Num>
-    <Num s={s} a={at(78,'日本書紀')} b={en(78)} x={560} y={220} size={40} sub="NIHON SHOKI">『日本書紀』允恭天皇の巻</Num>
+    <Num s={s} a={at(78,'日本書紀')} b={en(78)} x={560} y={220} size={40} sub="にほんしょき">『日本書紀』允恭天皇の巻</Num>
     <Num s={s} a={at(79,'神')} b={en(79)+0.4} x={960} y={230} size={64}>裁いたのは、神</Num>
-    <Num s={s} a={at(80,'1386')} b={en(80)} x={560} y={220} size={50} sub="FALAISE, FRANCE">1386年</Num>
+    <Num s={s} a={at(80,'1386')} b={en(80)} x={560} y={220} size={50} sub="フランス・ファレーズ　豚の裁判">1386年</Num>
     <Num s={s} a={at(81,'有罪')} b={at(81,'服')} x={1360} y={230} size={90} color="#e46a5c">有罪</Num>
     <Num s={s} a={at(81,'手袋')} b={en(81)} x={1360} y={230} size={40} color="#c9ccd4">処刑人に、新しい手袋の代金</Num>
     <Num s={s} a={at(82,'600年前')} b={en(82)} x={600} y={220} size={40} color="#c9ccd4">600年前：人間が裁く</Num>
     <Num s={s} a={at(82,'そして今')} b={en(82)} x={1320} y={220} size={40} color="#e46a5c">今：人間が裁かれる</Num>
-    <Num s={s} a={at(84,'2022')} b={en(84)} x={960} y={200} size={56} sub="ANTHROPIC, DEC 2022">憲法AI</Num>
+    <Num s={s} a={at(84,'2022')} b={en(84)} x={960} y={200} size={56} sub="アンソロピック・2022年12月">憲法AI</Num>
     <Num s={s} a={at(85,'原則')} b={en(85)} x={960} y={200} size={44}>判定するのは、原則を読んだ別のAI</Num>
     <Num s={s} a={at(86,'今いちばん')} b={en(86)} x={960} y={200} size={48}>いちばん判決を出す裁判官は？</Num>
     <Num s={s} a={at(88,'歴史')} b={en(88)} x={960} y={200} size={44} color="#c9ccd4">歴史／ニュース／ネットの書き込み</Num>
@@ -409,6 +408,6 @@ export const LongestSecondF:React.FC=()=>{const f=useCurrentFrame();const {width
     {L.map((q,k)=><Sequence key={q.i} from={Math.round(ST[k]*FPS)} durationInFrames={frames(q.dur)+GAP}><Audio src={staticFile(`e5c/${String(q.i).padStart(3,'0')}.wav`)}/></Sequence>)}
     <AbsoluteFill style={{background:'#000',opacity:1-Math.min(fadeIn,fadeOut)}}/>
   </AbsoluteFill>;};
-const CK=[221,245,286,320,352,384,398,455,673,679,705,719,724,795,803,825];
+const CK=[140,362,790];
 export const LSF_CHECK=CK.length;
 export const LongestSecondFCheck:React.FC=()=>{const f=useCurrentFrame();return <Sequence from={-Math.round(CK[f]*FPS)} layout="none"><LongestSecondF/></Sequence>;};
