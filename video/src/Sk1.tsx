@@ -3,9 +3,9 @@ import React from 'react';
 import {AbsoluteFill,Sequence,Audio,OffthreadVideo,staticFile,useCurrentFrame,interpolate,Easing} from 'remotion';
 import {frames,rnd,SERIF,SANS,ease} from './Pilot';
 
-const GAP=6, TAIL=45;
-const RED='#e5262f', GOLD='#ffd23a', INK='#0b1020';
-const SRC_ESSAY='出典：ダリオ・アモデイ「We Must Pace the Frontier, Part 2」（2026年11月）';
+export const GAP=6, TAIL=45;
+export const RED='#e5262f', GOLD='#ffd23a', INK='#0b1020';
+export const SRC_ESSAY='出典：ダリオ・アモデイ「We Must Pace the Frontier, Part 2」（2026年11月）';
 
 type S={t:string;v:number;src?:string};
 // t＝字幕、v＝音声の長さ（秒）
@@ -30,12 +30,12 @@ export const durSk1=()=>SK1.reduce((a,_,k)=>a+D(k+1),0)+TAIL;
 
 const sh='0 0 6px #000,0 0 6px #000,0 0 14px #000,3px 3px 0 #000,-3px 3px 0 #000,3px -3px 0 #000,-3px -3px 0 #000';
 const br2=(t:string)=>{if(t.length<=25)return [t];const mid=t.length/2;let best=-1,bs=1e9;for(let i=5;i<t.length-5;i++){const a=t[i-1],b=t[i];if('、。？！」』）ぁぃぅぇぉっゃゅょー'.includes(b))continue;let pen=3;if('、。？！」'.includes(a))pen=0;else if('はがをにでともへ'.includes(a)&&!/[ぁ-ん]/.test(b))pen=1;else if(/[ぁ-ん]/.test(a)&&/[一-龠ァ-ヶA-Za-z0-9]/.test(b))pen=1.6;const sc=Math.abs(i-mid)+pen*4;if(sc<bs){bs=sc;best=i;}}return [t.slice(0,best),t.slice(best)];};
-const Sub:React.FC<{text:string}>=({text})=>{const lines=br2(text);
+export const Sub:React.FC<{text:string}>=({text})=>{const lines=br2(text);
   return <div style={{position:'absolute',left:0,right:0,bottom:96,textAlign:'center',fontFamily:SERIF,fontWeight:900,fontSize:Math.min(54,Math.floor(1700/Math.max(...lines.map(l=>l.length)))),lineHeight:1.38,color:'#fff',textShadow:sh,letterSpacing:2,whiteSpace:'nowrap',zIndex:20}}>{lines.map((l,i)=><div key={i}>{l}</div>)}</div>;};
 
 // ── 番組の枠（ずっと出ている） ──
 const TICK='速報　Anthropic、次のAIの学習を「少なくとも6週間」延期　／　新しい最強AIは14日間、次のAI開発に使わない　／　アモデイCEO、議会に「60〜90日の待ち期間」を要求　／　';
-const Chrome:React.FC=()=>{const f=useCurrentFrame();const blink=0.75+0.25*Math.sin(f/6);
+export const Chrome:React.FC=()=>{const f=useCurrentFrame();const blink=0.75+0.25*Math.sin(f/6);
   return <AbsoluteFill style={{pointerEvents:'none',zIndex:30}}>
     <div style={{position:'absolute',left:48,top:38,display:'flex',alignItems:'stretch',fontFamily:SANS,fontWeight:900}}>
       <div style={{background:RED,color:'#fff',fontSize:34,letterSpacing:6,padding:'6px 18px 6px 22px',display:'flex',alignItems:'center',gap:12}}><span style={{width:14,height:14,borderRadius:7,background:'#fff',opacity:blink}}/>速報</div>
@@ -47,32 +47,32 @@ const Chrome:React.FC=()=>{const f=useCurrentFrame();const blink=0.75+0.25*Math.
   </AbsoluteFill>;};
 
 // ── 背景 ──
-const Studio:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 40%, #1b2a52 0%, #0a1024 60%, #04060f 100%)'}}>
+export const Studio:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 40%, #1b2a52 0%, #0a1024 60%, #04060f 100%)'}}>
   <AbsoluteFill style={{backgroundImage:'linear-gradient(rgba(120,160,255,.07) 1px, transparent 1px),linear-gradient(90deg, rgba(120,160,255,.07) 1px, transparent 1px)',backgroundSize:'80px 80px',backgroundPosition:`${-f*0.6}px ${-f*0.3}px`}}/>
   <AbsoluteFill style={{background:'linear-gradient(115deg, rgba(229,38,47,0) 40%, rgba(229,38,47,.10) 52%, rgba(229,38,47,0) 64%)',transform:`translateX(${((f*4)%2400)-1200}px)`}}/></AbsoluteFill>;};
-const Foot:React.FC<{src:string;dim?:number;blur?:number;from?:number}>=({src,dim=.55,blur=0,from=0})=>{const f=useCurrentFrame();
+export const Foot:React.FC<{src:string;dim?:number;blur?:number;from?:number}>=({src,dim=.55,blur=0,from=0})=>{const f=useCurrentFrame();
   return <AbsoluteFill><AbsoluteFill style={{transform:`scale(${1.06+f*0.0006})`,filter:blur?`blur(${blur}px)`:undefined}}><OffthreadVideo src={staticFile(src)} startFrom={from} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></AbsoluteFill>
     <AbsoluteFill style={{background:`rgba(4,7,18,${dim})`}}/></AbsoluteFill>;};
 
 // ── 部品 ──
-const Panel:React.FC<{x:number;y:number;w:number;h:number;f:number;title?:string;src?:string;children:any;delay?:number}>=({x,y,w,h,f,title,src,children,delay=0})=>{const a=ease(f,delay,delay+12);
+export const Panel:React.FC<{x:number;y:number;w:number;h:number;f:number;title?:string;src?:string;children:any;delay?:number}>=({x,y,w,h,f,title,src,children,delay=0})=>{const a=ease(f,delay,delay+12);
   return <div style={{position:'absolute',left:x,top:y,width:w,height:h,opacity:a,transform:`translateY(${(1-a)*30}px)`,background:'linear-gradient(180deg, rgba(14,22,46,.94), rgba(8,12,28,.94))',border:'2px solid rgba(150,180,255,.28)',borderRadius:14,boxShadow:'0 20px 60px rgba(0,0,0,.5)',overflow:'hidden'}}>
     {title&&<div style={{height:64,display:'flex',alignItems:'center',padding:'0 28px',borderBottom:'2px solid rgba(150,180,255,.18)',fontFamily:SANS,fontWeight:800,fontSize:30,color:'#e9eefb',letterSpacing:2}}><span style={{width:8,height:30,background:RED,marginRight:16}}/>{title}</div>}
     <div style={{position:'absolute',left:0,right:0,top:title?64:0,bottom:src?46:0}}>{children}</div>
     {src&&<div style={{position:'absolute',left:28,right:28,bottom:12,fontFamily:SANS,fontSize:20,color:'rgba(200,210,235,.75)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{src}</div>}
   </div>;};
-const USFlag:React.FC<{w:number}>=({w})=>{const h=w*0.526;return <svg width={w} height={h} viewBox="0 0 190 100" style={{display:'block',boxShadow:'0 4px 14px rgba(0,0,0,.5)'}}>
+export const USFlag:React.FC<{w:number}>=({w})=>{const h=w*0.526;return <svg width={w} height={h} viewBox="0 0 190 100" style={{display:'block',boxShadow:'0 4px 14px rgba(0,0,0,.5)'}}>
   {Array.from({length:13}).map((_,i)=><rect key={i} x={0} y={i*100/13} width={190} height={100/13} fill={i%2?'#fff':'#b22234'}/>)}
   <rect x={0} y={0} width={76} height={53.85} fill="#3c3b6e"/>
   {Array.from({length:9}).map((_,r)=>Array.from({length:r%2?5:6}).map((_,c)=><circle key={r+'-'+c} cx={(r%2?12.7:6.3)+c*12.7} cy={3+r*5.4} r={1.7} fill="#fff"/>))}</svg>;};
-const CountryTag:React.FC<{f:number}>=({f})=><div style={{position:'absolute',left:48,top:104,display:'flex',alignItems:'center',gap:14,opacity:ease(f,4,14),fontFamily:SANS,fontWeight:800,fontSize:28,color:'#fff',background:'rgba(8,12,26,.8)',padding:'8px 18px 8px 10px',borderRadius:8,zIndex:25}}><USFlag w={58}/>アメリカ</div>;
-const Lower:React.FC<{f:number;k:string;t:string}>=({f,k,t})=>{const a=ease(f,6,18);return <div style={{position:'absolute',left:120,top:770,display:'flex',transform:`translateX(${(1-a)*-60}px)`,opacity:a,fontFamily:SANS,fontWeight:900,zIndex:15}}>
+export const CountryTag:React.FC<{f:number}>=({f})=><div style={{position:'absolute',left:48,top:104,display:'flex',alignItems:'center',gap:14,opacity:ease(f,4,14),fontFamily:SANS,fontWeight:800,fontSize:28,color:'#fff',background:'rgba(8,12,26,.8)',padding:'8px 18px 8px 10px',borderRadius:8,zIndex:25}}><USFlag w={58}/>アメリカ</div>;
+export const Lower:React.FC<{f:number;k:string;t:string}>=({f,k,t})=>{const a=ease(f,6,18);return <div style={{position:'absolute',left:120,top:770,display:'flex',transform:`translateX(${(1-a)*-60}px)`,opacity:a,fontFamily:SANS,fontWeight:900,zIndex:15}}>
   <div style={{background:RED,color:'#fff',fontSize:30,padding:'10px 18px',letterSpacing:3}}>{k}</div>
   <div style={{background:'#fff',color:INK,fontSize:40,padding:'6px 26px',letterSpacing:1}}>{t}</div></div>;};
-const Count:React.FC<{f:number;a:number;b:number;to:number;fmt?:(n:number)=>string}>=({f,a,b,to,fmt=(n)=>String(n)})=><>{fmt(Math.round(ease(f,a,b,0,to)))}</>;
+export const Count:React.FC<{f:number;a:number;b:number;to:number;fmt?:(n:number)=>string}>=({f,a,b,to,fmt=(n)=>String(n)})=><>{fmt(Math.round(ease(f,a,b,0,to)))}</>;
 
 // ── 各場面 ──
-const V:React.FC<{i:number}>=({i})=>{const f=useCurrentFrame();
+export const V:React.FC<{i:number}>=({i})=>{const f=useCurrentFrame();
   switch(i){
   case 1:{const fl=f<26;return <AbsoluteFill><Foot src="e6m/r3_data.mp4" dim={.62}/>
     {fl&&<AbsoluteFill style={{background:`rgba(229,38,47,${0.88-f*0.03})`,display:'flex',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:300,color:'#fff',letterSpacing:40,transform:`scale(${1.25-ease(f,0,10)*0.25})`}}>速報</div></AbsoluteFill>}
@@ -186,7 +186,7 @@ const V:React.FC<{i:number}>=({i})=>{const f=useCurrentFrame();
       <div style={{fontSize:104,marginTop:30,letterSpacing:4,opacity:ease(f,6,18),transform:`translateY(${ease(f,6,18,20,0)}px)`}}>AI企業が、<span style={{color:GOLD}}>自分のAIを止めた</span></div></div></AbsoluteFill>;
   }return null;};
 
-const SFX:{[i:number]:[string,number,number][]}={1:[['sting',0,.35]],3:[['stamp',36,.3]],5:[['ding',70,.22]],6:[['type',6,.12]],7:[['whoosh',0,.3]],8:[['pop',20,.12]],9:[['stamp',110,.28]],10:[['pop',6,.2]],13:[['heart',0,.35]],14:[['riser',0,.22]]};
+export const SFX:{[i:number]:[string,number,number][]}={1:[['sting',0,.35]],3:[['stamp',36,.3]],5:[['ding',70,.22]],6:[['type',6,.12]],7:[['whoosh',0,.3]],8:[['pop',20,.12]],9:[['stamp',110,.28]],10:[['pop',6,.2]],13:[['heart',0,.35]],14:[['riser',0,.22]]};
 
 export const Sk1:React.FC=()=>{let at=0;const T=durSk1();
   return <AbsoluteFill style={{background:'#04060f'}}>
@@ -198,4 +198,4 @@ export const Sk1:React.FC=()=>{let at=0;const T=durSk1();
     <Audio src={staticFile('bgm.mp3')} volume={(fr)=>{const t=fr/30;const v=0.065*(1+0.41*Math.min(1,Math.max(0,(34-t)/4)));const fin=Math.min(1,t/2);const fout=Math.min(1,Math.max(0,(T/30-t)/3));return v*fin*fout;}}/>
     <Chrome/>
   </AbsoluteFill>;};
-const SubLate:React.FC<{text:string}>=({text})=>{const f=useCurrentFrame();return f<26?null:<Sub text={text}/>;};
+export const SubLate:React.FC<{text:string}>=({text})=>{const f=useCurrentFrame();return f<26?null:<Sub text={text}/>;};
