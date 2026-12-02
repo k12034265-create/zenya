@@ -49,6 +49,26 @@ export const ThumbV2:React.FC<{v:number}>=({v})=>{
         <G size={74} color="#e6dcff" w={700} ls={10} glow="rgba(190,150,255,.8)">超知能が生まれて</G>
         <G size={210} style={{marginTop:28}} glow="rgba(190,150,255,.8)">最初の</G>
         <Grad size={300} from="#ffffff" to="#8fe0ff" glow="rgba(120,210,255,.85)" style={{marginTop:6}}>24時間</Grad></div></AbsoluteFill>;}
+  // ep07 続編：12か月の輪の中のAI
+  if(v===7||v===8){const cx=1290,cy=520,R=380;const pt=(m:number,r:number)=>{const a=-Math.PI/2+m/12*Math.PI*2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+    const Band=()=> <div style={{position:'absolute',left:0,top:56,padding:'14px 44px 14px 90px',background:'#e3262f',fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff',letterSpacing:10,boxShadow:'0 10px 30px rgba(0,0,0,.6)',transform:'skewX(-8deg)',transformOrigin:'0 0'}}>続編</div>;
+    return <AbsoluteFill style={{background:'#02020c'}}><Sky/><Nebula a="rgba(160,60,220,.5)" b="rgba(30,170,230,.4)" c="rgba(255,110,80,.14)"/>
+      <Rays cx={cx} cy={cy} col="rgba(200,170,255," o={0.7}/>
+      <Bloom blur={14} o={1}><svg width={1920} height={1080} style={{position:'absolute'}}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="#bfe6ff" strokeWidth={4} opacity={.9}/>
+        <circle cx={cx} cy={cy} r={R+28} fill="none" stroke="#8fb4ff" strokeWidth={1.5} opacity={.6}/>
+        {Array.from({length:12},(_,i)=>{const a=pt(i,R-14),b=pt(i,R-(i%3===0?64:40));return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#dff3ff" strokeWidth={i%3===0?8:4} strokeLinecap="round"/>;})}
+        <path d={`M ${pt(0,R)[0]} ${pt(0,R)[1]} A ${R} ${R} 0 1 1 ${pt(v===7?11.85:11.0,R)[0]} ${pt(v===7?11.85:11.0,R)[1]}`} fill="none" stroke="#ffc35a" strokeWidth={14} strokeLinecap="round"/>
+        {v===7&&Array.from({length:12},(_,i)=>{const q=pt(i+0.5,R+70);return <text key={i} x={q[0]} y={q[1]+14} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={34} fill="#ffe0a0">{i+1}</text>;})}
+      </svg><Canvas3 cam={[0,0,14]} look={[0,0,0]}><AiNet f={30} p={[3.11,0.19,0]} s={2.25} n={150} power={1.6}/></Canvas3></Bloom>
+      {v===8&&<div style={{position:'absolute',left:cx+150,top:cy+170,width:250,height:290,transform:'rotate(8deg)',background:'#f7f1df',borderRadius:12,boxShadow:'0 20px 60px rgba(0,0,0,.7)',textAlign:'center',fontFamily:SERIF,fontWeight:900,color:'#c0392b'}}><div style={{height:44,background:'#1b2a55',borderRadius:'12px 12px 0 0'}}/><div style={{fontSize:150,lineHeight:1.2}}>12</div><div style={{fontSize:40,color:'#1b2238',marginTop:-14}}>か月目</div></div>}
+      <Dust cx={cx} cy={cy} col="#e2d4ff" seed={3}/>
+      <AbsoluteFill style={{background:'linear-gradient(to right, rgba(2,2,12,.8) 0%, rgba(2,2,12,.4) 30%, transparent 50%)'}}/>
+      <Band/>
+      <div style={{position:'absolute',left:90,top:230}}>
+        <G size={74} color="#e6dcff" w={700} ls={10} glow="rgba(190,150,255,.8)">超知能が生まれて</G>
+        <G size={210} style={{marginTop:28}} glow="rgba(190,150,255,.8)">最初の</G>
+        <Grad size={330} from="#ffffff" to="#ffc35a" glow="rgba(255,190,90,.8)" style={{marginTop:6}}>1年</Grad></div></AbsoluteFill>;}
   // ep02: 電源マークの輪の中のAI
   if(v===4){const cx=1360,cy=540,R=350;const P=(d:number)=>{const a=d*Math.PI/180;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R];};const s0=P(-52),s1=P(232);
     return <AbsoluteFill style={{background:'#07020a'}}><Sky/><Nebula a="rgba(230,60,90,.42)" b="rgba(120,60,230,.38)" c="rgba(255,120,60,.14)"/>
