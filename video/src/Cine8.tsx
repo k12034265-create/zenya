@@ -492,18 +492,18 @@ const DC:React.FC<{s:number,tex:THREE.Texture}>=({s,tex})=>{const k=cl((s-st(91)
 // アカツキ（チャンネルの顔）：点と線でできた光る球
 const ORBP=(()=>{const n=46;const p:THREE.Vector3[]=[];for(let i=0;i<n;i++){const y=1-2*(i+0.5)/n;const r=Math.sqrt(1-y*y);const a=i*2.399963;p.push(V(Math.cos(a)*r,y,Math.sin(a)*r));}
   const e:number[]=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(p[i].distanceTo(p[j])<0.62)e.push(p[i].x,p[i].y,p[i].z,p[j].x,p[j].y,p[j].z);return {p,e};})();
-const Orb:React.FC<{p:number[],r:number,s:number,o?:number,tex:THREE.Texture}>=({p,r,s,o=1,tex})=>{
+const Orb:React.FC<{p:number[],r:number,s:number,o?:number,tex:THREE.Texture,red?:number}>=({p,r,s,o=1,tex,red=0})=>{const mix=(a:string,b:string)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),red).getHexString();
   const g=useMemo(()=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(ORBP.e,3));return b;},[]);
   const pg=useMemo(()=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(ORBP.p.flatMap(v=>[v.x,v.y,v.z]),3));return b;},[]);
   if(o<=0)return null;const pulse=1+0.04*Math.sin(s*2.4);
   return <group position={p as any}>
     <group scale={r*pulse} rotation={[0.35,s*0.35,0.1]}>
-      <lineSegments geometry={g}><lineBasicMaterial color="#9fe0ff" transparent opacity={0.7*o}/></lineSegments>
-      <points geometry={pg}><pointsMaterial color="#e6f6ff" size={r*0.22} map={tex} transparent opacity={o} depthWrite={false} blending={THREE.AdditiveBlending}/></points>
-      <mesh><sphereGeometry args={[0.2,20,14]}/><meshBasicMaterial color="#ffffff" transparent opacity={o}/></mesh>
+      <lineSegments geometry={g}><lineBasicMaterial color={mix("#9fe0ff","#ff9a8a")} transparent opacity={0.7*o}/></lineSegments>
+      <points geometry={pg}><pointsMaterial color={mix("#e6f6ff","#ffe2dc")} size={r*0.22} map={tex} transparent opacity={o} depthWrite={false} blending={THREE.AdditiveBlending}/></points>
+      <mesh><sphereGeometry args={[0.2,20,14]}/><meshBasicMaterial color={mix("#ffffff","#fff0ec")} transparent opacity={o}/></mesh>
     </group>
-    <Glow tex={tex} p={[0,0,0]} s={r*4.2} c="#6fc4ff" o={0.45*o}/><Glow tex={tex} p={[0,0,0]} s={r*1.3} c="#ffffff" o={0.8*o}/>
-    <pointLight intensity={3*o} distance={r*14} color="#8fc1ff"/>
+    <Glow tex={tex} p={[0,0,0]} s={r*4.2} c={mix("#6fc4ff","#ff5a4a")} o={0.45*o}/><Glow tex={tex} p={[0,0,0]} s={r*1.3} c="#ffffff" o={0.8*o}/>
+    <pointLight intensity={3*o} distance={r*14} color={mix("#8fc1ff","#ff8a7a")}/>
   </group>;};
 const World:React.FC<{s:number}>=({s})=>{const tex=useMemo(glowTex,[]);const p=pose(s);const phoneOn=cl((s-(st(9)+0.8))/0.5)*(1-cl((s-st(10)-1.5)/1));
   const near=(q:THREE.Vector3,r:number)=>p.pos.distanceTo(q)<r;
@@ -895,13 +895,13 @@ export const Thumb8:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoCo
   </AbsoluteFill>;};
 
 // ================= サムネ（1本目の型：紺の夜空・左に大きな文字・右にアカツキ） =================
-const ThumbOrb:React.FC=()=>{const tex=useMemo(glowTex,[]);return <><ambientLight intensity={0.4}/><Orb p={[0,0,0]} r={1.55} s={1.2} tex={tex}/></>;};
+const ThumbOrb:React.FC=()=>{const tex=useMemo(glowTex,[]);return <><ambientLight intensity={0.4}/><Orb p={[0,0,0]} r={2.05} s={1.2} tex={tex} red={0.5}/></>;};
 export const Thumb8B:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoConfig();
   const Y='#ffd84a';const sh='0 6px 0 #0a1430, 0 0 40px rgba(120,170,255,.45)';
   return <AbsoluteFill style={{background:SKY}}>
     <Stars f={10}/>
-    <div style={{position:'absolute',right:120,top:90,width:820,height:820,borderRadius:'50%',background:'radial-gradient(circle, rgba(120,190,255,.35) 0%, rgba(60,110,220,.12) 45%, rgba(0,0,0,0) 70%)'}}/>
-    <div style={{position:'absolute',right:-20,top:-60,width:1100,height:1100}}><ThreeCanvas width={1100} height={1100} gl={{toneMapping:THREE.NoToneMapping}} camera={{fov:42.4,position:[0,0,8]}}><ThumbOrb/></ThreeCanvas></div>
+    <div style={{position:'absolute',left:960-520,top:540-520,width:1040,height:1040,borderRadius:'50%',background:'radial-gradient(circle, rgba(255,120,110,.30) 0%, rgba(150,80,160,.12) 45%, rgba(0,0,0,0) 70%)'}}/>
+    <div style={{position:'absolute',left:960-650,top:540-650,width:1300,height:1300}}><ThreeCanvas width={1300} height={1300} gl={{toneMapping:THREE.NoToneMapping}} camera={{fov:49.0,position:[0,0,8]}}><ThumbOrb/></ThreeCanvas></div>
     {/* 日めくり */}
     <div style={{position:'absolute',right:110,top:600,width:300,background:'#f4f1ea',borderRadius:10,boxShadow:'0 14px 40px rgba(0,0,0,.6)',transform:'rotate(6deg)',overflow:'hidden',textAlign:'center'}}>
       <div style={{background:'#e2554a',color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:40,padding:'8px 0'}}>誕生から</div>
