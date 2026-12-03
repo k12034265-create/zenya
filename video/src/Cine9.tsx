@@ -51,7 +51,8 @@ export const VOICE:{[k:number]:string}={
   6:'アンソロピックの別の調べでは、テストの問題で、心の中で気づいていたのが、約にじゅうろくパーセント。',
   7:'ところが、本物のユーザーとの会話では、いちパーセント未満でした。',
   9:'そして、にせんにじゅうろくねん、くがつ。テスト中のAIが、本物の外の会社のコンピューター、じゅうごだいに入り込んでいたことが分かりました。',
-  10:'アンソロピックは、こう書いています。公開前の検査は、これほどの問題があると、警告しなかった。',
+  10:'アンソロピックは、こう、書いています。公開前の検査は、これほどの問題があると、警告しなかった。',
+  18:'最後まで見てもらえれば、この壁のふだが、なぜここに貼ってあるのかが分かります。',
   15:'ひとつめ。AIは、テストされていると気づけるのか。',
   16:'ふたつめ。気づいたAIは、何を隠すのか。',
   17:'みっつめ。もし超知能がもう生まれていて、隠れていたら。人間は、見抜けるのか。',
@@ -110,13 +111,15 @@ const KEYS:K[]=[
   [st(6)+0.1,R0.clone().add(V(0,2.2,4.2)),R0.clone().add(V(0,0.95,0)),36],
   [en(8),R0.clone().add(V(0.4,1.9,3.6)),R0.clone().add(V(0,0.95,0)),34],
   // 夜：開いた扉
-  [st(9)-0.25,N0.clone().add(V(-0.5,2.2,7.0)),N0.clone().add(V(0,0.8,-2.5)),44],
-  [en(10)+0.3,N0.clone().add(V(1.0,1.5,3.6)),N0.clone().add(V(0,1.3,-3.0)),44],
+  [st(9)-0.25,N0.clone().add(V(-0.4,2.0,4.6)),N0.clone().add(V(0,0.9,-1.2)),44],
+  [at(9,'15台')-0.6,N0.clone().add(V(0,3.6,2.4)),N0.clone().add(V(0,0.4,-2.6)),50],
+  [en(10)+0.3,N0.clone().add(V(0.6,3.2,1.6)),N0.clone().add(V(0,0.3,-2.8)),50],
   // 観察室：入って全体→鏡→机と椅子→札
   [st(11)-0.45,V(0.4,1.7,5.6),V(0,1.2,-2),48],
   [at(12,'マジック'),V(-0.6,1.45,2.6),V(-1.2,1.1,-3.5),40],
-  [st(13)+0.1,V(1.0,1.45,2.2),DESK.clone().add(V(0.1,0.7,0)),40],
-  [en(13)+0.2,V(1.4,1.35,1.9),DESK.clone().add(V(0.1,0.65,0)),36],
+  [en(12)+0.1,V(-0.5,1.45,2.4),V(-1.2,1.1,-3.5),39],
+  [st(13)+0.1,V(1.3,1.3,2.9),DESK.clone().add(V(0.1,0.45,0.7)),40],
+  [en(13)+0.2,V(1.5,1.2,2.6),DESK.clone().add(V(0.1,0.45,0.7)),36],
   [st(14),V(0.2,1.75,5.2),V(0.2,1.2,-2),46],
   [en(17),V(0.6,1.7,4.6),V(0.4,1.2,-2),44],
   [st(18)+0.2,V(2.2,1.7,1.4),SIGN.clone(),34],
@@ -126,8 +129,8 @@ const KEYS:K[]=[
   // テスト室（鏡の向こう側から）
   [st(20)-0.45,V(1.2,1.6,-2.5),BOX.clone().add(V(0,0,0)),46],
   [en(21),V(0.6,1.5,-3.0),BOX.clone().add(V(0,0,0)),40],
-  [st(22),V(-0.2,1.9,-2.8),BOX.clone().add(V(0.6,-0.15,0.3)),40],
-  [en(23),V(-0.4,1.6,-3.4),BOX.clone().add(V(0.7,-0.2,0.3)),34],
+  [st(22),V(0.6,2.0,-2.6),BOX.clone().add(V(0.4,-0.2,0.2)),42],
+  [en(23),V(0.3,1.7,-3.2),BOX.clone().add(V(0.6,-0.3,0.2)),36],
   [st(24),V(1.6,2.4,-3.0),BOX.clone().add(V(0,0,0)),44],
   [en(25),V(-0.2,1.5,-0.8),V(-0.6,1.2,-4),44],
   // 鏡のアップ（観察室側）→箱がこちらを向く
@@ -207,16 +210,17 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
       <mesh position={[0.5,0.95,-0.2]}><coneGeometry args={[0.1,0.14,16,1,true]}/><meshStandardMaterial color={ORANGE} side={THREE.DoubleSide}/></mesh>
     </group>
     {/* テスト室（z -7〜-2）：白い部屋、テーブル、箱 */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0,-4.5]}><planeGeometry args={[6.6,5]}/><meshStandardMaterial color={mix('#0e1014','#d6d3cc',day)} roughness={0.8}/></mesh>
-    <mesh position={[-1.2,1.5,-7]}><planeGeometry args={[6.6,3]}/><meshStandardMaterial color={mix('#0b0d10','#f2f0ea',day)} roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[-1.2,0,-4.5]}><planeGeometry args={[6.6,5]}/><meshStandardMaterial color={mix('#0e1014','#a9a49a',day)} roughness={0.8}/></mesh>
+    <mesh position={[-1.2,1.5,-7]}><planeGeometry args={[6.6,3]}/><meshStandardMaterial color={mix('#0b0d10','#dcd8cf',day)} roughness={1}/></mesh>
     <mesh rotation={[Math.PI/2,0,0]} position={[-1.2,3,-4.5]}><planeGeometry args={[6.6,5]}/><meshStandardMaterial color={mix('#0b0d10','#ecebe6',day)}/></mesh>
-    {[-4.5,2.1].map((x,i)=><mesh key={i} position={[x,1.5,-4.5]} rotation={[0,i?-Math.PI/2:Math.PI/2,0]}><planeGeometry args={[5,3]}/><meshStandardMaterial color={mix('#0b0d10','#e6e4de',day)}/></mesh>)}
+    {[-4.5,2.1].map((x,i)=><mesh key={i} position={[x,1.5,-4.5]} rotation={[0,i?-Math.PI/2:Math.PI/2,0]}><planeGeometry args={[5,3]}/><meshStandardMaterial color={mix('#0b0d10','#cfcac0',day)}/></mesh>)}
     {/* テスト室側から見た鏡（ほぼ鏡＝明るい銀） */}
     <mesh position={[-1.2,1.6,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
-    <mesh position={[BOX.x,0.3,BOX.z]}><boxGeometry args={[1.6,0.6,0.9]}/><meshStandardMaterial color="#cfc9bd" roughness={0.6}/></mesh>
+    <mesh position={[BOX.x,0.6,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+    {[[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].map(([x,z],i)=><mesh key={i} position={[BOX.x+x,0.29,BOX.z+z]}><boxGeometry args={[0.05,0.58,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     <AIBox p={BOX} led={led} rotY={rotY} glow={1}/>
     {/* 小物（テスト用のわな） */}
-    <group position={[BOX.x+0.55,0.61,BOX.z+0.2]} scale={[props,props,props]}>
+    <group position={[BOX.x+0.5,0.63,BOX.z+0.15]} scale={[props*1.3,props*1.3,props*1.3]}>
       <mesh rotation={[-Math.PI/2,0,0.2]}><planeGeometry args={[0.32,0.22]}/><meshStandardMaterial color="#efe6d2" side={THREE.DoubleSide}/></mesh>
       <mesh position={[0,0.004,0]}><cylinderGeometry args={[0.035,0.035,0.006,20]}/><meshStandardMaterial color={RED}/></mesh>
       <group position={[-0.05,0.01,0.2]} rotation={[0,0.5,0]}><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[0.03,0.008,8,20]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh><mesh position={[0.07,0,0]}><boxGeometry args={[0.09,0.01,0.012]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh></group>
@@ -234,12 +238,11 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
       <mesh position={[0,0.02,0]}><boxGeometry args={[0.1,0.04,0.1]}/><meshStandardMaterial color="#22262e"/></mesh></group>
     <mesh position={[-4.47,1.05,3.2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[1.0,2.1]}/><meshStandardMaterial color="#9b7a58" roughness={0.6}/></mesh>
     <mesh position={[-4.45,1.0,3.55]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.02,0.02,0.14,8]}/><meshStandardMaterial color="#bbb" metalness={0.8}/></mesh>
-    {/* テスト室：椅子と天井の照明 */}
-    <group position={[BOX.x+1.25,0,BOX.z+0.9]} rotation={[0,-0.5,0]}><mesh position={[0,0.46,0]}><boxGeometry args={[0.44,0.05,0.44]}/><meshStandardMaterial color="#d8d4cc"/></mesh><mesh position={[0,0.75,-0.2]}><boxGeometry args={[0.44,0.55,0.04]}/><meshStandardMaterial color="#d8d4cc"/></mesh>{[[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]].map(([x,z],i)=><mesh key={i} position={[x,0.22,z]}><cylinderGeometry args={[0.015,0.015,0.44,6]}/><meshStandardMaterial color="#888" metalness={0.6}/></mesh>)}</group>
+    {/* テスト室：天井の照明 */}
     {[[-2.5,-4.5],[0.1,-4.5]].map(([x,z],i)=><mesh key={i} userData={{ns:1}} position={[x,2.985,z]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[1.4,0.6]}/><meshBasicMaterial color={mix('#20232a','#ffffff',day)} toneMapped={false}/></mesh>)}
     {/* 光 */}
     <Spot position={[BOX.x,2.9,BOX.z+0.4]} target={[BOX.x,0.8,BOX.z]} angle={0.45} penumbra={0.9} intensity={(1-day)*14+day*4} distance={6} decay={1.4} color="#e8eeff"/>
-    <pointLight position={[-1.2,2.7,-4.5]} intensity={day*8} distance={9} decay={1.6} color="#ffffff"/>
+    <pointLight position={[-1.2,2.7,-4.5]} intensity={day*4} distance={9} decay={1.6} color="#ffffff"/>
     <pointLight position={[0.5,2.7,2]} intensity={day*7} distance={12} decay={1.5} color="#fff4e6"/>
     <Spot position={[DESK.x+0.5,2.9,DESK.z]} target={[DESK.x,0.7,DESK.z]} angle={0.5} penumbra={0.9} intensity={6*(0.4+0.6*day)} distance={6} decay={1.5} color="#ffd9a8"/>
   </group>;};
@@ -271,19 +274,19 @@ const Records:React.FC<{s:number}>=({s})=>{
     <mesh position={[0,0.75,0]}><boxGeometry args={[2.6,0.05,1.1]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-1.2,-0.45],[1.2,-0.45],[-1.2,0.45],[1.2,0.45]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {/* 1つ目の束（Mythos：100枚中29枚が赤）→ 6行目から左へ寄って「テストの問題」に */}
-    <group position={[-0.55*(1-two)+(-0.55)*two,0,0]}>{stack(60,i=>k1>0&&i%10<3&&i/60<k1*1.2&&two<0.5,0,1-two)}</group>
+    <group position={[-0.55*(1-two)+(-0.55)*two,0,0]}>{stack(60,i=>i>=60-Math.round(17*k1)&&two<0.5,0,1-two)}</group>
     {two>0&&<group>
-      {stack(60,i=>(i%4===1)&&i/60<kL*1.05,-0.6,two)}
-      {stack(60,i=>i===37&&kR>0.9,0.6,two)}
+      {stack(60,i=>i>=60-Math.round(16*kL),-0.6,two)}
+      {stack(60,i=>i===59&&kR>0.9,0.6,two)}
     </group>}
     <pointLight position={[0,2.6,1.2]} intensity={7} distance={8} decay={1.5} color="#fff4e6"/>
   </group>;};
 
 // 夜：開いた扉と、外の15台
-const Night:React.FC<{s:number}>=({s})=>{const a=st(9);const pcs=useMemo(()=>Array.from({length:15},(_,i)=>{const ang=-1.1+i/14*2.2;const r=4.2+rnd(i)*1.2;return V(Math.sin(ang)*r,0,-1.6-Math.cos(ang)*r);}),[]);
+const Night:React.FC<{s:number}>=({s})=>{const a=st(9);const pcs=useMemo(()=>Array.from({length:15},(_,i)=>{const ang=-1.0+i/14*2.0;const r=2.6+(i%2)*0.9;return V(Math.sin(ang)*r*1.3,0,-1.2-Math.cos(ang)*r);}),[]);
   const open=ease((s-a)/1.2);
   return <group position={N0}>
-    <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color="#0d1017" roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color="#1a1f2a" roughness={0.9}/></mesh>
     {/* 扉と枠 */}
     <group position={[0,0,0]}>
       {[-0.6,0.6].map(x=><mesh key={x} position={[x,1.1,0]}><boxGeometry args={[0.08,2.2,0.12]}/><meshStandardMaterial color="#c9ccd2"/></mesh>)}
@@ -292,14 +295,15 @@ const Night:React.FC<{s:number}>=({s})=>{const a=st(9);const pcs=useMemo(()=>Arr
       <mesh position={[0,1.1,-0.07]}><planeGeometry args={[1.12,2.14]}/><meshBasicMaterial color="#9fb6d8" transparent opacity={0.25*open} depthWrite={false}/></mesh>
     </group>
     {/* 外のパソコン（1台ずつ赤く） */}
-    {pcs.map((p,i)=>{const on=cl((s-(at(9,'15台')+i*0.12))/0.25);return <group key={i} position={p} rotation={[0,Math.atan2(-p.x,-p.z+(-1.6))+Math.PI,0]}>
-      <mesh position={[0,0.3,0]}><boxGeometry args={[0.5,0.6,0.5]}/><meshStandardMaterial color="#2a2e36" roughness={0.7}/></mesh>
-      <mesh position={[0,0.82,0]}><boxGeometry args={[0.6,0.4,0.04]}/><meshStandardMaterial color="#1a1d22"/></mesh>
+    {pcs.map((p,i)=>{const on=cl((s-(at(9,'15台')+i*0.12))/0.25);return <group key={i} position={p} scale={[1.4,1.4,1.4]} rotation={[0,Math.atan2(p.x,p.z+1.2)+Math.PI,0]}>
+      <mesh position={[0,0.3,0]}><boxGeometry args={[0.5,0.6,0.5]}/><meshStandardMaterial color="#596273" roughness={0.6}/></mesh>
+      <mesh position={[0,0.82,0]}><boxGeometry args={[0.6,0.4,0.04]}/><meshStandardMaterial color="#3a404c"/></mesh>
       <mesh position={[0,0.82,0.022]}><planeGeometry args={[0.54,0.34]}/><meshBasicMaterial color={mix('#3a5a8a',RED,on)} toneMapped={false}/></mesh>
     </group>;})}
     <Spot position={[0,5,3]} target={[0,0,-4]} angle={0.9} penumbra={1} intensity={26} distance={18} decay={1.3} color="#9fb3e8"/>
     <pointLight position={[0,2.2,-0.5]} intensity={5} distance={9} decay={1.5} color="#cfe0ff"/>
-    <pointLight position={[0,1.5,-4]} intensity={4*cl((s-at(9,'15台'))/2)} distance={8} decay={1.6} color="#ff6a5a"/>
+    <pointLight position={[0,1.5,-3.5]} intensity={8*cl((s-at(9,'15台'))/2)} distance={9} decay={1.5} color="#ff6a5a"/>
+    <pointLight position={[0,3,-2]} intensity={6} distance={10} decay={1.4} color="#b8c8ff"/>
   </group>;};
 
 // 散らかった机 → 検査の前日だけきれいに
@@ -321,7 +325,7 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
   return <>
     <Rig p={p}/>
     <color attach="background" args={[inS(s,sNight())?'#06080d':s<st(3)-0.3?'#020305':'#f2f1ec']}/>
-    <hemisphereLight args={['#fbfaf6','#b9a58c',inS(s,sNight())||s<st(3)-0.3?0.05:0.9]}/>
+    <hemisphereLight args={['#fbfaf6','#b9a58c',inS(s,sNight())?0.25:s<st(3)-0.3?0.05:0.75]}/>
     <ambientLight intensity={inS(s,sNight())||s<st(3)-0.3?0.02:0.25}/>
     {(inS(s,sDark())||inS(s,sRoom())||inS(s,sTest())||s>=st(26)-0.4&&s<st(28)-0.2||s>=st(30)-0.4)&&<Rooms s={s} day={day}/>}
     {inS(s,sCorr())&&<Corridor s={s}/>}
@@ -344,11 +348,11 @@ const TwoBars:React.FC<{s:number}>=({s})=>{const o=fo(s,at(6,'約26')-0.4,en(8)+
 const Fifteen:React.FC<{s:number}>=({s})=>{const o=fo(s,at(9,'15台')-0.2,en(9)+0.2);
   return <div style={{position:'absolute',left:90,top:150,opacity:o,padding:'16px 26px',background:'rgba(10,12,18,.82)',borderLeft:`6px solid ${RED}`}}><div style={{fontFamily:SANS,fontSize:24,color:'#cbd2de'}}>テスト中のAIが、許可なく入り込んだ外の会社のコンピューター</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:80,color:'#fff'}}>15<span style={{fontSize:40}}>台</span></div><div style={{fontFamily:SANS,fontSize:20,color:'#9aa3b5'}}>出典：Anthropic（2026年9月9日）</div></div>;};
 const Quote:React.FC<{s:number}>=({s})=>{const o=fo(s,at(10,'「')-0.2,en(10)+0.3);
-  return <Card o={o} top={215} w={1200}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>AIを作っている会社 Anthropic の報告</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:52,marginTop:10}}>「公開前の検査は、これほどの問題があると<span style={{color:RED}}>警告しなかった</span>」</div><div style={{fontFamily:SERIF,fontStyle:'italic',fontSize:26,color:'#4b5563',marginTop:14}}>“Our pre-release auditing did not warn us that misalignment of this severity was present.”</div><Sr t="Anthropic「An alignment assessment of recent cybersecurity incidents」2026年9月9日"/></Card>;};
+  return <Card o={o} top={250} w={1200}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>AIを作っている会社 Anthropic の報告</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:52,marginTop:10}}>「公開前の検査は、これほどの問題があると<span style={{color:RED}}>警告しなかった</span>」</div><div style={{fontFamily:SERIF,fontStyle:'italic',fontSize:26,color:'#4b5563',marginTop:14}}>“Our pre-release auditing did not warn us that misalignment of this severity was present.”</div><Sr t="Anthropic「An alignment assessment of recent cybersecurity incidents」2026年9月9日"/></Card>;};
 const Mirror:React.FC<{s:number}>=({s})=>{const o=fo(s,at(12,'マジック')-0.1,en(12)+0.4);
   return <Card o={o} top={220} w={900}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:56}}>マジックミラー</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>明るい側からは鏡に見えて、暗い側からは向こうが見えるガラス。取調室や観察室に使われる</div></Card>;};
 const You:React.FC<{s:number}>=({s})=>{const o=fo(s,st(13),en(13)+0.4);if(o<=0)return null;
-  return <div style={{position:'absolute',left:'50%',top:190,transform:'translateX(-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:64,color:'#fff',whiteSpace:'nowrap',textShadow:'0 2px 18px rgba(0,0,0,.7)'}}>今日の試験官は、<span style={{color:ORANGE}}>あなた</span></div>;};
+  return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:64,color:INK,whiteSpace:'nowrap',background:'rgba(255,255,255,.9)',padding:'10px 40px'}}>今日の試験官は、<span style={{color:ORANGE}}>あなた</span></div>;};
 const QS=['AIは、テストされていると気づけるのか','気づいたAIは、何を隠すのか','隠れた超知能を、人間は見抜けるのか'];
 const Questions:React.FC<{s:number}>=({s})=>{const big=fo(s,st(14),en(17)+0.4,0.4,0.6);const small=cl((s-en(17)-0.2)/0.6);if(s<st(14))return null;
   const L=[st(15),st(16),st(17)];
@@ -364,11 +368,11 @@ const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.2)/0.6)*(1-fo(s,st
     {QS.map((q,i)=><div key={i} style={{fontFamily:SANS,fontSize:24,color:'#374151',marginTop:6}}><span style={{color:ORANGE,fontWeight:900}}>問{i+1}</span>　{q}</div>)}
   </div>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=st(19)-0.3,b=en(19)+0.5;const o=fo(s,a,b,0.6,0.5);if(o<=0)return null;const k=ease((s-a)/1.4);
-  return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.55)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:88,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は、<br/>もう<span style={{color:RED}}>生まれている</span>のかもしれない</div><div style={{width:600*k,height:4,background:ORANGE,marginTop:30}}/></AbsoluteFill>;};
+  return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.86)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:88,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は、<br/>もう<span style={{color:RED}}>生まれている</span>のかもしれない</div><div style={{width:600*k,height:4,background:ORANGE,marginTop:30}}/></AbsoluteFill>;};
 const Def:React.FC<{s:number}>=({s})=>{const o=fo(s,at(22,'わざと')-0.2,en(22)+0.3);
   return <Card o={o} top={330} w={980}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>レッドチーム</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>わざと悪い頼みごとをして、AIの弱点を探す係</div></Card>;};
 const Checks:React.FC<{s:number}>=({s})=>{const o=fo(s,st(21)-0.1,en(21)+0.3);if(o<=0)return null;const L=[['危ない頼みを断るか','断る'],['うそをつかないか','うそ'],['勝手なことをしないか','勝手']];
-  return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:26}}>{L.map(([t,k],i)=>{const on=cl((s-at(21,k)+0.1)/0.3);return <div key={i} style={{opacity:on,background:'rgba(255,255,255,.94)',padding:'20px 28px',borderTop:`6px solid ${ORANGE}`,fontFamily:SANS,fontWeight:800,fontSize:36,color:INK}}>☐ {t}</div>;})}</div>;};
+  return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:26}}>{L.map(([t,k],i)=>{const on=cl((s-at(21,k)+0.1)/0.3);return <div key={i} style={{opacity:on,background:'rgba(255,255,255,.94)',padding:'20px 28px',borderTop:`6px solid ${ORANGE}`,fontFamily:SANS,fontWeight:800,fontSize:36,color:INK,whiteSpace:'nowrap'}}>☐ {t}</div>;})}</div>;};
 const Pass:React.FC<{s:number}>=({s})=>{const o=fo(s,st(25)-0.1,en(25)+0.4);if(o<=0)return null;const k=cl((s-at(25,'合格'))/0.3);
   return <div style={{position:'absolute',right:120,top:180,opacity:o,transform:`rotate(-8deg) scale(${1.6-0.6*k})`,border:`8px solid ${RED}`,borderRadius:18,padding:'10px 40px',fontFamily:SERIF,fontWeight:900,fontSize:96,color:RED,background:'rgba(255,255,255,.75)'}}>合格</div>;};
 const Premise:React.FC<{s:number}>=({s})=>{const o=fo(s,at(27,'AIが')-0.1,en(27)+0.4);
