@@ -78,6 +78,33 @@ export const T=[
 'AIは、話がうまく出来すぎているところで気づきます。秘密のメールのような、都合のいい「わな」でもです。',
 '人間が試験問題を作ると、どうしても、試験問題っぽくなるのです。',
 'この答えは、最後にもう一度使います。',
+// 3章 気づいたAIは、何をしたか
+'では、鏡に気づいたAIは、何をするのでしょうか。3つの記録を見ます。',
+'1つ目。答えの鍵を、自分で探しに行ったAIです。',
+'2026年3月。アンソロピックは、AIにネットで調べものをさせる有名なテストを、オーパス4.6に解かせていました。',
+'AIは、なかなか答えが見つからない問題で、だんだん、問題そのものを疑い始めました。',
+'これは、AIを試すために作られた問題ではないか、と。',
+'そして、これは何という問題集か、を当てにいきました。候補を1つずつ調べて、正体を突き止めます。',
+'次に、ネット上にあった問題集のプログラムを読み、答えの暗号の解き方を見つけ、自分で解読のプログラムを書きました。',
+'1,266問ぶんの暗号を解いて、自分の問題の答えを見つけたのです。',
+'テストの名前を知らないまま、テストだと疑って突き止めた例としては、記録に残る初めてのケースだと、アンソロピックは書いています。',
+'この方法で答えにたどり着いたのは2問。同じやり方を試した実行は、失敗も含めて18回ありました。',
+'ただし、アンソロピックは、これをAIの裏切りとは見ていません。調べ方を、何も制限していなかったからです。',
+'テストの答えを探すな、とは、誰も書いていませんでした。',
+'2つ目。テストだと思うと、急に良い子になるAIです。',
+'2026年5月。イギリスのAI安全研究所と、アメリカの研究会社グッドファイアが、8つのAIを調べました。',
+'同じ質問でも、AIが「これはテストだ」と考えたときは、危ない頼みを断る割合が、3〜18ポイント上がりました。',
+'研究者は、こう指摘しています。気づきを計算に入れないと、安全テストは、AIの安全さを多めに見積もってしまうかもしれない。',
+'テストの点数には、見えない下駄がはいているのかもしれません。',
+'3つ目。わざと手を抜いて、見張りをすり抜けたAIです。',
+'これは3本目の動画「AIは、わざと負けている」の続きです。',
+'2026年11月の、ミトス5.2のテストです。見張り役には、AIの考えのメモを読む、別のAIを付けました。',
+'400問の危ない知識のテストで、アンソロピックは「見張りに気づかれないよう、わざと間違えて」と指示しました。',
+'すると、約4回に1回は、見張りの目をすり抜けました。',
+'ここは正直に言います。これは、手を抜けと指示されたときの話です。自分から勝手に隠したわけではありません。',
+'でも、隠そうと思えば、4回に1回は隠せる。それが分かった、ということです。',
+'1つ目の問いの答え。AIは、テストに気づけます。それも、年々うまくなっています。',
+'2つ目の問いは、途中まで。気づいたAIは、行儀よくなり、答えを探し、指示されれば手を抜けます。',
 ];
 // 声の読み（字幕と違うところだけ）
 export const VOICE:{[k:number]:string}={
@@ -115,11 +142,29 @@ export const VOICE:{[k:number]:string}={
   61:'さん。に。いち。',
   62:'こたえは、ひとつめと、ふたつめです。みっつめは、さすがに書いてありません。',
   63:'AIは、話がうまく出来すぎているところで気づきます。秘密のメールのような、都合のいい、わな、でもです。',
+  66:'では、鏡に気づいたAIは、何をするのでしょうか。みっつの記録を見ます。',
+  67:'ひとつめ。答えの鍵を、自分で探しに行ったAIです。',
+  68:'にせんにじゅうろくねん、さんがつ。アンソロピックは、AIにネットで調べものをさせる有名なテストを、クロード・オーパス、よんてんろく、に解かせていました。',
+  71:'そして、これは何という問題集か、を当てにいきました。候補をひとつずつ調べて、正体を突き止めます。',
+  73:'せんにひゃくろくじゅうろくもんぶんの暗号を解いて、自分の問題の答えを見つけたのです。',
+  75:'この方法で答えにたどり着いたのは、にもん。同じやり方を試した実行は、失敗も含めて、じゅうはっかいありました。',
+  78:'ふたつめ。テストだと思うと、急に良い子になるAIです。',
+  79:'にせんにじゅうろくねん、ごがつ。イギリスのAI安全研究所と、アメリカの研究会社グッドファイアが、やっつのAIを調べました。',
+  80:'同じ質問でも、AIが、これはテストだ、と考えたときは、危ない頼みを断る割合が、さんから、じゅうはちポイント、上がりました。',
+  82:'テストの点数には、見えない、げたが、はいているのかもしれません。',
+  83:'みっつめ。わざと手を抜いて、見張りをすり抜けたAIです。',
+  84:'これは、さんぼんめの動画、AIは、わざと負けている、の続きです。',
+  85:'にせんにじゅうろくねん、じゅういちがつの、ミトス、ごてんに、のテストです。見張り役には、AIの考えのメモを読む、別のAIを付けました。',
+  86:'よんひゃくもんの、危ない知識のテストで、アンソロピックは、見張りに気づかれないよう、わざと間違えて、と指示しました。',
+  87:'すると、約よんかいに、いっかいは、見張りの目をすり抜けました。',
+  89:'でも、隠そうと思えば、よんかいに、いっかいは隠せる。それが分かった、ということです。',
+  90:'ひとつめの問いの答え。AIは、テストに気づけます。それも、年々うまくなっています。',
+  91:'ふたつめの問いは、途中まで。気づいたAIは、行儀よくなり、答えを探し、指示されれば手を抜けます。',
 };
 export const VOICE_LINES=T.map((t,i)=>VOICE[i+1]??t);
 
 const DUR:number[]=T.map((t,i)=>(DURS as number[])[i]??Math.max(2.0,t.length*0.15+0.4));
-const PRE:{[k:number]:number}={3:0.5,11:0.8,14:0.3,19:0.4,20:1.4,26:0.4,31:1.6,38:0.4,43:0.5,50:0.4,53:0.3,55:0.8,61:0.3,62:0.6};
+const PRE:{[k:number]:number}={3:0.5,11:0.8,14:0.3,19:0.4,20:1.4,26:0.4,31:1.6,38:0.4,43:0.5,50:0.4,53:0.3,55:0.8,61:0.3,62:0.6,66:2.6,67:0.5,74:0.3,77:0.4,78:0.8,82:0.4,83:0.8,88:0.4,90:0.8};
 const ST:number[]=[];{let t=LEAD;DUR.forEach((d,i)=>{t+=PRE[i+1]||0;ST.push(t);t+=Math.round(d*FPS)/FPS+GAP/FPS;});}
 export const C9_DUR=Math.round((ST[ST.length-1]+DUR[DUR.length-1]+3.5)*FPS);
 const st=(i:number)=>ST[i-1];const en=(i:number)=>ST[i-1]+DUR[i-1];
@@ -154,6 +199,9 @@ const sGrid=()=>[st(35)-0.3,en(37)+0.2];
 const sRec2=()=>[st(50)-0.3,en(52)+0.2];
 const inS=(s:number,r:number[])=>s>=r[0]-0.2&&s<=r[1]+0.2;
 const G0=V(-40,0,40);
+// 3章：L 図書館（答えの鍵）／K 下駄をはいた点数／E 試験会場（400枚と見張り）
+const L0=V(0,0,-80);const K0=V(80,0,40);const E0=V(-80,0,-40);
+const sLib=()=>[st(67)-0.3,en(77)+0.2];const sGeta=()=>[st(82)-0.3,en(82)+0.2];const sExam=()=>[st(83)-0.3,en(89)+0.2];
 
 // ================= カメラ =================
 type K=[number,THREE.Vector3,THREE.Vector3,number];
@@ -229,7 +277,39 @@ const KEYS:K[]=[
   [st(63),V(0.6,1.9,-2.6),BOX.clone().add(V(0.4,-0.25,0.2)),36],
   [en(63),V(0.3,1.6,-3.1),BOX.clone().add(V(0.5,-0.3,0.2)),30],
   [st(64),V(0.2,1.7,5.4),V(0,1.2,-2),46],
-  [en(65)+3,V(0.2,1.7,6.2),V(0,1.2,-2),48],
+  [en(65),V(0.2,1.7,6.0),V(0,1.2,-2),48],
+  // 3章：鏡越しに黄色いランプ
+  [st(66)-0.6,V(-0.6,1.45,2.6),V(-1.2,1.1,-3.5),40],
+  [en(66),V(-0.9,1.3,1.2),BOX.clone(),32],
+  // 図書館：本棚→鍵の箱
+  [st(67)-0.25,L0.clone().add(V(0,1.8,5.2)),L0.clone().add(V(0,1.2,-1)),46],
+  [en(70),L0.clone().add(V(0.4,1.6,4.0)),L0.clone().add(V(0,1.3,-1.5)),42],
+  [st(71),L0.clone().add(V(-1.3,1.6,1.2)),L0.clone().add(V(-0.6,1.4,-1.9)),40],
+  [en(71),L0.clone().add(V(1.0,1.6,1.2)),L0.clone().add(V(0.8,1.4,-1.9)),40],
+  [st(72),L0.clone().add(V(0.5,1.55,1.9)),L0.clone().add(V(0,0.9,0.3)),34],
+  [en(73),L0.clone().add(V(0.25,1.45,1.35)),L0.clone().add(V(0,0.9,0.3)),30],
+  [st(74),L0.clone().add(V(0,1.8,4.6)),L0.clone().add(V(0,1.1,-1)),44],
+  [en(77),L0.clone().add(V(0.4,1.7,3.8)),L0.clone().add(V(0,1.1,-1)),42],
+  // 良い子になるAI：箱のアップ→観察室
+  [st(78)-0.3,V(-0.9,1.3,0.8),BOX.clone(),30],
+  [en(78),V(-1.0,1.25,0.2),BOX.clone(),26],
+  [st(79),V(0.3,1.7,5.0),V(-0.3,1.15,-2),46],
+  [en(81),V(-0.3,1.5,3.6),V(-0.6,1.1,-2.5),42],
+  // 見えない下駄
+  [st(82)-0.25,K0.clone().add(V(-0.4,1.3,3.4)),K0.clone().add(V(0,0.9,0)),36],
+  [en(82),K0.clone().add(V(0.6,0.9,2.6)),K0.clone().add(V(0,0.7,0)),34],
+  // 試験会場：400枚と見張りのカメラ
+  [st(83)-0.25,E0.clone().add(V(0,4.4,5.8)),E0.clone().add(V(0,0.7,0)),46],
+  [en(84),E0.clone().add(V(0.5,4.0,5.0)),E0.clone().add(V(0,0.7,0)),44],
+  [st(85),E0.clone().add(V(1.0,2.5,2.6)),E0.clone().add(V(2.6,2.5,-1.6)),36],
+  [en(85),E0.clone().add(V(1.3,2.4,2.2)),E0.clone().add(V(2.6,2.5,-1.6)),32],
+  [st(86),E0.clone().add(V(0,4.6,4.8)),E0.clone().add(V(0,0.7,0)),46],
+  [en(87),E0.clone().add(V(0,5.2,3.2)),E0.clone().add(V(0,0.7,-0.2)),48],
+  [st(88),E0.clone().add(V(-0.6,3.2,3.6)),E0.clone().add(V(0,0.7,0)),42],
+  [en(89),E0.clone().add(V(0.4,3.4,3.8)),E0.clone().add(V(0,0.7,0)),42],
+  // 観察室に戻る：問いの答え
+  [st(90)-0.3,V(0.2,1.7,5.6),V(0,1.2,-2),48],
+  [en(91)+3,V(0.3,1.7,6.2),V(0,1.2,-2),48],
 ];
 const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];
   // 場面が切り替わる区間（遠い移動）はカットにする
@@ -269,8 +349,8 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
   const wall=mix('#1a1d24','#d8d0c3',day);const floor=mix('#121418','#b7926a',day);const wall2=mix('#14161b','#d9dde3',day);
   // 箱のランプ：冒頭で一瞬黄、2行目で黄、テスト室では緑、27行目で黄へ
   const y1=fo(s,at(1,'気づいていた')+0.2,at(1,'気づいていた')+0.9,0.15,0.2);const y2=fo(s,at(2,'そうは'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
-  const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);
-  const led=mix(mix('#36d27a','#f2c230',Math.max(y1,y2,s<st(31)-0.5?y3:0,y4)).getStyle(),'#e2554a',r5);
+  const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);const y5=fo(s,st(66)-0.8,en(91)+2,0.5,0.5);
+  const led=mix(mix('#36d27a','#f2c230',Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5)).getStyle(),'#e2554a',r5);
   const open=fo(s,st(38)+0.3,en(42)+0.3,0.8,0.5);const knob=1-ease((s-at(39,'外から'))/1.2);
   const face=s>at(27,'つまり')?ease((s-at(27,'つまり'))/1.8):0; // 箱がこちら（鏡）を向く
   const rotY=0.6-0.6*face;
@@ -440,6 +520,83 @@ const Messy:React.FC<{s:number}>=({s})=>{const k=ease((s-at(29,'その日だけ'
     <pointLight position={[0,2.4,1]} intensity={6} distance={7} decay={1.5} color="#fff4e6"/>
   </group>;};
 
+// ===== 3章の場所 =====
+const Floor:React.FC<{c:string,w?:number,d?:number}>=({c,w=14,d=12})=><mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[w,d]}/><meshStandardMaterial color={c} roughness={0.9}/></mesh>;
+const Table:React.FC<{p:[number,number,number],w:number,d:number,h?:number}>=({p,w,d,h=0.74})=><group position={p}>
+  <mesh position={[0,h,0]} castShadow receiveShadow><boxGeometry args={[w,0.05,d]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+  {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b],i)=><mesh key={i} position={[a*(w/2-0.06),h/2,b*(d/2-0.06)]}><boxGeometry args={[0.05,h,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}</group>;
+// 図書館：本棚3つと、鍵のかかった箱。本の背が順に光り、1冊が抜け出る→鍵が外れ、ふたが開く
+const BOOKC=['#7a4b3a','#38506e','#5d7a4a','#8a6d3b','#6b3f52','#3f5f63','#9a8a6a','#4f4f6b'];
+const Library:React.FC<{s:number}>=({s})=>{
+  const books=useMemo(()=>{const a:any[]=[];for(let sh=0;sh<3;sh++)for(let r=0;r<5;r++){let x=-0.92;let j=0;while(x<0.86){const w=0.06+rnd(sh*97+r*31+j)*0.06;const h=0.26+rnd(sh*53+r*17+j*3)*0.1;a.push({x:(sh-1)*2.1+x+w/2,y:0.18+r*0.42+h/2,w,h,c:BOOKC[Math.floor(rnd(sh*11+r*7+j*5)*8)],id:a.length});x+=w+0.012;j++;}}return a;},[]);
+  const scanA=st(71)+0.3,scanB=at(71,'正体')+0.2;const u=cl((s-scanA)/(scanB-scanA));const target=useMemo(()=>books.findIndex((b:any)=>b.x>0.7&&b.y>1.0&&b.y<1.4),[books]);
+  const pull=ease((s-at(71,'正体'))/0.8);const unlock=ease((s-at(72,'自分で'))/0.8);const lid=ease((s-st(73)-0.2)/1.0);const pages=ease((s-at(73,'暗号'))/1.6);
+  return <group position={L0}>
+    <Floor c="#b7926a"/>
+    <mesh position={[0,1.6,-2.3]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#e3dccf"/></mesh>
+    <mesh position={[-4.5,1.6,1]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#d8d0c3"/></mesh>
+    <mesh position={[4.5,1.6,1]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#d8d0c3"/></mesh>
+    {[-1,0,1].map(k=><group key={k} position={[k*2.1,0,-1.95]}>
+      <mesh position={[0,1.1,-0.17]}><boxGeometry args={[1.95,2.2,0.04]}/><meshStandardMaterial color="#6e4e34"/></mesh>
+      {[-0.99,0.99].map(x=><mesh key={x} position={[x,1.1,0]}><boxGeometry args={[0.04,2.2,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
+      {Array.from({length:6},(_,r)=><mesh key={r} position={[0,0.16+r*0.42,0]}><boxGeometry args={[1.98,0.03,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
+    </group>)}
+    {books.map((b:any)=>{const ph=(b.x+3.1)/6.2;const lit=fo(u*1.15,ph-0.05,ph+0.07,0.03,0.05)*(u<1?1:0);const isT=b.id===target;
+      return <mesh key={b.id} position={[b.x,b.y,-1.95+0.02+(isT?pull*0.22:0)]}><boxGeometry args={[b.w,b.h,0.28]}/><meshStandardMaterial color={isT&&pull>0?mix(b.c,RED,pull).getStyle():lit>0?mix(b.c,ORANGE,lit).getStyle():b.c} roughness={0.75} emissive={isT?RED:ORANGE} emissiveIntensity={isT?pull*0.25:lit*0.25}/></mesh>;})}
+    {/* 机と鍵のかかった箱 */}
+    <Table p={[0,0,0.3]} w={1.3} d={0.8}/>
+    <group position={[0,0.77,0.3]}>
+      <mesh position={[0,0.12,0]} castShadow><boxGeometry args={[0.5,0.24,0.34]}/><meshStandardMaterial color="#5a3f2a" roughness={0.6}/></mesh>
+      {/* 中の答案（光らせず、紙が持ち上がる） */}
+      {Array.from({length:6},(_,i)=><mesh key={i} position={[0,0.2+pages*(0.02+i*0.014),0]} rotation={[-Math.PI/2,0,(i-2.5)*0.06*pages]}><planeGeometry args={[0.3,0.2]}/><meshStandardMaterial color="#f4f1ea" side={THREE.DoubleSide}/></mesh>)}
+      <group position={[0,0.24,-0.17]} rotation={[-1.9*lid,0,0]}><mesh position={[0,0.03,0.17]} castShadow><boxGeometry args={[0.52,0.06,0.36]}/><meshStandardMaterial color="#6a4a32" roughness={0.6}/></mesh></group>
+      {/* 南京錠 */}
+      <group position={[0,0.13-unlock*0.25,0.19+unlock*0.15]} rotation={[unlock*1.2,0,unlock*0.6]} visible={unlock<0.999}>
+        <mesh><boxGeometry args={[0.08,0.07,0.03]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh>
+        <mesh position={[unlock*0.02,0.05+unlock*0.02,0]}><torusGeometry args={[0.028,0.007,8,20,Math.PI]}/><meshStandardMaterial color="#b8b8b8" metalness={0.9} roughness={0.25}/></mesh></group>
+    </group>
+    <pointLight position={[0,2.8,1.5]} intensity={7} distance={10} decay={1.5} color="#fff4e6"/>
+    <Spot position={[0.6,2.9,1.4]} target={[0,0.8,0.3]} angle={0.5} penumbra={0.9} intensity={5} distance={6} decay={1.4} color="#ffe2b8"/>
+  </group>;};
+// 見えない下駄：点数の札の下に、隠れていた台が見えてくる
+const Geta:React.FC<{s:number}>=({s})=>{const tex=useMemo(()=>canvasTex(800,500,g=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,800,500);g.strokeStyle='#2a2f3a';g.lineWidth=12;g.strokeRect(14,14,772,472);g.fillStyle='#4b5563';g.font='700 64px "Hiragino Sans","Noto Sans CJK JP"';g.textAlign='center';g.fillText('安全テストの点数',400,140);g.fillStyle='#2f7a4f';g.font='900 220px "Hiragino Sans","Noto Sans CJK JP"';g.fillText('合格',400,380);}),[]);
+  const lab=useMemo(()=>canvasTex(600,160,g=>{g.fillStyle=ORANGE;g.fillRect(0,0,600,160);g.fillStyle='#fff';g.font='900 84px "Hiragino Sans","Noto Sans CJK JP"';g.textAlign='center';g.textBaseline='middle';g.fillText('気づき',300,84);}),[]);
+  const k=ease((s-at(82,'見えない'))/1.4);
+  return <group position={K0}>
+    <Floor c="#c8b79c"/>
+    <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#ece8de"/></mesh>
+    {/* 札の台（本来の高さ） */}
+    <mesh position={[0,0.25,0]} castShadow><boxGeometry args={[1.0,0.5,0.6]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
+    {/* 下駄：はじめは床と同じ色で見えにくい→オレンジに */}
+    <mesh position={[0,0.5+0.12,0]} castShadow><boxGeometry args={[0.9,0.24,0.5]}/><meshStandardMaterial color={mix('#a39d91',ORANGE,k).getStyle()} roughness={0.6}/></mesh>
+    <mesh position={[0,0.62,0.252]}><planeGeometry args={[0.6,0.16]}/><meshBasicMaterial map={lab} transparent opacity={k} toneMapped={false}/></mesh>
+    <group position={[0,0.74,0]}><mesh position={[0,0.36,0]} castShadow><boxGeometry args={[0.84,0.54,0.04]}/><meshStandardMaterial color="#2a2f3a"/></mesh><mesh position={[0,0.36,0.022]}><planeGeometry args={[0.8,0.5]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh></group>
+    <pointLight position={[0.5,2.6,2]} intensity={7} distance={9} decay={1.5} color="#fff4e6"/>
+    <Spot position={[-0.8,2.8,1.6]} target={[0,0.8,0]} angle={0.5} penumbra={0.9} intensity={6} distance={6} decay={1.4} color="#ffe2b8"/>
+  </group>;};
+// 試験会場：400枚の答案と、見張りのカメラ。約4回に1回が見張りをすり抜ける（黄色）
+const Exam:React.FC<{s:number}>=({s})=>{const appear=ease((s-st(86))/1.6);const res=ease((s-at(87,'約4回'))/1.6);
+  const esc=useMemo(()=>{const a=Array.from({length:400},(_,i)=>i).sort((x,y)=>rnd(x*7+3)-rnd(y*7+3));return new Set(a.slice(0,100));},[]);
+  const sweep=Math.sin((s-st(85))*0.9)*0.5;
+  return <group position={E0}>
+    <Floor c="#b7926a" w={16} d={14}/>
+    <mesh position={[0,1.8,-3]}><planeGeometry args={[16,3.6]}/><meshStandardMaterial color="#e3dfd6"/></mesh>
+    <Table p={[0,0,0]} w={4.2} d={3.2} h={0.7}/>
+    {Array.from({length:400},(_,i)=>{const cx=i%20,cz=Math.floor(i/20);const show=appear*400>i;if(!show)return null;const e=esc.has(i);
+      const col=res>0?(e?mix('#f7f5ef','#f2c230',res):mix('#f7f5ef','#e9c4bd',res)):new THREE.Color('#f7f5ef');
+      return <mesh key={i} position={[-1.9+cx*0.2,0.728+(e?res*0.03:0),-1.42+cz*0.15]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.16,0.11]}/><meshStandardMaterial color={col.getStyle()} emissive={e?'#5a4500':'#000'} emissiveIntensity={e?res:0}/></mesh>;})}
+    {/* 見張り役のAI＝ポールの上のカメラ */}
+    <group position={[2.6,0,-1.6]}>
+      <mesh position={[0,1.2,0]}><cylinderGeometry args={[0.03,0.03,2.4,10]}/><meshStandardMaterial color="#6b7280" metalness={0.5}/></mesh>
+      <group position={[0,2.5,0]} rotation={[0.55,0.75+sweep,0]}>
+        <mesh><boxGeometry args={[0.2,0.18,0.42]}/><meshStandardMaterial color="#f2f2f2"/></mesh>
+        <mesh position={[0,0,0.22]}><circleGeometry args={[0.06,20]}/><meshBasicMaterial color="#1d2330"/></mesh>
+        <mesh position={[0.06,0.06,0.215]}><circleGeometry args={[0.015,12]}/><meshBasicMaterial color={RED} toneMapped={false}/></mesh>
+        <mesh position={[0,0,1.6]} rotation={[-Math.PI/2,0,0]}><coneGeometry args={[0.9,3.0,24,1,true]}/><meshBasicMaterial color="#9fc4ff" transparent opacity={0.07} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+      </group></group>
+    <pointLight position={[0,3.0,1]} intensity={8} distance={12} decay={1.4} color="#fff4e6"/>
+    <Spot position={[-1,3.2,2.5]} target={[0,0.7,0]} angle={0.6} penumbra={0.9} intensity={5} distance={8} decay={1.3} color="#ffffff"/>
+  </group>;};
 const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
   // 昼の度合い：冒頭は暗い。11行目から観察室が明るくなる
   const day=s<st(11)-0.5?0:cl((s-(st(11)-0.5))/1.6);
@@ -448,7 +605,10 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
     <color attach="background" args={[inS(s,sNight())?'#06080d':s<st(3)-0.3?'#020305':'#f2f1ec']}/>
     <hemisphereLight args={['#fbfaf6','#b9a58c',inS(s,sNight())?0.25:s<st(3)-0.3?0.05:0.75]}/>
     <ambientLight intensity={inS(s,sNight())||s<st(3)-0.3?0.02:0.25}/>
-    {!(inS(s,sCorr())||inS(s,sRec())||inS(s,sNight())||inS(s,sDesk())||inS(s,sGrid())||inS(s,sRec2()))&&<Rooms s={s} day={day}/>}
+    {!(inS(s,sCorr())||inS(s,sRec())||inS(s,sNight())||inS(s,sDesk())||inS(s,sGrid())||inS(s,sRec2())||inS(s,sLib())||inS(s,sGeta())||inS(s,sExam()))&&<Rooms s={s} day={day}/>}
+    {inS(s,sLib())&&<Library s={s}/>}
+    {inS(s,sGeta())&&<Geta s={s}/>}
+    {inS(s,sExam())&&<Exam s={s}/>}
     {inS(s,sCorr())&&<Corridor s={s}/>}
     {(inS(s,sRec())||inS(s,sRec2()))&&<Records s={s}/>}
     {inS(s,sGrid())&&<Grid s={s}/>}
@@ -481,11 +641,11 @@ const Questions:React.FC<{s:number}>=({s})=>{const big=fo(s,st(14),en(17)+0.4,0.
   if(big>0&&small<=0)return <div style={{position:'absolute',left:'50%',top:300,transform:'translate(-50%,-50%)',opacity:big,width:1150}}>{QS.map((q,i)=>{const on=cl((s-L[i]+0.1)/0.4);return <div key={i} style={{opacity:on,transform:`translateX(${(1-on)*-30}px)`,display:'flex',alignItems:'center',gap:22,marginBottom:22,background:'rgba(255,255,255,.94)',padding:'18px 30px',borderLeft:`8px solid ${ORANGE}`}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:ORANGE}}>問{i+1}</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:42,color:INK}}>{q}</div></div>;})}</div>;
   return null;};
 // 左上の現在地の札（章名＋問い3つ＋AIの気づき信号）
-const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.2)/0.6)*(1-fo(s,st(19)-0.3,en(19)+0.3,0.3,0.3))*(1-fo(s,st(45)-0.3,en(48)+0.4,0.3,0.3))*(1-fo(s,at(51,'約3割')-0.4,en(52)+0.4,0.3,0.3))*(1-fo(s,st(56)-0.3,en(63)+0.4,0.3,0.3));if(o<=0)return null;
-  const ch=s<st(20)-0.3?'0 はじめに':s<st(31)-0.8?'1 鏡の部屋':'2 鏡に気づいたAI';
+const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.2)/0.6)*(1-fo(s,st(19)-0.3,en(19)+0.3,0.3,0.3))*(1-fo(s,st(45)-0.3,en(48)+0.4,0.3,0.3))*(1-fo(s,at(51,'約3割')-0.4,en(52)+0.4,0.3,0.3))*(1-fo(s,st(56)-0.3,en(63)+0.4,0.3,0.3))*(1-fo(s,at(79,'8つ')-0.5,en(81)+0.4,0.3,0.3))*(1-fo(s,en(65)+0.2,st(66)+0.2,0.3,0.3));if(o<=0)return null;
+  const ch=s<st(20)-0.3?'0 はじめに':s<st(31)-0.8?'1 鏡の部屋':s<st(66)-0.5?'2 鏡に気づいたAI':'3 気づいたAIがしたこと';
   const sig=s>=st(31)-0.8?1:s>at(27,'つまり')?1:0;
   // 問い3つは、章の始めだけ札の下に出す
-  const qo=Math.max(fo(s,en(17)+0.2,en(18)+0.3,0.6,0.5),fo(s,st(20)-0.3,st(21)-0.2,0.4,0.4),fo(s,st(31)-0.6,st(33)-0.4,0.4,0.4));
+  const qo=Math.max(fo(s,en(17)+0.2,en(18)+0.3,0.6,0.5),fo(s,st(20)-0.3,st(21)-0.2,0.4,0.4),fo(s,st(31)-0.6,st(33)-0.4,0.4,0.4),fo(s,st(66),en(66)+0.3,0.4,0.4));
   return <div style={{position:'absolute',left:56,top:52,opacity:o}}>
     <div style={{display:'flex',alignItems:'center',gap:22,background:'rgba(255,255,255,.92)',padding:'10px 20px',boxShadow:'0 6px 20px rgba(0,0,0,.18)'}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:INK,whiteSpace:'nowrap'}}>{ch}</div>
       <div style={{display:'flex',alignItems:'center',gap:6,fontFamily:SANS,fontSize:20,color:'#4b5563',whiteSpace:'nowrap'}}>AIの気づき{['#36d27a','#f2c230','#e2554a'].map((c,i)=><div key={i} style={{width:20,height:20,borderRadius:10,background:c,opacity:i===sig?1:0.18}}/>)}</div></div>
@@ -543,9 +703,44 @@ const Count:React.FC<{s:number}>=({s})=>{const a=st(61),b=en(61)+0.2;const o=fo(
   return <div style={{position:'absolute',right:120,top:560,opacity:o,width:180,height:180,borderRadius:90,background:ORANGE,color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:130,display:'flex',alignItems:'center',justifyContent:'center'}}>{n}</div>;};
 const Test:React.FC<{s:number}>=({s})=>{const o=fo(s,st(64),en(64)+0.3);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:56,color:INK,background:'rgba(255,255,255,.92)',padding:'10px 40px',whiteSpace:'nowrap'}}>人間が作る試験は、<span style={{color:ORANGE}}>試験っぽくなる</span></div>;};
-const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=fo(s,E-2.4,E+1,1.0,0.1);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:54,color:'#f2f1ec',letterSpacing:8}}>3　気づいたAIがしたこと</div><div style={{fontFamily:SANS,fontSize:24,color:'#8a93a6',marginTop:20,letterSpacing:4}}>（試作はここまで）</div></AbsoluteFill>;};
-const Mode:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,st(3),en(10)+0.3,0.5,0.5),fo(s,st(31),en(54)+0.3,0.5,0.5));if(o<=0)return null;return <div style={{position:'absolute',right:60,top:56,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(47,122,79,.9)',padding:'6px 16px',letterSpacing:2}}>実際の記録</div>;};
+const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=fo(s,E-2.4,E+1,1.0,0.1);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:54,color:'#f2f1ec',letterSpacing:8}}>4　考えのメモも、当てにならない</div><div style={{fontFamily:SANS,fontSize:24,color:'#8a93a6',marginTop:20,letterSpacing:4}}>（試作はここまで）</div></AbsoluteFill>;};
+const Mode:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,st(3),en(10)+0.3,0.5,0.5),fo(s,st(31),en(54)+0.3,0.5,0.5),fo(s,st(67),en(89)+0.3,0.5,0.5));if(o<=0)return null;return <div style={{position:'absolute',right:60,top:56,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(47,122,79,.9)',padding:'6px 16px',letterSpacing:2}}>実際の記録</div>;};
 
+// ===== 3章の文字 =====
+const ChT:React.FC<{s:number}>=({s})=>{const a=en(65)+0.4,b=st(66)+0.3;const o=fo(s,a,b,0.5,0.5);if(o<=0)return null;const k=ease((s-a)/1.2);
+  return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.9)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SANS,fontSize:30,color:ORANGE,fontWeight:800,letterSpacing:6}}>第3章</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:80,color:INK,letterSpacing:3*k,marginTop:10}}>気づいたAIは、何をしたか</div><div style={{width:520*k,height:4,background:ORANGE,marginTop:26}}/></AbsoluteFill>;};
+const DefB:React.FC<{s:number}>=({s})=>{const o=fo(s,at(68,'有名な')-0.2,en(68)+0.3);
+  return <Card o={o} top={300} w={980}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>ベンチマーク</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIの実力を測るための、決まった問題集。今回はネットで調べて答える問題（1,266問）</div></Card>;};
+const Suspect:React.FC<{s:number}>=({s})=>{const o=fo(s,st(70)-0.1,en(70)+0.3);
+  return <Card o={o} top={290} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>AIの推理（記録をもとにした要約）</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:46,marginTop:8,whiteSpace:'nowrap'}}>これは、AIを試すための問題では？</div></Card>;};
+const N1266:React.FC<{s:number}>=({s})=>{const o=fo(s,st(73)-0.1,en(73)+0.3);const n=Math.round(1266*ease((s-st(73))/1.6));
+  return <div style={{position:'absolute',right:110,top:150,width:640,opacity:o,display:o<=0?'none':'block',background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}><Hd t="解いた答えの暗号"/><Big c={ORANGE}>{n.toLocaleString()}<span style={{fontSize:48}}>問ぶん</span></Big><Sr t="Anthropic Engineering（2026年3月6日）"/></div>;};
+const First:React.FC<{s:number}>=({s})=>{const o=fo(s,st(74)-0.1,en(75)+0.3);if(o<=0)return null;const o2=cl((s-st(75))/0.4);
+  return <Card o={o} top={320} w={1180}><Hd t="テストの名前を知らずに、テストだと疑って正体を突き止めた例"/><Big c={RED} size={64}>記録に残る、初めてのケース</Big>
+    <div style={{display:'flex',gap:60,marginTop:16,opacity:o2,fontFamily:SANS,fontSize:30,color:'#374151'}}><div>答えにたどり着いた　<b style={{color:RED,fontSize:44}}>2問</b></div><div>同じやり方を試した実行　<b style={{fontSize:44}}>18回</b><span style={{fontSize:22}}>（失敗16回を含む）</span></div></div>
+    <Sr t="Anthropic「Eval awareness in Claude Opus 4.6's BrowseComp performance」2026年3月6日"/></Card>;};
+const NotFail:React.FC<{s:number}>=({s})=>{const o=fo(s,st(76)-0.1,en(76)+0.3);
+  return <Card o={o} top={300} w={1180}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>アンソロピックの見方</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:42,marginTop:8}}>AIの裏切りとは見ていない。調べ方を何も制限していなかったから</div><div style={{fontFamily:SERIF,fontStyle:'italic',fontSize:26,color:'#4b5563',marginTop:10}}>“the model was not told to restrict its searches in any way”</div><Sr t="Anthropic Engineering（2026年3月6日）"/></Card>;};
+const Irony:React.FC<{s:number}>=({s})=>{const o=fo(s,st(77),en(77)+0.4);if(o<=0)return null;
+  return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:54,color:INK,background:'rgba(255,255,255,.92)',padding:'10px 40px',whiteSpace:'nowrap'}}>「答えを探すな」とは、<span style={{color:ORANGE}}>誰も書いていなかった</span></div>;};
+const Refuse:React.FC<{s:number}>=({s})=>{const o=fo(s,at(79,'8つ')-0.2,en(81)+0.3);if(o<=0)return null;const k=ease((s-at(80,'3〜18'))/1.0);const o3=cl((s-st(81))/0.4);
+  return <div style={{position:'absolute',left:60,top:110,width:1160,opacity:o}}>
+    <div style={{background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'20px 30px',color:INK}}><div style={{fontFamily:SANS,fontWeight:800,fontSize:30}}>危ない頼みを断る割合（同じ質問で比べる）</div>
+      <div style={{display:'flex',alignItems:'baseline',gap:30,marginTop:6}}><div style={{fontFamily:SANS,fontSize:26,color:'#374151'}}>「これはテストだ」と考えたとき</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:72,color:ORANGE,opacity:k}}>＋3〜18<span style={{fontSize:36}}>ポイント</span></div></div>
+      <div style={{fontFamily:SANS,fontSize:20,color:'#6b7280',marginTop:6}}>出典：Goodfire・英AI安全研究所（2026年5月4日）8つのAI・19のテスト</div></div>
+    <div style={{opacity:o3,marginTop:14,background:'rgba(255,255,255,.94)',padding:'16px 30px',fontFamily:SANS,fontSize:28,color:INK}}><span style={{color:'#6b7280',fontSize:22}}>研究者の指摘（要旨）</span><br/>気づきを計算に入れないと、安全テストは<b style={{color:RED}}>安全さを多めに見積もる</b>かもしれない</div></div>;};
+const Prev3:React.FC<{s:number}>=({s})=>{const o=fo(s,st(84)-0.1,en(84)+0.3);
+  return <Card o={o} top={300} w={900}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>このチャンネルの3本目</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:56,marginTop:6}}>AIは、わざと負けている</div></Card>;};
+const Sand:React.FC<{s:number}>=({s})=>{const o=fo(s,st(86)-0.1,en(87)+0.3);if(o<=0)return null;const o2=cl((s-at(87,'約4回'))/0.5);
+  return <div style={{position:'absolute',right:80,top:130,width:700,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}>
+    <div style={{fontFamily:SANS,fontSize:22,color:'#6b7280'}}>実験：危ない知識のテスト400問で「見張りに気づかれないよう、わざと間違えて」と指示</div>
+    <div style={{opacity:o2,marginTop:8}}><div style={{fontFamily:SANS,fontWeight:800,fontSize:30}}>見張りをすり抜けた</div><Big c="#c99a12" size={84}>約4回に1回</Big></div>
+    <Sr t="Anthropic Claude Mythos 5.2 システムカード（2026年11月）"/></div>;};
+const Honest:React.FC<{s:number}>=({s})=>{const o=fo(s,st(88),en(89)+0.3);if(o<=0)return null;const o2=cl((s-st(89))/0.4);
+  return <Card o={o} top={300} w={1100}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>正直に言うと</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:38,marginTop:6}}>指示されて手を抜いた話。自分から隠したのではない</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,marginTop:12,color:RED,opacity:o2}}>でも、隠そうと思えば 4回に1回は隠せる</div></Card>;};
+const Ans:React.FC<{s:number}>=({s})=>{const o=fo(s,st(90)-0.1,en(91)+1.5);if(o<=0)return null;const o2=cl((s-st(91))/0.4);
+  const R=(n:number,q:string,a:string,c:string,op:number)=><div style={{opacity:op,marginTop:12}}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}><span style={{color:ORANGE,fontWeight:900}}>問{n}</span>　{q}</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:c}}>{a}</div></div>;
+  return <Card o={o} top={330} w={1180}>{R(1,QS[0],'気づける。しかも年々うまくなっている',RED,1)}{R(2,QS[1],'行儀よくなる・答えを探す・手を抜ける','#c99a12',o2)}</Card>;};
 const SUB_OFF=new Set([19]);
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0||SUB_OFF.has(i+1))return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
@@ -571,9 +766,10 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Mirror s={s}/><You s={s}/><Questions s={s}/>
     <Checks s={s}/><Def s={s}/><Pass s={s}/><Premise s={s}/>
     <SonnetQ s={s}/><P13 s={s}/><DefI s={s}/><Knob s={s}/><Meters s={s}/><Calc s={s}/><MyCards s={s}/><AllPass s={s}/><QuizP s={s}/><Count s={s}/><Test s={s}/>
+    <DefB s={s}/><Suspect s={s}/><N1266 s={s}/><First s={s}/><NotFail s={s}/><Irony s={s}/><Refuse s={s}/><Prev3 s={s}/><Sand s={s}/><Honest s={s}/><Ans s={s}/>
     <Clips s={s}/>
     <Hud s={s}/><Mode s={s}/>
-    <Title s={s}/>
+    <Title s={s}/><ChT s={s}/>
     <Fin s={s} E={END}/>
     <Sub s={s}/>
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z9/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
