@@ -76,8 +76,8 @@ export const V:React.FC<{i:number;d:number}>=({i,d})=>{const f=useCurrentFrame()
       {i===5&&<Info f={f} x={110} y={300} w={640} head="なぜ止めたのか" src="Decrypt（2026年11月30日）／アモデイ氏のエッセイ" delay={4}>
         <div style={{fontSize:30,fontWeight:800,color:'#9aa6c4',marginTop:8,whiteSpace:'nowrap'}}>事故・情報漏れへの対応 … <span style={{color:'#fff',background:'#5a6380',padding:'0 10px'}}>ではない</span></div>
         <div style={{fontSize:46,fontWeight:900,color:GOLD,marginTop:14,opacity:ease(f,66,80)}}>先に守りを固める予防</div></Info>}
-      {i===6&&<Info f={f} x={1260} y={300} w={600} head="Anthropic社内で見つけて直した問題" src={SRC_ESSAY.replace('出典：','')} delay={2}>
-        <div style={{fontSize:120,fontWeight:900,color:GOLD,lineHeight:1.05,marginTop:6}}><Count f={f} a={6} b={70} to={18000} fmt={(n)=>n.toLocaleString('ja-JP')}/><span style={{fontSize:56}}>件</span><span style={{fontSize:44,color:'#fff'}}>超</span></div>
+      {i===6&&<Info f={f} x={1200} y={300} w={660} head="Anthropic社内で見つけて直した問題" src={SRC_ESSAY.replace('出典：','')} delay={2}>
+        <div style={{fontSize:100,fontWeight:900,color:GOLD,lineHeight:1.05,marginTop:6,whiteSpace:'nowrap'}}><Count f={f} a={6} b={70} to={18000} fmt={(n)=>n.toLocaleString('ja-JP')}/><span style={{fontSize:56}}>件</span><span style={{fontSize:44,color:'#fff'}}>超</span></div>
         <div style={{fontSize:28,fontWeight:700,color:'#cfd8ee'}}>社内システムのセキュリティ上の問題</div></Info>}</AbsoluteFill>;}
   // 8：生まれたばかりのAIを14本の輪が囲み、1日ずつ光る
   case 8:{const n=Math.floor(ease(f,24,130,0,14.99));const th=f*0.004;
