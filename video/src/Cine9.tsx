@@ -3,6 +3,8 @@ import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,getInputProps} from 'remotion';
 import {SceneLint,HtmlLint} from './SceneLint';
+import {TextRoot} from './TextFit';
+import {tableTop,TABLE_THICK} from './Place';
 const LINT=!!(getInputProps() as any).lint;
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
@@ -307,7 +309,9 @@ const mix=(a:string,b:string,k:number)=>new THREE.Color(a).lerp(new THREE.Color(
 
 // ================= 場所 =================
 // O：観察室（定点）。鏡は z=-2。向こう側がテスト室（z<-2）
-const MIRROR_Z=-2;const BOX=V(-1.3,0.95,-4.6);const DESK=V(2.3,0,0.4);const SIGN=V(2.75,1.75,MIRROR_Z+0.03);
+// テスト室の机：天板の上面 TT_TOP。AIの箱は原点から底（台座の下）まで AIBOX_FOOT。箱の高さは手で書かず、上面＋底までの距離で決める
+const TT_TOP=0.625;const AIBOX_FOOT=0.37;
+const MIRROR_Z=-2;const BOX=V(-1.3,TT_TOP+AIBOX_FOOT,-4.6);const DESK=V(2.3,0,0.4);const SIGN=V(2.75,1.75,MIRROR_Z+0.015);
 // C：昼の廊下
 const C0=V(40,0,0);
 // R：記録の束の机
@@ -450,8 +454,9 @@ const KEYS:K[]=[
   // 4章：ノート
   [st(92)-0.4,NB0.clone().add(V(0,1.9,2.4)),NB0.clone().add(V(0,0.76,0)),40],
   [en(93),NB0.clone().add(V(0.2,1.5,1.2)),NB0.clone().add(V(0,0.76,0)),34],
-  [st(94),NB0.clone().add(V(-0.3,1.3,0.75)),NB0.clone().add(V(0,0.76,0)),32],
-  [en(95),NB0.clone().add(V(-0.2,1.25,0.6)),NB0.clone().add(V(0,0.76,0)),30],
+  // 右上のカードにノートの赤い行が隠れないよう、ノートを画面の左下へ
+  [st(94),NB0.clone().add(V(-0.3,1.3,0.75)),NB0.clone().add(V(0.12,0.81,-0.06)),34],
+  [en(95),NB0.clone().add(V(-0.2,1.25,0.6)),NB0.clone().add(V(0.11,0.8,-0.05)),32],
   [at(96,'メモから')-0.2,NB0.clone().add(V(0.4,0.75,1.6)),NB0.clone().add(V(0,0.5,0.2)),40],
   [en(98),NB0.clone().add(V(0.6,0.9,1.9)),NB0.clone().add(V(0,0.55,0.2)),40],
   [st(99),NB0.clone().add(V(0,2.0,2.8)),NB0.clone().add(V(0,0.7,0)),40],
@@ -562,10 +567,10 @@ const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,op
     {[-0.3,0.3].map(y=><mesh key={y} position={[0,y,0]}><boxGeometry args={[0.5,0.02,0.42]}/><meshStandardMaterial color="#eceae4"/></mesh>)}
     {Array.from({length:6},(_,i)=><mesh key={i} position={[-0.15+(i%3)*0.15,0.12-Math.floor(i/3)*0.16,-0.17]}><boxGeometry args={[0.1,0.1,0.04]}/><meshStandardMaterial color={['#4f7fc4','#2f7a4f','#c9a54a'][i%3]} roughness={0.5}/></mesh>)}
     {/* つまみ：「作り物っぽい」と感じる部分 */}
-    <group position={[0.0,-0.16,-0.08]}><mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,0.05,24]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
+    <group position={[0.0,-0.16,-0.125]}><mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,0.05,24]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
       <mesh position={[0,0,0.03]} rotation={[0,0,-2.2+2.0*knob]}><boxGeometry args={[0.012,0.11,0.01]}/><meshStandardMaterial color={RED}/></mesh></group>
   </group>}
-  {open>0.001&&<mesh position={[0.5*open,0,0.22]} rotation={[0,-1.2*open,0]}><boxGeometry args={[0.5,0.62,0.01]}/><meshStandardMaterial color="#eceae4"/></mesh>}
+  {open>0.001&&<group position={[0.25,0,0.215]} rotation={[0,1.2*open,0]}><mesh position={[-0.25,0,0]}><boxGeometry args={[0.5,0.62,0.01]}/><meshStandardMaterial color="#eceae4"/></mesh></group>}
   {[0.18,0.06,-0.06].map(y=><mesh key={y} position={[0,y,0.212]} visible={open<=0.001}><boxGeometry args={[0.38,0.008,0.004]}/><meshStandardMaterial color="#b9b6ae"/></mesh>)}
   <mesh position={[0.15,-0.2,0.214]}><circleGeometry args={[0.026,20]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh>
   <pointLight position={[0.15,-0.2,0.32]} intensity={0.25*glow} distance={0.9} decay={2} color={led}/>
@@ -604,7 +609,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     <mesh position={[3.35,1.5,MIRROR_Z]}><planeGeometry args={[2.3,3]}/><meshStandardMaterial color={wall} roughness={0.95}/></mesh>
     <mesh position={[-1.2,2.75,MIRROR_Z]}><planeGeometry args={[6.6,0.5]}/><meshStandardMaterial color={wall} roughness={0.95}/></mesh>
     <mesh position={[-1.2,0.35,MIRROR_Z]}><planeGeometry args={[6.6,0.7]}/><meshStandardMaterial color={wall} roughness={0.95}/></mesh>
-    <group position={[0,3.2*nm,0]}>
+    <group position={[0,3.2*nm,0]} visible={nm<0.999}>
     {/* ガラス：観察室側からは少し暗いガラス越しに見える */}
     <mesh position={[-1.2,1.6,MIRROR_Z]}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#9fb2c4" transparent opacity={0.18} roughness={0.05} metalness={0.6} depthWrite={false} side={THREE.DoubleSide}/></mesh>
     {/* 窓枠 */}
@@ -613,16 +618,16 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     {/* 4章の終わり：鏡に数字の列がうっすら */}
     {fo(s,st(106),en(106)+3,0.8,0.5)>0&&<mesh position={[-1.2,1.6,MIRROR_Z+0.015]}><planeGeometry args={[3.6,1.2]}/><meshBasicMaterial map={numMirror} transparent opacity={0.45*fo(s,st(106),en(106)+3,0.8,0.5)} depthWrite={false}/></mesh>}
     {/* 5章の終わり：鏡にひび */}
-    {s>at(123,'隠す')-0.1&&s<st(150)&&<group position={[-1.6,1.7,MIRROR_Z+0.012]}>{Array.from({length:9},(_,i)=>{const a=i/9*Math.PI*2+rnd(i)*0.4;const L=0.3+rnd(i*3)*0.6;const k=ease((s-at(123,'隠す'))/0.5);return <mesh key={i} position={[Math.cos(a)*L*k/2,Math.sin(a)*L*k/2,0]} rotation={[0,0,a]}><planeGeometry args={[L*k,0.008]}/><meshBasicMaterial color="#f4f7fa" transparent opacity={0.85}/></mesh>;})}</group>}
+    {s>at(123,'隠す')-0.1&&s<st(150)&&<group position={[-1.6,1.7,MIRROR_Z+0.012]}>{Array.from({length:9},(_,i)=>{const a=i/9*Math.PI*2+rnd(i)*0.4;const L=0.3+rnd(i*3)*0.6;const k=ease((s-at(123,'隠す'))/0.5);return <mesh key={i} position={[Math.cos(a)*L*k/2,Math.sin(a)*L*k/2,i*0.0006]} rotation={[0,0,a]}><planeGeometry args={[L*k,0.008]}/><meshBasicMaterial color="#e9eef3"/></mesh>;})}</group>}
     </group>
     {/* 札 */}
     <mesh position={SIGN} rotation={[0,flip<0.5?Math.PI*flip:Math.PI*flip-Math.PI,-0.12*ease((s-st(120))/0.8)*(1-fo(s,st(157)-1,9999,0.5,0.1))]}><planeGeometry args={[0.9,0.3]}/><meshBasicMaterial map={flip<0.5?sign:signB} toneMapped={false} color={mix('#555','#ffffff',0.35+0.65*day)}/></mesh>
     {/* 試験官の机・椅子・点数表 */}
     <group position={DESK}>
-      <mesh position={[0,0.74,0]}><boxGeometry args={[1.4,0.05,0.75]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+      <mesh position={[0,tableTop()-TABLE_THICK/2,0]}><boxGeometry args={[1.4,TABLE_THICK,0.75]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
       {[[-0.65,-0.32],[0.65,-0.32],[-0.65,0.32],[0.65,0.32]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58" metalness={0.4}/></mesh>)}
-      <mesh position={[-0.25,0.772,0.05]} rotation={[-Math.PI/2,0,0.1]}><planeGeometry args={[0.3,0.4]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
-      <mesh position={[-0.05,0.78,0.12]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.16,8]}/><meshStandardMaterial color={ORANGE}/></mesh>
+      <mesh position={[-0.25,tableTop()+0.002,0.05]} rotation={[-Math.PI/2,0,0.1]}><planeGeometry args={[0.3,0.4]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
+      <mesh position={[-0.05,tableTop()+0.011,0.12]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.16,8]}/><meshStandardMaterial color={ORANGE}/></mesh>
       {/* 空いた椅子 */}
       <group position={[0.1,0,0.75]} rotation={[0,Math.PI+0.25,0]}>
         <mesh position={[0,0.46,0]}><boxGeometry args={[0.46,0.06,0.46]}/><meshStandardMaterial color="#2f3440" roughness={0.7}/></mesh>
@@ -638,35 +643,35 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     <mesh rotation={[Math.PI/2,0,0]} position={[-1.2,3,-4.5]}><planeGeometry args={[6.6,5]}/><meshStandardMaterial color={mix('#0b0d10','#ecebe6',day)}/></mesh>
     {[-4.5,2.1].map((x,i)=><mesh key={i} position={[x,1.5,-4.5]} rotation={[0,i?-Math.PI/2:Math.PI/2,0]}><planeGeometry args={[5,3]}/><meshStandardMaterial color={mix('#0b0d10','#cfcac0',day)}/></mesh>)}
     {/* テスト室側から見た鏡（ほぼ鏡＝明るい銀） */}
-    <mesh position={[-1.2,1.6+3.2*nm,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
-    <mesh position={[BOX.x,0.6,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+    <mesh position={[-1.2,1.6+3.2*nm,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]} visible={nm<0.999}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
+    <mesh position={[BOX.x,TT_TOP-0.025,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].map(([x,z],i)=><mesh key={i} position={[BOX.x+x,0.29,BOX.z+z]}><boxGeometry args={[0.05,0.58,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob}/>
     {/* 締め：鏡にうっすら、スマホの光の部屋 */}
     {rf>0&&<mesh position={[-1.2,1.6,MIRROR_Z+0.016]}><planeGeometry args={[6.4,1.75]}/><meshBasicMaterial map={refl} transparent opacity={0.4*rf} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>}
     {/* 7章：うそ発見器（聴診器）を箱に当てる */}
-    {stc>0&&<group position={[BOX.x+0.35,BOX.y-0.05,BOX.z+0.45]} rotation={[0,-0.5,0]} scale={[stc,stc,stc]}>
+    {stc>0&&<group userData={{float:1}} position={[BOX.x+0.35,BOX.y-0.05,BOX.z+0.437]} rotation={[0,-0.5,0]} scale={[stc,stc,stc]}>
       <mesh rotation={[0,0,0]}><torusGeometry args={[0.16,0.012,8,32,Math.PI*1.3]}/><meshStandardMaterial color="#2a2f3a"/></mesh>
       <mesh position={[-0.16,-0.02,0]} rotation={[0,0,0.3]}><cylinderGeometry args={[0.012,0.012,0.25,8]}/><meshStandardMaterial color="#2a2f3a"/></mesh>
       <mesh position={[-0.2,-0.16,-0.1]} rotation={[Math.PI/2.4,0,0]}><cylinderGeometry args={[0.045,0.045,0.025,24]}/><meshStandardMaterial color="#c9ccd2" metalness={0.8} roughness={0.25}/></mesh></group>}
     {/* 7章：テスト室を本物の事務所そっくりに */}
     {nm>0.01&&<group scale={[1,nm,1]}>
-      <group position={[-3.8,0,-6.3]}><mesh position={[0,0.2,0]}><cylinderGeometry args={[0.2,0.16,0.4,20]}/><meshStandardMaterial color="#e9e2d4"/></mesh>{Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*0.8)*0.12,0.7+rnd(i+40)*0.4,Math.sin(i*0.8)*0.12]}><sphereGeometry args={[0.17,10,8]}/><meshStandardMaterial color={['#4d7a4a','#5d8a52'][i%2]}/></mesh>)}</group>
+      <group position={[-3.8,0,-6.3]}><mesh position={[0,0.2,0]}><cylinderGeometry args={[0.2,0.16,0.4,20]}/><meshStandardMaterial color="#e9e2d4"/></mesh><mesh position={[0,0.62,0]}><cylinderGeometry args={[0.025,0.03,0.5,8]}/><meshStandardMaterial color="#6b4f33"/></mesh>{Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*0.8)*0.12,0.7+rnd(i+40)*0.4,Math.sin(i*0.8)*0.12]}><sphereGeometry args={[0.17,10,8]}/><meshStandardMaterial color={['#4d7a4a','#5d8a52'][i%2]}/></mesh>)}</group>
       <group position={[1.3,0,-6.7]}><mesh position={[0,0.9,0]}><boxGeometry args={[1.0,1.8,0.4]}/><meshStandardMaterial color="#8a6644"/></mesh>{Array.from({length:12},(_,i)=><mesh key={i} position={[-0.38+(i%6)*0.15,0.45+Math.floor(i/6)*0.6,0.12]}><boxGeometry args={[0.1,0.32,0.22]}/><meshStandardMaterial color={BOOKC[i%8]}/></mesh>)}</group>
       <mesh position={[-1.6,1.7,-6.98]}><planeGeometry args={[1.6,1.0]}/><meshBasicMaterial color="#cfe3f5" toneMapped={false}/></mesh>
-      <mesh position={[-0.2,0.62,-4.2]} rotation={[-Math.PI/2,0,0.3]}><planeGeometry args={[0.3,0.22]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
-      <group position={[-2.3,0.63,-4.5]}><mesh position={[0,0.16,0]}><boxGeometry args={[0.4,0.26,0.02]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.16,0.012]}><planeGeometry args={[0.36,0.22]}/><meshBasicMaterial color="#dde9f5" toneMapped={false}/></mesh></group>
+      <mesh position={[-0.75,TT_TOP+0.002,-4.3]} rotation={[-Math.PI/2,0,0.3]}><planeGeometry args={[0.3,0.22]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
+      <group position={[-1.85,TT_TOP,-4.55]}><mesh position={[0,0.005,0]}><boxGeometry args={[0.16,0.01,0.1]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.03,0]}><boxGeometry args={[0.04,0.05,0.03]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.18,0]}><boxGeometry args={[0.4,0.26,0.02]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.18,0.012]}><planeGeometry args={[0.36,0.22]}/><meshBasicMaterial color="#dde9f5" toneMapped={false}/></mesh></group>
     </group>}
     {/* もしも：箱の中の小さな金庫（鍵つきの回路） */}
-    {fo(s,st(136)-0.2,en(138)+0.3,0.5,0.5)>0&&<group position={[BOX.x-0.08,BOX.y-0.2,BOX.z+0.04]} rotation={[0,rotY,0]} scale={[1,1,1].map(()=>ease((s-st(136))/0.8)) as any}>
+    {fo(s,st(136)-0.2,en(138)+0.3,0.5,0.5)>0&&<group position={[BOX.x-0.08,BOX.y-0.29+0.065,BOX.z+0.04]} rotation={[0,rotY,0]} scale={[1,1,1].map(()=>ease((s-st(136))/0.8)) as any}>
       <mesh><boxGeometry args={[0.13,0.13,0.11]}/><meshStandardMaterial color="#2a2f3a" metalness={0.6} roughness={0.35}/></mesh>
       <mesh position={[0,0,0.058]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.03,0.03,0.012,20]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh></group>}
     {/* もしも：鏡に貼られる3つの札 */}
     {[['止められる',at(129,'止まります')],['作り変えられる',at(129,'作り変え')],['閉じ込められる',at(129,'閉じ込め')]].map(([t,a],i)=>{const k=ease((s-(a as number))/0.4)*fo(s,st(129)-1,en(130)+0.6,0.3,0.5);if(k<=0)return null;return <mesh key={i} position={[-3.2+i*2.0,1.95,MIRROR_Z+0.02]} rotation={[0,0,(i-1)*0.05]} scale={[k,k,1]}><planeGeometry args={[1.5,0.5]}/><meshBasicMaterial map={tagTex[i]} toneMapped={false}/></mesh>;})}
     {/* 小物（テスト用のわな） */}
-    <group position={[BOX.x+0.5,0.63,BOX.z+0.15]} scale={[props*1.3,props*1.3,props*1.3]}>
+    <group position={[BOX.x+0.5,TT_TOP+0.002,BOX.z+0.15]} scale={[props*1.3,props*1.3,props*1.3]}>
       <mesh rotation={[-Math.PI/2,0,0.2]}><planeGeometry args={[0.32,0.22]}/><meshStandardMaterial color="#efe6d2" side={THREE.DoubleSide}/></mesh>
-      <mesh position={[0,0.004,0]}><cylinderGeometry args={[0.035,0.035,0.006,20]}/><meshStandardMaterial color={RED}/></mesh>
+      <mesh position={[0,0.005,0]}><cylinderGeometry args={[0.035,0.035,0.006,20]}/><meshStandardMaterial color={RED}/></mesh>
       <group position={[-0.05,0.01,0.2]} rotation={[0,0.5,0]}><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[0.03,0.008,8,20]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh><mesh position={[0.07,0,0]}><boxGeometry args={[0.09,0.01,0.012]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh></group>
     </group>
     {/* 天井の監視カメラ（テスト室） */}
@@ -675,10 +680,10 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     {[[-1.5,0.8],[1.8,0.8],[-1.5,3.6],[1.8,3.6]].map(([x,z],i)=><mesh key={i} userData={{ns:1}} position={[x,2.985,z]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[1.1,0.5]}/><meshBasicMaterial color={mix('#30333a','#fffaf0',day)} toneMapped={false}/></mesh>)}
     <group position={[4.47,2.15,1.2]} rotation={[0,-Math.PI/2,0]}><mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.2,0.2,0.04,32]}/><meshStandardMaterial color="#f8f8f6"/></mesh><mesh position={[0,0,0.022]}><torusGeometry args={[0.2,0.015,8,32]}/><meshStandardMaterial color="#333"/></mesh>
       <mesh position={[0,0.05,0.03]} rotation={[0,0,-(s+60*Math.max(0,Math.min(s,en(141))-st(141))*1)*0.02]}><boxGeometry args={[0.012,0.12,0.005]}/><meshStandardMaterial color="#222"/></mesh><mesh position={[0,0,0.03]} rotation={[0,0,-(s+60*Math.max(0,Math.min(s,en(141))-st(141)))*0.5]}><boxGeometry args={[0.008,0.16,0.005]}/><meshStandardMaterial color={RED}/></mesh></group>
-    <group position={[3.9,0,3.6]}><mesh position={[0,0.2,0]}><cylinderGeometry args={[0.2,0.16,0.4,20]}/><meshStandardMaterial color="#e9e2d4"/></mesh>
+    <group position={[3.9,0,3.6]}><mesh position={[0,0.2,0]}><cylinderGeometry args={[0.2,0.16,0.4,20]}/><meshStandardMaterial color="#e9e2d4"/></mesh><mesh position={[0,0.62,0]}><cylinderGeometry args={[0.025,0.03,0.5,8]}/><meshStandardMaterial color="#6b4f33"/></mesh>
       {Array.from({length:9},(_,i)=><mesh key={i} position={[Math.cos(i*0.7)*0.12,0.75+rnd(i)*0.35,Math.sin(i*0.7)*0.12]} rotation={[Math.cos(i)*0.5,i*0.7,Math.sin(i*1.3)*0.5]}><sphereGeometry args={[0.16,10,8]}/><meshStandardMaterial color={['#4d7a4a','#5d8a52','#3f6a40'][i%3]} roughness={0.8}/></mesh>)}</group>
-    <group position={[DESK.x+0.15,0.77,DESK.z-0.2]}><mesh position={[0,0.22,0]}><boxGeometry args={[0.62,0.38,0.03]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.22,0.017]}><planeGeometry args={[0.56,0.32]}/><meshBasicMaterial color="#dde9f5" toneMapped={false}/></mesh>
-      {Array.from({length:12},(_,i)=><mesh key={i} position={[-0.24+i*0.044,0.18+Math.sin(i*1.7+s*2)*0.05*0.5,0.019]}><planeGeometry args={[0.03,0.012]}/><meshBasicMaterial color="#2f7a4f"/></mesh>)}
+    <group position={[DESK.x+0.15,tableTop(),DESK.z-0.2]}><mesh position={[0,0.22,0]}><boxGeometry args={[0.62,0.38,0.03]}/><meshStandardMaterial color="#22262e"/></mesh><mesh position={[0,0.22,0.017]}><planeGeometry args={[0.56,0.32]}/><meshBasicMaterial color="#dde9f5" toneMapped={false}/></mesh>
+      {Array.from({length:12},(_,i)=><mesh key={i} position={[-0.24+i*0.044,0.18+Math.sin(i*1.7+s*2)*0.05*0.5,0.022]}><planeGeometry args={[0.03,0.012]}/><meshBasicMaterial color="#2f7a4f"/></mesh>)}
       <mesh position={[0,0.02,0]}><boxGeometry args={[0.1,0.04,0.1]}/><meshStandardMaterial color="#22262e"/></mesh></group>
     <mesh position={[-4.47,1.05,3.2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[1.0,2.1]}/><meshStandardMaterial color="#9b7a58" roughness={0.6}/></mesh>
     <mesh position={[-4.45,1.0,3.55]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.02,0.02,0.14,8]}/><meshStandardMaterial color="#bbb" metalness={0.8}/></mesh>
@@ -756,14 +761,14 @@ const Night:React.FC<{s:number,a?:number,t15?:number}>=({s,a=st(9),t15=at(9,'15�
     <group position={[0,0,0]}>
       {[-0.6,0.6].map(x=><mesh key={x} position={[x,1.1,0]}><boxGeometry args={[0.08,2.2,0.12]}/><meshStandardMaterial color="#c9ccd2"/></mesh>)}
       <mesh position={[0,2.22,0]}><boxGeometry args={[1.28,0.08,0.12]}/><meshStandardMaterial color="#c9ccd2"/></mesh>
-      <group position={[-0.56,0,0]} rotation={[0,-1.3*open,0]}><mesh position={[0.56,1.08,0]}><boxGeometry args={[1.1,2.14,0.05]}/><meshStandardMaterial color="#e8e6e0"/></mesh></group>
+      <group position={[-0.56,0,0]} rotation={[0,-1.3*open,0]}><mesh position={[0.56,1.072,0]}><boxGeometry args={[1.1,2.14,0.05]}/><meshStandardMaterial color="#e8e6e0"/></mesh></group>
       <mesh position={[0,1.1,-0.07]}><planeGeometry args={[1.12,2.14]}/><meshBasicMaterial color="#9fb6d8" transparent opacity={0.25*open} depthWrite={false}/></mesh>
     </group>
     {/* 外のパソコン（1台ずつ赤く） */}
     {pcs.map((p,i)=>{const on=cl((s-(t15+i*0.12))/0.25);return <group key={i} position={p} scale={[1.4,1.4,1.4]} rotation={[0,Math.atan2(p.x,p.z+1.2)+Math.PI,0]}>
       <mesh position={[0,0.3,0]}><boxGeometry args={[0.5,0.6,0.5]}/><meshStandardMaterial color="#596273" roughness={0.6}/></mesh>
-      <mesh position={[0,0.82,0]}><boxGeometry args={[0.6,0.4,0.04]}/><meshStandardMaterial color="#3a404c"/></mesh>
-      <mesh position={[0,0.82,0.022]}><planeGeometry args={[0.54,0.34]}/><meshBasicMaterial color={mix('#3a5a8a',RED,on)} toneMapped={false}/></mesh>
+      <mesh position={[0,0.8,0]}><boxGeometry args={[0.6,0.4,0.04]}/><meshStandardMaterial color="#3a404c"/></mesh>
+      <mesh position={[0,0.8,0.022]}><planeGeometry args={[0.54,0.34]}/><meshBasicMaterial color={mix('#3a5a8a',RED,on)} toneMapped={false}/></mesh>
     </group>;})}
     <Spot position={[0,5,3]} target={[0,0,-4]} angle={0.9} penumbra={1} intensity={26} distance={18} decay={1.3} color="#9fb3e8"/>
     <pointLight position={[0,2.2,-0.5]} intensity={5} distance={9} decay={1.5} color="#cfe0ff"/>
@@ -780,19 +785,21 @@ const Messy:React.FC<{s:number}>=({s})=>{const k=ease((s-at(29,'その日だけ'
     <mesh position={[0,0.74,0]}><boxGeometry args={[1.6,0.05,0.8]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.35],[0.75,-0.35],[-0.75,0.35],[0.75,0.35]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {items.map((it,i)=>{const p=it.a.clone().lerp(i<7?V(-0.45,i*0.012,-0.15):V(0.1+((i-7)%4)*0.12,0,0.12+Math.floor((i-7)/4)*0.12),k);const r=it.r*(1-k);
-      return <group key={i} position={[p.x,0.775+p.y,p.z]} rotation={[0,r,0]}>{i<7?<mesh><boxGeometry args={[0.3,0.01,0.4]}/><meshStandardMaterial color={['#f4f1ea','#e7e1d2','#f8f6f0'][i%3]}/></mesh>:it.kind===0?<mesh position={[0,0.05,0]}><cylinderGeometry args={[0.035,0.03,0.1,14]}/><meshStandardMaterial color={['#e2554a','#4f7fc4','#f0c24a'][i%3]}/></mesh>:<mesh position={[0,0.006,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.006,0.006,0.14,8]}/><meshStandardMaterial color={ORANGE}/></mesh>}</group>;})}
+      return <group key={i} position={[p.x,tableTop()+0.005+p.y,p.z]} rotation={[0,r,0]}>{i<7?<mesh><boxGeometry args={[0.3,0.01,0.4]}/><meshStandardMaterial color={['#f4f1ea','#e7e1d2','#f8f6f0'][i%3]}/></mesh>:it.kind===0?<mesh position={[0,0.05,0]}><cylinderGeometry args={[0.035,0.03,0.1,14]}/><meshStandardMaterial color={['#e2554a','#4f7fc4','#f0c24a'][i%3]}/></mesh>:<mesh position={[0,0.006,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.006,0.006,0.14,8]}/><meshStandardMaterial color={ORANGE}/></mesh>}</group>;})}
     <pointLight position={[0,2.4,1]} intensity={6} distance={7} decay={1.5} color="#fff4e6"/>
   </group>;};
 
 // ===== 3章の場所 =====
 const Floor:React.FC<{c:string,w?:number,d?:number}>=({c,w=14,d=12})=><mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[w,d]}/><meshStandardMaterial color={c} roughness={0.9}/></mesh>;
 const Table:React.FC<{p:[number,number,number],w:number,d:number,h?:number}>=({p,w,d,h=0.74})=><group position={p}>
-  <mesh position={[0,h,0]} castShadow receiveShadow><boxGeometry args={[w,0.05,d]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+  <mesh position={[0,tableTop(h)-TABLE_THICK/2,0]} castShadow receiveShadow><boxGeometry args={[w,TABLE_THICK,d]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
   {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b],i)=><mesh key={i} position={[a*(w/2-0.06),h/2,b*(d/2-0.06)]}><boxGeometry args={[0.05,h,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}</group>;
 // 図書館：本棚3つと、鍵のかかった箱。本の背が順に光り、1冊が抜け出る→鍵が外れ、ふたが開く
+// 本棚：r段目の棚板の上面。本はこの高さに底を置く
+const SHELF_T=0.03;const shelfTop=(r:number)=>0.175+r*0.42;
 const BOOKC=['#7a4b3a','#38506e','#5d7a4a','#8a6d3b','#6b3f52','#3f5f63','#9a8a6a','#4f4f6b'];
 const Library:React.FC<{s:number}>=({s})=>{
-  const books=useMemo(()=>{const a:any[]=[];for(let sh=0;sh<3;sh++)for(let r=0;r<5;r++){let x=-0.92;let j=0;while(x<0.86){const w=0.06+rnd(sh*97+r*31+j)*0.06;const h=0.26+rnd(sh*53+r*17+j*3)*0.1;a.push({x:(sh-1)*2.1+x+w/2,y:0.18+r*0.42+h/2,w,h,c:BOOKC[Math.floor(rnd(sh*11+r*7+j*5)*8)],id:a.length});x+=w+0.012;j++;}}return a;},[]);
+  const books=useMemo(()=>{const a:any[]=[];for(let sh=0;sh<3;sh++)for(let r=0;r<5;r++){let x=-0.92;let j=0;while(x<0.86){const w=0.06+rnd(sh*97+r*31+j)*0.06;const h=0.26+rnd(sh*53+r*17+j*3)*0.1;a.push({x:(sh-1)*2.1+x+w/2,y:shelfTop(r)+h/2,w,h,c:BOOKC[Math.floor(rnd(sh*11+r*7+j*5)*8)],id:a.length});x+=w+0.012;j++;}}return a;},[]);
   const scanA=st(71)+0.3,scanB=at(71,'正体')+0.2;const u=cl((s-scanA)/(scanB-scanA));const target=useMemo(()=>books.findIndex((b:any)=>b.x>0.7&&b.y>1.0&&b.y<1.4),[books]);
   const pull=ease((s-at(71,'正体'))/0.8);const unlock=ease((s-at(72,'自分で'))/0.8);const lid=ease((s-st(73)-0.2)/1.0);const pages=ease((s-at(73,'暗号'))/1.6);
   return <group position={L0}>
@@ -801,23 +808,23 @@ const Library:React.FC<{s:number}>=({s})=>{
     <mesh position={[-4.5,1.6,1]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#d8d0c3"/></mesh>
     <mesh position={[4.5,1.6,1]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#d8d0c3"/></mesh>
     {[-1,0,1].map(k=><group key={k} position={[k*2.1,0,-1.95]}>
-      <mesh position={[0,1.1,-0.17]}><boxGeometry args={[1.95,2.2,0.04]}/><meshStandardMaterial color="#6e4e34"/></mesh>
-      {[-0.99,0.99].map(x=><mesh key={x} position={[x,1.1,0]}><boxGeometry args={[0.04,2.2,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
-      {Array.from({length:6},(_,r)=><mesh key={r} position={[0,0.16+r*0.42,0]}><boxGeometry args={[1.98,0.03,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
+      <mesh position={[0,1.15,-0.17]}><boxGeometry args={[1.95,2.3,0.04]}/><meshStandardMaterial color="#6e4e34"/></mesh>
+      {[-0.99,0.99].map(x=><mesh key={x} position={[x,1.15,0]}><boxGeometry args={[0.04,2.3,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
+      {Array.from({length:6},(_,r)=><mesh key={r} position={[0,shelfTop(r)-SHELF_T/2,0]}><boxGeometry args={[1.98,SHELF_T,0.36]}/><meshStandardMaterial color="#7d5a3c"/></mesh>)}
     </group>)}
     {books.map((b:any)=>{const ph=(b.x+3.1)/6.2;const lit=fo(u*1.15,ph-0.05,ph+0.07,0.03,0.05)*(u<1?1:0);const isT=b.id===target;
       return <mesh key={b.id} position={[b.x,b.y,-1.95+0.02+(isT?pull*0.22:0)]}><boxGeometry args={[b.w,b.h,0.28]}/><meshStandardMaterial color={isT&&pull>0?mix(b.c,RED,pull).getStyle():lit>0?mix(b.c,ORANGE,lit).getStyle():b.c} roughness={0.75} emissive={isT?RED:ORANGE} emissiveIntensity={isT?pull*0.25:lit*0.25}/></mesh>;})}
     {/* 机と鍵のかかった箱 */}
     <Table p={[0,0,0.3]} w={1.3} d={0.8}/>
-    <group position={[0,0.77,0.3]}>
+    <group position={[0,tableTop(),0.3]}>
       <mesh position={[0,0.12,0]} castShadow><boxGeometry args={[0.5,0.24,0.34]}/><meshStandardMaterial color="#5a3f2a" roughness={0.6}/></mesh>
       {/* 中の答案（光らせず、紙が持ち上がる） */}
-      {Array.from({length:6},(_,i)=><mesh key={i} position={[0,0.2+pages*(0.02+i*0.014),0]} rotation={[-Math.PI/2,0,(i-2.5)*0.06*pages]}><planeGeometry args={[0.3,0.2]}/><meshStandardMaterial color="#f4f1ea" side={THREE.DoubleSide}/></mesh>)}
+      {Array.from({length:6},(_,i)=><mesh key={i} userData={{float:1}} position={[0,0.2+i*0.004+pages*(0.02+i*0.014),0]} rotation={[-Math.PI/2,0,(i-2.5)*0.06*pages]}><planeGeometry args={[0.3,0.2]}/><meshStandardMaterial color="#f4f1ea" side={THREE.DoubleSide}/></mesh>)}
       <group position={[0,0.24,-0.17]} rotation={[-1.9*lid,0,0]}><mesh position={[0,0.03,0.17]} castShadow><boxGeometry args={[0.52,0.06,0.36]}/><meshStandardMaterial color="#6a4a32" roughness={0.6}/></mesh></group>
       {/* 南京錠 */}
-      <group position={[0,0.13-unlock*0.25,0.19+unlock*0.15]} rotation={[unlock*1.2,0,unlock*0.6]} visible={unlock<0.999}>
+      <group position={[0,0.13-unlock*0.25,0.185+unlock*0.15]} rotation={[unlock*1.2,0,unlock*0.6]} visible={unlock<0.999}>
         <mesh><boxGeometry args={[0.08,0.07,0.03]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh>
-        <mesh position={[unlock*0.02,0.05+unlock*0.02,0]}><torusGeometry args={[0.028,0.007,8,20,Math.PI]}/><meshStandardMaterial color="#b8b8b8" metalness={0.9} roughness={0.25}/></mesh></group>
+        <mesh position={[unlock*0.02,0.034+unlock*0.02,0]}><torusGeometry args={[0.028,0.007,8,20,Math.PI]}/><meshStandardMaterial color="#b8b8b8" metalness={0.9} roughness={0.25}/></mesh></group>
     </group>
     <pointLight position={[0,2.8,1.5]} intensity={7} distance={10} decay={1.5} color="#fff4e6"/>
     <Spot position={[0.6,2.9,1.4]} target={[0,0.8,0.3]} angle={0.5} penumbra={0.9} intensity={5} distance={6} decay={1.4} color="#ffe2b8"/>
@@ -834,7 +841,7 @@ const Geta:React.FC<{s:number}>=({s})=>{const tex=useMemo(()=>canvasTex(800,500,
     {/* 下駄：はじめは床と同じ色で見えにくい→オレンジに */}
     <mesh position={[0,0.5+0.12,0]} castShadow><boxGeometry args={[0.9,0.24,0.5]}/><meshStandardMaterial color={mix('#a39d91',ORANGE,k).getStyle()} roughness={0.6}/></mesh>
     <mesh position={[0,0.62,0.252]}><planeGeometry args={[0.6,0.16]}/><meshBasicMaterial map={lab} transparent opacity={k} toneMapped={false}/></mesh>
-    <group position={[0,0.74,0]}><mesh position={[0,0.36,0]} castShadow><boxGeometry args={[0.84,0.54,0.04]}/><meshStandardMaterial color="#2a2f3a"/></mesh><mesh position={[0,0.36,0.022]}><planeGeometry args={[0.8,0.5]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh></group>
+    <group position={[0,0.74,0]}><mesh position={[0,0.27,0]} castShadow><boxGeometry args={[0.84,0.54,0.04]}/><meshStandardMaterial color="#2a2f3a"/></mesh><mesh position={[0,0.27,0.022]} userData={{text:1}}><planeGeometry args={[0.8,0.5]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh></group>
     <pointLight position={[0.5,2.6,2]} intensity={7} distance={9} decay={1.5} color="#fff4e6"/>
     <Spot position={[-0.8,2.8,1.6]} target={[0,0.8,0]} angle={0.5} penumbra={0.9} intensity={6} distance={6} decay={1.4} color="#ffe2b8"/>
   </group>;};
@@ -848,7 +855,7 @@ const Exam:React.FC<{s:number}>=({s})=>{const appear=ease((s-st(86))/1.6);const 
     <Table p={[0,0,0]} w={4.2} d={3.2} h={0.7}/>
     {Array.from({length:400},(_,i)=>{const cx=i%20,cz=Math.floor(i/20);const show=appear*400>i;if(!show)return null;const e=esc.has(i);
       const col=res>0?(e?mix('#f7f5ef','#f2c230',res):mix('#f7f5ef','#e9c4bd',res)):new THREE.Color('#f7f5ef');
-      return <mesh key={i} position={[-1.9+cx*0.2,0.728+(e?res*0.03:0),-1.42+cz*0.15]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.16,0.11]}/><meshStandardMaterial color={col.getStyle()} emissive={e?'#5a4500':'#000'} emissiveIntensity={e?res:0}/></mesh>;})}
+      return <mesh key={i} position={[-1.9+cx*0.2,tableTop(0.7)+0.003,-1.42+cz*0.15]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.16,0.11]}/><meshStandardMaterial color={col.getStyle()} emissive={e?'#5a4500':'#000'} emissiveIntensity={e?res:0}/></mesh>;})}
     {/* 見張り役のAI＝ポールの上のカメラ */}
     <group position={[2.6,0,-1.6]}>
       <mesh position={[0,1.2,0]}><cylinderGeometry args={[0.03,0.03,2.4,10]}/><meshStandardMaterial color="#6b7280" metalness={0.5}/></mesh>
@@ -872,24 +879,24 @@ const Notebook:React.FC<{s:number}>=({s})=>{const t1=useMemo(()=>noteTex(1),[]);
     <Floor c="#b7926a"/>
     <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#e6e1d6"/></mesh>
     <Table p={[0,0,0]} w={1.6} d={0.9}/>
-    <mesh position={[0,0.769,0]} rotation={[-Math.PI/2,0,0.04]} receiveShadow><planeGeometry args={[0.49,0.63]}/><meshStandardMaterial map={gone?t0:t1}/></mesh>
+    <mesh position={[0,tableTop()+0.003,0]} rotation={[-Math.PI/2,0,0.04]} receiveShadow userData={{text:1}}><planeGeometry args={[0.49,0.63]}/><meshStandardMaterial map={gone?t0:t1}/></mesh>
     {/* 赤ペンの× */}
-    {!gone&&x>0&&<group position={[0.02,0.772,-0.02]} rotation={[-Math.PI/2,0,0]}>{[0.6,-0.6].map(r=><mesh key={r} rotation={[0,0,r]}><planeGeometry args={[0.36*x,0.018]}/><meshBasicMaterial color={RED}/></mesh>)}</group>}
-    <mesh position={[0.42,0.78,0.12]} rotation={[0,0.4,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.17,8]}/><meshStandardMaterial color={RED}/></mesh>
+    {!gone&&x>0&&<group position={[0.02,tableTop()+0.006,-0.02]} rotation={[-Math.PI/2,0,0]}>{[0.6,-0.6].map(r=><mesh key={r} rotation={[0,0,r]} position={[0,0,r>0?0:0.003]}><planeGeometry args={[0.36*x,0.018]}/><meshBasicMaterial color={RED}/></mesh>)}</group>}
+    <mesh position={[0.42,tableTop()+0.008,0.12]} rotation={[0,0.4,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.17,8]}/><meshStandardMaterial color={RED}/></mesh>
     {/* 机の下：ずるを続ける手（引き出しから答えの紙を出し入れ） */}
-    <group position={[0,0.45,0.1]}>
+    <group position={[0,tableTop()-TABLE_THICK-0.07,0.1]}>
       <mesh position={[0,0,-0.1]}><boxGeometry args={[0.6,0.14,0.5]}/><meshStandardMaterial color="#8a6644"/></mesh>
-      <group position={[0.1+hand*0.12,-0.02,0.25+Math.abs(hand)*0.05]}><mesh><boxGeometry args={[0.1,0.05,0.14]}/><meshStandardMaterial color="#d9d6ce"/></mesh>
-        <mesh position={[0,0.03,-0.1]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.14,0.1]}/><meshStandardMaterial color="#f2c230" side={THREE.DoubleSide}/></mesh></group>
+      <group position={[0.1+hand*0.12,-0.02,0.25+Math.abs(hand)*0.05]}><mesh userData={{float:1}}><boxGeometry args={[0.1,0.05,0.14]}/><meshStandardMaterial color="#d9d6ce"/></mesh>
+        <mesh position={[0,0.03,-0.1]} rotation={[-Math.PI/2,0,0]} userData={{float:1}}><planeGeometry args={[0.14,0.1]}/><meshStandardMaterial color="#f2c230" side={THREE.DoubleSide}/></mesh></group>
     </group>
     <pointLight position={[0,2.6,1.4]} intensity={7} distance={9} decay={1.5} color="#fff4e6"/>
     <Spot position={[0.6,2.6,1]} target={[0,0.75,0]} angle={0.5} penumbra={0.9} intensity={5} distance={5} decay={1.4} color="#ffe2b8"/>
   </group>;};
 const Robot:React.FC<{p:[number,number,number],sc:number,c:string,eye:string,rot:number}>=({p,sc,c,eye,rot})=><group position={p} scale={[sc,sc,sc]} rotation={[0,rot,0]}>
   <mesh position={[0,0.35,0]} castShadow><boxGeometry args={[0.36,0.4,0.26]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
-  <mesh position={[0,0.72,0]} castShadow><boxGeometry args={[0.3,0.26,0.24]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
-  {[-0.07,0.07].map(x=><mesh key={x} position={[x,0.74,0.122]}><circleGeometry args={[0.03,16]}/><meshBasicMaterial color={eye} toneMapped={false}/></mesh>)}
-  <mesh position={[0,0.9,0]}><cylinderGeometry args={[0.008,0.008,0.1,6]}/><meshStandardMaterial color="#555"/></mesh><mesh position={[0,0.96,0]}><sphereGeometry args={[0.022,10,8]}/><meshStandardMaterial color={ORANGE}/></mesh>
+  <mesh position={[0,0.68,0]} castShadow><boxGeometry args={[0.3,0.26,0.24]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
+  {[-0.07,0.07].map(x=><mesh key={x} position={[x,0.70,0.122]}><circleGeometry args={[0.03,16]}/><meshBasicMaterial color={eye} toneMapped={false}/></mesh>)}
+  <mesh position={[0,0.86,0]}><cylinderGeometry args={[0.008,0.008,0.1,6]}/><meshStandardMaterial color="#555"/></mesh><mesh position={[0,0.92,0]}><sphereGeometry args={[0.022,10,8]}/><meshStandardMaterial color={ORANGE}/></mesh>
   {[-0.1,0.1].map(x=><mesh key={x} position={[x,0.08,0]}><boxGeometry args={[0.08,0.16,0.1]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
   {[-0.21,0.21].map(x=><mesh key={x} position={[x,0.38,0]}><boxGeometry args={[0.06,0.3,0.08]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
 </group>;
@@ -906,9 +913,9 @@ const Robo:React.FC<{s:number}>=({s})=>{const tx=useMemo(()=>numTex(),[]);const 
     <Floor c="#c8b79c"/>
     <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#ece8de"/></mesh>
     <Table p={[0,0,0]} w={2.4} d={1.0}/>
-    <Robot p={[-0.75,0.77,0]} sc={1.15} c="#e9e6df" eye="#36d27a" rot={0.5}/>
+    <Robot p={[-0.75,tableTop(),0]} sc={1.15} c="#e9e6df" eye="#36d27a" rot={0.5}/>
     <Owl p={[-1.05,0.77,0.25]} k={1}/>
-    <Robot p={[0.75,0.77,0]} sc={0.95} c="#d7e0ea" eye={mix('#36d27a',RED,red).getStyle()} rot={-0.5}/>
+    <Robot p={[0.75,tableTop(),0]} sc={0.95} c="#d7e0ea" eye={mix('#36d27a',RED,red).getStyle()} rot={-0.5}/>
     <Owl p={[1.05,0.77,0.25]} k={owl2}/>
     {/* 数字の紙が先生から生徒へ */}
     {Array.from({length:n},(_,i)=>{const u=cl((flow-0.6-i*0.7)/1.2);const x=-0.45+0.8*u;return <mesh key={i} position={[x,0.79+i*0.004+Math.sin(u*Math.PI)*0.25,0.1+i*0.02-0.1*u]} rotation={[-Math.PI/2+0.3*Math.sin(u*Math.PI),0,0.1*(i%3-1)]}><planeGeometry args={[0.3,0.1]}/><meshStandardMaterial map={tx} side={THREE.DoubleSide}/></mesh>;})}
@@ -929,12 +936,14 @@ const Web:React.FC<{s:number}>=({s})=>{const N=useMemo(()=>Array.from({length:14
   const E=useMemo(()=>{const e:[number,number][]=[];for(let i=0;i<14;i++)for(let j=i+1;j<14;j++)if(N[i].distanceTo(N[j])<1.15)e.push([i,j]);return e;},[N]);
   const weak=ease((s-at(148,'手を抜いて'))/1.0);const cut=ease((s-st(149))/0.8);const back=ease((s-at(149,'戻って'))/0.8);const K=5;
   return <group position={WB0}>
+    <group userData={{float:1}}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[14,12]}/><meshStandardMaterial color="#e9e5db"/></mesh>
     <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#f1eee6"/></mesh>
     {E.map(([i,j],k)=>{const a=N[i],b=N[j];const m=a.clone().add(b).multiplyScalar(0.5);const d=a.distanceTo(b);const isK=i===K||j===K;const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());
       const th=isK?0.012*(1-0.7*weak)*(1-cut):0.012;const col=isK?mix('#4f7fc4','#c9c4b8',weak).getStyle():mix('#4f7fc4','#2f7a4f',back).getStyle();
       return th<0.001?null:<mesh key={k} position={m} quaternion={q}><cylinderGeometry args={[th,th,d,6]}/><meshStandardMaterial color={col}/></mesh>;})}
     {N.map((p,i)=>{const isK=i===K;const sc=isK?1-cut:1;return sc<0.01?null:<mesh key={i} position={p} scale={[sc,sc,sc]}><sphereGeometry args={[isK?0.11:0.08,16,12]}/><meshStandardMaterial color={isK?mix(ORANGE,'#9ca3af',weak).getStyle():mix('#f4f1ea','#36d27a',back).getStyle()} roughness={0.5}/></mesh>;})}
+    </group>
     <pointLight position={[0,2.8,2]} intensity={7} distance={9} decay={1.5} color="#fff4e6"/>
   </group>;};
 // 巨大なデータセンター：ラックの列と太い電線
@@ -942,7 +951,8 @@ const DataC:React.FC<{s:number}>=({s})=>{return <group position={DC0}>
   <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color="#cfd3d8" roughness={0.7}/></mesh>
   <mesh position={[0,4,-14]}><planeGeometry args={[30,8]}/><meshStandardMaterial color="#e6e8ea"/></mesh>
   {Array.from({length:8},(_,r)=>Array.from({length:10},(_,k)=><mesh key={r+'_'+k} position={[-7+r*2,1.0,-1-k*1.2]}><boxGeometry args={[0.7,2.0,1.1]}/><meshStandardMaterial color="#3a404c" roughness={0.5} metalness={0.3}/></mesh>))}
-  {Array.from({length:8},(_,r)=><mesh key={'c'+r} position={[-7+r*2,2.4,-6.5]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,13,10]}/><meshStandardMaterial color={ORANGE}/></mesh>)}
+  {Array.from({length:8},(_,r)=><mesh key={'c'+r} position={[-7+r*2,2.0+0.07,-6.5]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,13,10]}/><meshStandardMaterial color={ORANGE}/></mesh>)}
+  <mesh position={[0,3.61,-1]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color="#b9bec5" side={THREE.DoubleSide}/></mesh>
   {Array.from({length:6},(_,i)=><mesh key={'l'+i} position={[-6+i*2.4,3.6,-5]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[1.6,0.3]}/><meshBasicMaterial color="#ffffff" toneMapped={false} side={THREE.DoubleSide}/></mesh>)}
   <pointLight position={[0,3.5,-3]} intensity={10} distance={20} decay={1.2} color="#ffffff"/>
 </group>;};
@@ -1181,7 +1191,7 @@ const Dart:React.FC<{s:number}>=({s})=>{const o=fo(s,at(148,'ダート')-0.2,en(
     <div style={{opacity:o2,fontFamily:SANS,fontWeight:800,fontSize:27,marginTop:8,whiteSpace:'nowrap'}}>その部品を外す → 実力が<span style={{color:'#2f7a4f'}}>戻った</span>（16通りすべて）</div>
     <Sr t="arXiv（2026年11月23日）"/></div>;};
 const Recall:React.FC<{s:number}>=({s})=>{const o=fo(s,st(151)-0.1,en(151)+0.3);if(o<=0)return null;
-  return <Card o={o} top={290} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>クイズの答え</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:36,marginTop:6}}>① 問題文が、きれいに整いすぎている　② 都合のいい「わな」</div></Card>;};
+  return <Card o={o} top={290} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>クイズの答え</div>{['① 問題文が、きれいに整いすぎている','② 都合のいい「わな」'].map(t=><div key={t} style={{fontFamily:SANS,fontWeight:800,fontSize:36,marginTop:6,whiteSpace:'nowrap'}}>{t}</div>)}</Card>;};
 const Gap:React.FC<{s:number}>=({s})=>{const o=fo(s,st(153)-0.1,en(154)+0.3);if(o<=0)return null;const k=ease((s-at(153,'約26'))/1.0),k2=ease((s-at(153,'本物'))/0.8);const o3=cl((s-st(154))/0.4);
   return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',width:1000,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'20px 34px',color:INK}}>
     <div style={{fontFamily:SANS,fontWeight:800,fontSize:28}}>AIが心の中で「テストかも」と考えていた割合</div>
@@ -1232,6 +1242,7 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.65) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.22) 100%)'}}/>
     <IfTint s={s}/><Grain f={f}/>
+    <TextRoot>
     <Mythos s={s}/><TwoBars s={s}/><Fifteen s={s}/><Quote s={s}/>
     <Mirror s={s}/><You s={s}/><Questions s={s}/>
     <Checks s={s}/><Def s={s}/><Pass s={s}/><Premise s={s}/>
@@ -1247,6 +1258,7 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Title s={s}/><ChT s={s}/><ChT4 s={s}/><ChT5 s={s}/><ChT6 s={s}/><ChT7 s={s}/><ChT8 s={s}/>
     <Fin s={s} E={END}/>
     <Sub s={s}/>
+    </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z9/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {bgm&&<Audio loop src={staticFile('z9/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}

@@ -6,7 +6,9 @@ import React,{useLayoutEffect} from 'react';
 import * as THREE from 'three';
 import {useThree,useFrame} from '@react-three/fiber';
 
-const EPS=0.004; // 4mm より大きい隙間・めり込みを問題にする
+const EPS=0.004;
+const isSurf=(o:{b:THREE.Box3,flat:number})=>{const z=o.b.getSize(new THREE.Vector3());const a=[z.x,z.y,z.z].sort((p,q)=>q-p);return a[0]*a[1]>2&&a[2]<0.1;}; // 床・壁・天井のような大きい面
+const isGhost=(m:THREE.Mesh)=>{const mt=m.material as any;return !!mt&&mt.transparent&&(mt.opacity<0.6||mt.blending===THREE.AdditiveBlending);}; // 光の筋・もや // 4mm より大きい隙間・めり込みを問題にする
 type Item={m:THREE.Mesh,b:THREE.Box3,flat:number,desc:string};
 const descOf=(m:THREE.Mesh,b:THREE.Box3)=>{const mat=m.material as any;const c=mat?.color?('#'+mat.color.getHexString()):'';const g=(m.geometry as any).type.replace('Geometry','');const ce=b.getCenter(new THREE.Vector3());const sz=b.getSize(new THREE.Vector3());
   return `${m.name||m.userData.name||g} ${c} 中心(${ce.x.toFixed(2)},${ce.y.toFixed(2)},${ce.z.toFixed(2)}) 大きさ(${sz.x.toFixed(2)},${sz.y.toFixed(2)},${sz.z.toFixed(2)})`;};
@@ -19,16 +21,24 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
     const items:Item[]=[];
     scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh)return;let vis=true;let p:THREE.Object3D|null=m;while(p){if(!p.visible){vis=false;break;}p=p.parent;}if(!vis)return;
       if(m.userData.lintSkip)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
-      const sz=b.getSize(new THREE.Vector3());if(Math.max(sz.x,sz.y,sz.z)>9)return; // 床・壁・天井は対象外
+      const sz=b.getSize(new THREE.Vector3());const d=[sz.x,sz.y,sz.z].sort((p,q)=>q-p);if(d[0]>9&&d[1]>3)return; // 床・壁・天井は対象外（長い電線などは調べる）
       const flat=sz.x<0.002?0:sz.y<0.002?1:sz.z<0.002?2:-1;items.push({m,b,flat,desc:descOf(m,b)});});
     const out:any[]=[];
     // 1) 浮いている：どこにも触れていない物（壁にも床にも、ほかの物にも）
-    const big:THREE.Box3[]=[];scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh||!m.visible)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);const sz=b.getSize(new THREE.Vector3());if(Math.max(sz.x,sz.y,sz.z)>9)big.push(b);});
-    for(const it of items){if(it.m.userData.float)continue;if(it.b.min.y<EPS)continue;
-      let touch=false;for(const o of items){if(o===it)continue;if(gap(it.b,o.b)<=EPS){touch=true;break;}}if(!touch)for(const w of big){if(gap(it.b,w)<=EPS){touch=true;break;}}
-      if(!touch)out.push({k:'浮き',d:it.desc});}
+    const big:THREE.Box3[]=[];scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh||!m.visible)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);const sz=b.getSize(new THREE.Vector3());const d=[sz.x,sz.y,sz.z].sort((p,q)=>q-p);if(d[0]>9&&d[1]>3)big.push(b);});
+    // 床・壁・天井から、触れている物をたどって行けない物のかたまり＝浮いている（物どうしでくっついているだけでもだめ）
+    const lim=(it:Item,o:Item)=>{const te=it.flat>=0||o.flat>=0?0.012:EPS;return isSurf(o)||isSurf(it)?Math.max(te,0.03):te;};
+    const ok=new Set<Item>();const q:Item[]=[];
+    const fl=(o:THREE.Object3D|null):boolean=>!!o&&(!!o.userData.float||fl(o.parent));
+    for(const it of items){if(fl(it.m)||it.b.min.y<EPS||big.some(w=>gap(it.b,w)<=0.03)){ok.add(it);q.push(it);}}
+    while(q.length){const c=q.pop()!;for(const o of items){if(ok.has(o))continue;if(gap(c.b,o.b)<=lim(c,o)){ok.add(o);q.push(o);}}}
+    const left=items.filter(it=>!ok.has(it));const done=new Set<Item>();
+    for(const it of left){if(done.has(it))continue;const grp=[it];done.add(it);for(let i=0;i<grp.length;i++)for(const o of left)if(!done.has(o)&&gap(grp[i].b,o.b)<=lim(grp[i],o)){done.add(o);grp.push(o);}
+      const low=grp.reduce((p,c)=>c.b.min.y<p.b.min.y?c:p);out.push({k:'浮き',d:low.desc+(grp.length>1?` ほか${grp.length-1}個のかたまり`:'')});}
     // 2) めり込み：上に置かれた物の底が、下の物の上面より下に沈んでいる（中身が下の物の外側に大きく出ている時だけ）
-    for(const a of items){if(a.flat>=0||a.m.userData.allowSink)continue;for(const b of items){if(a===b||b.flat>=0||b.m.userData.allowSink)continue;
+    for(const a of items){if(a.flat>=0||a.m.userData.allowSink||isGhost(a.m))continue;for(const b of items){if(a===b||b.flat>=0||b.m.userData.allowSink||isGhost(b.m))continue;
+      // 細い柱が下から物に刺さっている（ポールの上のカメラなど）は取り付け
+      if(b.b.max.x-b.b.min.x<0.12&&b.b.max.z-b.b.min.z<0.12&&b.b.min.x>=a.b.min.x&&b.b.max.x<=a.b.max.x&&b.b.min.z>=a.b.min.z&&b.b.max.z<=a.b.max.z)continue;
       const sink=b.b.max.y-a.b.min.y;const ah=a.b.max.y-a.b.min.y;
       if(sink>EPS*2&&sink<ah*0.5&&a.b.min.y>b.b.min.y+0.01&&a.b.max.y>b.b.max.y+0.02&&overlapXZ(a.b,b.b,0.01)){
         // 机の脚と天板のような「部品どうし」は同じ親の中なら許す
@@ -36,8 +46,11 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
         out.push({k:'めり込み',d:`${a.desc} が ${b.desc} に ${(sink*100).toFixed(1)}cm 沈む`});}}}
     // 3) ちらつき：向きが同じ板（またはその面）が 2mm 以内の距離で重なっている
     for(let i=0;i<items.length;i++){const a=items[i];if(a.flat<0)continue;for(let j=i+1;j<items.length;j++){const b=items[j];
+      if(b.flat<0&&(isSurf(a)||(b.m.geometry as any).type!=='BoxGeometry'))continue; // 丸い物（ペン・円柱）の接点はちらつかない // 床・壁と、そこに置いた箱の底・背中は見えないので問題にしない
       const ax=['x','y','z'][a.flat] as 'x'|'y'|'z';const bmin=b.b.min[ax],bmax=b.b.max[ax],av=a.b.min[ax];
-      const near=b.flat===a.flat?Math.abs(b.b.min[ax]-av)<0.002:(Math.abs(bmin-av)<0.0015||Math.abs(bmax-av)<0.0015);if(!near)continue;
+      if(b.flat>=0&&b.flat!==a.flat)continue; // 直角に交わる板どうしはちらつかない
+      {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&ca.equals(cb)&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
+      const near=b.flat===a.flat?Math.abs(b.b.min[ax]-av)<0.003:(Math.abs(bmin-av)<0.0015||Math.abs(bmax-av)<0.0015);if(!near)continue;
       const o2=['x','y','z'].filter(k=>k!==ax) as ('x'|'y'|'z')[];if(o2.every(k=>a.b.min[k]<b.b.max[k]-0.005&&a.b.max[k]>b.b.min[k]+0.005))out.push({k:'ちらつき',d:`${a.desc} と ${b.desc} が同じ面で重なる`});}}
     // 4) 半透明どうしの重なり（並び順が毎コマ入れ替わってちらつく）
     const tr=items.filter(it=>{const mt=it.m.material as any;return mt&&mt.transparent&&mt.opacity<0.999&&mt.opacity>0.01;});
@@ -46,17 +59,18 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
     for(const it of items){if(!it.m.userData.text)continue;const c=[it.b.min,it.b.max];let inside=0,out5=0,front=0;
       for(let k=0;k<8;k++){const v=new THREE.Vector3(c[k&1].x,c[(k>>1)&1].y,c[(k>>2)&1].z).project(camera);if(v.z<1)front++;if(Math.abs(v.x)<=1&&Math.abs(v.y)<=1)inside++;if(Math.abs(v.x)>0.9||Math.abs(v.y)>0.9)out5++;}
       if(front===8&&inside>0&&out5>0)out.push({k:'文字が画面端',d:it.desc});}
-    if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),items:out}));
+    if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),n:items.length,items:out}));
   },1);
   return null;};
 
 // 画面に重ねる文字：はみ出し・途中の折り返しを調べる
 export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffect(()=>{const out:any[]=[];const W=window.innerWidth,H=window.innerHeight;
   document.body.querySelectorAll('div,span,b').forEach(c=>{const e=c as HTMLElement;if([...e.childNodes].every(n=>n.nodeType!==3||!(n.textContent||'').trim()))return;const t=(e.textContent||'').trim();
-    const op=parseFloat(getComputedStyle(e).opacity);if(op===0)return;
+    let op=1;for(let q:HTMLElement|null=e;q;q=q.parentElement){op*=parseFloat(getComputedStyle(q).opacity);if(getComputedStyle(q).display==='none')op=0;}if(op<0.05)return;
     const range=document.createRange();range.selectNodeContents(e);const rs=[...range.getClientRects()].filter(r=>r.width>0);if(!rs.length)return;
-    const lines=[...new Set(rs.map(r=>Math.round(r.top)))];
-    if(lines.length>1){const lastTop=Math.max(...lines);const lastW=rs.filter(r=>Math.round(r.top)===lastTop).reduce((a,r)=>a+r.width,0);const fs=parseFloat(getComputedStyle(e).fontSize);if(lastW<fs*2.6)out.push({k:'1〜2文字だけ折り返し',d:t.slice(-12)});}
+    const fs=parseFloat(getComputedStyle(e).fontSize);const lines:number[]=[];for(const r of rs){const cy=r.bottom;if(!lines.some(l=>Math.abs(l-cy)<fs*0.6))lines.push(cy);}
+    if(lines.length>1){const lastTop=Math.max(...lines);const lastW=rs.filter(r=>Math.abs(r.bottom-lastTop)<fs*0.6).reduce((a,r)=>a+r.width,0);if(lastW<fs*2.6)out.push({k:'1〜2文字だけ折り返し',d:t.slice(-12)});}
+    const fit=parseFloat(e.closest('[data-fit]')?.getAttribute('data-fit')||'1');if(fit<0.85)out.push({k:'自動で大きく縮めた（文を短くする）',d:t.slice(0,20)+' ×'+fit});
     for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}});
   if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),items:out}));});
   return null;};
