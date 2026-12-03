@@ -1,7 +1,9 @@
 // 9本目 試作：冒頭〜1章（マジックミラーの観察室を定点にした調査もの）
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,getInputProps} from 'remotion';
+import {SceneLint,HtmlLint} from './SceneLint';
+const LINT=!!(getInputProps() as any).lint;
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {Grain} from './LS';
@@ -201,7 +203,7 @@ export const T=[
 ];
 // 声の読み（字幕と違うところだけ）
 export const VOICE:{[k:number]:string}={
-  4:'にせんにじゅうろくねん、しがつ。アンソロピックは、新しいAI、クロード・ミトスのテスト記録を調べました。',
+  4:'にせんにじゅうろくねん、4月。アンソロピックは、新しいAI、クロード・ミトスのテスト記録を調べました。',
   5:'約3割の記録で、AIは心の中で、これはテストかもしれない、と考えていました。',
   6:'アンソロピックの別の調べでは、テストの問題で、心の中で気づいていたのが、約にじゅうろくパーセント。',
   7:'ところが、本物のユーザーとの会話では、いちパーセント未満でした。',
@@ -224,7 +226,7 @@ export const VOICE:{[k:number]:string}={
   46:'ふたつの会話を並べて、どちらがテストかを選ばせると、80パーセントの確率で、当てました。',
   47:'ところが、自分から、これはテストですね、と、口に出した割合は、にてんさんパーセント。前のモデルの、約じゅういちパーセントから、大きく下がりました。',
   48:'このチャンネルで比べてみました。見抜く力は、ひと世代で、約さんてんろくばい。口に出す回数は、約ごぶんのいちです。',
-  50:'そして、冒頭の数字です。にせんにじゅうろくねん、しがつ。クロード・ミトスです。',
+  50:'そして、冒頭の数字です。にせんにじゅうろくねん、4月。クロード・ミトスです。',
   51:'AIの頭の中をのぞく道具で調べると、主要なテストの約3割で、AIは心の中で、テストを疑っていました。口には、出していません。',
   52:'じゅういちがつに出た改良版では、自動テストの記録の、最大よんじゅうさんパーセントで、テストかもしれない、と内心気づいていた形跡が見つかりました。',
   56:'AIは、どこを見て、これはテストだ、と見抜くと思いますか。',
@@ -948,6 +950,7 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
   // 昼の度合い：冒頭は暗い。11行目から観察室が明るくなる
   const day=(s<st(11)-0.5?0:cl((s-(st(11)-0.5))/1.6))*(1-0.55*fo(s,st(117)-0.6,en(124)+6,0.6,0.6))*(1-0.6*ifm(s))*(1-0.3*fo(s,st(168)-1,9999,1.0,0.1));
   return <>
+    {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
     <color attach="background" args={[isNight(s)?'#06080d':s<st(3)-0.3?'#020305':'#f2f1ec']}/>
     <hemisphereLight args={['#fbfaf6','#b9a58c',isNight(s)?0.25:s<st(3)-0.3?0.05:0.75]}/>
@@ -1244,6 +1247,7 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Title s={s}/><ChT s={s}/><ChT4 s={s}/><ChT5 s={s}/><ChT6 s={s}/><ChT7 s={s}/><ChT8 s={s}/>
     <Fin s={s} E={END}/>
     <Sub s={s}/>
+    {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z9/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {bgm&&<Audio loop src={staticFile('z9/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.8)}}/>
