@@ -709,18 +709,18 @@ const Corridor:React.FC<{s:number}>=({s})=>{const doors=useMemo(()=>Array.from({
 // 記録の束：紙のブロック。赤い紙＝「テストかも」と考えていた記録
 const Records:React.FC<{s:number}>=({s})=>{if(s>st(50)-1)return <Records2 s={s}/>;
   const k1=ease((s-at(5,'約3割'))/1.6);const two=cl((s-st(6)+0.1)/0.8);const kL=ease((s-at(6,'約26'))/1.2);const kR=ease((s-at(7,'1%'))/1.0);
-  const stack=(n:number,red:(i:number)=>boolean,x:number,o:number)=>Array.from({length:n},(_,i)=>{const r=red(i);return <mesh key={i} position={[x+(rnd(i+x*10)-0.5)*0.02,0.79+i*0.012,(rnd(i*3+x)-0.5)*0.02]} rotation={[0,(rnd(i*7)-0.5)*0.06,0]}><boxGeometry args={[0.42,0.009,0.56]}/><meshStandardMaterial color={r?'#e2554a':'#f5f2ea'} emissive={r?'#7a1d16':'#000000'} roughness={0.8} transparent opacity={o}/></mesh>;});
+  // 紙の束は揺らさない：半透明の重ね（ちらつきの原因）をやめ、左の束はそのまま、右の束は横から滑り込む
+  const stack=(n:number,nr:number,x:number,key:number)=>Array.from({length:n},(_,i)=><mesh key={i} position={[x+(rnd(i+key*10)-0.5)*0.02,0.79+i*0.012,(rnd(i*3+key)-0.5)*0.02]} rotation={[0,(rnd(i*7)-0.5)*0.06,0]}><boxGeometry args={[0.42,0.009,0.56]}/><meshStandardMaterial color={i>=n-nr?'#e2554a':'#f5f2ea'} emissive={i>=n-nr?'#7a1d16':'#000000'} roughness={0.8}/></mesh>);
+  const nL=s<at(6,'約26')?Math.round(17*k1):16;const slide=ease(two);
   return <group position={R0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,10]}/><meshStandardMaterial color="#c8b79c" roughness={0.9}/></mesh>
     <mesh position={[0,1.5,-2.5]}><planeGeometry args={[12,3]}/><meshStandardMaterial color="#efece4"/></mesh>
     <mesh position={[0,0.75,0]}><boxGeometry args={[2.6,0.05,1.1]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-1.2,-0.45],[1.2,-0.45],[-1.2,0.45],[1.2,0.45]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
-    {/* 1つ目の束（Mythos：100枚中29枚が赤）→ 6行目から左へ寄って「テストの問題」に */}
-    <group position={[-0.55*(1-two)+(-0.55)*two,0,0]}>{stack(60,i=>i>=60-Math.round(17*k1)&&two<0.5,0,1-two)}</group>
-    {two>0&&<group>
-      {stack(60,i=>i>=60-Math.round(16*kL),-0.6,two)}
-      {stack(60,i=>i===59&&kR>0.9,0.6,two)}
-    </group>}
+    {/* 左の束（テストの記録）：はじめから最後まで同じ束 */}
+    {stack(60,nL,-0.58,0)}
+    {/* 右の束（本物の会話）：6行目から右から滑り込む */}
+    {two>0&&<group position={[1.6*(1-slide),0,0]}>{stack(60,kR>0.9?1:0,0.6,1)}</group>}
     <pointLight position={[0,2.6,1.2]} intensity={7} distance={8} decay={1.5} color="#fff4e6"/>
   </group>;};
 
