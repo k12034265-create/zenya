@@ -546,11 +546,11 @@ const Flag:React.FC<{s:number,a:number,b:number,code:string,name:string,what:str
 const DAYS=['2日目','1週間','1ヶ月','3ヶ月','半年','9ヶ月','1年'];
 const hudO=(s:number)=>fo(s,at(4,'あなたの給料')-0.2,st(91)-0.3,0.8,0.6)*(1-fo(s,st(7)-0.3,en(8)+0.5,0.3,0.3))*(1-fo(s,st(87)-0.3,en(90)+0.5,0.4,0.4));
 const Hud:React.FC<{s:number}>=({s})=>{const o=hudO(s);if(o<=0)return null;const c=chI(s);const k=c>0?ease((s-st(CHS[c-1]))/1.6):1;const m=c>0?METER[c-1]+(METER[c]-METER[c-1])*k:METER[0];const n=DAYN[c];
-  return <div style={{position:'absolute',right:64,top:58,textAlign:'right',opacity:o}}>
+  return <div style={{position:'absolute',right:34,top:50,textAlign:'right',opacity:o}}>
     <div style={{fontFamily:SANS,fontSize:20,color:'#9aa3b5',letterSpacing:4}}>超知能の誕生から</div>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:64,color:'#f2f2f2',lineHeight:1.05}}>{n}<span style={{fontSize:30}}>日目</span></div>
-    <div style={{marginTop:14,fontFamily:SANS,fontSize:20,color:'#c9ccd4'}}>人に払われる給料（イメージ）</div>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:12,marginTop:6}}><div style={{width:240,height:12,background:'#232a38'}}><div style={{width:`${m}%`,height:'100%',background:m<50?'#e2854a':'#ffc98a'}}/></div><div style={{fontFamily:MONO,fontSize:30,color:'#ffe0b8',width:100}}>{Math.round(m)}%</div></div>
+    <div style={{marginTop:12,fontFamily:SANS,fontSize:17,color:'#c9ccd4'}}>人に払われる給料（イメージ）</div>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:10,marginTop:6}}><div style={{width:120,height:10,background:'#232a38'}}><div style={{width:`${m}%`,height:'100%',background:m<50?'#e2854a':'#ffc98a'}}/></div><div style={{fontFamily:MONO,fontSize:24,color:'#ffe0b8',width:66}}>{Math.round(m)}%</div></div>
   </div>;};
 const Ticks:React.FC<{s:number}>=({s})=>{const o=hudO(s);if(o<=0)return null;const c=chI(s);
   return <div style={{position:'absolute',left:'50%',bottom:40,transform:'translateX(-50%)',display:'flex',gap:46,opacity:0.85*o}}>{DAYS.map((d,i)=><div key={i} style={{textAlign:'center'}}><div style={{width:i===c?12:8,height:i===c?12:8,borderRadius:6,margin:'0 auto',background:i===c?GOLD:i<c?'#7a6a4a':'#3c4250'}}/><div style={{fontFamily:SANS,fontSize:16,color:i===c?'#e9d2a6':'#5d6474',marginTop:6}}>{d}</div></div>)}</div>;};
