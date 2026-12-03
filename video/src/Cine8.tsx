@@ -900,8 +900,8 @@ export const Thumb8B:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoC
   const Y='#ffd84a';const sh='0 6px 0 #0a1430, 0 0 40px rgba(120,170,255,.45)';
   return <AbsoluteFill style={{background:SKY}}>
     <Stars f={10}/>
-    <div style={{position:'absolute',left:1200-520,top:540-520,width:1040,height:1040,borderRadius:'50%',background:'radial-gradient(circle, rgba(255,120,110,.30) 0%, rgba(150,80,160,.12) 45%, rgba(0,0,0,0) 70%)'}}/>
-    <div style={{position:'absolute',left:1200-650,top:540-650,width:1300,height:1300}}><ThreeCanvas width={1300} height={1300} gl={{toneMapping:THREE.NoToneMapping}} camera={{fov:49.0,position:[0,0,8]}}><ThumbOrb/></ThreeCanvas></div>
+    <div style={{position:'absolute',left:1090-520,top:540-520,width:1040,height:1040,borderRadius:'50%',background:'radial-gradient(circle, rgba(255,120,110,.30) 0%, rgba(150,80,160,.12) 45%, rgba(0,0,0,0) 70%)'}}/>
+    <div style={{position:'absolute',left:1090-650,top:540-650,width:1300,height:1300}}><ThreeCanvas width={1300} height={1300} gl={{toneMapping:THREE.NoToneMapping}} camera={{fov:49.0,position:[0,0,8]}}><ThumbOrb/></ThreeCanvas></div>
     {/* 日めくり */}
     <div style={{position:'absolute',right:110,top:600,width:300,background:'#f4f1ea',borderRadius:10,boxShadow:'0 14px 40px rgba(0,0,0,.6)',transform:'rotate(6deg)',overflow:'hidden',textAlign:'center'}}>
       <div style={{background:'#e2554a',color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:40,padding:'8px 0'}}>誕生から</div>
