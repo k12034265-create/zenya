@@ -471,12 +471,12 @@ const Papers:React.FC<{s:number}>=({s})=>{const k=cl((s-st(85)+0.4)/1);const mar
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,8]}/><meshStandardMaterial color="#1c1814" roughness={0.8}/></mesh>
     {/* 書類の束 */}
     <mesh position={[0,0.012,0.1]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.42,0.6]}/><meshStandardMaterial color="#e9e4d8" roughness={0.9}/></mesh>
-    {Array.from({length:8},(_,r)=><mesh key={r} position={[-0.12+(r%2)*0.02,0.014,-0.15+r*0.05]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.28*(0.5+rnd(r)*0.5),0.012]}/><meshBasicMaterial color="#8b8578"/></mesh>)}
+    {Array.from({length:8},(_,r)=>{const w=0.3*(0.5+rnd(r)*0.5);return <mesh key={r} position={[-0.15+w/2,0.014,-0.2+r*0.05]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[w,0.012]}/><meshBasicMaterial color="#8b8578"/></mesh>;})}
     {mark>0&&<mesh position={[0.12,0.016,0.28]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[0.04,0.055,32]}/><meshBasicMaterial color="#c8322a" transparent opacity={0.9*mark}/></mesh>}
     {/* 86行目：並んだ書類にハンコが自動で押されていく */}
     {s>t86-0.3&&Array.from({length:7},(_,i)=>{const x=-1.5+i*0.5;const ti=t86+i*0.45;const pressed=s>ti+0.15;return <group key={i} position={[x,0,1.1]}><mesh position={[0,0.011,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.36,0.48]}/><meshStandardMaterial color="#e9e4d8"/></mesh>{pressed&&<mesh position={[0.08,0.013,0.15]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[0.035,0.05,32]}/><meshBasicMaterial color="#c8322a"/></mesh>}</group>;})}
     {s>t86-0.3&&(()=>{const i=Math.max(0,Math.min(6,Math.floor((s-t86)/0.45)));const ph=((s-t86)/0.45)-i;const x=-1.5+Math.min(6,Math.max(0,(s-t86)/0.45))*0.5+0.08;const y=0.05+Math.abs(Math.cos(Math.min(1,Math.max(0,ph))*Math.PI))*0.3;return <group position={[x,y,1.25]}><mesh position={[0,0.12,0]}><cylinderGeometry args={[0.05,0.05,0.24,20]}/><meshStandardMaterial color="#5a3b22" roughness={0.6}/></mesh></group>;})()}
-    <Spot position={[0,3,1.8]} target={[0,0,0.4]} angle={0.6} penumbra={0.8} intensity={22*k} distance={8} decay={1.5} color="#ffe1b8"/>
+    <Spot position={[0,3,1.8]} target={[0,0,0.4]} angle={0.7} penumbra={0.8} intensity={32*k} distance={8} decay={1.5} color="#ffe1b8"/>
   </group>;};
 
 // K：データセンターの廊下（1年後のハヤト）
@@ -527,7 +527,8 @@ const World:React.FC<{s:number}>=({s})=>{const tex=useMemo(glowTex,[]);const p=p
     {near(C0,40)&&<Orb p={[0,4.2,C0.z-22]} r={0.9} s={s} o={fo(s,st(24)-0.2,en(28)+0.5,0.8,0.6)} tex={tex}/>}
     {near(F0,40)&&<Orb p={[F0.x+1.2,3.4,F0.z-7]} r={0.7} s={s} o={fo(s,st(40)-0.3,en(41)+1,0.8,0.6)} tex={tex}/>}
     {near(H0,70)&&<Orb p={[H0.x+0.5,7.5,H0.z-14]} r={1.6} s={s} o={fo(s,st(53),en(58)+0.4,1.0,0.6)} tex={tex}/>}
-    {near(I0,20)&&<Orb p={[I0.x-2.6,3.3,I0.z+0.5]} r={0.45} s={s} o={fo(s,st(75)-0.2,en(75)+0.5,0.6,0.5)} tex={tex}/>}
+    {near(I0,20)&&<Orb p={[I0.x-3.3,3.6,I0.z+0.5]} r={0.36} s={s} o={fo(s,st(75)-0.2,en(75)+0.5,0.6,0.5)} tex={tex}/>}
+    {near(J0,20)&&<Orb p={[J0.x+0.5,0.22,J0.z+0.15]} r={0.12} s={s} o={fo(s,st(85)-0.2,en(85)+0.3,0.6,0.5)} tex={tex}/>}
     {near(K0,30)&&<Orb p={[K0.x,1.7,K0.z-15]} r={0.9} s={s} o={fo(s,st(91),en(94)+0.5,1.2,0.5)} tex={tex}/>}
     <Dust c={p.pos} s={s}/>
   </>;};
