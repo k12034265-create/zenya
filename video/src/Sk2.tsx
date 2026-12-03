@@ -8,33 +8,33 @@ import {AiNet} from './AIDesign';
 import {Box,Rack,Glow} from './Ep';
 import {SK1,GAP,TAIL,RED,GOLD,SRC_ESSAY,Sub,SubLate,Chrome,Foot,Panel,USFlag,CountryTag,Count,V as V1,SFX} from './Sk1';
 
-const L2=SK1.map((s,k)=>k===0?{t:'AIの会社が、自分たちの次のAIづくりに、ブレーキをかけました。',v:5.67}:s);
+export const L2=SK1.map((s,k)=>k===0?{t:'AIの会社が、自分たちの次のAIづくりに、ブレーキをかけました。',v:5.67}:s);
 const D=(i:number)=>frames(L2[i-1].v)+GAP;
 export const durSk2=()=>L2.reduce((a,_,k)=>a+D(k+1),0)+TAIL;
-const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
-const V3=(a:number[],b:number[],t:number)=>a.map((x,k)=>lerp(x,b[k],t)) as [number,number,number];
+export const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
+export const V3=(a:number[],b:number[],t:number)=>a.map((x,k)=>lerp(x,b[k],t)) as [number,number,number];
 
 // ── 3D部品 ──
-const Fog:React.FC<{c?:string;n?:number;far?:number}>=({c='#03050c',n=6,far=30})=><fog attach="fog" args={[c,n,far]}/>;
-const Floor:React.FC<{c?:string}>=({c='#070b18'})=><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={c} roughness={0.55} metalness={0.3}/></mesh>;
-const Hall:React.FC<{on?:number}>=({on=1})=><group>{Array.from({length:14},(_,k)=>[-2.4,2.4].map(x=><Rack key={k+'_'+x} p={[x,0,6-k*1.25]} seed={3+k*2+(x>0?1:0)} on={on}/>))}
+export const Fog:React.FC<{c?:string;n?:number;far?:number}>=({c='#03050c',n=6,far=30})=><fog attach="fog" args={[c,n,far]}/>;
+export const Floor:React.FC<{c?:string}>=({c='#070b18'})=><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color={c} roughness={0.55} metalness={0.3}/></mesh>;
+export const Hall:React.FC<{on?:number}>=({on=1})=><group>{Array.from({length:14},(_,k)=>[-2.4,2.4].map(x=><Rack key={k+'_'+x} p={[x,0,6-k*1.25]} seed={3+k*2+(x>0?1:0)} on={on}/>))}
   {Array.from({length:10},(_,k)=><mesh key={'l'+k} position={[0,3.6,6-k*2.4]}><boxGeometry args={[3.4,0.04,0.12]}/><meshBasicMaterial color="#9fb8ff"/></mesh>)}</group>;
 // 光の壁（ブレーキ）
-const RedWall:React.FC<{p:[number,number,number];h:number;o:number;w?:number}>=({p,h,o,w=3.6})=>(<group position={p}>
+export const RedWall:React.FC<{p:[number,number,number];h:number;o:number;w?:number}>=({p,h,o,w=3.6})=>(<group position={p}>
   <mesh position={[0,h/2,0]}><planeGeometry args={[w,h]}/><meshBasicMaterial color={RED} transparent opacity={0.22*o} side={THREE.DoubleSide} depthWrite={false}/></mesh>
   <mesh position={[0,h,0]}><boxGeometry args={[w,0.08,0.08]}/><meshBasicMaterial color="#ff6a6a" transparent opacity={o}/></mesh>
   <mesh position={[0,0.02,0]}><boxGeometry args={[w,0.05,0.12]}/><meshBasicMaterial color="#ff6a6a" transparent opacity={o}/></mesh>
   {[-w/2,w/2].map(x=><mesh key={x} position={[x,h/2,0]}><boxGeometry args={[0.07,h,0.07]}/><meshBasicMaterial color="#ff6a6a" transparent opacity={o}/></mesh>)}</group>);
 // 輪（トーラス）
-const Ring:React.FC<{r:number;c:string;o?:number;t?:number;rot?:[number,number,number];p?:[number,number,number];arc?:number}>=({r,c,o=1,t=0.03,rot=[Math.PI/2,0,0],p=[0,0,0],arc=Math.PI*2})=>(<mesh position={p} rotation={rot}><torusGeometry args={[r,t,12,128,arc]}/><meshBasicMaterial color={c} transparent opacity={o}/></mesh>);
+export const Ring:React.FC<{r:number;c:string;o?:number;t?:number;rot?:[number,number,number];p?:[number,number,number];arc?:number}>=({r,c,o=1,t=0.03,rot=[Math.PI/2,0,0],p=[0,0,0],arc=Math.PI*2})=>(<mesh position={p} rotation={rot}><torusGeometry args={[r,t,12,128,arc]}/><meshBasicMaterial color={c} transparent opacity={o}/></mesh>);
 // 小さめの情報パネル（右下などに添える）
-const Info:React.FC<{f:number;x:number;y:number;w:number;head:string;src?:string;children:any;delay?:number}>=({f,x,y,w,head,src,children,delay=10})=>{const a=ease(f,delay,delay+12);
+export const Info:React.FC<{f:number;x:number;y:number;w:number;head:string;src?:string;children:any;delay?:number}>=({f,x,y,w,head,src,children,delay=10})=>{const a=ease(f,delay,delay+12);
   return <div style={{position:'absolute',left:x,top:y,width:w,opacity:a,transform:`translateX(${(1-a)*40}px)`,background:'rgba(8,12,28,.82)',borderLeft:`6px solid ${RED}`,borderRadius:6,padding:'16px 24px 14px',fontFamily:SANS,color:'#fff',boxShadow:'0 14px 40px rgba(0,0,0,.5)',zIndex:12}}>
     <div style={{fontSize:24,fontWeight:800,color:'#c9d4ee',letterSpacing:1}}>{head}</div><div>{children}</div>
     {src&&<div style={{fontSize:16,color:'rgba(200,210,235,.7)',marginTop:8,whiteSpace:'nowrap'}}>{src}</div>}</div>;};
-const Vig:React.FC=()=><AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.55) 100%)',pointerEvents:'none'}}/>;
+export const Vig:React.FC=()=><AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.55) 100%)',pointerEvents:'none'}}/>;
 
-const V:React.FC<{i:number;d:number}>=({i,d})=>{const f=useCurrentFrame();const u=Math.min(1,f/d);
+export const V:React.FC<{i:number;d:number}>=({i,d})=>{const f=useCurrentFrame();const u=Math.min(1,f/d);
   switch(i){
   // 1：サーバーホールを進む → 奥のAIの前に赤い壁が降りる
   case 1:{const cam=V3([0,1.7,9],[0,1.9,1.2],ease(f,0,d));const drop=ease(f,60,84);const wallY=lerp(5,0,drop);
