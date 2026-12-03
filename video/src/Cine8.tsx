@@ -783,13 +783,12 @@ const Stars:React.FC<{f:number}>=({f})=><svg width={1920} height={1080} style={{
 // 実写カット（フリー素材・1カット最長5秒・同じ素材は1回まで）。ファイルが無ければ何も出さない
 const CLIPS:[string,()=>number,()=>number,string][]=[
   ['ek/v/01_office.mp4',()=>st(11)+0.2,()=>st(11)+4.2,'オフィス'],
-  ['ek/v/02_horse.mp4',()=>st(33)-0.1,()=>en(33)+0.2,'馬で畑を耕す'],
+  ['ek/v/02_horse.mp4',()=>st(33)-0.1,()=>en(33)+0.2,'荷物を運ぶラバ'],
   ['ek/v/03_tractor.mp4',()=>st(34)-0.1,()=>at(34,'さて')-0.1,'トラクター'],
-  ['ek/v/04_bank.mp4',()=>st(45)-0.1,()=>st(45)+3.9,'銀行の窓口'],
+  ['ek/v/04_bank.mp4',()=>st(45)-0.1,()=>st(45)+3.9,'お金を数える仕事'],
   ['ek/v/05_scan.mp4',()=>st(47)-0.1,()=>at(47,'研修医')-0.3,'画像診断'],
   ['ek/v/06_steam.mp4',()=>at(48,'19世紀')-0.1,()=>at(48,'19世紀')+3.4,'蒸気機関'],
   ['ek/v/07_factory.mp4',()=>st(54)-0.1,()=>st(54)+3.6,'24時間動く工場'],
-  ['ek/v/08_dc.mp4',()=>st(58)-0.1,()=>st(58)+3.4,'データセンター'],
   ['ek/v/09_cash.mp4',()=>st(65)+1.8,()=>st(65)+5.8,'お金'],
   ['ek/v/10_ants.mp4',()=>at(73,'北海道')-0.2,()=>at(73,'北海道')+3.6,'アリ'],
   ['ek/v/11_hands.mp4',()=>at(81,'配管工')-0.2,()=>en(81)+0.3,'手を使う仕事'],
@@ -799,6 +798,8 @@ const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!h
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
     <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></AbsoluteFill>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(4,10,30,.55) 100%)'}}/>
+    <AbsoluteFill style={{background:'linear-gradient(to top, rgba(4,8,24,.6) 0%, rgba(4,8,24,0) 26%)'}}/>
+    <AbsoluteFill style={{background:'radial-gradient(ellipse 620px 320px at 100% 0%, rgba(4,8,24,.75) 0%, rgba(4,8,24,0) 100%)'}}/>
     <div style={{position:'absolute',left:70,top:64,fontFamily:SANS,fontSize:22,letterSpacing:3,color:'#e8eefc',padding:'6px 14px',background:'rgba(8,16,40,.6)',border:'1px solid rgba(160,190,255,.5)'}}>{cap}（実写・イメージ）</div>
   </AbsoluteFill></Sequence>;})}</>;
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
