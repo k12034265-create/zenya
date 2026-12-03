@@ -6,6 +6,6 @@ const [out,comp,frames]=process.argv.slice(2);
 const serveUrl=await bundle({entryPoint:path.resolve('src/index8.ts')});
 const composition=await selectComposition({serveUrl,id:comp});
 for(const f of frames.split(',').map(Number)){
-  await renderStill({serveUrl,composition,frame:f,output:`${out}/${comp}_${f}.jpeg`,imageFormat:'jpeg',scale:0.5,chromiumOptions:{gl:'angle'}});
+  await renderStill({serveUrl,composition,frame:f,output:`${out}/${comp}_${f}.jpeg`,imageFormat:'jpeg',scale:Number(process.env.SCALE||0.5),chromiumOptions:{gl:'angle'}});
   console.log('done',f);
 }
