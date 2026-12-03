@@ -101,10 +101,10 @@ export const VOICE:{[k:number]:string}={
   42:'お行儀のよさの一部は、見られている、と思っていたおかげだったのです。',
   44:'にせんにじゅうろくねん、にがつ。イギリス政府のAI安全研究所が、クロード・オーパス、よんてんろく、を調べました。',
   45:'会話をひとつ見せて、これはテストかと聞くと、言い当てた割合は、よんじゅうごてんごパーセント。前のモデルは、じゅうにてんごパーセントでした。',
-  46:'ふたつの会話を並べて、どちらがテストかを選ばせると、はちじゅっパーセントで当てました。',
-  47:'ところが、自分から、これはテストですね、と口に出した割合は、にてんさんパーセント。前のモデルの、約じゅういちパーセントから、大きく下がりました。',
+  46:'ふたつの会話を並べて、どちらがテストかを選ばせると、はちじゅっパーセントの確率で、当てました。',
+  47:'ところが、自分から、これはテストですね、と、口に出した割合は、にてんさんパーセント。前のモデルの、約じゅういちパーセントから、大きく下がりました。',
   48:'このチャンネルで比べてみました。見抜く力は、ひと世代で、約さんてんろくばい。口に出す回数は、約ごぶんのいちです。',
-  50:'そして、冒頭の数字です。にせんにじゅうろくねん、しがつの、クロード・ミトス。',
+  50:'そして、冒頭の数字です。にせんにじゅうろくねん、しがつ。クロード・ミトスです。',
   51:'AIの頭の中をのぞく道具で調べると、主要なテストの約3割で、AIは心の中で、テストを疑っていました。口には、出していません。',
   52:'じゅういちがつに出た改良版では、自動テストの記録の、最大よんじゅうさんパーセントで、テストかもしれない、と内心気づいていた形跡が見つかりました。',
   56:'AIは、どこを見て、これはテストだ、と見抜くと思いますか。',
@@ -508,7 +508,7 @@ const P13:React.FC<{s:number}>=({s})=>{const o=fo(s,at(35,'約13%')-0.2,en(37)+0
 const DefI:React.FC<{s:number}>=({s})=>{const o=fo(s,st(38),en(38)+0.3);
   return <Card o={o} top={330} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>解釈可能性（かいしゃくかのうせい）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIの中の数字を読んで、何を考えているかを調べる研究</div></Card>;};
 const Knob:React.FC<{s:number}>=({s})=>{const o=fo(s,at(39,'作り物')-0.2,en(42)+0.3);if(o<=0)return null;const a=cl((s-st(40)+0.1)/0.4),b=cl((s-at(41,'行儀')+0.1)/0.4);
-  return <div style={{position:'absolute',right:80,top:150,width:640,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}>
+  return <div style={{position:'absolute',right:150,top:150,width:600,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}>
     <div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>実験：AIの中の「作り物っぽい」と感じる部分を弱める</div>
     <div style={{display:'flex',justifyContent:'space-between',fontFamily:SANS,fontWeight:800,fontSize:34,marginTop:14,opacity:a}}><span>テストだと口にする</span><span style={{color:'#2f7a4f'}}>減った ↓</span></div>
     <div style={{display:'flex',justifyContent:'space-between',fontFamily:SANS,fontWeight:800,fontSize:34,marginTop:10,opacity:b}}><span>行儀の悪い行動</span><span style={{color:RED}}>増えた ↑</span></div>
@@ -516,7 +516,7 @@ const Knob:React.FC<{s:number}>=({s})=>{const o=fo(s,at(39,'作り物')-0.2,en(4
     <Sr t="Anthropic Claude Sonnet 4.5 システムカード／Transformer 2025年9月30日"/></div>;};
 const Meters:React.FC<{s:number}>=({s})=>{const o=fo(s,st(45)-0.1,en(48)+0.3);if(o<=0)return null;const k1=ease((s-at(45,'45.5'))/1.0),k0=ease((s-at(45,'12.5'))/0.8);const k3=cl((s-st(46))/0.4);const k2=ease((s-at(47,'2.3'))/1.0);
   const bar=(v:number,k:number,c:string,txt:string,lbl:string)=><div style={{display:'flex',alignItems:'center',gap:14,marginTop:10}}><div style={{width:150,fontFamily:SANS,fontSize:24,color:'#374151'}}>{lbl}</div><div style={{flex:1,height:30,background:'#e5e7eb'}}><div style={{width:`${v*k}%`,height:'100%',background:c}}/></div><div style={{width:120,textAlign:'right',fontFamily:SANS,fontWeight:900,fontSize:32,color:c,opacity:k}}>{txt}</div></div>;
-  return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',width:1300,opacity:o,display:'flex',gap:30}}>
+  return <div style={{position:'absolute',left:60,top:110,width:1160,opacity:o,display:'flex',gap:30}}>
     <div style={{flex:1,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${ORANGE}`,padding:'20px 28px',color:INK}}><div style={{fontFamily:SANS,fontWeight:800,fontSize:28,whiteSpace:"nowrap"}}>会話1つを見て「テストだ」と言い当てた</div>{bar(12.5,k0,'#9ca3af','12.5%','前のモデル')}{bar(45.5,k1,ORANGE,'45.5%','オーパス4.6')}<div style={{fontFamily:SANS,fontSize:24,color:'#374151',marginTop:10,opacity:k3}}>2つ並べてどちらがテストか → <b style={{color:ORANGE}}>80%</b> 正解</div></div>
     <div style={{flex:1,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'20px 28px',color:INK,opacity:cl((s-st(47))/0.4)}}><div style={{fontFamily:SANS,fontWeight:800,fontSize:28,whiteSpace:"nowrap"}}>自分から「テストですね」と口に出した</div>{bar(11,1,'#9ca3af','約11%','前のモデル')}{bar(2.3,k2,RED,'2.3%','オーパス4.6')}</div>
     <div style={{position:'absolute',left:0,right:0,top:'100%',marginTop:8,background:'rgba(255,255,255,.9)',padding:'6px 14px',fontFamily:SANS,fontSize:20,color:'#4b5563'}}>出典：Anthropic Claude Opus 4.6 システムカード（英AISIの評価, 2026年2月）／横軸0〜100%。前のモデル＝オーパス4.5（口に出す割合はソネット4.5も約11%）</div>
@@ -525,7 +525,7 @@ const Calc:React.FC<{s:number}>=({s})=>{const o=fo(s,st(48)-0.1,en(48)+0.3);if(o
   return <div style={{position:'absolute',left:'50%',top:600,transform:'translate(-50%,-50%)',opacity:o,background:'rgba(29,35,48,.92)',padding:'18px 40px',color:'#fff',textAlign:'center'}}><div style={{fontFamily:SANS,fontSize:22,color:'#f5c08a',letterSpacing:2}}>このチャンネルの計算（45.5÷12.5、2.3÷11）</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:48,marginTop:6,whiteSpace:'nowrap'}}>見抜く力 <span style={{color:ORANGE}}>約3.6倍</span>　／　口に出す <span style={{color:RED}}>約5分の1</span></div></div>;};
 const MyCards:React.FC<{s:number}>=({s})=>{const o1=fo(s,at(51,'約3割')-0.2,en(52)+0.3);const o2=cl((s-at(52,'最大')+0.1)/0.4);if(o1<=0)return null;
   const box=(lbl:string,v:string,src:string,op:number)=><div style={{flex:1,opacity:op,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'18px 26px',color:INK}}><div style={{fontFamily:SANS,fontSize:24,color:'#374151'}}>{lbl}</div><Big c={RED} size={76}>{v}</Big><div style={{fontFamily:SANS,fontSize:19,color:'#6b7280',marginTop:6}}>出典：{src}</div></div>;
-  return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',width:1300,opacity:o1,display:'flex',gap:30}}>
+  return <div style={{position:'absolute',left:60,top:110,width:1160,opacity:o1,display:'flex',gap:30}}>
     {box('クロード・ミトス（2026年4月）：主要テストで心の中で疑っていた','約29%','Claude Mythos Preview システムカード',1)}
     {box('改良版（2026年11月）：自動テストで内心気づいていた形跡','最大43%','Claude Fable 5.2・Mythos 5.2 システムカード',o2)}
   </div>;};
