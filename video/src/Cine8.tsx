@@ -1,7 +1,7 @@
 // 8本目 本編：「最初の24時間」の続き。日めくりで進む年表×シネマ
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,Img,getStaticFiles} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,Img,getStaticFiles,OffthreadVideo} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -367,7 +367,7 @@ const Meeting:React.FC<{s:number,tex:THREE.Texture}>=({s,tex})=>{const k=cl((s-s
     {/* ホワイトボード（字は画面側でのせる） */}
     <mesh position={[0,1.65,-2.3]}><boxGeometry args={[3.2,1.5,0.05]}/><meshStandardMaterial color="#d8dbe0" emissive="#a8aeb8" emissiveIntensity={0.55*k+0.05} roughness={0.4}/></mesh>
     <Spot position={[0,3.4,1.6]} target={[0,1.2,-1.6]} angle={0.6} penumbra={0.8} intensity={22*k} distance={9} decay={1.5} color="#ffe6c8"/>
-    {ak>0&&<><mesh position={[1.85,1.95,-2.2]}><sphereGeometry args={[0.09,24,16]}/><meshBasicMaterial color="#9cc8ff"/></mesh><Glow tex={tex} p={[1.85,1.95,-2.15]} s={0.9} c="#8fc1ff" o={0.7*ak}/><pointLight position={[1.85,1.95,-1.9]} intensity={2*ak} distance={2.5} color="#8fc1ff"/></>}
+    <Orb p={[1.85,1.95,-2.2]} r={0.2} s={s} o={ak} tex={tex}/>
   </group>;};
 
 // F：馬（逆光のシルエット9頭）
@@ -402,7 +402,7 @@ const Bank:React.FC<{s:number,tex:THREE.Texture}>=({s,tex})=>{const k=cl((s-st(4
       <mesh position={[0,0.7,0.31]}><boxGeometry args={[0.36,0.03,0.02]}/><meshBasicMaterial color="#1a1d24"/></mesh></group>
     {/* 相談の椅子 */}
     <group position={[1.5,0,0.5]}><mesh position={[0,0.45,0]}><boxGeometry args={[0.5,0.07,0.5]}/><meshStandardMaterial color="#2b2f38"/></mesh><mesh position={[0,0.78,-0.22]}><boxGeometry args={[0.5,0.6,0.06]}/><meshStandardMaterial color="#2b2f38"/></mesh>{[[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]].map(([x,z],i)=><mesh key={i} position={[x,0.22,z]}><boxGeometry args={[0.04,0.44,0.04]}/><meshStandardMaterial color="#1a1d24"/></mesh>)}
-      {blue>0&&<><mesh position={[0,0.68,0]}><sphereGeometry args={[0.16,24,16]}/><meshBasicMaterial color="#9cc8ff"/></mesh><Glow tex={tex} p={[0,0.68,0.05]} s={1.2} c="#8fc1ff" o={0.7*blue}/><pointLight position={[0,0.9,0.3]} intensity={3*blue} distance={3} color="#8fc1ff"/></>}</group>
+      <Orb p={[0,0.72,0]} r={0.26} s={s} o={blue} tex={tex}/></group>
     {/* 支店が増える */}
     {s>st(45)-0.2&&spots.slice(0,nB).map(([x,z],i)=><group key={i} position={[x,0,z]}><mesh position={[0,0.45,0]}><boxGeometry args={[1.1,0.9,0.9]}/><meshStandardMaterial color="#262b35" emissive="#ffcf8a" emissiveIntensity={0.08}/></mesh><mesh position={[0,1.12,0]} rotation={[0,Math.PI/4,0]}><coneGeometry args={[0.85,0.45,4]}/><meshStandardMaterial color="#1b1f27"/></mesh><mesh position={[0,0.35,0.455]}><planeGeometry args={[0.5,0.4]}/><meshBasicMaterial color="#ffcf8a"/></mesh></group>)}
     <Spot position={[0.6,3.4,2.2]} target={[0.6,0.8,0]} angle={0.55} penumbra={0.9} intensity={22*k} distance={9} decay={1.5} color="#ffe6c8"/>
@@ -489,12 +489,28 @@ const DC:React.FC<{s:number,tex:THREE.Texture}>=({s,tex})=>{const k=cl((s-st(91)
     {Array.from({length:5},(_,i)=><pointLight key={i} position={[0,2.6,-i*4]} intensity={9*k} distance={7} decay={1.6} color="#b8c8ee"/>)}
   </group>;};
 
+// アカツキ（チャンネルの顔）：点と線でできた光る球
+const ORBP=(()=>{const n=46;const p:THREE.Vector3[]=[];for(let i=0;i<n;i++){const y=1-2*(i+0.5)/n;const r=Math.sqrt(1-y*y);const a=i*2.399963;p.push(V(Math.cos(a)*r,y,Math.sin(a)*r));}
+  const e:number[]=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(p[i].distanceTo(p[j])<0.62)e.push(p[i].x,p[i].y,p[i].z,p[j].x,p[j].y,p[j].z);return {p,e};})();
+const Orb:React.FC<{p:number[],r:number,s:number,o?:number,tex:THREE.Texture}>=({p,r,s,o=1,tex})=>{
+  const g=useMemo(()=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(ORBP.e,3));return b;},[]);
+  const pg=useMemo(()=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(ORBP.p.flatMap(v=>[v.x,v.y,v.z]),3));return b;},[]);
+  if(o<=0)return null;const pulse=1+0.04*Math.sin(s*2.4);
+  return <group position={p as any}>
+    <group scale={r*pulse} rotation={[0.35,s*0.35,0.1]}>
+      <lineSegments geometry={g}><lineBasicMaterial color="#9fe0ff" transparent opacity={0.7*o}/></lineSegments>
+      <points geometry={pg}><pointsMaterial color="#e6f6ff" size={r*0.22} map={tex} transparent opacity={o} depthWrite={false} blending={THREE.AdditiveBlending}/></points>
+      <mesh><sphereGeometry args={[0.2,20,14]}/><meshBasicMaterial color="#ffffff" transparent opacity={o}/></mesh>
+    </group>
+    <Glow tex={tex} p={[0,0,0]} s={r*4.2} c="#6fc4ff" o={0.45*o}/><Glow tex={tex} p={[0,0,0]} s={r*1.3} c="#ffffff" o={0.8*o}/>
+    <pointLight intensity={3*o} distance={r*14} color="#8fc1ff"/>
+  </group>;};
 const World:React.FC<{s:number}>=({s})=>{const tex=useMemo(glowTex,[]);const p=pose(s);const phoneOn=cl((s-(st(9)+0.8))/0.5)*(1-cl((s-st(10)-1.5)/1));
   const near=(q:THREE.Vector3,r:number)=>p.pos.distanceTo(q)<r;
   return <>
     <Rig p={p}/>
-    <fogExp2 attach="fog" args={['#05070c',near(H0,70)?0.014:0.045]}/>
-    <ambientLight intensity={0.06}/><hemisphereLight args={['#2f3d64','#05070c',0.3]}/>
+    <fogExp2 attach="fog" args={['#0b1838',near(H0,70)?0.012:0.03]}/>
+    <ambientLight intensity={0.22}/><hemisphereLight args={['#7d9be8','#0b1838',0.85]}/>
     {near(A,16)&&<DeskA s={s} tex={tex}/>}
     {near(B,16)&&<group position={B.toArray()}><Room phoneOn={phoneOn}/><pointLight position={[0.3,1.0,0.3]} intensity={0.25*phoneOn} distance={2.0} decay={2} color="#ffd9a8"/><Spot position={[-2.6,3,-0.5]} target={[0,0.7,0]} angle={0.5} penumbra={1} intensity={1.6} distance={8} color="#7d95d6"/></group>}
     {near(C0.clone().add(V(0,0,-15)),60)&&<><mesh position={[0,0,C0.z-20]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[60,80]}/><meshStandardMaterial color="#0a0c11" metalness={0.5} roughness={0.38}/></mesh><Office s={s} tex={tex}/><Tags3D s={s}/><Envs s={s}/></>}
@@ -507,13 +523,19 @@ const World:React.FC<{s:number}>=({s})=>{const tex=useMemo(glowTex,[]);const p=p
     {near(I0,20)&&<Ants s={s} tex={tex}/>}
     {near(J0,20)&&<Papers s={s}/>}
     {near(K0,30)&&<DC s={s} tex={tex}/>}
+    {/* アカツキの登場場面 */}
+    {near(C0,40)&&<Orb p={[0,4.2,C0.z-22]} r={0.9} s={s} o={fo(s,st(24)-0.2,en(28)+0.5,0.8,0.6)} tex={tex}/>}
+    {near(F0,40)&&<Orb p={[F0.x+1.2,3.4,F0.z-7]} r={0.7} s={s} o={fo(s,st(40)-0.3,en(41)+1,0.8,0.6)} tex={tex}/>}
+    {near(H0,70)&&<Orb p={[H0.x+0.5,7.5,H0.z-14]} r={1.6} s={s} o={fo(s,st(53),en(58)+0.4,1.0,0.6)} tex={tex}/>}
+    {near(I0,20)&&<Orb p={[I0.x-2.6,3.3,I0.z+0.5]} r={0.45} s={s} o={fo(s,st(75)-0.2,en(75)+0.5,0.6,0.5)} tex={tex}/>}
+    {near(K0,30)&&<Orb p={[K0.x,1.7,K0.z-15]} r={0.9} s={s} o={fo(s,st(91),en(94)+0.5,1.2,0.5)} tex={tex}/>}
     <Dust c={p.pos} s={s}/>
   </>;};
 
 const proj=(s:number,q:THREE.Vector3,W:number,H:number)=>{const p=pose(s);const cam=new THREE.PerspectiveCamera(p.fov,W/H,0.05,400);cam.position.copy(p.pos);cam.lookAt(p.look);cam.updateMatrixWorld();const v=q.clone().project(cam);return {x:(v.x+1)/2*W,y:(1-v.y)/2*H,vis:v.z<1};};
 
 // ================= 画面に重ねる表示 =================
-const Panel:React.FC<{o:number,top?:number,w?:number,children:any}>=({o,top=300,w=1100,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(8,10,15,.94)',border:'1px solid #2c3344',padding:'30px 44px',boxShadow:'0 10px 40px rgba(0,0,0,.6)'}}>{children}</div>;
+const Panel:React.FC<{o:number,top?:number,w?:number,children:any}>=({o,top=300,w=1100,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(10,20,50,.92)',border:'1px solid #3d5a9a',borderRadius:14,padding:'30px 44px',boxShadow:'0 10px 40px rgba(0,0,0,.45),0 0 30px rgba(90,140,255,.12)'}}>{children}</div>;
 const H:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontWeight:700,fontSize:34,color:'#eef0f4',letterSpacing:1}}>{t}</div>;
 const Src:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,color:'#8f98aa',marginTop:18}}>出典：{t}</div>;
 const Flag:React.FC<{s:number,a:number,b:number,code:string,name:string,what:string}>=({s,a,b,code,name,what})=>{const o=fo(s,a,b);if(o<=0)return null;
@@ -753,12 +775,38 @@ const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if
   const stroke='-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000,0 4px 14px rgba(0,0,0,.8)';
   return <div style={{position:'absolute',left:0,right:0,bottom:96,textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:46,color:'#ffffff',letterSpacing:2,textShadow:stroke}}>{show}</div>;};
 
+// 1本目と同じ、紺の夜空と星
+const SKY='radial-gradient(ellipse at 50% 38%, #1c2f66 0%, #101d45 45%, #070e26 100%)';
+const STARS=Array.from({length:260},(_,i)=>[rnd(i*1.31)*1920,rnd(i*2.17)*1080,0.6+rnd(i*3.7)*1.6,rnd(i*5.3)]);
+const Stars:React.FC<{f:number}>=({f})=><svg width={1920} height={1080} style={{position:'absolute',left:0,top:0}}>{STARS.map(([x,y,r,ph],i)=><circle key={i} cx={x} cy={y} r={r} fill={ph>0.85?'#cfe0ff':'#fff'} opacity={0.25+0.45*(0.5+0.5*Math.sin(f*0.05+ph*20))}/>)}</svg>;
+// 実写カット（フリー素材・1カット最長5秒・同じ素材は1回まで）。ファイルが無ければ何も出さない
+const CLIPS:[string,()=>number,()=>number,string][]=[
+  ['ek/v/01_office.mp4',()=>st(11)+0.2,()=>st(11)+4.2,'オフィス'],
+  ['ek/v/02_horse.mp4',()=>st(33)-0.1,()=>en(33)+0.2,'馬で畑を耕す'],
+  ['ek/v/03_tractor.mp4',()=>st(34)-0.1,()=>at(34,'さて')-0.1,'トラクター'],
+  ['ek/v/04_bank.mp4',()=>st(45)-0.1,()=>st(45)+3.9,'銀行の窓口'],
+  ['ek/v/05_scan.mp4',()=>st(47)-0.1,()=>at(47,'研修医')-0.3,'画像診断'],
+  ['ek/v/06_steam.mp4',()=>at(48,'19世紀')-0.1,()=>at(48,'19世紀')+3.4,'蒸気機関'],
+  ['ek/v/07_factory.mp4',()=>st(54)-0.1,()=>st(54)+3.6,'24時間動く工場'],
+  ['ek/v/08_dc.mp4',()=>st(58)-0.1,()=>st(58)+3.4,'データセンター'],
+  ['ek/v/09_cash.mp4',()=>st(65)+1.8,()=>st(65)+5.8,'お金'],
+  ['ek/v/10_ants.mp4',()=>at(73,'北海道')-0.2,()=>at(73,'北海道')+3.6,'アリ'],
+  ['ek/v/11_hands.mp4',()=>at(81,'配管工')-0.2,()=>en(81)+0.3,'手を使う仕事'],
+  ['ek/v/12_quartet.mp4',()=>at(82,'弦楽')-0.2,()=>at(82,'弦楽')+3.8,'弦楽四重奏'],
+];
+const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.25,0.3);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
+  return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
+    <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></AbsoluteFill>
+    <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(4,10,30,.55) 100%)'}}/>
+    <div style={{position:'absolute',left:70,top:64,fontFamily:SANS,fontSize:22,letterSpacing:3,color:'#e8eefc',padding:'6px 14px',background:'rgba(8,16,40,.6)',border:'1px solid rgba(160,190,255,.5)'}}>{cap}（実写・イメージ）</div>
+  </AbsoluteFill></Sequence>;})}</>;
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 export const Cine8:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C8_DUR/FPS;
   const bgm=hasFile('ek/bgm.mp3');const hasVoice=hasFile('ek/001.wav');
-  return <AbsoluteFill style={{background:'#05070c'}}>
-    <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.2}} camera={{fov:30,position:[0,1.6,8],near:0.02,far:300}}><World s={s}/></ThreeCanvas>
-    <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.72) 100%)'}}/>
+  return <AbsoluteFill style={{background:SKY}}>
+    <Stars f={f}/>
+    <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.35}} camera={{fov:30,position:[0,1.6,8],near:0.02,far:300}}><World s={s}/></ThreeCanvas>
+    <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 55%, rgba(2,6,20,.5) 100%)'}}/>
     <div style={{position:'absolute',left:0,right:0,top:0,height:'14%',backdropFilter:'blur(3px)',WebkitMaskImage:'linear-gradient(to bottom, black, transparent)'}}/>
     <div style={{position:'absolute',left:0,right:0,bottom:0,height:'14%',backdropFilter:'blur(3px)',WebkitMaskImage:'linear-gradient(to top, black, transparent)'}}/>
     <Grain f={f}/>
@@ -808,6 +856,7 @@ export const Cine8:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Flag s={s} a={st(77)} b={en(77)+0.3} code="gb" name="イギリス" what="ケインズの予言"/>
     <Keynes s={s}/><Left4 s={s}/><Week15 s={s}/><Q2 s={s}/><Hands s={s}/><Quartet s={s}/><Seki s={s}/>
     <Colors s={s}/><Nippo s={s}/><Last s={s}/><Phone s={s}/><Sub99 s={s}/>
+    <Clips s={s}/>
     <DayCard s={s}/>
     <Hud s={s}/>
     <Ticks s={s}/>
@@ -841,4 +890,26 @@ export const Thumb8:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoCo
     {v===3&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:tsh,lineHeight:1.12}}>
       <div style={{fontSize:150}}>最初に消えるのは</div><div style={{fontSize:210}}><span style={{color:TRED}}>新人</span>の席</div></div>}
     <div style={{position:'absolute',left:0,right:0,bottom:0,height:130,background:TGOLD,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:74,color:'#111',letterSpacing:6}}>{band}</div>
+  </AbsoluteFill>;};
+
+// ================= サムネ（1本目の型：紺の夜空・左に大きな文字・右にアカツキ） =================
+const ThumbOrb:React.FC=()=>{const tex=useMemo(glowTex,[]);return <><ambientLight intensity={0.4}/><Orb p={[0,0,0]} r={1.55} s={1.2} tex={tex}/></>;};
+export const Thumb8B:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoConfig();
+  const Y='#ffd84a';const sh='0 6px 0 #0a1430, 0 0 40px rgba(120,170,255,.45)';
+  return <AbsoluteFill style={{background:SKY}}>
+    <Stars f={10}/>
+    <div style={{position:'absolute',right:120,top:90,width:820,height:820,borderRadius:'50%',background:'radial-gradient(circle, rgba(120,190,255,.35) 0%, rgba(60,110,220,.12) 45%, rgba(0,0,0,0) 70%)'}}/>
+    <div style={{position:'absolute',right:-20,top:-60,width:1100,height:1100}}><ThreeCanvas width={1100} height={1100} gl={{toneMapping:THREE.NoToneMapping}} camera={{fov:42.4,position:[0,0,8]}}><ThumbOrb/></ThreeCanvas></div>
+    {/* 日めくり */}
+    <div style={{position:'absolute',right:110,top:600,width:300,background:'#f4f1ea',borderRadius:10,boxShadow:'0 14px 40px rgba(0,0,0,.6)',transform:'rotate(6deg)',overflow:'hidden',textAlign:'center'}}>
+      <div style={{background:'#e2554a',color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:40,padding:'8px 0'}}>誕生から</div>
+      <div style={{fontFamily:SERIF,fontWeight:900,fontSize:150,color:'#1a1a1a',lineHeight:1.1}}>365</div>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:'#1a1a1a',paddingBottom:12}}>日目</div></div>
+    {/* 給料メーター */}
+    <div style={{position:'absolute',left:90,bottom:110,fontFamily:SANS,fontWeight:900,color:'#cfe0ff',fontSize:44}}>人に払われる給料
+      <div style={{display:'flex',alignItems:'center',gap:20,marginTop:12}}><div style={{width:560,height:40,background:'#1e2b55',borderRadius:8,overflow:'hidden'}}><div style={{width:'30%',height:'100%',background:'#e2554a'}}/></div><span style={{fontSize:70,color:'#fff'}}>30<span style={{fontSize:44}}>%</span></span></div></div>
+    {v===1&&<div style={{position:'absolute',left:90,top:110,fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:sh,lineHeight:1.12}}>
+      <div style={{fontSize:120}}>超知能が来て</div><div style={{fontSize:200,color:Y}}>給料が</div><div style={{fontSize:200}}>消える</div></div>}
+    {v===2&&<div style={{position:'absolute',left:90,top:110,fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:sh,lineHeight:1.12}}>
+      <div style={{fontSize:120}}>1年後に残る</div><div style={{fontSize:210}}>仕事は</div><div style={{fontSize:210,color:Y}}>1つ</div></div>}
   </AbsoluteFill>;};
