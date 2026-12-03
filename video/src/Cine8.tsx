@@ -824,3 +824,21 @@ const CKF=[...ST.map((t,i)=>t+DUR[i]*0.5),...ST.map((t,i)=>t+DUR[i]*0.92)].sort(
 export const C8_CHECK=CKF.length;
 export const Cine8Check:React.FC=()=>{const f=useCurrentFrame();return <Sequence from={-Math.round(CKF[f]*FPS)} layout="none"><Cine8/></Sequence>;};
 export const C8_CKT=CKF;
+
+// ================= サムネ（3案） =================
+const TRED='#e5262f',TGOLD='#ffd23a';
+const tsh='5px 5px 0 #000,-5px 5px 0 #000,5px -5px 0 #000,-5px -5px 0 #000,0 5px 0 #000,0 -5px 0 #000,5px 0 0 #000,-5px 0 0 #000,0 10px 30px rgba(0,0,0,.85)';
+export const Thumb8:React.FC<{v:number}>=({v})=>{const {width,height}=useVideoConfig();
+  const s=v===1?en(96)+0.4:v===2?at(36,'9頭')+3.0:en(12)-0.5;
+  const band=v===1?'超知能 誕生から365日':v===2?'超知能が生まれた後の1年':'超知能 誕生から2日目';
+  return <AbsoluteFill style={{background:'#05070c'}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.35}} camera={{fov:30,position:[0,1.6,8],near:0.02,far:300}}><World s={s}/></ThreeCanvas>
+    <AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,.7) 100%)'}}/>
+    {v===1&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:tsh,lineHeight:1.12}}>
+      <div style={{fontSize:150}}>世界は豊かに。</div><div style={{fontSize:190}}><span style={{color:TRED}}>給料</span>は消える。</div></div>}
+    {v===2&&<div style={{position:'absolute',left:0,right:0,top:110,textAlign:'center',fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:tsh,lineHeight:1.12}}>
+      <div style={{fontSize:140}}>馬は9頭中8頭が消えた</div><div style={{fontSize:210}}>次は<span style={{color:TRED}}>人間</span></div></div>}
+    {v===3&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',fontFamily:SANS,fontWeight:900,color:'#fff',textShadow:tsh,lineHeight:1.12}}>
+      <div style={{fontSize:150}}>最初に消えるのは</div><div style={{fontSize:210}}><span style={{color:TRED}}>新人</span>の席</div></div>}
+    <div style={{position:'absolute',left:0,right:0,bottom:0,height:130,background:TGOLD,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:74,color:'#111',letterSpacing:6}}>{band}</div>
+  </AbsoluteFill>;};
