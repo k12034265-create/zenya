@@ -190,6 +190,7 @@ const KEYS:K[]=[
   [en(35),F0.clone().add(V(0,1.4,12)),F0.clone().add(V(0,1.3,-5)),34],
   [en(36),F0.clone().add(V(0,1.3,11)),F0.clone().add(V(0,1.3,-5)),34],
   [en(41),F0.clone().add(V(3,2.6,8)),F0.clone().add(V(0,1.1,-5)),34],
+  [st(42)-0.7,F0.clone().add(V(3.2,2.6,7.8)),F0.clone().add(V(0,1.1,-5)),34],
   // 3ヶ月後：銀行
   [st(42)+0.1,G0.clone().add(V(0,2.2,7)),G0.clone().add(V(0,1.0,0)),38],
   [en(44),G0.clone().add(V(-0.8,2.0,5.5)),G0.clone().add(V(0.3,1.0,0)),38],
@@ -206,15 +207,16 @@ const KEYS:K[]=[
   // 9ヶ月後：封筒 → 時計
   [st(65)+0.1,V(0,5,C0.z+8),V(0,0.8,C0.z-4),40],
   [en(68),V(-3,4.5,C0.z+5),V(0,0.8,C0.z-6),40],
-  [st(69)+0.6,L0.clone().add(V(0,1.6,3.0)),L0.clone().add(V(0,1.6,0)),34],
-  [en(72),L0.clone().add(V(0.4,1.7,2.4)),L0.clone().add(V(0,1.6,0)),32],
+  [st(69)+0.6,L0.clone().add(V(0,1.7,3.9)),L0.clone().add(V(0,1.82,0)),34],
+  [en(72),L0.clone().add(V(0.4,1.75,3.5)),L0.clone().add(V(0,1.82,0)),32],
   // アリの巣
   [st(73)+0.7,I0.clone().add(V(0,2.2,8)),I0.clone().add(V(0,2.2,0)),40],
   [en(75),I0.clone().add(V(0.6,2.2,6)),I0.clone().add(V(0,2.2,0)),38],
   // 1年後：机の日めくり（365日目）
   [st(76)+0.1,V(0.75,1.7,0.95),CAL.clone(),30],
   [en(76),V(0.8,1.75,0.6),CAL.clone(),28],
-  [en(84),V(0.2,1.6,1.8),V(0.1,1.2,-0.8),36],
+  [st(77)+1.0,V(-0.3,1.45,1.5),V(-0.1,0.78,-0.2),36],
+  [en(84),V(0.3,1.4,1.3),V(0.0,0.78,-0.1),34],
   // 書類とハンコ
   [st(85)+0.6,J0.clone().add(V(0,1.5,1.6)),J0.clone().add(V(0,0,0.1)),36],
   [st(86)+0.2,J0.clone().add(V(0,1.7,2.9)),J0.clone().add(V(0,0,0.9)),42],
@@ -223,8 +225,8 @@ const KEYS:K[]=[
   [st(91)+0.1,K0.clone().add(V(0,1.6,9)),K0.clone().add(V(0,1.5,-10)),40],
   [en(94),K0.clone().add(V(0,1.6,-2)),K0.clone().add(V(0,1.5,-16)),40],
   [st(95)+0.3,V(0.35,1.22,0.95),SLIP.clone(),30],
-  [en(96)+0.3,V(0.25,1.08,0.6),SLIP.clone(),28],
-  [en(100)+4,V(0.2,1.0,0.5),SLIP.clone(),26],
+  [en(96)+0.3,V(0.3,1.1,0.72),SLIP.clone().add(V(0.05,0,0.12)),28],
+  [en(100)+4,V(0.25,1.02,0.62),SLIP.clone().add(V(0.05,0,0.12)),26],
 ];
 const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];const u=ease((s-t0)/(t1-t0));
   const w=V(Math.sin(s*0.7)*0.015,Math.sin(s*0.9+1)*0.012,0);
@@ -468,7 +470,6 @@ const Papers:React.FC<{s:number}>=({s})=>{const k=cl((s-st(85)+0.4)/1);const mar
   return <group position={J0.toArray()}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,8]}/><meshStandardMaterial color="#1c1814" roughness={0.8}/></mesh>
     {/* 書類の束 */}
-    <mesh position={[-0.9,0.12,-0.3]}><boxGeometry args={[0.42,0.24,0.6]}/><meshStandardMaterial color="#d8d3c6" roughness={0.9}/></mesh>
     <mesh position={[0,0.012,0.1]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.42,0.6]}/><meshStandardMaterial color="#e9e4d8" roughness={0.9}/></mesh>
     {Array.from({length:8},(_,r)=><mesh key={r} position={[-0.12+(r%2)*0.02,0.014,-0.15+r*0.05]} rotation={[-Math.PI/2,0,0.05]}><planeGeometry args={[0.28*(0.5+rnd(r)*0.5),0.012]}/><meshBasicMaterial color="#8b8578"/></mesh>)}
     {mark>0&&<mesh position={[0.12,0.016,0.28]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[0.04,0.055,32]}/><meshBasicMaterial color="#c8322a" transparent opacity={0.9*mark}/></mesh>}
@@ -512,7 +513,7 @@ const World:React.FC<{s:number}>=({s})=>{const tex=useMemo(glowTex,[]);const p=p
 const proj=(s:number,q:THREE.Vector3,W:number,H:number)=>{const p=pose(s);const cam=new THREE.PerspectiveCamera(p.fov,W/H,0.05,400);cam.position.copy(p.pos);cam.lookAt(p.look);cam.updateMatrixWorld();const v=q.clone().project(cam);return {x:(v.x+1)/2*W,y:(1-v.y)/2*H,vis:v.z<1};};
 
 // ================= 画面に重ねる表示 =================
-const Panel:React.FC<{o:number,top?:number,w?:number,children:any}>=({o,top=300,w=1100,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(8,10,15,.82)',border:'1px solid #2c3344',padding:'30px 44px',boxShadow:'0 10px 40px rgba(0,0,0,.6)'}}>{children}</div>;
+const Panel:React.FC<{o:number,top?:number,w?:number,children:any}>=({o,top=300,w=1100,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(8,10,15,.94)',border:'1px solid #2c3344',padding:'30px 44px',boxShadow:'0 10px 40px rgba(0,0,0,.6)'}}>{children}</div>;
 const H:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontWeight:700,fontSize:34,color:'#eef0f4',letterSpacing:1}}>{t}</div>;
 const Src:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,color:'#8f98aa',marginTop:18}}>出典：{t}</div>;
 const Flag:React.FC<{s:number,a:number,b:number,code:string,name:string,what:string}>=({s,a,b,code,name,what})=>{const o=fo(s,a,b);if(o<=0)return null;
@@ -637,10 +638,12 @@ const Count:React.FC<{s:number}>=({s})=>{const a=st(35),b=en(35)+0.3;const o=fo(
   return <div style={{position:'absolute',left:'50%',top:150,transform:'translate(-50%,-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:150,color:GOLD,textShadow:'0 2px 20px #000'}}>{n}</div>;};
 const Ans36:React.FC<{s:number}>=({s})=>{const o=fo(s,st(36)+1.0,en(36)+0.3);if(o<=0)return null;
   return <Panel o={o} top={250} w={980}><div style={{textAlign:'center'}}><H t="1960年の農場の馬"/><Big size={92}>300万頭<span style={{fontSize:44}}>より少ない</span></Big><div style={{fontFamily:SANS,fontSize:28,color:'#e9b0a8',marginTop:6,opacity:cl((s-at(36,'9頭'))/0.4)}}>9頭いたら、8頭がいなくなった</div></div></Panel>;};
-const Land:React.FC<{s:number}>=({s})=>{const a=st(37)-0.1,b=en(37)+0.3;const o=fo(s,a,b);if(o<=0)return null;const k=ease((s-st(37)-0.6)/2.2);const k2=cl((s-at(37,'北海道'))/0.5);const v=1-k*(1-200/3760);
-  return <Panel o={o} top={400} w={1160}><H t="馬のエサを作るための畑（アメリカ）"/><div style={{display:'flex',alignItems:'flex-end',gap:50,marginTop:22,height:290}}>
-    <div style={{textAlign:'center'}}><div style={{width:260*Math.sqrt(v),height:260*Math.sqrt(v),background:'#8a6a3a',margin:'0 auto'}}/><div style={{fontFamily:SANS,fontSize:26,color:'#d0d4dc',marginTop:10}}>{k<0.5?'約3760万ha（1915年）':'約200万ha（1960年）'}</div></div>
-    <div style={{opacity:k2,display:'flex',gap:12,alignItems:'flex-end'}}>{[0,1,2,3].map(i=><div key={i} style={{width:Math.sqrt(834/3760)*260,height:Math.sqrt(834/3760)*260,border:'2px solid #7fb0ff'}}/>)}<div style={{fontFamily:SANS,fontSize:26,color:'#b8d4ff',marginLeft:10}}>北海道 ×4 より広い<br/>面積がいらなくなった</div></div></div>
+const Land:React.FC<{s:number}>=({s})=>{const a=st(37)-0.1,b=en(37)+0.3;const o=fo(s,a,b);if(o<=0)return null;const k=ease((s-at(37,'500万')+0.2)/1.0);const k2=cl((s-at(37,'北海道'))/0.5);const B=250;const sm=B*Math.sqrt(200/3760);const hk=B*Math.sqrt(834/3760);
+  const lab=(t:string,c='#d0d4dc')=><div style={{fontFamily:SANS,fontSize:24,color:c,marginTop:10,whiteSpace:'nowrap'}}>{t}</div>;
+  return <Panel o={o} top={400} w={1240}><H t="馬のエサを作るための畑（アメリカ）"/><div style={{display:'flex',alignItems:'flex-end',gap:46,marginTop:22}}>
+    <div style={{textAlign:'center'}}><div style={{width:B,height:B,background:'#8a6a3a',opacity:1-0.6*k}}/>{lab('約3760万ha（1915年）')}</div>
+    <div style={{textAlign:'center',opacity:k}}><div style={{width:sm,height:sm,background:'#c99a52',margin:'0 auto'}}/>{lab('約200万ha（1960年）',GOLD)}</div>
+    <div style={{opacity:k2,textAlign:'center'}}><div style={{display:'flex',gap:8,justifyContent:'center'}}>{[0,1,2,3].map(i=><div key={i} style={{width:hk,height:hk,border:'2px solid #7fb0ff'}}/>)}</div>{lab('減った分 ＞ 北海道 ×4','#b8d4ff')}</div></div>
     <Src t="Olmstead & Rhode（2001年）※エーカーをヘクタールに換算"/></Panel>;};
 const PriceVs:React.FC<{s:number,a:number,b:number,l1:string,l2:string,p1:string,p2:string}>=({s,a,b,l1,l2,p1,p2})=>{const o=fo(s,a,b);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:340,transform:'translate(-50%,-50%)',width:'max-content',display:'flex',gap:60,opacity:o}}><Tag who={l1} price={p1} c="#a8542a"/><Tag who={l2} price={p2} c="#2a5aa8"/></div>;};
@@ -651,7 +654,7 @@ const Jobs:React.FC<{s:number}>=({s})=>{const a=at(40,'人間は新しい')-0.3,
 const Hanron:React.FC<{s:number}>=({s})=>{const o=fo(s,at(42,'反対の意見')-0.2,en(42)+0.3);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:300,transform:'translate(-50%,-50%)',opacity:o,textAlign:'center',padding:'22px 50px',border:'2px solid #b8e6c6',background:'rgba(5,7,12,.75)'}}><div style={{fontFamily:SANS,fontSize:26,color:'#b8e6c6',letterSpacing:6}}>反論</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:52,color:'#f2f2f2',marginTop:6}}>機械が来ても、仕事は増えてきた</div></div>;};
 const Bars:React.FC<{s:number,o:number,title:string,items:[string,number,string,number][],max:number,src:string,top?:number,unit?:string}>=({o,title,items,max,src,top=400})=>{if(o<=0)return null;
-  return <Panel o={o} top={top} w={1100}><H t={title}/><div style={{display:'flex',alignItems:'flex-end',gap:70,height:300,marginTop:20,paddingLeft:40}}>{items.map(([l,v,txt,k],i)=><div key={i} style={{textAlign:'center',opacity:k>0?1:0}}><div style={{fontFamily:SANS,fontWeight:700,fontSize:30,color:'#f2f2f2',marginBottom:8}}>{txt}</div><div style={{width:150,height:230*v/max*ease(k),background:i===2?RED:'#7fb0ff',margin:'0 auto'}}/><div style={{fontFamily:SANS,fontSize:26,color:'#c9ccd4',marginTop:10}}>{l}</div></div>)}</div><Src t={src}/></Panel>;};
+  return <Panel o={o} top={top} w={1100}><H t={title}/><div style={{display:'flex',alignItems:'flex-end',gap:70,height:290,marginTop:20,paddingLeft:40}}>{items.map(([l,v,txt,k],i)=><div key={i} style={{textAlign:'center',opacity:k>0?1:0}}><div style={{fontFamily:SANS,fontWeight:700,fontSize:30,color:'#f2f2f2',marginBottom:8}}>{txt}</div><div style={{width:150,height:180*v/max*ease(k),background:i===2?RED:'#7fb0ff',margin:'0 auto'}}/><div style={{fontFamily:SANS,fontSize:26,color:'#c9ccd4',marginTop:10}}>{l}</div></div>)}</div><Src t={src}/></Panel>;};
 const Teller:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,at(44,'1970年')-0.3,en(44)+0.4),fo(s,at(52,'2022年')-0.4,en(52)+0.5));if(o<=0)return null;const inB=s>st(50);
   return <Bars s={s} o={o} title="アメリカの銀行の窓口係の人数" max={60} items={[['1970年',30,'約30万人',inB?1:cl((s-at(44,'1970年'))/0.6)],['2010年',60,'約60万人',inB?1:cl((s-at(44,'2010年'))/0.6)],['2022年',36.4,'約36万人',inB?cl((s-at(52,'2022年'))/0.6):0]]} src="米労働統計局（BLS）のデータ・Bessenの研究"/>;};
 const Soudan:React.FC<{s:number}>=({s})=>{const o=fo(s,at(45,'窓口係は')-0.2,en(45)+0.3);if(o<=0)return null;const k=cl((s-at(45,'相談に'))/0.4);
@@ -701,7 +704,7 @@ const Ubi:React.FC<{s:number}>=({s})=>{const o=fo(s,st(67)-0.1,en(67)+0.3);if(o<
 const Exp:React.FC<{s:number}>=({s})=>{const o=fo(s,at(68,'アルトマンが')-0.3,en(68)+0.3);if(o<=0)return null;
   return <Panel o={o} top={400} w={1100}><H t="お金を配る実験（2020年〜）"/><div style={{display:'flex',gap:50,marginTop:20}}>{[['3000','人'],['毎月1000','ドル'],['3','年間']].map(([a2,b2],i)=><Big key={i} size={80}>{a2}<span style={{fontSize:38}}>{b2}</span></Big>)}</div><Src t="OpenResearch 無条件給付研究（2024年発表）"/></Panel>;};
 const Hours:React.FC<{s:number}>=({s})=>{const o=fo(s,at(69,'働く時間')-0.3,en(69)+0.4);if(o<=0)return null;
-  return <div style={{position:'absolute',left:'50%',top:150,transform:'translateX(-50%)',opacity:o,textAlign:'center',whiteSpace:'nowrap',textShadow:'0 2px 12px #000'}}><div style={{fontFamily:SANS,fontSize:30,color:'#c9ccd4'}}>働く時間の減り方</div><Big size={64}>週 1時間20分 <span style={{color:GOLD}}>＝ 1日 約11分</span></Big></div>;};
+  return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',opacity:o,textAlign:'center',whiteSpace:'nowrap',textShadow:'0 2px 12px #000'}}><div style={{fontFamily:SANS,fontSize:30,color:'#c9ccd4'}}>働く時間の減り方</div><Big size={64}>週 1時間20分 <span style={{color:GOLD}}>＝ 1日 約11分</span></Big></div>;};
 const Use:React.FC<{s:number}>=({s})=>{const a=st(70)-0.1,b=en(70)+0.3;const o=fo(s,a,b);if(o<=0)return null;const L=['家賃','交通費','食べ物'];
   return <div style={{position:'absolute',left:'50%',top:340,transform:'translate(-50%,-50%)',width:'max-content',display:'flex',gap:50,opacity:o}}>{L.map((x,i)=><div key={i} style={{opacity:cl((s-at(70,x))/0.4),width:260,padding:'30px 0',textAlign:'center',border:'1px solid #ffd9a8',background:'rgba(5,7,12,.75)',fontFamily:SANS,fontWeight:700,fontSize:48,color:'#ffd9a8'}}>{x}</div>)}</div>;};
 const Alaska:React.FC<{s:number}>=({s})=>{const o=fo(s,at(71,'2025年')-0.3,en(71)+0.3);if(o<=0)return null;
