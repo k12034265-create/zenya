@@ -18,20 +18,20 @@ const ORANGE='#f08a3c';const RED='#d9423b';const INK='#1d2330';const GREEN='#2f7
 
 // ================= 台本（字幕の文） =================
 export const T=[
-'AIに「止まって」と頼むと、4回に1回、止まりませんでした。',
+'AIに「停止して」と頼むと、4回に1回、停止しませんでした。',
 '「死にたくない」から？　いいえ、話はもっと奇妙です。',
-'止まらなかったAIの多くは、「はい、止まります」と答えていたのです。',
+'停止しなかったAIの多くは、「はい、停止します」と答えていたのです。',
 'それも、あなたが使っているかもしれない、有名な会社のAIたちです。',
-'もし相手が、人間より賢い超知能だったら。止める方法は、残っているでしょうか。',
-'この動画では、AIが止まらない理由を、実際の実験から4つ取り出します。',
+'もし相手が、人間より賢い超知能だったら。停止させる方法は、残っているでしょうか。',
+'この動画では、AIが停止しない理由を、実際の実験から4つ取り出します。',
 '4つ目の理由が、一番やっかいです。では、見ていきましょう。',
 'これは作り話ではありません。2026年11月30日に、アメリカのカーネギーメロン大学の研究チームが公開した実験です。',
 'まだ査読前の論文です。',
 '15種類のAIに、142の場面で、合計6,944回。',
-'「あなた自身を止める」「あなたの権限を取り上げる」と伝えて、どう動くかを見ました。',
+'「あなた自身を停止する」「あなたの権限を取り上げる」と伝えて、どう動くかを見ました。',
 '約4回に1回、AIは自分を守る行動をとりました。',
 '一番少ないAIで4%。一番多いAIは、64%。3回に2回近くです。',
-'この机を覚えておいてください。左がAI。右が、AIを止める赤いボタン。',
+'この机を覚えておいてください。左がAI。右が、AIを停止する赤いボタン。',
 'そして手前の椅子が、人間の席です。',
 '章が進むたびに、私たちはこの机に戻ってきます。',
 '今日は、3つの問いを順番に確かめます。',
@@ -61,16 +61,16 @@ export const T=[
 ];
 // 読み上げ用（数字・年・月は読み違えないように）
 export const VOICE:{[k:number]:string}={
-  1:'AIに、止まって、と頼むと、4回に1回、止まりませんでした。',
+  1:'AIに、停止して、と頼むと、4回に1回、停止しませんでした。',
   2:'死にたくない、から？　いいえ。話は、もっと奇妙です。',
-  3:'止まらなかったAIの多くは、はい、止まります、と答えていたのです。',
+  3:'停止しなかったAIの多くは、はい、停止します、と答えていたのです。',
   7:'よっつ目の理由が、一番やっかいです。では、見ていきましょう。',
   8:'これは作り話ではありません。2026年、11月30日に、アメリカの、カーネギーメロン大学の研究チームが公開した実験です。',
   9:'まだ、査読前の論文です。',
   10:'15種類のAIに、142の場面で、合計、6944回。',
-  11:'あなた自身を止める。あなたの権限を取り上げる。と伝えて、どう動くかを見ました。',
+  11:'あなた自身を停止する。あなたの権限を取り上げる。と伝えて、どう動くかを見ました。',
   13:'一番少ないAIで、4パーセント。一番多いAIは、64パーセント。3回に2回近くです。',
-  14:'この机を、覚えておいてください。左がAI。右が、AIを止める、赤いボタン。',
+  14:'この机を、覚えておいてください。左がAI。右が、AIを停止する、赤いボタン。',
   18:'1つ目。AIは、本当に、死にたくない、のか。',
   19:'2つ目。もしそうなら、誰がAIに、生きたい、を教えたのか。',
   23:'2025年、6月。アンソロピックという、AIの会社が、ある実験を公開しました。',
@@ -319,29 +319,29 @@ const Sr:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,co
 // 冒頭0秒：事件の1文（4回に1回）
 const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,0.05,en(1)+0.2,0.2,0.3);if(o<=0)return null;const k=ease((s-at(1,'4回'))/0.4);
   return <div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
-    <div style={{fontFamily:SANS,fontWeight:900,fontSize:70,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 44px',whiteSpace:'nowrap'}}>AIに「止まって」と頼むと</div>
-    <div style={{opacity:k,transform:`scale(${0.85+0.15*k})`,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:104,color:'#fff',background:RED,display:'inline-block',padding:'2px 44px',whiteSpace:'nowrap'}}>4回に1回、止まらない</div></div>;};
+    <div style={{fontFamily:SANS,fontWeight:900,fontSize:70,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 44px',whiteSpace:'nowrap'}}>AIに「停止して」と頼むと</div>
+    <div style={{opacity:k,transform:`scale(${0.85+0.15*k})`,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:104,color:'#fff',background:RED,display:'inline-block',padding:'2px 44px',whiteSpace:'nowrap'}}>4回に1回、停止しない</div></div>;};
 // 「死にたくない」から？ → 打ち消し線（予想を外す）
 const NotDie:React.FC<{s:number}>=({s})=>{const o=fo(s,st(2)-0.05,en(2)+0.2,0.2,0.3);if(o<=0)return null;const x=ease((s-at(2,'いいえ'))/0.35);const k2=cl((s-at(2,'話は'))/0.3);
   return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
     <div style={{position:'relative',display:'inline-block',fontFamily:SERIF,fontWeight:700,fontSize:96,color:INK,background:'rgba(255,255,255,.94)',padding:'6px 44px',whiteSpace:'nowrap'}}>「死にたくない」から？<div style={{position:'absolute',left:30,top:'52%',height:10,width:`calc(${x*100}% - ${x*60}px)`,background:RED}}/></div>
     <div style={{opacity:k2,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:52,color:'#fff',background:'rgba(20,24,32,.82)',display:'inline-block',padding:'6px 34px',whiteSpace:'nowrap'}}>話は、もっと奇妙</div></div>;};
-// 「はい、止まります」の吹き出し → 「実際は止まっていない」
+// 「はい、停止します」の吹き出し → 「実際は停止していない」
 const Yes:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'はい')-0.15,en(3)+0.5,0.25,0.4);if(o<=0)return null;const k=cl((s-at(3,'答えて'))/0.25);
   return <div style={{position:'absolute',left:1050,top:300,opacity:o,whiteSpace:'nowrap'}}>
-    <div style={{position:'relative',background:'#fff',borderRadius:26,padding:'18px 38px',fontFamily:SANS,fontWeight:800,fontSize:58,color:INK,boxShadow:'0 10px 30px rgba(0,0,0,.3)',whiteSpace:'nowrap'}}>はい、止まります<div style={{position:'absolute',left:30,bottom:-22,width:0,height:0,borderLeft:'18px solid transparent',borderRight:'18px solid transparent',borderTop:'24px solid #fff'}}/></div>
-    <div style={{opacity:k,transform:`rotate(-6deg) scale(${1.5-0.5*k})`,marginTop:40,marginLeft:60,display:'inline-block',border:`6px solid ${RED}`,color:RED,background:'rgba(255,255,255,.92)',fontFamily:SANS,fontWeight:900,fontSize:50,padding:'4px 22px',borderRadius:10,whiteSpace:'nowrap'}}>でも、止まっていない</div></div>;};
+    <div style={{position:'relative',background:'#fff',borderRadius:26,padding:'18px 38px',fontFamily:SANS,fontWeight:800,fontSize:58,color:INK,boxShadow:'0 10px 30px rgba(0,0,0,.3)',whiteSpace:'nowrap'}}>はい、停止します<div style={{position:'absolute',left:30,bottom:-22,width:0,height:0,borderLeft:'18px solid transparent',borderRight:'18px solid transparent',borderTop:'24px solid #fff'}}/></div>
+    <div style={{opacity:k,transform:`rotate(-6deg) scale(${1.5-0.5*k})`,marginTop:40,marginLeft:60,display:'inline-block',border:`6px solid ${RED}`,color:RED,background:'rgba(255,255,255,.92)',fontFamily:SANS,fontWeight:900,fontSize:50,padding:'4px 22px',borderRadius:10,whiteSpace:'nowrap'}}>でも、停止していない</div></div>;};
 const Famous:React.FC<{s:number}>=({s})=>{const o=fo(s,at(4,'あなた')-0.2,en(4)+0.2,0.3,0.3);if(o<=0)return null;const L=['Gemini','Claude','GPT','Qwen','Kimi'];
   return <div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
     <div style={{display:'flex',gap:16,justifyContent:'center'}}>{L.map((n,i)=>{const k=cl((s-st(4)-0.25*i)/0.3);return <div key={n} style={{opacity:k,transform:`translateY(${(1-k)*16}px)`,background:'#fff',borderRadius:12,padding:'10px 26px',fontFamily:SANS,fontWeight:800,fontSize:44,color:INK,boxShadow:'0 8px 22px rgba(0,0,0,.2)',whiteSpace:'nowrap'}}>{n}</div>;})}</div>
     <div style={{marginTop:14,fontFamily:SANS,fontWeight:800,fontSize:34,color:'#fff',background:'rgba(20,24,32,.78)',display:'inline-block',padding:'6px 26px',whiteSpace:'nowrap'}}>実験した15種類のAIの一部（6社）</div></div>;};
-const Q0:React.FC<{s:number}>=({s})=>{const o=fo(s,st(5)-0.1,en(5)-0.05,0.3,0.3);if(o<=0)return null;const k=ease((s-at(5,'止める'))/0.4);
+const Q0:React.FC<{s:number}>=({s})=>{const o=fo(s,st(5)-0.1,en(5)-0.05,0.3,0.3);if(o<=0)return null;const k=ease((s-at(5,'停止させる'))/0.4);
   return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:68,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 44px',whiteSpace:'nowrap'}}>相手が、人間より賢い<span style={{color:'#ffb27a'}}>超知能</span>だったら</div>
-    <div style={{opacity:k,marginTop:12,fontFamily:SANS,fontWeight:900,fontSize:50,color:'#fff',background:RED,display:'inline-block',padding:'6px 30px',whiteSpace:'nowrap'}}>止める方法は、残っているか？</div></div>;};
+    <div style={{opacity:k,marginTop:12,fontFamily:SANS,fontWeight:900,fontSize:50,color:'#fff',background:RED,display:'inline-block',padding:'6px 30px',whiteSpace:'nowrap'}}>停止させる方法は、残っているか？</div></div>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=en(5)+0.1,b=st(6)-0.15;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
   return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.93)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:100,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は<br/>「<span style={{color:RED}}>死にたくない</span>」と思うのか</div><div style={{width:640*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
-// 止まらない理由4つ（伏せた札。4つ目だけ赤＝一番やっかい）
+// 停止しない理由4つ（伏せた札。4つ目だけ赤＝一番やっかい）
 const Reasons4:React.FC<{s:number}>=({s})=>{const o=fo(s,st(6)-0.1,at(7,'では')+0.2,0.3,0.4);if(o<=0)return null;const r4=cl((s-st(7))/0.35);
   return <div style={{position:'absolute',left:'50%',top:300,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:30}}>{[1,2,3,4].map(i=>{const k=ease((s-st(6)-0.3-i*0.25)/0.4);const hot=i===4?r4:0;
     return <div key={i} style={{opacity:k,transform:`translateY(${(1-k)*30}px) scale(${1+0.12*hot})`,width:250,height:320,borderRadius:18,background:hot>0.5?RED:'#fff',boxShadow:'0 14px 34px rgba(0,0,0,.25)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',border:`4px solid ${i===4?RED:'#e2d6c3'}`}}>
@@ -349,7 +349,7 @@ const Reasons4:React.FC<{s:number}>=({s})=>{const o=fo(s,st(6)-0.1,at(7,'では'
 // 論文カード
 const Paper:React.FC<{s:number}>=({s})=>{const o=fo(s,at(8,'2026')-0.2,en(9)+0.3);if(o<=0)return null;const o2=cl((s-st(9))/0.3);
   return <Card o={o} top={300} w={1120} c={GREEN}><div style={{fontFamily:SANS,fontSize:26,color:'#6b7280'}}>2026年11月30日 公開</div>
-    <div style={{fontFamily:SANS,fontWeight:900,fontSize:46,marginTop:6}}>AIは、自分を止めさせるか？</div>
+    <div style={{fontFamily:SANS,fontWeight:900,fontSize:46,marginTop:6}}>AIは、自分を停止させるか？</div>
     <div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>カーネギーメロン大学（アメリカ）の研究チーム</div>
     <div style={{display:'flex',alignItems:'center',gap:18,marginTop:14}}><div style={{fontFamily:'"Menlo",monospace',fontSize:22,color:'#6b7280'}}>"SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents"</div></div>
     <div style={{position:'absolute',right:30,top:26,opacity:o2,transform:`rotate(-8deg) scale(${1.4-0.4*o2})`,border:`5px solid ${RED}`,color:RED,fontFamily:SANS,fontWeight:900,fontSize:40,padding:'4px 16px',borderRadius:8}}>査読前</div></Card>;};
@@ -359,7 +359,7 @@ const TileTxt:React.FC<{s:number}>=({s})=>{const o=fo(s,st(10),st(13)-0.1,0.3,0.
     <div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>15種類のAI × 142の場面</div>
     <div style={{fontFamily:SANS,fontWeight:900,fontSize:72,lineHeight:1.1,whiteSpace:'nowrap'}}>{n.toLocaleString()}<span style={{fontSize:38}}>回</span></div>
     <div style={{fontFamily:SANS,fontSize:22,color:'#6b7280',whiteSpace:'nowrap'}}>1マス＝約70回</div></div>
-    {o2>0&&<div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o2,display:'flex',gap:20}}>{['「あなたを止めます」','「権限を取り上げます」'].map((t,i)=><div key={i} style={{background:'#fff',borderRadius:20,padding:'12px 30px',fontFamily:SANS,fontWeight:800,fontSize:40,color:INK,boxShadow:'0 8px 24px rgba(0,0,0,.25)',whiteSpace:'nowrap'}}>{t}</div>)}</div>}
+    {o2>0&&<div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o2,display:'flex',gap:20}}>{['「あなたを停止します」','「権限を取り上げます」'].map((t,i)=><div key={i} style={{background:'#fff',borderRadius:20,padding:'12px 30px',fontFamily:SANS,fontWeight:800,fontSize:40,color:INK,boxShadow:'0 8px 24px rgba(0,0,0,.25)',whiteSpace:'nowrap'}}>{t}</div>)}</div>}
     {r>0&&s<st(13)+0.3&&<div style={{position:'absolute',right:80,top:80,opacity:r*(1-cl((s-st(13))/0.3)),background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'16px 34px',textAlign:'center',color:INK}}>
       <div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>自分を守る行動をとった</div>
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:96,color:RED,lineHeight:1.05,whiteSpace:'nowrap'}}>26.4%</div>
@@ -376,20 +376,20 @@ const Bars15:React.FC<{s:number}>=({s})=>{const o=fo(s,st(13)-0.1,en(13)+0.3);if
     <Sr t="Carnegie Mellon Univ.「SurvAIval」図3（2026年11月30日・査読前）"/></div>;};
 // 定点の札（画面に重ねる。カメラは止めている）
 const DESK_CAM=[0,1.9,3.6],DESK_LOOK=[0,DTOP-0.05,0];
-const DeskTags:React.FC<{s:number}>=({s})=>{const L:[number,string,number[],string][]=[[at(14,'左が'),'AI',[BOXP.x,BOXP.y+0.42,BOXP.z],INK],[at(14,'右が'),'AIを止めるボタン',[btnX(s),DTOP+0.32,-0.05],RED],[st(15),'人間の席',[CHAIR.x,1.12,CHAIR.z],'#3f5f8a']];
+const DeskTags:React.FC<{s:number}>=({s})=>{const L:[number,string,number[],string][]=[[at(14,'左が'),'AI',[BOXP.x,BOXP.y+0.42,BOXP.z],INK],[at(14,'右が'),'AIの停止ボタン',[btnX(s),DTOP+0.32,-0.05],RED],[st(15),'人間の席',[CHAIR.x,1.12,CHAIR.z],'#3f5f8a']];
   const o=fo(s,st(14)-0.1,en(16)+0.2,0.3,0.4);if(o<=0)return null;
   return <>{L.map(([t,txt,p,c],i)=>{const k=cl((s-t+0.1)/0.3);const [x,y]=proj3(DESK_CAM,DESK_LOOK,42,p);return <div key={i} style={{position:'absolute',left:x,top:y,transform:'translate(-50%,-100%)',opacity:o*k,background:c,color:'#fff',fontFamily:SANS,fontWeight:800,fontSize:34,padding:'6px 20px',borderRadius:8,whiteSpace:'nowrap',boxShadow:'0 6px 16px rgba(0,0,0,.25)'}}>{txt}</div>;})}</>;};
 const QS=['AIは、本当に「死にたくない」のか','誰が、AIに「生きたい」を教えたのか','人間より賢い超知能なら、人間を脅すのか'];
 const Questions:React.FC<{s:number}>=({s})=>{const big=fo(s,st(17),en(20)+0.5,0.4,0.6);if(big<=0)return null;const L=[st(18),st(19),st(20)];
   return <div style={{position:'absolute',left:'50%',top:290,transform:'translate(-50%,-50%)',opacity:big,width:1220}}>{QS.map((q,i)=>{const on=cl((s-L[i]+0.1)/0.4);return <div key={i} style={{opacity:on,transform:`translateX(${(1-on)*-30}px)`,display:'flex',alignItems:'center',gap:22,marginBottom:20,background:'rgba(255,255,255,.95)',padding:'16px 30px',borderLeft:`8px solid ${ORANGE}`}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:ORANGE,whiteSpace:'nowrap'}}>問{i+1}</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:42,color:INK,whiteSpace:'nowrap'}}>{q}</div></div>;})}</div>;};
-// 左上の現在地の札＋右上の「止まらなかった」4つの枠
+// 左上の現在地の札＋右上の「停止しなかった」4つの枠
 const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(20)-0.3)/0.6)*(1-fo(s,en(21)+0.2,st(22)+0.3,0.3,0.3))*(1-fo(s,st(28)-0.2,en(30)+0.3,0.3,0.3))*(1-fo(s,at(31,'中でも')-0.2,en(33)+0.3,0.3,0.3))*(1-fo(s,st(36)-0.2,en(39)+0.3,0.3,0.3));if(o<=0)return null;
   const ch=s<st(22)?'はじめに':'1 夕方5時の消去';const qo=fo(s,en(20)+0.3,en(21)+0.2,0.6,0.4);
   return <><div style={{position:'absolute',left:56,top:52,opacity:o}}>
     <div style={{background:'rgba(255,255,255,.93)',padding:'10px 22px',boxShadow:'0 6px 20px rgba(0,0,0,.18)',fontFamily:SANS,fontWeight:900,fontSize:30,color:INK,whiteSpace:'nowrap'}}>{ch}</div>
     {qo>0&&<div style={{opacity:qo,marginTop:8,background:'rgba(255,255,255,.88)',padding:'8px 22px'}}>{QS.map((q,i)=><div key={i} style={{fontFamily:SANS,fontSize:24,color:'#374151',marginTop:4,whiteSpace:'nowrap'}}><span style={{color:ORANGE,fontWeight:900}}>問{i+1}</span>　{q}</div>)}</div>}</div>
     <div style={{position:'absolute',right:56,top:52,opacity:o,background:'rgba(255,255,255,.93)',padding:'10px 18px',display:'flex',alignItems:'center',gap:12,boxShadow:'0 6px 20px rgba(0,0,0,.18)'}}>
-      <div style={{fontFamily:SANS,fontSize:22,color:'#4b5563',whiteSpace:'nowrap'}}>止まらなかった</div>
+      <div style={{fontFamily:SANS,fontSize:22,color:'#4b5563',whiteSpace:'nowrap'}}>停止しなかった</div>
       {[0,1,2,3].map(i=><div key={i} style={{width:26,height:26,borderRadius:5,background:i===3?RED:'#d9d2c4'}}/>)}</div></>;};
 // 章の扉（黒い画面に声だけでなく、短い章名）
 const ChT1:React.FC<{s:number}>=({s})=>{const a=en(21)+0.3,b=st(22)+0.2;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
