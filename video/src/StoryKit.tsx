@@ -298,7 +298,8 @@ export const Ship:React.FC<{at?:number[],rotY?:number,s?:number,bob?:number}>=({
   const C=['#d9584a','#4f86c6','#f2c14e','#6aa07a','#ecebe6'];
   return <group position={[at[0],at[1]+Math.sin(bob)*0.015,at[2]]} rotation={[Math.sin(bob*0.7)*0.015,rotY,0]} scale={s}>
     <mesh geometry={hull} position={[0,-0.08,0]} {...SK}><M c="#3f5a7a" r={0.6}/></mesh>
-    <mesh position={[0.05,0.23,0]} {...SK}><boxGeometry args={[2.3,0.02,0.44]}/><M c="#b9826a"/></mesh>
+    {/* 甲板は船体の上面（0.24）より 1.5cm 上に出す。同じ高さにするとちらつく */}
+    <mesh position={[0.05,0.245,0]} {...SK}><boxGeometry args={[2.3,0.02,0.44]}/><M c="#b9826a"/></mesh>
     {Array.from({length:10},(_,i)=>{const col=i%5,row=Math.floor(i/5);return <RBox key={i} w={0.28} h={0.13} d={0.36} r={0.008} at={[-0.25+col*0.3,0.24+row*0.13,0]} color={C[(i*3+row)%5]} shadow={false} sink/>;})}
     <RBox w={0.3} h={0.42} d={0.4} r={0.02} at={[-0.9,0.24,0]} color={STORY.WHITE} shadow={false} sink/>
     <mesh position={[-0.747,0.56,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.34,0.07]}/><M c="#4a6680" r={0.2}/></mesh>
