@@ -280,7 +280,7 @@ const P1b:React.FC<{s:number}>=({s})=><Band o={fo(s,st('c20')+0.1,en('c20')+0.6,
 // ================= 1歳からの札（台本の指定どおりに出す） =================
 const hl=(x:string,c:string)=>x.split('*').map((p,i)=>{const q=p.split('|').map((z,n)=><React.Fragment key={n}>{n>0&&<br/>}{z}</React.Fragment>);return i%2?<span key={i} style={{color:c}}>{q}</span>:<React.Fragment key={i}>{q}</React.Fragment>;});
 const ovKey=(o:any)=>!o?'':o.t+'|'+(o.title||o.who||o.x||o.label||o.date||'');
-const PHOTO_CREDIT:{[k:string]:string}={altman:'TechCrunch（CC BY 2.0）'};
+const PHOTO_CREDIT:{[k:string]:string}={altman:'TechCrunch（CC BY 2.0）',amodei:'TechCrunch（CC BY 2.0）',gates:'European Commission / Lukasz Kobus（CC BY 4.0）'};
 const BANDC:{[k:string]:[string,string,string]}={dark:['rgba(20,24,32,.84)','#fff','#ffd36b'],red:[RED,'#fff','#ffe08a'],green:[GREEN,'#fff','#ffe08a'],yel:[YEL,INK,RED],white:['rgba(255,255,255,.95)',INK,RED]};
 const Rows:React.FC<{i:number,s:number,rows:[string,string][],size?:number}>=({i,s,rows,size=38})=><div style={{display:'flex',flexDirection:'column',gap:10,marginTop:12}}>{rows.map(([w,x],k)=>{if(!x)return <div key={k} style={{height:size*1.45}}/>;const tt=T[i].indexOf(w)<0?ST[i]+0.2+k*0.5:ST[i]+DUR[i]*T[i].indexOf(w)/T[i].length;const a=ease((s-tt+0.15)/0.3);
   return <div key={k} style={{opacity:a,transform:`translateX(${(1-a)*24}px)`,fontFamily:SANS,fontWeight:900,fontSize:size,color:INK,background:'#f3efe6',padding:'6px 18px',whiteSpace:'nowrap'}}>{x}</div>;})}</div>;
