@@ -64,10 +64,10 @@ export const SoftCam:React.FC<{pos:number[],look:number[],fov?:number}>=({pos,lo
 const geoCache=new Map<string,THREE.BufferGeometry>();
 const rgeo=(w:number,h:number,d:number,r:number)=>{const k=[w,h,d,r].join(',');if(!geoCache.has(k))geoCache.set(k,new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2,h/2,d/2)));return geoCache.get(k)!;};
 // shadow=true で底の下に形を決めた影を置く（宙に浮いた天板などは false にして、床側に Shade を置く）
-export const RBox:React.FC<{w:number,h:number,d:number,r?:number,at?:number[],color:string,rough?:number,rotY?:number,shadow?:boolean}>=({w,h,d,r=0.04,at=[0,0,0],color,rough=0.8,rotY=0,shadow=true})=>
+export const RBox:React.FC<{w:number,h:number,d:number,r?:number,at?:number[],color:string,rough?:number,rotY?:number,shadow?:boolean,sink?:boolean}>=({w,h,d,r=0.04,at=[0,0,0],color,rough=0.8,rotY=0,shadow=true,sink=false})=>
   <group>
     {shadow&&<Shade w={w*1.08} d={d*1.08} at={at} h={h} rotY={rotY}/>}
-    <mesh geometry={rgeo(w,h,d,r)} position={[at[0],at[1]+h/2,at[2]]} rotation={[0,rotY,0]}>
+    <mesh geometry={rgeo(w,h,d,r)} position={[at[0],at[1]+h/2,at[2]]} rotation={[0,rotY,0]} userData={sink?{allowSink:true}:{}}>
       <meshStandardMaterial color={color} roughness={rough}/></mesh>
   </group>;
 
