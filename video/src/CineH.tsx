@@ -275,7 +275,7 @@ const Floor:React.FC<{s:number}>=({s})=>{
     {Array.from({length:notes},(_,i)=>{const x=2.3-0.1+(i%3)*0.1,y=0.68-Math.floor(i/3)*0.16;return <mesh key={i} position={[x,y,1.623]} rotation={[0,0,(rnd(i*3.3)-0.5)*0.2]}><planeGeometry args={[0.075,0.075]}/><meshStandardMaterial color={['#f7d54a','#f9e27a','#f3c93b'][i%3]} roughness={0.8}/></mesh>;})}
     {/* 保管庫：棚と、引き出しの書類棚 */}
     {[-2.6,-2.2].map(x=><group key={x}><Shade at={[x,0.02,-1.75]} w={0.38} d={0.3} o={0.4}/><RBox w={0.36} h={0.6} d={0.22} r={0.01} at={[x,0.02,-1.75]} color={'#4b5563'}/>
-      {[0.18,0.38].map(y=><RBox key={y} w={0.3} h={0.12} d={0.16} r={0.01} at={[x,0.02+y,-1.72]} color={'#7a8aa0'}/>)}</group>)}
+      {[0.18,0.38].map(y=><RBox key={y} w={0.3} h={0.12} d={0.16} r={0.01} at={[x,0.02+y,-1.695]} color={'#7a8aa0'}/>)}</group>)}
     <Shade at={[-1.7,0.02,-1.5]} w={0.42} d={0.4} o={0.4}/>
     <RBox w={0.32} h={0.5} d={0.3} r={0.012} at={[-1.7,0.02,-1.5]} color={'#6b7280'}/>
     <RBox w={0.28} h={0.13} d={0.28} r={0.01} at={[-1.7,0.3,-1.5+0.02+drawer*0.22]} color={'#9ca3af'}/>
