@@ -19,7 +19,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
   useFrame(()=>{
     scene.updateMatrixWorld(true);
     const items:Item[]=[];
-    scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh)return;let vis=true;let p:THREE.Object3D|null=m;while(p){if(!p.visible){vis=false;break;}p=p.parent;}if(!vis)return;
+    scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh)return;if(m.userData.shadow)return; // 置いた影（Blob）は黒どうしの重なりで順番が変わっても色が同じなので調べない
+    let vis=true;let p:THREE.Object3D|null=m;while(p){if(!p.visible){vis=false;break;}p=p.parent;}if(!vis)return;
       if(m.userData.lintSkip)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
       const sz=b.getSize(new THREE.Vector3());const d=[sz.x,sz.y,sz.z].sort((p,q)=>q-p);if(d[0]>9&&d[1]>3)return; // 床・壁・天井は対象外（長い電線などは調べる）
       const flat=sz.x<0.002?0:sz.y<0.002?1:sz.z<0.002?2:-1;items.push({m,b,flat,desc:descOf(m,b)});});
