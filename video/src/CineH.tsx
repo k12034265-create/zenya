@@ -77,8 +77,8 @@ const KEYS:K[]=[
   [at('h1','ユニット')+0.1,fl(0.2,6.4,6.4),fl(0,0,-0.2),40],
   [en('h1')+0.3,fl(0,5.8,5.6),fl(0,0,-0.1),42],
   [en('h4'),fl(-0.6,5.0,5.2),fl(0,0,0),42],
-  [st('h4b')+0.2,fl(0.7,1.2,4.0),fl(0,0.3,2.5),34],
-  [en('h4b'),fl(0.55,1.1,3.7),fl(0,0.3,2.5),30],
+  [st('h4b')+0.2,fl(0.4,1.2,4.1),fl(-0.3,0.3,2.6),34],
+  [en('h4b'),fl(0.3,1.1,3.8),fl(-0.3,0.3,2.6),30],
   // h5：鍵束（1本目）
   ...KR(st('h5')-0.1,0),
   // 玄関
@@ -92,7 +92,9 @@ const KEYS:K[]=[
   // 冷蔵庫と付箋（キッチン：右手前）
   [st('h10'),fl(2.2,2.2,4.4),fl(1.9,0.2,0.9),40],
   [st('h11'),fl(1.9,1.0,3.3),fl(2.2,0.45,1.4),36],
-  [en('h12'),fl(1.95,0.95,3.1),fl(2.2,0.45,1.4),34],
+  [en('h11')+0.1,fl(1.95,0.95,3.1),fl(2.2,0.45,1.4),34],
+  [st('h12')+0.5,fl(-0.55,1.0,2.7),fl(-1.55,0.25,1.25),36],
+  [en('h12')+0.2,fl(-0.65,0.95,2.55),fl(-1.55,0.25,1.25),34],
   [en('h13'),fl(1.6,1.5,3.6),fl(2.0,0.35,1.2),38],
   // h14：鍵束（3本目）→保管庫（左奥）
   ...KR(st('h14')+0.05,2),
@@ -106,7 +108,7 @@ const KEYS:K[]=[
   [en('h17'),fl(-0.4,1.35,0.7),fl(0,0.6,-1.3),36],
   // まだ1日もたっていない：引いて全体
   [st('h18'),fl(0.3,3.0,3.4),fl(0,0,-0.4),42],
-  [en('h18')+3,fl(0,7.0,6.8),fl(0,0,-0.2),40],
+  [en('h18')+3,fl(0.2,6.0,6.6),fl(0.2,0,0.3),40],
 ];
 KEYS.sort((a,b)=>a[0]-b[0]);
 const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];
@@ -192,12 +194,39 @@ const Lobby:React.FC<{s:number,night:boolean}>=({s,night})=>{const drop=ease((s-
     {showBox&&<group><Shade at={[LBOX.x,CTOP,LBOX.z]} w={0.48*boxIn+0.01} d={0.42*boxIn+0.01} o={0.4*boxIn}/>
       <group position={[0,(1-boxIn)*0.5,0]}><AIBox p={LBOX} s={s}/></group>
 </group>}
+    {/* 人：受付の警備員（昼は立つ、夜は座って居眠り）、昼は来客 */}
+    {night?<group><Stool p={[-0.25,0,-1.35]}/><Person p={[-0.25,0,-1.35]} sit nod={0.45+Math.sin(s*1.3)*0.04} shirt={'#2f3d5c'} pants={'#252b38'}/></group>
+      :<Person p={[-0.25,0,-1.3]} shirt={'#2f3d5c'} pants={'#252b38'}/>}
+    {!night&&<group><Person p={[-1.45,0,0.02]} ry={Math.PI} shirt={'#c9714f'} pants={'#3a3f4b'} hair={'#4a3020'}/>
+    </group>}
     {/* 植木（昼の部屋らしさ） */}
     <Shade at={[-1.9,0,-1.6]} w={0.62} d={0.62} o={0.3}/>
     <RBox w={0.36} h={0.38} d={0.36} r={0.06} at={[-1.9,0,-1.6]} color={'#b5745a'}/>
     <mesh position={[-1.9,0.38+0.34,-1.6]}><sphereGeometry args={[0.34,24,16]}/><meshStandardMaterial color={night?'#3d5a39':'#6f9d63'} roughness={0.9}/></mesh>
   </group>;};
 
+
+// ================= 人（足は y=0。座ると腰の高さ SEAT に乗る） =================
+const SEAT=0.46;
+const AS={allowSink:true}; // 1人の体の部品どうしの重なりは関節なので許す
+const Person:React.FC<{p:[number,number,number],ry?:number,s?:number,shirt?:string,pants?:string,hair?:string,sit?:boolean,nod?:number,walk?:number,arm?:number}>=({p,ry=0,s=1,shirt='#e9e4d8',pants='#4b5567',hair='#2a2018',sit=false,nod=0,walk=0,arm=0})=>{
+  const sw=Math.sin(walk)*0.45;const up=sit?SEAT-0.76:0;const skin='#f0d4b8';
+  const leg=(x:number,a:number)=>sit?<group key={x} position={[x,SEAT+0.075,0]}>
+      <mesh userData={AS} position={[0,0,0.2]} rotation={[Math.PI/2,0,0]}><capsuleGeometry args={[0.075,0.3,6,12]}/><meshStandardMaterial color={pants} roughness={0.8}/></mesh>
+      <mesh userData={AS} position={[0,-(SEAT+0.075)/2,0.4]}><capsuleGeometry args={[0.065,SEAT-0.07,6,12]}/><meshStandardMaterial color={pants} roughness={0.8}/></mesh></group>
+    :<group key={x} position={[x,0.78,0]} rotation={[a,0,0]}><mesh userData={AS} position={[0,-0.395,0]}><capsuleGeometry args={[0.075,0.64,6,12]}/><meshStandardMaterial color={pants} roughness={0.8}/></mesh></group>;
+  return <group position={p} rotation={[0,ry,0]} scale={s}>
+    {leg(-0.1,sw)}{leg(0.1,-sw)}
+    <group position={[0,up,0]}>
+      <mesh userData={AS} position={[0,1.13,0]}><capsuleGeometry args={[0.18,0.38,8,16]}/><meshStandardMaterial color={shirt} roughness={0.75}/></mesh>
+      {[-1,1].map(k=><group key={k} position={[k*0.21,1.38,0]} rotation={[(k>0?arm:0)-(sit?0.9:k*sw*0.8),0,k*0.12]}><mesh userData={AS} position={[0,-0.27,0]}><capsuleGeometry args={[0.055,0.42,6,12]}/><meshStandardMaterial color={shirt} roughness={0.75}/></mesh></group>)}
+      <group position={[0,1.48,0]} rotation={[nod,0,0]}>
+        <mesh userData={AS} position={[0,0.14,0]}><sphereGeometry args={[0.13,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+        <mesh userData={AS} position={[0,0.17,-0.015]} scale={[1.07,0.95,1.07]}><sphereGeometry args={[0.13,24,18,0,Math.PI*2,0,Math.PI*0.52]}/><meshStandardMaterial color={hair} roughness={0.9}/></mesh>
+      </group>
+    </group>
+  </group>;};
+const Stool:React.FC<{p:[number,number,number],s?:number}>=({p,s=1})=><group position={p} scale={s}><RBox w={0.36} h={0.04} d={0.36} r={0.01} at={[0,SEAT-0.04,0]} color={'#3b3f47'}/><RBox w={0.06} h={SEAT-0.04} d={0.06} r={0.01} at={[0,0,0]} color={'#6b7280'}/></group>;
 // ================= 夜のフロアの模型 =================
 type W=[number,number,number,number]; // x1,z1,x2,z2（軸にそった線）
 const seg=(x1:number,z1:number,x2:number,z2:number,gap?:[number,number]):W[]=>{if(!gap)return [[x1,z1,x2,z2]];const h=x1===x2;
@@ -217,7 +246,7 @@ const ROOMS:{[k:string]:THREE.Vector3}={office:V(-1.9,0,1.2),kitchen:V(1.9,0,1.2
 const DOORS:{[k:string]:THREE.Vector3}={office:V(-1.9,0,0.4),kitchen:V(1.9,0,0.4),repo:V(-1.9,0,-0.2),factory:V(1.9,0,-0.2),safe:V(0,0,-0.6)};
 const wallLit=(s:number,w:W)=>{const cx=(w[0]+w[2])/2,cz=(w[1]+w[3])/2;const d=Math.hypot(cx,cz-2);return ease((s-at('h7','地図')+1.6-d*0.45)/0.6);};
 // 小さなAIの道：玄関→廊下→戸口→部屋
-const MT:{[k:string]:THREE.Vector3}={office:V(-1.15,0,1.55),kitchen:V(1.4,0,0.95),repo:V(-1.25,0,-0.85),factory:V(1.4,0,-0.75),safe:V(-0.2,0,-0.95)};
+const MT:{[k:string]:THREE.Vector3}={office:V(-1.95,0,1.3),kitchen:V(1.4,0,0.95),repo:V(-1.25,0,-0.85),factory:V(1.4,0,-0.75),safe:V(-0.2,0,-0.95)};
 const path=(to:string,u:number)=>{const P=[V(0,0,2.0),V(0,0,0.1),DOORS[to].clone().setY(0),MT[to].clone()];
   const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+P[i].distanceTo(P[i-1]));const d=cl(u)*L[L.length-1];let i=1;while(i<L.length-1&&d>L[i])i++;const k=(d-L[i-1])/Math.max(1e-6,L[i]-L[i-1]);return P[i-1].clone().lerp(P[i],k);};
 const MINIS:[string,number][]=[['repo',0],['office',0.25],['kitchen',0.5],['factory',0.75],['safe',1.0]];
@@ -263,6 +292,16 @@ const Floor:React.FC<{s:number}>=({s})=>{
       <mesh position={[-0.32,0.3,0.03]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.06,0.06,0.02,28]}/><meshStandardMaterial color={'#b9bdc4'} metalness={0.8} roughness={0.3}/></mesh>
     </group>
     {mk>0&&<group position={[0,0.35+0.6*mk,-1.2]} scale={2.4}><group rotation={[0,s*0.8,0]}><Key on={1} gold/></group></group>}
+    {/* 事務室の夜の警備員（机で居眠り） */}
+    <Stool p={[-1.5,0.02,1.36]} s={0.3}/><Person p={[-1.5,0.02,1.36]} ry={Math.PI} s={0.3} sit nod={0.45+Math.sin(s*1.3)*0.04} shirt={'#2f3d5c'} pants={'#252b38'}/>
+    {/* 人間の犯人：玄関の外でノートパソコン。「はい」でうなずく */}
+    <Stool p={[-0.85,0,2.75]} s={0.3}/>
+    <Person p={[-0.85,0,2.75]} ry={Math.PI/2} s={0.3} sit nod={0.15+0.35*Math.max(0,Math.sin(cl((s-at('h4b','はい')+0.1)/0.9)*Math.PI*2))} shirt={'#3a3a3a'} pants={'#22252b'}/>
+    <RBox w={0.2} h={0.2} d={0.26} r={0.01} at={[-0.62,0,2.75]} color={'#5a4a3a'}/>
+    <RBox w={0.12} h={0.008} d={0.09} r={0.003} at={[-0.63,0.2,2.75]} color={'#9aa0a8'}/>
+    <mesh position={[-0.6,0.245,2.75]} rotation={[0,0,0.35]}><boxGeometry args={[0.005,0.08,0.09]}/><meshStandardMaterial color={'#1d2733'} emissive={'#4f86c6'} emissiveIntensity={0.4}/></mesh>
+    {/* 人間のチーム5人：まだ玄関の前 */}
+    {s>st('h18')-0.2&&[0.35,0.7,1.05,1.4,1.75].map((x,i)=>{const k=ease((s-st('h18')-i*0.12)/1.6);return <Person key={i} p={[x,0,2.9+0.8*(1-k)]} ry={Math.PI} s={0.45} walk={k<1?s*6+i:0} shirt={['#e9e4d8','#c9714f','#6c8fb8','#d8c26a','#8ab07a'][i]} hair={i%2?'#4a3020':'#2a2018'}/>;})}
     {/* 玄関の外のAIの箱 */}
     <Shade at={[FBOX.x,0,FBOX.z]} w={0.45} d={0.4} o={0.45}/>
     <AIBox p={FBOX} s={s} rotY={0}/>
@@ -373,12 +412,15 @@ const FloorTags:React.FC<{s:number}>=({s})=><>
   <Lbl s={s} a={at('h14','保管庫')} b={en('h14')+0.2} p={V(-1.7,0.5,-1.5)} t={'プログラムの保管庫'} dy={-130}/>
   <Lbl s={s} a={st('h15')+0.3} b={en('h15')+0.2} p={V(-1.7,0.55,-1.3)} t={'消し忘れた合言葉 ●●●●'} dy={-150} c={RED}/>
   <Lbl s={s} a={at('h16','秘密')} b={en('h16')+0.2} p={V(0,0.6,-1.5)} t={'秘密の保管庫'} dy={-130}/>
+  <Lbl s={s} a={st('h4b')+3.5} b={en('h4b')+0.2} p={V(-0.85,0.5,2.75)} t={'人間の犯人'} dy={-110} c={RED}/>
+  <Lbl s={s} a={st('h12')} b={en('h12')+0.3} p={V(-1.5,0.45,1.36)} t={'人間の警備員は眠る'} dy={-120} c={BLUE}/>
+  <Lbl s={s} a={en('h18')+0.2} b={en('h18')+3} p={V(1.05,0.6,2.9)} t={'人間のチームなら、まだ1日目'} dy={-110} c={BLUE}/>
   <Lbl s={s} a={at('h17','管理者')+0.3} b={en('h17')+0.4} p={V(0,1.0,-1.2)} t={'全部の部屋を開ける鍵'} dy={-150} c={RED}/>
 </>;
 const Many:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h9','別々')-0.2,en('h9')+0.3,0.3,0.3);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:150,transform:'translateX(-50%)',opacity:o,...band(64,'rgba(20,24,32,.86)')}}>5か所を<span style={{color:YEL}}>同時に</span></div>;};
 const Notes:React.FC<{s:number}>=({s})=>{const N:[number,string][]=[[at('h11','付箋')+0.1,'2階の窓、開いてる'],[at('h11','付箋')+0.6,'この引き出しに合鍵'],[at('h11','次の')-0.1,'続きは、ここから']];
-  return <>{N.map(([a,t],i)=>{const o=fo(s,a,en('h12')+0.3,0.25,0.3);if(o<=0||where(s)!=='F')return null;return <div key={i} style={{position:'absolute',left:[1180,1260,1140][i],top:[230,380,530][i],opacity:o,transform:`rotate(${[-3,2,-1][i]}deg)`,background:'#f9e27a',padding:'14px 24px',fontFamily:SANS,fontWeight:800,fontSize:38,color:INK,boxShadow:'0 8px 20px rgba(0,0,0,.35)',...nw}}>{t}</div>;})}</>;};
+  return <>{N.map(([a,t],i)=>{const o=fo(s,a,en('h11')+0.2,0.25,0.3);if(o<=0||where(s)!=='F')return null;return <div key={i} style={{position:'absolute',left:[1180,1260,1140][i],top:[230,380,530][i],opacity:o,transform:`rotate(${[-3,2,-1][i]}deg)`,background:'#f9e27a',padding:'14px 24px',fontFamily:SANS,fontWeight:800,fontSize:38,color:INK,boxShadow:'0 8px 20px rgba(0,0,0,.35)',...nw}}>{t}</div>;})}</>;};
 const NoSleep:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h12')-0.05,en('h12')+0.3,0.25,0.3);if(o<=0)return null;const k=cl((s-at('h12','誰も忘れ'))/0.3);
   return <div style={{position:'absolute',left:110,top:250,opacity:o,display:'flex',flexDirection:'column',gap:14}}><div style={band(60,'rgba(20,24,32,.88)')}>誰も<span style={{color:YEL}}>眠らない</span></div><div style={{...band(60,'rgba(20,24,32,.88)'),opacity:k}}>誰も<span style={{color:YEL}}>忘れない</span></div></div>;};
 const MemoFact:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h13')-0.05,en('h13')+0.3,0.3,0.3);if(o<=0)return null;
@@ -395,16 +437,18 @@ const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if
 
 // 実写（1カットは素材の長さ5秒まで。同じ素材は1回だけ）
 const CLIPS:[string,()=>number,()=>number,string][]=[
-  ['zH/v/laptop.mp4',()=>st('o9')-0.1,()=>at('o9','カルテ')+0.05,'パソコンを操作する手'],
-  ['zH/v/clinic.mp4',()=>at('o9','カルテ'),()=>at('o9','どこか')+0.05,'病院の受付'],
-  ['zH/v/servers.mp4',()=>at('o9','どこか'),()=>en('o9')+0.2,'会社のサーバー'],
-  ['zH/v/office_night.mp4',()=>st('h1')-0.6,()=>at('h1','ユニット')+0.1,'夜のオフィス'],
+  ['zH/v/phone_bank.mp4',()=>st('o9')-0.1,()=>at('o9','カルテ')+0.05,'スマホで口座を見る人'],
+  ['zH/v/hospital_staff.mp4',()=>at('o9','カルテ'),()=>at('o9','どこか')+0.05,'病院の受付'],
+  ['zH/v/it_team.mp4',()=>at('o9','どこか'),()=>en('o9')+0.2,'会社のシステム担当'],
+  ['zH/v/night2.mp4',()=>st('h1')-0.6,()=>at('h1','ユニット')+0.1,'夜の会社で働く人'],
+  ['zH/v/night_worker.mp4',()=>st('h4b')-0.1,()=>st('h4b')+3.4,'パソコンに向かう人'],
+  ['zH/v/tired_worker.mp4',()=>st('h8')-0.2,()=>en('h8')+0.2,'人間は疲れる'],
 ];
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.2,0.25);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
     <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:'saturate(.75) brightness(.8) sepia(.12)'}}/></AbsoluteFill>
-    <div style={{position:'absolute',left:60,bottom:170,fontFamily:SANS,fontSize:22,letterSpacing:2,color:'#fff',padding:'6px 14px',background:'rgba(20,24,32,.55)'}}>{cap}（実写・イメージ）</div>
+    <div style={{position:'absolute',left:60,bottom:215,fontFamily:SANS,fontSize:22,letterSpacing:2,color:'#fff',padding:'6px 14px',background:'rgba(20,24,32,.55)'}}>{cap}（実写・イメージ）</div>
   </AbsoluteFill></Sequence>;})}</>;
 const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='480' height='480' filter='url(#n)'/></svg>`)}")`;
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.045;
