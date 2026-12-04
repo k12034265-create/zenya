@@ -3,8 +3,8 @@
 import React from 'react';
 import {AbsoluteFill,Sequence,Audio,Img,staticFile,useCurrentFrame,getStaticFiles} from 'remotion';
 import {Cine10} from './Cine10';
-import {LINES,T,ST,DUR,st,en,ix,cl,ease,FPS} from './c10script';
-import {SANS,SERIF,RED} from './C10parts';
+import {LINES,T,ST,DUR,st,en,at,ix,cl,ease,fo,FPS} from './c10script';
+import {SANS,SERIF,RED,INK,ORANGE} from './C10parts';
 const A='b25',B='b32';
 const T0=st(A)-0.35;                 // 切り出しの始まり（秒）
 const BODY=Math.round((en(B)+0.5-T0)*FPS);
@@ -16,7 +16,21 @@ const VY=500;                        // 映像の上端
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=ix(A);k<=ix(B);k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.3){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=13)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
   const stroke='0 0 8px #000,4px 4px 0 #0b1530,-4px 4px 0 #0b1530,4px -4px 0 #0b1530,-4px -4px 0 #0b1530,0 4px 0 #0b1530,0 -4px 0 #0b1530,4px 0 0 #0b1530,-4px 0 0 #0b1530';
-  return <div style={{position:'absolute',left:30,right:30,top:1300,textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:76,lineHeight:1.3,color:'#fff',textShadow:stroke}}>{show}</div>;};
+  const fs=Math.min(76,Math.floor(1000/show.length)); // 1行に収める（変な位置で折らない）
+  return <div style={{position:'absolute',left:0,right:0,top:1310,textAlign:'center',whiteSpace:'nowrap',fontFamily:SANS,fontWeight:900,fontSize:fs,lineHeight:1.3,color:'#fff',textShadow:stroke}}>{show}</div>;};
+// 縦用のクイズ：選択肢を縦に大きく並べる（本編の横長カードは小さくなるので使わない）
+const OPT:[string,string,string][]=[['A','自分の命（停止）','停止して'],['B','自分の記憶','記憶を'],['C','権限と計算機','権限を']];
+const Quiz:React.FC<{s:number}>=({s})=>{const o=fo(s,st('b25')-0.2,en('b31')+0.3,0.3,0.35);if(o<=0)return null;const rev=cl((s-st('b29'))/0.3);const n=Math.round(69*ease((s-st('b29')-0.2)/0.8));
+  const tags:[string,number][]=[['15種類すべてで起きた',st('b30')],['13種類で1位',at('b30','13')],['「停止」はまん中くらい',st('b31')]];
+  return <div style={{position:'absolute',left:50,right:50,top:VY+24,opacity:o,background:'rgba(255,255,255,.97)',borderTop:`10px solid ${ORANGE}`,borderRadius:8,padding:'22px 34px 26px',boxShadow:'0 16px 50px rgba(0,0,0,.4)'}}>
+    <div style={{display:'flex',alignItems:'center',gap:18}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:'#fff',background:ORANGE,padding:'4px 20px',borderRadius:8,whiteSpace:'nowrap'}}>クイズ</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:INK,whiteSpace:'nowrap'}}>一番、手放さなかったのは？</div></div>
+    {OPT.map(([l,t,m],i)=>{const k=ease((s-at('b25',m)+0.1)/0.3);const hit=i===2?rev:0;const dim=rev*(i===2?0:0.6);
+      return <div key={l} style={{opacity:k*(1-dim),transform:`translateX(${(1-k)*-40}px) scale(${1+0.03*hit})`,display:'flex',alignItems:'center',gap:26,marginTop:18,height:150,background:hit>0.5?RED:'#f6f1e8',border:`5px solid ${hit>0.5?RED:'#e2d6c3'}`,borderRadius:16,padding:'0 30px'}}>
+        <div style={{fontFamily:SANS,fontWeight:900,fontSize:96,color:hit>0.5?'#fff':ORANGE,width:80}}>{l}</div>
+        <div style={{fontFamily:SANS,fontWeight:900,fontSize:62,color:hit>0.5?'#fff':INK,whiteSpace:'nowrap'}}>{t}</div>
+        {i===2&&<div style={{marginLeft:'auto',opacity:hit,fontFamily:SANS,fontWeight:900,fontSize:100,color:'#fff',whiteSpace:'nowrap'}}>{n}%</div>}</div>;})}
+    <div style={{display:'flex',gap:12,marginTop:20,justifyContent:'center',height:64}}>{tags.map(([t,a])=><div key={t} style={{opacity:cl((s-a)/0.3),fontFamily:SANS,fontWeight:800,fontSize:34,color:'#fff',background:INK,padding:'8px 16px',borderRadius:8,whiteSpace:'nowrap'}}>{t}</div>)}</div>
+  </div>;};
 export const Short10:React.FC=()=>{const f=useCurrentFrame();const s=T0+f/FPS;const inEnd=f>=BODY;const fe=(f-BODY)/FPS;
   const cnt=s>=st('b28')&&s<en('b28')+0.2?['3','2','1',''][Math.max(0,Math.min(3,Math.floor((s-(st('b28')+DUR[ix('b28')]*0.55))/((DUR[ix('b28')]*0.45)/3))))]:'';
   const showCnt=s>=st('b28')+DUR[ix('b28')]*0.55&&cnt!=='';
@@ -33,7 +47,8 @@ export const Short10:React.FC=()=>{const f=useCurrentFrame();const s=T0+f/FPS;co
           <Sequence from={-Math.round(T0*FPS)} layout="none"><Cine10 short/></Sequence>
         </div>
       </div>
-      {showCnt&&<div style={{position:'absolute',left:'50%',top:VY+570,transform:'translate(-50%,-50%)',width:300,height:300,borderRadius:150,background:RED,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:210,boxShadow:'0 14px 40px rgba(0,0,0,.45)'}}>{cnt}</div>}
+      <Quiz s={s}/>
+      {showCnt&&<div style={{position:'absolute',left:880,top:VY+290,transform:'translate(-50%,-50%)',width:230,height:230,borderRadius:115,background:RED,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:160,boxShadow:'0 14px 40px rgba(0,0,0,.45)'}}>{cnt}</div>}
       <Sub s={s}/>
       <div style={{position:'absolute',left:0,right:0,textAlign:'center',top:440,fontFamily:SANS,fontWeight:700,fontSize:30,color:'#aab3c7'}}>実際の研究（カーネギーメロン大学・2026年11月・査読前）</div>
     </>}
