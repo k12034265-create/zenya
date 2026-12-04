@@ -386,11 +386,12 @@ export const ThumbK:React.FC=()=>{const {width,height}=useVideoConfig();const S=
   const ov={pos:new THREE.Vector3(RAB.x-0.62,RAB.y+0.5,RAB.z+1.45),look:new THREE.Vector3(RAB.x-0.42,RAB.y+0.3,RAB.z),fov:30};
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.5}} camera={{fov:30,position:[0,1.6,6],near:0.02,far:200}}><World s={S} ov={ov}/></ThreeCanvas>
-    <AbsoluteFill style={{background:'linear-gradient(90deg, rgba(8,12,30,.88) 0%, rgba(8,12,30,.7) 38%, rgba(8,12,30,0) 62%)'}}/>
-    <div style={{position:'absolute',left:70,top:120,fontFamily:SANS,fontWeight:900,color:'#fff',lineHeight:1.02,textShadow:'0 8px 0 rgba(0,0,0,.55)'}}>
-      <div style={{fontSize:250,letterSpacing:-6}}>親より</div>
-      <div style={{fontSize:400,color:'#ffd23a',letterSpacing:-4,marginTop:-10}}>AI</div></div>
-    <div style={{position:'absolute',left:76,top:860,fontFamily:SANS,fontWeight:900,fontSize:84,color:'#101522',background:'#fff',padding:'6px 30px',borderRadius:10}}>2026年生まれの<span style={{color:'#e23b2e'}}>20年</span></div>
+    <AbsoluteFill style={{background:'linear-gradient(90deg, rgba(8,12,30,.88) 0%, rgba(8,12,30,.75) 45%, rgba(8,12,30,0) 68%)'}}/>
+    <div style={{position:'absolute',left:64,top:70,fontFamily:SANS,fontWeight:900,color:'#fff',lineHeight:1.12,textShadow:'0 8px 0 rgba(0,0,0,.55)',whiteSpace:'nowrap'}}>
+      <div style={{fontSize:170,letterSpacing:-4}}>子どもは</div>
+      <div style={{fontSize:170,letterSpacing:-6}}>人間の親より</div>
+      <div style={{fontSize:300,letterSpacing:-6,marginTop:-6}}><span style={{color:'#ffd23a'}}>AI</span><span style={{fontSize:200}}>を選ぶ</span></div></div>
+    <div style={{position:'absolute',left:70,top:900,fontFamily:SANS,fontWeight:900,fontSize:72,color:'#101522',background:'#fff',padding:'4px 28px',borderRadius:10}}>2026年生まれの<span style={{color:'#e23b2e'}}>20年</span></div>
   </AbsoluteFill>;};
 
 // ================= ショート（縦 1080x1920）=================
