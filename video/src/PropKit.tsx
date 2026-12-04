@@ -133,6 +133,7 @@ export const Meter:React.FC<{at?:number[],rotY?:number,s?:number,v?:number}>=({a
       <mesh position={[0,0,0.07]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.03,0.03,0.012,20]}/><M c={PROP.DARK}/></mesh>
     </group>
   </group>;};
+// 【既定では使わない】グラフは基本3Dにしない（見づらいため）。数字の図は画面に重ねる平らな2Dで出す。3Dでと指定されたときだけ使う
 // 棒グラフ：台の上に角の丸い棒。grow は 0〜1 で伸びる。hi 番目を強調色に
 export const Bars:React.FC<{at?:number[],rotY?:number,vals?:number[],hi?:number,grow?:number,w?:number,gap?:number,color?:string,hiColor?:string,unit?:number}>=({at=[0,0,0],rotY=0,vals=[1,2,3],hi=-1,grow=1,w=0.22,gap=0.12,color='#9fb4c8',hiColor=PROP.RED,unit=0.3})=>{
   const L=vals.length*(w+gap)+gap;
