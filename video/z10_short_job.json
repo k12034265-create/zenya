@@ -1,0 +1,15 @@
+{
+"speaker": "まい",
+"style": "ノーマル",
+"speedScale": 1.15,
+"params": {
+"speedScale": 1.15,
+"postPhonemeLength": 0.45
+},
+"lines": [
+"続きは、本編で。"
+],
+"out": [
+"s_end.wav"
+]
+}

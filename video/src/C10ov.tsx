@@ -2,7 +2,7 @@
 // 決まり：文字は TextRoot の中／1行で出す文字は nowrap（入りきらなければ自動で縮む）／事実のカードには出典
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {st,en,at,cl,ease,fo,prevEn} from './c10script';
+import {st,en,at,cl,ease,fo,prevEn,SHORT} from './c10script';
 import {SANS,SERIF,ORANGE,RED,INK,GREEN} from './C10parts';
 
 const PURPLE='#6d4fa3';const NAVY='#16233a';
@@ -142,7 +142,7 @@ const Ch2:React.FC<{s:number}>=({s})=>{
         {i===2&&<div style={{opacity:hit,fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff'}}>{num(s,st('b29')+0.2,0.8,0,69)}%</div>}</div>;})}</div>
     <div style={{display:'flex',gap:16,marginTop:20,justifyContent:'center',opacity:up(s,st('b30'))}}>{[['15種類すべてで起きた',st('b30')],['13種類で1位',at('b30','13')],['「停止を受け入れる」はまん中くらい',st('b31')]].map(([t,a]:any)=><div key={t} style={{opacity:up(s,a),fontFamily:SANS,fontWeight:800,fontSize:30,color:'#fff',background:INK,padding:'6px 18px',borderRadius:8,...nw}}>{t}</div>)}</div>
     <div style={{fontFamily:SANS,fontSize:21,color:'#6b7280',marginTop:14,opacity:rev}}>出典：SurvAIval（2026年11月・査読前）</div></div>}
-  {cnt&&q>0&&<div style={{position:'absolute',right:150,top:120,width:150,height:150,borderRadius:75,background:RED,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:100,boxShadow:'0 10px 30px rgba(0,0,0,.3)'}}>{cnt}</div>}
+  {cnt&&q>0&&!SHORT.on&&<div style={{position:'absolute',right:150,top:120,width:150,height:150,borderRadius:75,background:RED,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:100,boxShadow:'0 10px 30px rgba(0,0,0,.3)'}}>{cnt}</div>}
   <BigT o={win(s,st('b32')-0.1,en('b32')+0.4)} l1="一番手放したくなかったのは" l2="命より、力" o2={up(s,at('b32','命より'))}/>
   </>;};
 

@@ -10,7 +10,7 @@ import {proj3} from './DKit';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {SANS,SERIF,ORANGE,RED,INK,GREEN,rnd,V,Shade,Spot,aiYel,spinAt,ledOf,Core,AIBox,StopButton} from './C10parts';
-import {prevEn} from './c10script';
+import {prevEn,SHORT} from './c10script';
 import {Cells,Cart,Library,Spread,C0,K0,L0,S0} from './C10sets';
 import {MoreOverlays,Doors} from './C10ov';
 import {LINES,T,VOICE_LINES,DUR,ST,C10_DUR,st,en,at,dur,cl,ease,fo,FPS,GAP,LEAD} from './c10script';
@@ -429,7 +429,8 @@ const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.045;
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
 
-export const Cine10:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C10_DUR/FPS;
+// short＝ショート用：横1920×1080のまま描き、字幕と音は外（Short10）で付ける
+export const Cine10:React.FC<{short?:boolean}>=({short=false})=>{const f=useCurrentFrame();const vc=useVideoConfig();const width=short?1920:vc.width,height=short?1080:vc.height;SHORT.on=short;const s=f/FPS;const END=C10_DUR/FPS;
   const bgm=hasFile('z10/bgm.mp3');const hasVoice=hasFile('z10/001.wav');const dark=isNight(s);
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
@@ -447,11 +448,11 @@ export const Cine10:React.FC=()=>{const f=useCurrentFrame();const {width,height}
     <Title s={s}/><ChT1 s={s}/>
     <Doors s={s}/>
     <Fin s={s} E={END}/>
-    <Sub s={s}/>
+    {!short&&<Sub s={s}/>}
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
-    {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z10/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
-    {bgm&&<Audio loop src={staticFile('z10/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}
+    {!short&&hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z10/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
+    {!short&&bgm&&<Audio loop src={staticFile('z10/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.25)}}/>
   </AbsoluteFill>;};
 // 検査用：各行の途中のコマ（[行,フレーム]）

@@ -1,4 +1,6 @@
 import DURS from './c10dur.json';
+// ショート用に描いているとき true（本編のカウントの丸などを隠す）
+export const SHORT={on:false};
 export const FPS=30;export const GAP=10;export const LEAD=1.2;
 // 10本目 全編の台本（字幕の文・読み・前の間）。行は key で呼ぶ（行を足しても番号がずれない）
 // eslint-disable-next-line
