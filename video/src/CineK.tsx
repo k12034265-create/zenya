@@ -92,7 +92,7 @@ const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadow
 // ================= 3Dの世界 =================
 const NIGHT_SETS=['roomN','table','night','livingN','town'];
 const isNight=(s:number)=>{const set=pose(s).set;return NIGHT_SETS.includes(set)||(set==='teen'&&!beatAt(s).f.day);};
-const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const set=p.set;const night=isNight(s);const {b,u,f}=beatAt(s);
+const World:React.FC<{s:number,ov?:any}>=({s,ov})=>{const p=ov?{...pose(s),...ov}:pose(s);const set=p.set;const night=isNight(s);const {b,u,f}=beatAt(s);
   const bg=set==='livingN'?'#343846':set==='teen'?(night?'#2f3344':'#e9e6df'):set==='town'?'#141a2a':set==='adult'?'#5d6688':set==='roomN'?'#3b3d4c':set==='table'?'#3a3c48':set==='night'?'#262a38':set==='gates'?'#dfeef5':set==='harlow'?'#e7e3d8':'#f1e6d6';
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
@@ -380,3 +380,15 @@ export const CineK:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.2)}}/>
   </AbsoluteFill>;};
 export const CHECK_FRAMES=ST.flatMap((t,i)=>[[i+1,Math.round((t+DUR[i]*0.5)*FPS)]]);
+
+// ================= サムネ =================
+export const ThumbK:React.FC=()=>{const {width,height}=useVideoConfig();const S=st('h11')+dur('h11')*0.9;
+  const ov={pos:new THREE.Vector3(RAB.x-0.62,RAB.y+0.5,RAB.z+1.45),look:new THREE.Vector3(RAB.x-0.42,RAB.y+0.3,RAB.z),fov:30};
+  return <AbsoluteFill style={{background:'#000'}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.5}} camera={{fov:30,position:[0,1.6,6],near:0.02,far:200}}><World s={S} ov={ov}/></ThreeCanvas>
+    <AbsoluteFill style={{background:'linear-gradient(90deg, rgba(8,12,30,.88) 0%, rgba(8,12,30,.7) 38%, rgba(8,12,30,0) 62%)'}}/>
+    <div style={{position:'absolute',left:70,top:120,fontFamily:SANS,fontWeight:900,color:'#fff',lineHeight:1.02,textShadow:'0 8px 0 rgba(0,0,0,.55)'}}>
+      <div style={{fontSize:250,letterSpacing:-6}}>親より</div>
+      <div style={{fontSize:400,color:'#ffd23a',letterSpacing:-4,marginTop:-10}}>AI</div></div>
+    <div style={{position:'absolute',left:76,top:860,fontFamily:SANS,fontWeight:900,fontSize:84,color:'#101522',background:'#fff',padding:'6px 30px',borderRadius:10}}>2026年生まれの<span style={{color:'#e23b2e'}}>20年</span></div>
+  </AbsoluteFill>;};
