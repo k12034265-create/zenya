@@ -10,7 +10,7 @@ export const rnd=(x:number)=>{const v=Math.sin(x*127.1+311.7)*43758.5453;return 
 export const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
 export let SHADE_TEX:THREE.Texture|null=null;
 export const shadeTex=()=>{if(SHADE_TEX)return SHADE_TEX;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;g.filter='blur(22px)';g.fillStyle='#000';const r=40,m=44;g.beginPath();(g as any).roundRect(m,m,256-2*m,256-2*m,r);g.fill();SHADE_TEX=new THREE.CanvasTexture(c);return SHADE_TEX;};
-export const Shade:React.FC<{at:number[],w:number,d:number,o?:number,rotY?:number}>=({at,w,d,o=0.35,rotY=0})=><mesh position={[at[0],at[1]+0.002,at[2]]} rotation={[-Math.PI/2,0,rotY]} renderOrder={1}><planeGeometry args={[w,d]}/><meshBasicMaterial map={shadeTex()} transparent opacity={o} depthWrite={false} color={'#000'} toneMapped={false}/></mesh>;
+export const Shade:React.FC<{at:number[],w:number,d:number,o?:number,rotY?:number}>=({at,w,d,o=0.35,rotY=0})=><mesh position={[at[0],at[1]+0.002,at[2]]} rotation={[-Math.PI/2,0,rotY]} renderOrder={1} userData={{shadow:1}}><planeGeometry args={[w,d]}/><meshBasicMaterial map={shadeTex()} transparent opacity={o} depthWrite={false} color={'#000'} toneMapped={false}/></mesh>;
 export const Spot:React.FC<any>=({position,target,...rest})=>{const t=useMemo(()=>new THREE.Object3D(),[]);t.position.set(target[0],target[1],target[2]);return <><primitive object={t}/><spotLight position={position} target={t} {...rest}/></>;};
 
 // ================= AIの箱（9本目で決めた絵：ガラスの箱と回る輪） =================

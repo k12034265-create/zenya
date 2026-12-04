@@ -44,6 +44,7 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       if(sink>EPS*2&&sink<ah*0.5&&a.b.min.y>b.b.min.y+0.01&&a.b.max.y>b.b.max.y+0.02&&overlapXZ(a.b,b.b,0.01)){
         // 机の脚と天板のような「部品どうし」は同じ親の中なら許す
         if(a.m.parent===b.m.parent&&a.m.parent!==scene&&a.m.userData.part!==false)continue;
+        {const ones=(o:THREE.Object3D|null,r:THREE.Object3D[]=[]):THREE.Object3D[]=>{if(!o)return r;if(o.userData.one)r.push(o);return ones(o.parent,r);};const ob=ones(b.m);if(ones(a.m).some(x=>ob.includes(x)))continue;} // ぬいぐるみ・椅子に座る人など「1つの物」として作ったかたまり（userData.one）の中は許す
         out.push({k:'めり込み',d:`${a.desc} が ${b.desc} に ${(sink*100).toFixed(1)}cm 沈む`});}}}
     // 3) ちらつき：向きが同じ板（またはその面）が 2mm 以内の距離で重なっている
     for(let i=0;i<items.length;i++){const a=items[i];if(a.flat<0)continue;for(let j=i+1;j<items.length;j++){const b=items[j];
