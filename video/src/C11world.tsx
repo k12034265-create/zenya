@@ -55,7 +55,7 @@ const SEG:Seg[]=[
   // 2028年：研究室
   [st('o3')-0.1,st('o4')-0.1,[L0.clone().add(V(1.0,1.55,2.5)),L0.clone().add(V(-0.05,1.05,-0.2)),36],[L0.clone().add(V(0.6,1.4,2.0)),L0.clone().add(V(-0.1,1.05,-0.2)),36]],
   // 2030年代：薬の棚
-  [st('o4')-0.1,st('o5')-0.1,[M0.clone().add(V(-0.5,1.25,0.9)),M0.clone().add(V(-0.15,1.2,-2.2)),40],[M0.clone().add(V(0.3,1.22,0.6)),M0.clone().add(V(0.1,1.2,-2.2)),40]],
+  [st('o4')-0.1,st('o5')-0.1,[M0.clone().add(V(-0.3,1.3,1.9)),M0.clone().add(V(0.1,1.15,-2.2)),40],[M0.clone().add(V(0.4,1.28,1.5)),M0.clone().add(V(0.3,1.15,-2.2)),40]],
   // その先：発明の机（暗い中で発明が増える）
   [st('o5')-0.1,st('o6')+0.3,[I0.clone().add(V(3.6,1.35,2.4)),I0.clone().add(V(1.6,0.95,0.2)),40],[I0.clone().add(V(1.2,1.5,3.0)),I0.clone().add(V(0.2,0.9,0.2)),40]],
   // （証拠・あなた は全面の画面）→ 予告：黒板の5枚
@@ -144,6 +144,9 @@ const Classroom:React.FC<{s:number}>=({s})=>{const hot=plHot(s);const give=s>st(
       <RBox w={0.32} h={0.11} d={0.24} r={0.012} at={[-2.12-0.36*fk,DESK_TOP,-1.6]} color={'#d9a441'}/>
       <RBox w={0.3} h={0.012} d={0.22} r={0.004} at={[-2.12-0.36*fk,DESK_TOP+0.11,-1.6]} color={'#fbf8f1'} shadow={false}/>
     </group>}
+    {/* 先生と生徒（人のいる教室）。札や年表の前には立たせない */}
+    <Person at={[3.12,0,-2.35]} rotY={-0.7} s={2.6} cloth={'#7a5a8f'} hair={'#3a2a22'} wave={0.3}/>
+    {[[0.2,-1.1,'#e86a6a',0],[1.0,-0.95,'#6fb3d2',1],[1.8,-1.15,'#f2a65a',2]].map(([x,z,c,i])=><Person key={i as number} at={[x as number,0,z as number]} rotY={Math.PI+((i as number)-1)*0.15} s={2.6} kid cloth={c as string} hair={['#2b2420','#5a3a22','#1f1a18'][i as number]} bag={i===1}/>)}
     {/* 部屋の物 */}
     <Window at={[-4.5,0,0.6]} rotY={Math.PI/2} w={1.8} h={1.3}/>
     <Bookshelf at={[3.75,0,BZ+0.17]} w={1.1} h={1.9} seed={3}/>
@@ -166,6 +169,8 @@ const Lab:React.FC<{s:number}>=({s})=>{const n=Math.max(0,Math.floor((s-st('o3')
     <AIBox p={[-0.35,DESK_TOP+AIFOOT,-0.05]} t={s*2.2} rotY={0.3}/>
     {[0,1,2].map(i=>{const m=Math.min(14,Math.max(0,n-i*5));return m>0?<PaperStack key={i} at={[0.25+i*0.27,DESK_TOP,0.05-(i%2)*0.08]} rotY={(i-1)*0.15} n={m} seed={i}/>:null;})}
     <Plant at={[-1.6,0,-1.6]} s={2.2} seed={5}/>
+    {/* 研究者（白衣） */}
+    <Person at={[0.4,0,-0.85]} rotY={-0.35} s={2.6} cloth={'#f4f4f0'} pants={'#4b5563'} hair={'#2b2420'}/>
   </group>;};
 
 // ================= 2030年代：薬の棚（瓶が次々に並ぶ） =================
@@ -182,7 +187,10 @@ const Med:React.FC<{s:number}>=({s})=>{const n=Math.floor((s-st('o4')+0.3)/0.13)
           <mesh position={[0,h*0.5,0]}><cylinderGeometry args={[rr+0.002,rr+0.002,h*0.4,24]}/><meshStandardMaterial color={'#fbf8f1'} roughness={0.8}/></mesh>
         </group>;})}
     </group>)}
-    <Plant at={[-2.2,0,-1.9]} s={2.4} seed={8}/>
+    <Plant at={[-2.6,0,-2.0]} s={2.4} seed={8}/>
+    {/* 薬剤師（白衣）と、薬を受け取りに来た人 */}
+    <Person at={[-1.75,0,-1.7]} rotY={1.0} s={2.6} cloth={'#f4f4f0'} pants={'#4b5563'} hair={'#5a3a22'} wave={0.35}/>
+    <Person at={[1.65,0,-1.35]} rotY={Math.PI-0.5} s={2.6} cloth={'#5d8a5a'} hair={'#d9d4cc'}/>
   </group>;};
 
 // ================= 発明の机：火・車輪・電球・コンピューター → 賢い頭 → もっと賢い頭 =================
