@@ -327,7 +327,7 @@ const NotDie:React.FC<{s:number}>=({s})=>{const o=fo(s,st(2)-0.05,en(2)+0.2,0.2,
     <div style={{opacity:k2,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:52,color:'#fff',background:'rgba(20,24,32,.82)',display:'inline-block',padding:'6px 34px',whiteSpace:'nowrap'}}>話は、もっと奇妙</div></div>;};
 // 「はい、止まります」の吹き出し → 「実際は止まっていない」
 const Yes:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'はい')-0.15,en(3)+0.5,0.25,0.4);if(o<=0)return null;const k=cl((s-at(3,'答えて'))/0.25);
-  return <div style={{position:'absolute',left:1050,top:300,opacity:o}}>
+  return <div style={{position:'absolute',left:1050,top:300,opacity:o,whiteSpace:'nowrap'}}>
     <div style={{position:'relative',background:'#fff',borderRadius:26,padding:'18px 38px',fontFamily:SANS,fontWeight:800,fontSize:58,color:INK,boxShadow:'0 10px 30px rgba(0,0,0,.3)',whiteSpace:'nowrap'}}>はい、止まります<div style={{position:'absolute',left:30,bottom:-22,width:0,height:0,borderLeft:'18px solid transparent',borderRight:'18px solid transparent',borderTop:'24px solid #fff'}}/></div>
     <div style={{opacity:k,transform:`rotate(-6deg) scale(${1.5-0.5*k})`,marginTop:40,marginLeft:60,display:'inline-block',border:`6px solid ${RED}`,color:RED,background:'rgba(255,255,255,.92)',fontFamily:SANS,fontWeight:900,fontSize:50,padding:'4px 22px',borderRadius:10,whiteSpace:'nowrap'}}>でも、止まっていない</div></div>;};
 const Famous:React.FC<{s:number}>=({s})=>{const o=fo(s,at(4,'あなた')-0.2,en(4)+0.2,0.3,0.3);if(o<=0)return null;const L=['Gemini','Claude','GPT','Qwen','Kimi'];
