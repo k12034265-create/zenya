@@ -29,7 +29,7 @@ const F0=V(30,0,0);const WALL_H=0.3,WALL_T=0.06;
 const FBOX=V(0,0.37*AIS,2.55); // 玄関の外のAIの箱（床の上）
 
 // ================= 時間 =================
-const nightLobby=(s:number)=>(s>=st('o3')-0.15&&s<st('o10')-0.2)||s>=prevEn('h1');
+const nightLobby=(s:number)=>s>=st('o3')-0.15; // 明暗の切り替えは1回だけ
 const KEY_T=[()=>at('h5','1本目'),()=>at('h7','地図'),()=>st('h14')+0.5,()=>st('h16')+0.5,()=>9999];
 const keyOn=(i:number,s:number)=>ease((s-KEY_T[i]())/0.7);
 // 1章の時計（再現イメージ：報告書は段階ごとの時刻を書いていない）
@@ -41,11 +41,7 @@ const SEGS:Seg[]=[
   [()=>0,()=>st('h1')+0.1,'L'],
   [()=>at('h1','ユニット')+0.1,()=>st('h5')-0.1,'F'],
   [()=>st('h5')-0.1,()=>en('h5')+0.15,'K'],
-  [()=>en('h5')+0.15,()=>st('h14')+0.05,'F'],
-  [()=>st('h14')+0.05,()=>st('h14')+1.55,'K'],
-  [()=>st('h14')+1.55,()=>st('h16')+0.05,'F'],
-  [()=>st('h16')+0.05,()=>st('h16')+1.55,'K'],
-  [()=>st('h16')+1.55,()=>99999,'F'],
+  [()=>en('h5')+0.15,()=>99999,'F'],
 ];
 const where=(s:number)=>{for(const [a,b,w] of SEGS)if(s>=a()&&s<b())return w;return 'L';};
 
@@ -95,12 +91,10 @@ const KEYS:K[]=[
   [en('h12'),fl(1.95,0.95,3.1),fl(2.2,0.45,1.4),34],
   [en('h13'),fl(1.6,1.5,3.6),fl(2.0,0.35,1.2),38],
   // h14：鍵束（3本目）→保管庫（左奥）
-  ...KR(st('h14')+0.05,2),
   [st('h14')+1.55,fl(-1.4,1.6,1.4),fl(-2.0,0.25,-1.2),40],
   [en('h14'),fl(-1.5,1.2,0.6),fl(-2.1,0.3,-1.4),36],
   [en('h15'),fl(-1.6,1.1,0.3),fl(-2.15,0.35,-1.45),32],
   // h16：鍵束（4本目）→金庫室（中央奥）
-  ...KR(st('h16')+0.05,3),
   [st('h16')+1.55,fl(-0.5,1.6,1.4),fl(0,0.35,-1.4),38],
   [en('h16'),fl(-0.45,1.4,0.9),fl(0,0.45,-1.4),36],
   [en('h17'),fl(-0.4,1.35,0.7),fl(0,0.6,-1.3),36],
@@ -395,13 +389,11 @@ const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if
 
 // 実写（1カットは素材の長さ5秒まで。同じ素材は1回だけ）
 const CLIPS:[string,()=>number,()=>number,string][]=[
-  ['zH/v/laptop.mp4',()=>st('o9')-0.1,()=>at('o9','カルテ')+0.05,'パソコンを操作する手'],
-  ['zH/v/clinic.mp4',()=>at('o9','カルテ'),()=>at('o9','どこか')+0.05,'病院の受付'],
-  ['zH/v/servers.mp4',()=>at('o9','どこか'),()=>en('o9')+0.2,'会社のサーバー'],
+  ['zH/v/laptop.mp4',()=>st('o9')-0.1,()=>en('o9')+0.2,'パソコンを操作する手'],
   ['zH/v/office_night.mp4',()=>st('h1')-0.6,()=>at('h1','ユニット')+0.1,'夜のオフィス'],
 ];
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
-const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.2,0.25);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
+const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+8);const o=fo(s,a,b,0.2,0.25);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
     <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:'saturate(.75) brightness(.8) sepia(.12)'}}/></AbsoluteFill>
     <div style={{position:'absolute',left:60,bottom:170,fontFamily:SANS,fontSize:22,letterSpacing:2,color:'#fff',padding:'6px 14px',background:'rgba(20,24,32,.55)'}}>{cap}（実写・イメージ）</div>
