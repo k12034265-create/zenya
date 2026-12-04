@@ -3,7 +3,7 @@
 // 色の決まり：緑の札＝事実、黄の札＝予測
 import React from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,getInputProps} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,getInputProps,OffthreadVideo} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {SceneLint,HtmlLint} from './SceneLint';
@@ -28,7 +28,7 @@ const SEGS:Seg[]=[
   // 冒頭：夜の子ども部屋。うさぎの目に光が入る
   {a:0,set:'roomN',p:ps(O,[1.2,1.5,-0.35],[RAB.x-0.12,RAB.y+0.62,RAB.z],30),q:ps(O,[1.1,1.48,-0.6],[RAB.x-0.1,RAB.y+0.6,RAB.z],29)},
   {a:at('k1','親より')-0.1,set:'roomN',p:ps(O,[-0.4,1.75,3.3],[-0.4,1.3,-1.6],42),q:ps(O,[-0.1,1.65,2.8],[-0.3,1.25,-1.6],42)},
-  {a:st('k2')-0.2,set:'roomN',p:ps(O,[0.75,1.15,0.75],[BOOK_AT.x,0.03,BOOK_AT.z],34),q:ps(O,[0.6,1.0,0.6],[BOOK_AT.x,0.03,BOOK_AT.z],32)},
+  {a:st('k2')-0.2,set:'roomN',p:ps(O,[0.75,1.05,1.6],[0.28,0.36,-0.75],41),q:ps(O,[0.62,0.98,1.4],[0.28,0.36,-0.75],40)},
   {a:st('k3')-0.15,set:'table',p:ps(D0,[1.9,2.0,2.8],[0,0.72,0],38),q:ps(D0,[1.5,1.8,2.5],[0,0.72,0],38)},
   {a:st('k4')-0.15,set:'roomN',p:ps(O,[-0.75,1.3,1.35],[-1.0,1.22,-2.4],40),q:ps(O,[-0.75,1.3,1.35],[-1.0,1.22,-2.4],40)},
   // 証拠（白い画面）の間に昼の部屋へ
@@ -261,12 +261,18 @@ const Mode0:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,0.3,en('k4')+0.2,
 const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='480' height='480' filter='url(#n)'/></svg>`)}")`;
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.045;
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
+// 実写（イメージ映像）。ファイルがある時だけ、その区間を全画面で差し込む
+const FOOT:[string,()=>number,()=>number][]=[['zk/v_book.mp4',()=>st('k2')-0.2,()=>st('k3')-0.15],['zk/v_table.mp4',()=>st('k3')-0.15,()=>st('k4')-0.15],['zk/v_phone.mp4',()=>st('k8')-0.15,()=>st('k8')+2.3],['zk/v_night.mp4',()=>st('c17')-0.2,()=>st('c17')+2.6]];
+const Footage:React.FC<{s:number}>=({s})=><>{FOOT.map(([n,a,b])=>{if(!hasFile(n))return null;const A=Math.round(a()*FPS),B=Math.round(b()*FPS);const z=1.04+0.04*cl((s-a())/(b()-a()));
+  return <Sequence key={n} from={A} durationInFrames={B-A} layout="none"><AbsoluteFill style={{background:'#000'}}><AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(n)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:n.includes('night')?'brightness(.62) saturate(.8) hue-rotate(-8deg)':n.includes('phone')?'brightness(1.12)':'none'}}/></AbsoluteFill>
+    <div style={{position:'absolute',left:56,bottom:170,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(20,24,32,.6)',padding:'4px 14px',letterSpacing:2}}>イメージ映像</div></AbsoluteFill></Sequence>;})}</>;
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 
 export const CineK:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=CK_DUR/FPS;
   const bgm=hasFile('zk/bgm.mp3');const hasVoice=hasFile('zk/001.wav');const dark=NIGHT_SETS.includes(pose(s).set);
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
+    <Footage s={s}/>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 50%, rgba(0,0,0,.5) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.2) 100%)'}}/>
     <SoftGrain f={f}/>
     <TextRoot>

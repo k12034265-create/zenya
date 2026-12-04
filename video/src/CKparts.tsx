@@ -82,3 +82,24 @@ export const WallClock:React.FC<{at:number[],hour:number,r?:number}>=({at,hour,r
   {Array.from({length:12},(_,i)=><mesh key={i} position={[Math.sin(i/12*Math.PI*2)*r*0.82,Math.cos(i/12*Math.PI*2)*r*0.82,0.045]} rotation={[0,0,-i/12*Math.PI*2]}><boxGeometry args={[0.012,i%3?0.03:0.05,0.008]}/><meshStandardMaterial color={'#2a2f3a'}/></mesh>)}
   <group position={[0,0,0.046]} rotation={[0,0,hA]}><mesh position={[0,r*0.25,0]}><boxGeometry args={[0.022,r*0.5,0.008]}/><meshStandardMaterial color={'#2a2f3a'}/></mesh></group>
   <group position={[0,0,0.054]} rotation={[0,0,mA]}><mesh position={[0,r*0.36,0]}><boxGeometry args={[0.013,r*0.72,0.008]}/><meshStandardMaterial color={'#2a2f3a'}/></mesh></group></group>;};
+
+// 人のコマ（顔は描かない）。at＝立つ時は床、座る時はおしりの下の面。向きは +z。k＝大きさ（1で身長約1.6m）
+export const SKIN='#f3d2b3';
+export const Person:React.FC<{at:number[],k?:number,rotY?:number,shirt?:string,pants?:string,hair?:string,pose?:'stand'|'sit'|'chair',long?:boolean,head?:number,shadow?:boolean}>=({at,k=1,rotY=0,shirt='#6fa8dc',pants='#5d6b82',hair='#4a3a30',pose='stand',long=false,head=1,shadow=true})=>{
+  const M=(c:string)=><meshStandardMaterial color={c} roughness={0.9}/>;const sit=pose!=='stand';const hip=sit?0.07:0.72;const hr=0.14*head;const hy=hip+0.62+hr*0.75;
+  return <group position={at as any} rotation={[0,rotY,0]} userData={{one:1}}>
+    {shadow&&<Shade at={[0,pose==='chair'?-at[1]+0:0,sit?0.12*k:0]} w={(sit?0.75:0.6)*k} d={(sit?0.95:0.6)*k} o={0.3}/>}
+    <group scale={k}>
+      {/* 脚 */}
+      {[-1,1].map(q=>sit?<group key={q}><mesh position={[q*0.09,0.07,0.2]} rotation={[Math.PI/2,0,q*0.12]}><capsuleGeometry args={[0.07,0.34,6,14]}/>{M(pants)}</mesh>
+          {pose==='chair'&&<mesh position={[q*0.11,-0.13,0.42]}><capsuleGeometry args={[0.06,0.3,6,14]}/>{M(pants)}</mesh>}</group>
+        :<mesh key={q} position={[q*0.085,0.37,0]}><capsuleGeometry args={[0.07,0.6,6,14]}/>{M(pants)}</mesh>)}
+      {/* 胴 */}
+      <mesh position={[0,hip+0.3,0]}><capsuleGeometry args={[0.16,0.3,8,20]}/>{M(shirt)}</mesh>
+      {/* 腕 */}
+      {[-1,1].map(q=><mesh key={q} position={[q*0.2,hip+0.3,sit?0.07:0.01]} rotation={[sit?-0.5:0,0,q*0.16]}><capsuleGeometry args={[0.05,0.3,6,12]}/>{M(shirt)}</mesh>)}
+      {/* 頭と髪 */}
+      <mesh position={[0,hy,0]}><sphereGeometry args={[hr,28,20]}/>{M(SKIN)}</mesh>
+      <mesh position={[0,hy+hr*0.3,-hr*0.32]} scale={[1.05,0.92,1.02]}><sphereGeometry args={[hr,28,20]}/>{M(hair)}</mesh>
+      {long&&<mesh position={[0,hy-hr*0.55,-hr*0.62]} scale={[1.0,1.3,0.6]}><sphereGeometry args={[hr,20,14]}/>{M(hair)}</mesh>}
+    </group></group>;};

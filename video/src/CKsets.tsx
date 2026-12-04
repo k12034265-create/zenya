@@ -2,7 +2,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import {RBox,Peg,SOFT} from './SoftKit';
-import {V,Shade,rnd,Plush,Blocks,Books,ToyBot,Crib,WallClock,BLUE,CREAM} from './CKparts';
+import {V,Shade,rnd,Plush,Blocks,Books,ToyBot,Crib,WallClock,BLUE,CREAM,Person} from './CKparts';
 import {Spot} from './C10parts';
 import {st,en,at,ease,fo,cl,dur} from './ckscript';
 const RED='#d9423b';
@@ -60,6 +60,12 @@ export const Room:React.FC<{s:number,night:boolean}>=({s,night})=>{
     <Plush at={[RAB.x,RAB.y,RAB.z]} s={0.82} rotY={-0.12} lit={lit}/>
     {/* ベビーベッド。c9 ではうさぎが柵の上からのぞきこむ */}
     <Crib at={[CRIB_AT.x,0,CRIB_AT.z]} rotY={0.5} night={night}>{ribbit&&<Plush at={[0.28,0.925,-0.3]} s={0.7} rotY={0.1} lit={1} lean={lean} shadow={false}/>}</Crib>
+    {/* 冒頭：ラグの上で絵本を読む親子 */}
+    {s<st('k4')-0.15&&<><Person at={[-0.12,0,-1.05]} pose="sit" rotY={0.35} shirt={'#c98f7a'} long/><Person at={[0.62,0,-1.0]} pose="sit" k={0.55} head={1.25} rotY={-0.25} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/></>}
+    {/* k4：身長計の横で大きくなっていく子 */}
+    {s>=st('k4')-0.15&&showChart&&<Person at={[-2.12,0,-2.05]} k={0.42+0.58*age/20} head={1.3-0.3*age/20} rotY={0.25} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>}
+    {/* k7：あなたの子ども・孫・甥や姪 */}
+    {s>=st('k7')-0.2&&s<st('k8')-0.15&&[[-1.0,0.66,'#e77f67',1.12,false,'子ども'],[-0.42,0.52,'#7fb685',1.22,true,'孫'],[0.2,0.6,'#6fa8dc',1.15,false,'甥']].map(([x,k,c,hd,lg,w],i)=>{const u=ease((s-at('k7',w as string)+0.2)/0.3);return u<=0.02?null:<group key={i} position={[x as number,0,-1.2]} scale={u}><Person at={[0,0,0]} k={k as number} head={hd as number} long={lg as boolean} rotY={Math.PI+((x as number)<0?-0.2:0.2)} shirt={c as string}/></group>;})}
     {/* 壁の「のび比べ」（身長計のように、話した時間が上へ伸びる）。文字は画面に重ねる */}
     {showChart&&<group>
       <RBox w={0.86} h={CHART_H+0.3} d={0.02} r={0.01} at={[(CHART_X[0]+CHART_X[1])/2,CHART_Y0-0.15,-2.365]} color={night?'#d9d2c2':'#fbf7ee'} shadow={false}/>
@@ -82,7 +88,8 @@ export const Table:React.FC<{s:number}>=({s})=><group position={D0}>
     <mesh position={[x*0.5+z*0.2,TT+0.045,z*0.5-x*0.2]}><cylinderGeometry args={[0.035,0.03,0.09,20]}/><meshStandardMaterial color={['#e77f67','#6fa8dc','#f2c94c'][i]} roughness={0.6}/></mesh>
     <group position={[x*1.12,0,z*1.12]} rotation={[0,a,0]} userData={{one:1}}><Shade at={[0,0,0]} w={0.6} d={0.6} o={0.35}/>
       <RBox w={0.42} h={0.05} d={0.42} r={0.02} at={[0,i===2?0.56:0.44,0]} color={i===2?'#f3ead9':'#6f8fb3'} shadow={false}/><RBox w={0.42} h={0.46} d={0.05} r={0.02} at={[0,i===2?0.6:0.48,0.19]} color={i===2?'#f3ead9':'#6f8fb3'} shadow={false}/>
-      {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([p,q],j)=><RBox key={j} w={0.035} h={i===2?0.56:0.44} d={0.035} r={0.01} at={[p*0.18,0,q*0.18]} color={'#4b5563'} shadow={false}/>)}</group></group>;})}
+      {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([p,q],j)=><RBox key={j} w={0.035} h={i===2?0.56:0.44} d={0.035} r={0.01} at={[p*0.18,0,q*0.18]} color={'#4b5563'} shadow={false}/>)}
+      <Person at={[0,i===2?0.61:0.49,0.02]} pose="chair" rotY={Math.PI} k={i===2?0.55:0.9} head={i===2?1.25:1} shirt={['#c98f7a','#7d8fa8','#f2c94c'][i]} long={i===0} shadow={false}/></group></group>;})}
   <mesh position={[0,TT+0.06,0]}><cylinderGeometry args={[0.16,0.12,0.12,32]}/><meshStandardMaterial color={'#e9a15b'} roughness={0.7}/></mesh>
   {/* つり下げ照明 */}
   <mesh position={[0,2.9,0]}><cylinderGeometry args={[0.006,0.006,1.4,6]}/><meshStandardMaterial color={'#333'}/></mesh>
@@ -107,6 +114,7 @@ const GC=['#f2c94c','#7fb685','#6fa8dc','#e9a15b',RED];
 export const gateOn=(s:number,i:number)=>{const t=i<4?at('k10',GATE_T[i]):at('k10','そして')+0.2;return ease((s-t+0.15)/0.45);};
 export const Gates:React.FC<{s:number}>=({s})=>{const hot=ease((s-st('k11'))/0.5);return <group position={Y0}>
   <Floor c={'#dfe9d5'}/>
+  <Person at={[0.3,0,2.0]} k={0.5} head={1.25} rotY={Math.PI} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>
   <mesh position={[0,0.012,-6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.7,26]}/><meshStandardMaterial color={'#f3ead8'} roughness={1}/></mesh>
   {Array.from({length:24},(_,i)=><mesh key={i} position={[0,0.016,6-i*1.1]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.08,0.5]}/><meshStandardMaterial color={'#d9c7a6'}/></mesh>)}
   {GATE_Z.map((z,i)=>{const k=s<st('k10')-0.3?1:gateOn(s,i);const c=GC[i];const big=i===4?1+0.12*hot:1;return <group key={i} position={[0,0,z]} scale={[big,big*(0.25+0.75*k),big]}>
@@ -147,6 +155,7 @@ export const Store:React.FC<{s:number}>=({s})=>{let ai=0;const t0=st('c3')-0.2,s
         {t.kind===2&&<group scale={0.85}><ToyBot at={[0,0,0]} lit={lit}/></group>}
         {t.kind===3&&(t.ai?<Plush at={[0,0,0]} s={0.56} color={'#c8d9e6'} lit={lit} shadow={false}/>:<group scale={0.9}><Blocks at={[0,0,0]}/></group>)}
       </group>;})}
+    <Person at={[1.2,0,1.5]} rotY={Math.PI+0.25} shirt={'#7fb685'} long/><Person at={[0.68,0,1.4]} k={0.6} head={1.2} rotY={Math.PI+0.1} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>
     {/* 回収用の段ボール箱（手前の床） */}
     {s>st('c3')-0.6&&<group position={[0,0,0.8]}><Shade at={[0,0,0]} w={4.4} d={0.9} o={0.3}/>
       <RBox w={3.9} h={0.03} d={0.6} r={0.01} at={[0,0,0]} color={'#b8916a'} shadow={false}/>
@@ -175,6 +184,7 @@ export const Kitchen:React.FC<{s:number}>=({s})=>{const open=0.16*ease((s-at('c5
     <Win at={[0.5,1.35,-1.3]} w={1.3} h={0.8}/>
     {/* クマのぬいぐるみ（床に座って、こちらを向く） */}
     <Plush at={[-0.9,0,0.35]} s={1.05} kind="bear" rotY={0.5} lit={1}/>
+    <Person at={[0.0,0,0.4]} pose="sit" k={0.6} head={1.2} rotY={Math.PI+1.0} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>
   </group>;};
 
 // ================= 30年前の卵形のおもちゃ（c7・c8） =================
