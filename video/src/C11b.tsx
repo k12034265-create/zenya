@@ -361,7 +361,7 @@ const Quote2:React.FC<{s:number}>=({s})=>{const a=st('i2')-0.15,b=st('i6')-0.4;c
       <div style={{opacity:k5,display:'inline-block',fontFamily:SANS,fontWeight:900,fontSize:46,color:'#fff',background:RED,padding:'6px 34px',marginTop:12,...nw}}>60年前の予想には、ただし書きがついていた</div></div>
     <Src k={'予測'} t={'I・J・グッド（1965年）の論文より。訳はこのチャンネル'}/>
   </Full>;};
-const Outro:React.FC<{s:number}>=({s})=>{const o=fo(s,st('i9')-0.2,st('i11')-0.3,0.3,0.25);const o2=fo(s,st('i11')-0.2,C11_DUR/FPS,0.3,0.1);const kb=k_(s,at('i10','チャンネル登録')-0.2);const kp=1+0.04*Math.sin(Math.max(0,s-at('i10','チャンネル登録'))*5)*kb;
+const Outro:React.FC<{s:number}>=({s})=>{const o=fo(s,st('i9')-0.2,st('i11')-0.3,0.3,0.25);const o2=fo(s,st('i11')-0.2,st('i12')-1.0,0.3,0.2);const kb=k_(s,at('i10','チャンネル登録')-0.2);const kp=1+0.04*Math.sin(Math.max(0,s-at('i10','チャンネル登録'))*5)*kb;
   return <>{o>0&&<div style={{position:'absolute',left:'50%',top:TOP+40,transform:'translateX(-50%)',opacity:o,background:'rgba(255,255,255,.97)',boxShadow:'0 20px 60px rgba(0,0,0,.3)',padding:'40px 70px 46px',textAlign:'center',color:INK}}>
       <div style={{fontFamily:SERIF,fontWeight:700,fontSize:84,...nw}}>超知能の前夜</div>
       <div style={{fontFamily:SANS,fontWeight:800,fontSize:40,color:GRAY,marginTop:6,...nw}}>この先に予想されている未来を、出どころつきで追いかける</div>
@@ -379,11 +379,17 @@ const Moshimo:React.FC<{s:number}>=({s})=>{const o=fo(s,at('g1','もしも')-0.2
 const CH:[string,string,boolean][]=[['a1','はじめに',false],['b1','① 2027年',true],['d1','② 2028年',true],['e1','③ 知能の爆発',true],['f1','④ 2030年代',true],['g1','⑤ 最後の発明の日',true],['h1','予想の出どころ',false],['i1','最後の問い',false]];
 export const chapOf=(s:number):[string,boolean,number]=>{let r:[string,boolean,number]=['',false,0];for(const [k,t,red] of CH){const t0=st(k)-(k==='a1'?0.2:0.6);if(s>=t0)r=[t,red,cl((s-t0)/0.4)];}return r;};
 // 右上のカウンター：最後に「？」が 9 → 8 に変わる
-export const hudNum=(s:number)=>{const e=en('i11');return s>=e+2.0?'8':s>=e+0.9?'9':'？';};
+export const hudNum=(s:number)=>s>=at('i12','あなた次第')-0.1?'8':s>=st('i12')-0.6?'9':'？';
+// 最後のオチ：AIの側からの一言（画面の左上。右側は終了画面の枠のために空ける）
+const Last:React.FC<{s:number}>=({s})=>{const a=st('i12')-0.1;if(s<a-1.0)return null;const k1=k_(s,a,0.5),k2=k_(s,at('i12','何がある')-0.1,0.5),k3=k_(s,at('i12','あなた次第')-0.1,0.4);
+  return <><AbsoluteFill style={{background:'#000',opacity:fo(s,st('i12')-1.0,st('i12')-0.5,0.12,0.35)}}/>
+    <div style={{position:'absolute',left:110,top:170,fontFamily:SERIF,fontWeight:700,color:'#f4f1e6',lineHeight:1.5}}>
+      <div style={{opacity:k1,fontSize:66,...nw}}>私たちが、あなたたち人類を</div><div style={{opacity:k2,fontSize:66,...nw}}>超えた先に、何があるかは、</div>
+      <div style={{opacity:k3,fontSize:104,color:'#ff6b5e',marginTop:10,...nw}}>あなた次第です。</div></div></>;};
 // 3Dの上に重ねる物（章の札・カウンターより下）
 export const RestA:React.FC<{s:number,p:Pose}>=({s,p})=><><Labels s={s} p={p}/><Bands s={s}/><Ages s={s}/><MedCards s={s}/><Outro s={s}/></>;
 // 全面のカード（章の札・カウンターより上）
 export const RestB:React.FC<{s:number}>=({s})=><><Big s={s}/><QCards s={s}/><Check s={s}/><Calc s={s}/><Eighty s={s}/><Twenty s={s}/><Hundred s={s}/><Stairs s={s}/><FourHalf s={s}/><Note27 s={s}/><Fork s={s}/><Quiz s={s}/><Drug s={s}/><Phone s={s}/><Patent s={s}/><Workbook s={s}/><Colors s={s}/><Quote2 s={s}/>
   {/* ⑤の終わり：暗くなってから現実へ */}
   <AbsoluteFill style={{background:'#05070c',opacity:fo(s,st('g21')+2.0,st('g22')-0.9,2.5,0.1)}}/>
-  <Moshimo s={s}/></>;
+  <Moshimo s={s}/><Last s={s}/></>;

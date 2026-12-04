@@ -158,6 +158,7 @@ export const LINES:Ln[]=[
   ["i9", "このチャンネルでは、超知能が生まれる前夜の世界で、この先に予想されている未来を、出どころつきで追いかけています。", null, 1.2],
   ["i10", "年表の次の札がめくれたら、ここで報告します。チャンネル登録を、お願いします。", null, 0.2],
   ["i11", "超知能が生まれた最初の24時間に、何が起きるのか。それは、こちらの動画でどうぞ。", null, 0.6],
+  ["i12", "私たちが、あなたたち人類を超えた先に何があるかは、あなた次第です。", "私たちが、あなたたち人類を超えた先に、何があるかは。あなた次第です。", 1.6],
 ];
 
 // ================= 時間（声の長さ c11dur.json から） =================
@@ -167,7 +168,7 @@ const KI:{[k:string]:number}={};LINES.forEach((l,i)=>{KI[l[0]]=i;});
 export const ix=(k:string)=>{const i=KI[k];if(i===undefined)throw new Error('no line '+k);return i;};
 export const DUR:number[]=T.map((t,i)=>(DURS as number[])[i]??Math.max(1.6,VOICE_LINES[i].length*0.163+0.87));
 export const ST:number[]=[];{let t=LEAD;DUR.forEach((d,i)=>{t+=LINES[i][3]||0;ST.push(t);t+=Math.round(d*FPS)/FPS+GAP/FPS;});}
-export const C11_DUR=Math.round((ST[ST.length-1]+DUR[DUR.length-1]+4.8)*FPS);
+export const C11_DUR=Math.round((ST[ST.length-1]+DUR[DUR.length-1]+3.4)*FPS);
 export const st=(k:string)=>ST[ix(k)];export const en=(k:string)=>ST[ix(k)]+DUR[ix(k)];export const dur=(k:string)=>DUR[ix(k)];
 export const at=(k:string,sub:string)=>{const t=T[ix(k)];const p=t.indexOf(sub);if(p<0)throw new Error('no word '+sub+' in '+k);return st(k)+dur(k)*(p/t.length);};
 export const cl=(x:number)=>Math.max(0,Math.min(1,x));export const ease=(x:number)=>{const t=cl(x);return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};

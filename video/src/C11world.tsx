@@ -43,7 +43,7 @@ export const TT=0.77;export const ITX=[-2.6,-1.9,-1.2,-0.5];
 export const BX=[0.6,1.5,2.55],BS=[1,1.3,1.7];
 export const boxAp=(i:number)=>i===0?at('a5','発明できたら')-0.9:i===1?at('a6','もっと')-0.1:at('a6','設計')-0.1;
 export const itemAp=(i:number)=>at('a3',['火も','車輪','電気','コンピューター'][i])-0.1;
-export const isO5=(s:number)=>s<st('o6')||(s>=st('g1')&&s<st('g22')-0.2);
+export const isO5=(s:number)=>s<st('o6')||(s>=st('g1')&&s<st('g22')-0.2)||s>=st('i12')-0.9;
 
 // ================= カメラ：場面ごとに「ここからここへゆっくり」。場面の間はカット =================
 type Shot=[THREE.Vector3,THREE.Vector3,number];
@@ -153,6 +153,8 @@ export const SC:Sc[]=[
   sc('i6','R',[sh(Z0,[0,2.0,3.3],[0,2.2,BZ],46),sh(Z0,[0,2.0,3.0],[0,2.2,BZ],46)]),
   sc('i7','R',[sh(Z0,[0.6,1.9,2.4],[1.6,1.9,BZ],44),sh(Z0,[1.0,1.9,1.4],[1.9,1.95,BZ],44)]),
   sc('i9','R',[W,W]),
+  // 最後のオチ：暗い机の上の、3つのAI（右側は終了画面の枠のために空ける）
+  sc('i12','I',[sh(I0,[3.9,1.5,5.4],[3.5,1.95,0],40),sh(I0,[3.8,1.5,4.7],[3.5,1.95,0],40)],-0.9),
 ];
 export const place=(s:number)=>{if(s<SC[0][0])return '';let i=0;while(i<SC.length-1&&s>=SC[i+1][0])i++;return SC[i][1];};
 // はしご：AIの箱が登った高さ（登るほど速くなる）と、継ぎ足した段の数

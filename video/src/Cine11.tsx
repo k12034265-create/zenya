@@ -194,7 +194,7 @@ const Hud:React.FC<{s:number}>=({s})=>{const full=(s>=st('o6')-0.1&&s<st('o8')-0
       <div style={{fontFamily:SANS,fontWeight:700,fontSize:22,letterSpacing:2,whiteSpace:'nowrap'}}>最後の発明まで</div>
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:40,whiteSpace:'nowrap',lineHeight:1.15}}>あと <span style={{color:'#ffb27a',opacity:num==='？'?pulse:1,fontSize:52}}>{num}</span> 年</div></div>}
     {ochap>0&&!full&&<div style={{position:'absolute',left:50,top:44,opacity:ochap,fontFamily:SANS,fontWeight:900,fontSize:32,color:'#fff',background:chRed?RED:'rgba(20,24,32,.84)',padding:'8px 24px',whiteSpace:'nowrap'}}>{ch}</div>}</>;};
-const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
+const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0||i===T.length-1)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
   const stroke='-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000,0 4px 14px rgba(0,0,0,.8)';
   return <div style={{position:'absolute',left:0,right:0,bottom:80,textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:46,color:'#ffffff',letterSpacing:2,textShadow:stroke}}>{show}</div>;};
@@ -238,12 +238,12 @@ export const Cine11:React.FC=()=>{const f=useCurrentFrame();const {width,height}
     <RestB s={s}/>
     <Clips s={s}/><You s={s}/><ClipTxt s={s}/>
     <Title s={s}/>
-    <AbsoluteFill style={{background:'#0b0d12',opacity:cl((s-(END-1.3))/1.0)}}/>
+    <AbsoluteFill style={{background:'#0b0d12',opacity:s>END-0.5?1:0}}/>
     <Sub s={s}/>
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z11/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
-    {bgm&&<Audio loop src={staticFile('z11/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}
+    {bgm&&<Audio loop src={staticFile('z11/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;const cut=st('i12')-1.3;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(cut-t)/0.25));}}/>}
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.25)}}/>
   </AbsoluteFill>;};
 // 検査用：各行の途中のコマ（[行,フレーム]）
