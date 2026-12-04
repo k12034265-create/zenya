@@ -4,6 +4,6 @@ import {renderStill,selectComposition} from '@remotion/renderer';
 import path from 'path';
 const out=process.argv[2]||'out/thumbK.jpg';
 const serveUrl=await bundle({entryPoint:path.resolve('src/indexK.ts')});
-const composition=await selectComposition({serveUrl,id:'ThumbK',inputProps:{v:process.env.V||'B'}});
-await renderStill({serveUrl,composition,inputProps:{v:process.env.V||'B'},frame:0,output:out,imageFormat:'jpeg',jpegQuality:92,chromiumOptions:{gl:(process.env.GL||'angle')}});
+const composition=await selectComposition({serveUrl,id:'ThumbK',inputProps:{v:process.env.V||'C'}});
+await renderStill({serveUrl,composition,inputProps:{v:process.env.V||'C'},frame:0,output:out,imageFormat:'jpeg',jpegQuality:92,chromiumOptions:{gl:(process.env.GL||'angle')}});
 console.log('ok',out);
