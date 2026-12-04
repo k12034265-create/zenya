@@ -8,7 +8,6 @@ import {tableTop,TABLE_THICK} from './Place';
 const LINT=!!(getInputProps() as any).lint;
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
-import {Grain} from './LS';
 import DURS from './c9dur.json';
 
 const FPS=30;const GAP=10;const LEAD=2.4;
@@ -557,7 +556,11 @@ const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const
   const far=p0.distanceTo(p1)>12;const u=far?(s<t1-0.25?0:1):ease((s-t0)/(t1-t0));
   const w=V(Math.sin(s*0.6)*0.012,Math.sin(s*0.8+1)*0.01,0);
   return {pos:p0.clone().lerp(p1,u).add(w),look:l0.clone().lerp(l1,u),fov:f0+(f1-f0)*u};};
-const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;scene.traverse((o:any)=>{if(o.isMesh&&!o.userData.ns){o.castShadow=true;o.receiveShadow=true;}if(o.isSpotLight||o.isDirectionalLight){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-0.0005;}});camera.position.copy(p.pos);camera.lookAt(p.look);(camera as any).fov=p.fov;camera.updateProjectionMatrix();return null;};
+// 影を落とすのは厚みのある不透明な物だけ（板・シール・光る線・ガラスは落とさない）。
+// 薄い板が影を落とすと、すぐ下の面に毎コマ違う模様の影（チカチカ）が出る
+const castsOk=(o:any)=>{const m=o.material;if(!m||m.transparent||m.isMeshBasicMaterial)return false;const g=o.geometry;const t=g?.type||'';if(t==='PlaneGeometry'||t==='CircleGeometry'||t==='RingGeometry')return false;
+  if(!g.boundingBox)g.computeBoundingBox();const z=g.boundingBox.getSize(new THREE.Vector3()).multiply(o.getWorldScale(new THREE.Vector3()));return Math.min(Math.abs(z.x),Math.abs(z.y),Math.abs(z.z))>0.012;};
+const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;scene.traverse((o:any)=>{if(o.isMesh&&!o.userData.ns){const op=castsOk(o);o.castShadow=op;o.receiveShadow=!(o.material?.transparent)&&!o.material?.isMeshBasicMaterial;}if(o.isSpotLight||o.isDirectionalLight){o.castShadow=true;o.shadow.mapSize.set(2048,2048);o.shadow.bias=-0.0001;o.shadow.normalBias=0.03;o.shadow.radius=3;if(o.shadow.camera.near<0.3){o.shadow.camera.near=0.3;o.shadow.camera.updateProjectionMatrix();}}});camera.position.copy(p.pos);camera.lookAt(p.look);(camera as any).fov=p.fov;camera.updateProjectionMatrix();return null;};
 const Spot:React.FC<any>=({position,target,...rest})=>{const t=useMemo(()=>new THREE.Object3D(),[]);t.position.set(target[0],target[1],target[2]);return <><primitive object={t}/><spotLight position={position} target={t} {...rest}/></>;};
 const canvasTex=(w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d')!);const t=new THREE.CanvasTexture(c);t.anisotropy=8;(t as any).colorSpace=THREE.SRGBColorSpace;return t;};
 
@@ -1283,7 +1286,7 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.65) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.22) 100%)'}}/>
-    <IfTint s={s}/><Grain f={f}/>
+    <IfTint s={s}/>
     <TextRoot>
     <Mythos s={s}/><TwoBars s={s}/><Fifteen s={s}/><Quote s={s}/>
     <Mirror s={s}/><You s={s}/><Questions s={s}/>
