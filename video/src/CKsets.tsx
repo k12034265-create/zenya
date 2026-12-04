@@ -63,7 +63,7 @@ export const Room:React.FC<{s:number,night:boolean,f?:{[k:string]:number},u?:num
     {/* 冒頭：ラグの上で絵本を読む親子 */}
     {s<st('k4')-0.15&&<><Person at={[-0.12,0,-1.05]} pose="sit" rotY={0.35} shirt={'#c98f7a'} long/><Person at={[0.62,0,-1.0]} pose="sit" k={0.55} head={1.25} rotY={-0.25} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/></>}
     {/* k4：身長計の横で大きくなっていく子 */}
-    {s>=st('k4')-0.15&&showChart&&<Person at={[-2.12,0,-2.05]} k={0.42+0.58*age/20} head={1.3-0.3*age/20} rotY={0.25} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>}
+    {s>=st('k4')-0.15&&showChart&&f.chart!==2&&<Person at={[-2.12,0,-2.05]} k={0.42+0.58*age/20} head={1.3-0.3*age/20} rotY={0.25} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>}
     {/* k7：あなたの子ども・孫・甥や姪 */}
     {s>=st('k7')-0.2&&s<st('k8')-0.15&&[[-1.0,0.66,'#e77f67',1.12,false,'子ども'],[-0.42,0.52,'#7fb685',1.22,true,'孫'],[0.2,0.6,'#6fa8dc',1.15,false,'甥']].map(([x,k,c,hd,lg,w],i)=>{const u=ease((s-at('k7',w as string)+0.2)/0.3);return u<=0.02?null:<group key={i} position={[x as number,0,-1.2]} scale={u}><Person at={[0,0,0]} k={k as number} head={hd as number} long={lg as boolean} rotY={Math.PI+((x as number)<0?-0.2:0.2)} shirt={c as string}/></group>;})}
     {/* 壁の「のび比べ」（身長計のように、話した時間が上へ伸びる）。文字は画面に重ねる */}
