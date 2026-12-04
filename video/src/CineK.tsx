@@ -387,7 +387,7 @@ export const ThumbK:React.FC=()=>{const {width,height}=useVideoConfig();const S=
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.5}} camera={{fov:30,position:[0,1.6,6],near:0.02,far:200}}><World s={S} ov={ov}/></ThreeCanvas>
     <AbsoluteFill style={{background:'linear-gradient(90deg, rgba(8,12,30,.88) 0%, rgba(8,12,30,.75) 45%, rgba(8,12,30,0) 68%)'}}/>
-    {(()=>{const v=String((getInputProps() as any).v||'A');
+    {(()=>{const v=String((getInputProps() as any).v||'B');
       // A：上2行を黄色、AIを白抜きの赤い箱、を選ぶ を赤　B：上2行を水色がかった白＋「人間の親」を黄、AIを選ぶ を赤　C：全部黄色で AIを選ぶ だけ赤に白フチ
       const edge=(c:string,w:number)=>({WebkitTextStroke:`${w}px ${c}`,paintOrder:'stroke fill'} as any);
       const top=v==='A'?'#ffd23a':v==='B'?'#fff':'#ffd23a';
