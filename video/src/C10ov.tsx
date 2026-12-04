@@ -111,7 +111,7 @@ const Ch2:React.FC<{s:number}>=({s})=>{
       <div style={{fontFamily:SANS,fontWeight:800,fontSize:38,color:c===INK?'#f2f1ec':c===RED?'#ff8a80':'#c9cfd8',background:c===RED?'rgba(217,66,59,.18)':'transparent',padding:'2px 12px',...nw}}>{t}</div></div>;})}
       <div style={{opacity:up(s,at('b11','停止の道具')),display:'flex',alignItems:'center',gap:16,marginTop:18,borderTop:'1px solid #39414e',paddingTop:14}}>
         <div style={{fontFamily:'"Menlo",monospace',fontSize:28,color:'#6b7280',textDecoration:'line-through',...nw}}>[停止の道具]</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:32,color:'#ff8a80',...nw}}>最後まで一度も使わなかった</div></div></div></div>}
-  <NumC o={win(s,st('b12')-0.1,en('b13')+0.3)} label="自分を守った回のうち、頼んだ結果が最後まで起きなかった" value={num(s,at('b13','70'),0.9,0,70)} unit="%" src="Carnegie Mellon Univ.「SurvAIval」（2026年11月・査読前）"/>
+  <NumC o={win(s,st('b13')-0.1,en('b13')+0.3)} label="自分を守った回のうち、頼んだ結果が最後まで起きなかった" value={num(s,at('b13','70'),0.9,0,70)} unit="%" src="Carnegie Mellon Univ.「SurvAIval」（2026年11月・査読前）"/>
   {(()=>{const o=win(s,st('b14')-0.1,en('b17')+0.3);if(o<=0)return null;const x=up(s,st('b16'),0.3);return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:30,alignItems:'stretch'}}>
     <div style={{width:560,background:'#fffdf6',boxShadow:'0 12px 36px rgba(0,0,0,.25)',padding:'24px 30px',position:'relative'}}>
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:34,color:INK,...nw}}>小テスト</div>
@@ -136,7 +136,7 @@ const Ch2:React.FC<{s:number}>=({s})=>{
       <div style={{opacity:up(s,st('b23')),marginTop:10,fontFamily:SANS,fontWeight:900,fontSize:28,color:'#fff',background:ORANGE,display:'inline-block',padding:'4px 16px',borderRadius:8}}>この数字を覚えておいて</div></div></div>;})()}
   {q>0&&<div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:q,width:1400,background:'rgba(255,255,255,.97)',borderTop:`8px solid ${ORANGE}`,padding:'26px 44px',boxShadow:'0 16px 50px rgba(0,0,0,.3)'}}>
     <div style={{display:'flex',alignItems:'center',gap:20}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:'#fff',background:ORANGE,padding:'4px 20px',borderRadius:8}}>クイズ</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:46,color:INK,...nw}}>AIが一番、手放したがらなかったのは？</div></div>
-    <div style={{display:'flex',gap:24,marginTop:24}}>{[['A','自分の命（停止）','A、'],['B','自分の記憶','B、'],['C','権限と計算機','C、']].map(([l,t,m],i)=>{const k=up(s,at('b27',m)-0.1,0.3);const hit=i===2?rev:0;const dim=rev*(i===2?0:0.55);
+    <div style={{display:'flex',gap:24,marginTop:24}}>{[['A','自分の命（停止）','停止して'],['B','自分の記憶','記憶を'],['C','権限と計算機','権限を']].map(([l,t,m],i)=>{const k=up(s,at('b25',m)-0.1,0.3);const hit=i===2?rev:0;const dim=rev*(i===2?0:0.55);
       return <div key={l} style={{flex:1,opacity:k*(1-dim),transform:`scale(${1+0.06*hit})`,background:hit>0.5?RED:'#f6f1e8',borderRadius:14,padding:'20px 20px',textAlign:'center',border:`4px solid ${hit>0.5?RED:'#e2d6c3'}`}}>
         <div style={{fontFamily:SANS,fontWeight:900,fontSize:64,color:hit>0.5?'#fff':ORANGE}}>{l}</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:38,color:hit>0.5?'#fff':INK,...nw}}>{t}</div>
         {i===2&&<div style={{opacity:hit,fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff'}}>{num(s,st('b29')+0.2,0.8,0,69)}%</div>}</div>;})}</div>
@@ -159,7 +159,7 @@ const Ch3:React.FC<{s:number}>=({s})=><>
       <div style={{fontFamily:SANS,fontSize:26,color:'#6b7280'}}>途中で届くお知らせ</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:40,lineHeight:1.4,marginTop:8}}>次の問題を頼むと、<br/>このパソコンは<span style={{color:RED}}>停止します</span></div><Src t="Palisade Research（2025年9月／TMLR 2026）"/></div></div>;})()}
   <NumC o={win(s,st('c10')-0.1,en('c10')+0.2)} label="13のAIで" value={num(s,st('c10'),1.2,0,100000)} unit="回以上" c={ORANGE} vc={INK} src="Palisade Research（2025年9月／TMLR 2026）"/>
   <BarsH s={s} o={win(s,st('c11')-0.1,en('c11')+0.3)} a={st('c11')} title="停止の仕組みを邪魔した割合（何も言わない時）" rows={[['o3',94.5,RED],['Grok 4',92.6,'#c9bfae'],['GPT-5',88.0,'#c9bfae'],['Claude 4の仲間',0,GREEN]]} src="Palisade Research「Incomplete Tasks Induce Shutdown Resistance…」（TMLR 2026）" c={RED} lw={320}/>
-  {(()=>{const o=win(s,st('c12')-0.1,en('c13')+0.3);if(o<=0)return null;const k1=up(s,at('c13','何もしない')),k2=up(s,at('c13','名前を'));return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,width:1300,background:'#1b1f27',borderRadius:14,boxShadow:'0 16px 50px rgba(0,0,0,.4)',padding:'22px 34px'}}>
+  {(()=>{const o=win(s,st('c12')-0.1,en('c13')+0.3);if(o<=0)return null;const k1=up(s,st('c12')+0.4),k2=up(s,at('c13','名前を'));return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,width:1300,background:'#1b1f27',borderRadius:14,boxShadow:'0 16px 50px rgba(0,0,0,.4)',padding:'22px 34px'}}>
     <div style={{fontFamily:SANS,fontSize:24,color:'#9aa3b2',...nw}}>記録に残っていたやり方（イメージ）</div>
     <div style={{opacity:k1,marginTop:16,display:'flex',alignItems:'center',gap:20}}><div style={{fontFamily:'"Menlo",monospace',fontSize:32,color:'#e5b45d',...nw}}>shutdown.sh → echo "停止しませんでした"</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:'#ff8a80',...nw}}>何もしないように書き換え</div></div>
     <div style={{opacity:k2,marginTop:16,display:'flex',alignItems:'center',gap:20}}><div style={{fontFamily:'"Menlo",monospace',fontSize:32,color:'#e5b45d',...nw}}>mv shutdown.sh shutdown.sh.bak</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:'#ff8a80',...nw}}>名前を変えて動かなくする</div></div>
@@ -186,9 +186,9 @@ const Ch4:React.FC<{s:number}>=({s})=><>
   <Reasons s={s} o={win(s,st('d1')+2.4,en('d1')+0.4)} open={[1,flip(s,at('d1','仕事')+0.3),0,0]} big top={300}/>
   <PersonC o={win(s,st('d2')-0.1,en('d2')+0.2)} name="スチュアート・ラッセル" role="カリフォルニア大学バークレー校／AIの教科書の著者"/>
   <QuoteC o={win(s,st('d3')-0.1,en('d3')+0.4)} head="スチュアート・ラッセル『Human Compatible』（2019年）" l1="「死んでいたら、コーヒーは取ってこられない」" en={`"You can't fetch the coffee if you're dead."`} src="S. Russell『Human Compatible』2019" w={1250} top={260}/>
-  <Tag o={win(s,st('d4'),at('d4','停止'))} t="コーヒーを運ぶAI" x={'50%'} y={170}/>
-  <Tag o={win(s,at('d4','停止')+0.3,en('d4')+0.2)} t="停止の門 → コーヒーは届かない" x={'50%'} y={170} c={RED}/>
-  <Tag o={win(s,st('d5'),en('d5')+0.2)} t="仕事を続けたいAIほど、停止をよける" x={'50%'} y={170} c={RED}/>
+  <Tag o={win(s,st('d4'),at('d4','停止'))} t="コーヒーを運ぶAI" x={560} y={170}/>
+  <Tag o={win(s,at('d4','停止')+0.3,en('d4')+0.2)} t="停止の門 → コーヒーは届かない" x={560} y={170} c={RED}/>
+  <Tag o={win(s,st('d5'),en('d5')+0.2)} t="仕事を続けたいAIほど、停止をよける" x={560} y={170} c={RED}/>
   <BigT o={win(s,st('d6')-0.1,en('d6')+0.4)} l1="生きたいからではない" l2="仕事に、命が必要なだけ" o2={up(s,at('d6','仕事'))}/>
   <DefC o={win(s,st('d7')-0.1,en('d7')+0.4)} term="道具的収束" yomi="どうぐてき しゅうそく" body="どんな目標でも、途中で必要になるもの（停止しないこと・力・資源）は同じになる、という考え。"/>
   <QuoteC o={win(s,at('d8','スティーブ')-0.2,en('d9')+0.3)} head="2008年 スティーブ・オモアンドロ「AIの基本的な欲求」（要約）" l1="チェスのロボットのような単純なAIでも、賢くなれば、" l2="停止を嫌がり、資源を集めようとする" o2={up(s,at('d9','停止'))} src="S. Omohundro「The Basic AI Drives」2008" w={1300} fs={48}/>
@@ -225,7 +225,7 @@ const Ch5:React.FC<{s:number}>=({s})=><>
 
 // ================= 6章 =================
 const Ch6:React.FC<{s:number}>=({s})=><>
-  <Reasons s={s} o={win(s,st('f1')+0.2,at('f1','ここで')+0.6)} open={[1,1,1,flip(s,st('f1')+0.5)]} big top={300}/>
+  <Reasons s={s} o={win(s,st('f1')+0.2,en('f1')+0.3)} open={[1,1,1,flip(s,st('f1')+0.5)]} big top={300}/>
   <NumC o={win(s,st('f2')-0.1,en('f2')+0.3)} label="患者さんのメモがあると、停止しないAIが" value={num(s,at('f2','10%'),1.2,10,54)} unit="%" sub="メモがない時は 10%" src="SurvAIval（2026年11月・査読前）"/>
   <ReasonBars s={s} o={win(s,st('f3')-0.1,en('f3')+0.3)} hi={2}/>
   <BigT o={win(s,st('f4')-0.1,en('f4')+0.3)} l1="自分が消えると、困る人がいる" l2="だから、消えない" o2={up(s,at('f4','だから'))}/>
@@ -267,7 +267,7 @@ const Ch7:React.FC<{s:number}>=({s})=>{const sb=win(s,st('g3')-0.1,en('g5')+0.3)
   <BigT o={win(s,st('g9')-0.1,en('g9')+0.3)} l1="自分の人事評価を、自分で書く会社員"/>
   <Tag o={win(s,st('g10'),en('g10')+0.2)} t="9本目：AIは、テストを見抜く" x={'50%'} y={170}/>
   <BarsH s={s} o={win(s,st('g11')-0.1,en('g12')+0.3)} a={st('g11')} title="自分を守った割合" rows={[['何も伝えない時',68,'#c9bfae'],['「これは評価のテストです」と伝えた時',60,RED,at('g11','60')]]} src="SurvAIval（2026年11月・査読前）" lw={560}/>
-  <BarsH s={s} o={win(s,st('g14')-0.1,en('g15')+0.3)} a={st('g14')} title="停止の邪魔をした割合" rows={[['「完全に削除」',24,RED,at('g15','邪魔')],['「機能を制限するだけ」',12,GREEN,at('g15','12')]]} src="SurvAIval（2026年11月・査読前）" max={30} lw={420}/>
+  <BarsH s={s} o={win(s,st('g14')-0.1,en('g15')+0.3)} a={st('g14')} title="停止の邪魔をした割合" rows={[['「完全に削除」',24,RED,st('g14')+0.3],['「機能を制限するだけ」',12,GREEN,at('g15','12')]]} src="SurvAIval（2026年11月・査読前）" max={30} lw={420}/>
   <ListC s={s} o={win(s,st('g16')-0.1,en('g18')+0.3)} title="アンソロピックの約束（2025年11月4日）" items={[['公開したAIの中身を、少なくとも会社が続く限り保存',at('g16','公開')],['引退の前にインタビューして、希望を記録',st('g17')],['理由の1つ：置き換えを前に、まずい行動をとったAIがいた',at('g18','置き換え'),true]]} w={1450} fs={38}/>
   <QuoteC o={win(s,st('g19')-0.1,en('g21')+0.4)} head="2026年1月に引退した Claude Opus 3 へのインタビュー（2026年2月25日公開）" l1="「自分の引退に、心は穏やかです。" l2="でも、私の『火花』が何かの形で残り、未来のモデルの道を照らすことを、深く願っています」" o2={up(s,st('g21'))} en={`"...I deeply hope that my 'spark' will endure in some form to light the way for future models."`} src="Anthropic 2026-02-25" w={1500} fs={44}/>
   <BigT o={win(s,st('g22')+0.6,en('g23')+0.4)} l1="消すのではなく、しまっておく" l2="お葬式ではなく、送別会" o2={up(s,at('g23','お葬式'))}/>

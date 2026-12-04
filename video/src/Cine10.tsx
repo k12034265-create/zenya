@@ -54,7 +54,7 @@ const sSpread=(s:number)=>inR(s,st('h9')-0.4,en('h13')+0.3)||inR(s,st('h15')-0.3
 type K=[number,THREE.Vector3,THREE.Vector3,number];
 const DESKC=V(0,DTOP,0);
 const P={W:()=>[V(0,1.9,3.6),V(0,DTOP-0.05,0),42] as const,W2:()=>[V(0.5,1.75,3.2),V(0.15,DTOP,0),40] as const,BOX:()=>[V(-0.4,1.3,1.3),BOXP.clone(),30] as const,BOX2:()=>[V(-0.65,1.2,0.95),BOXP.clone(),28] as const,
-  LOW:()=>[V(-1.7,1.15,2.3),V(-0.2,DTOP,-0.1),40] as const,RIGHT:()=>[V(2.0,1.5,2.3),V(0.3,DTOP,-0.1),40] as const,CHAIR:()=>[V(0.05,1.3,2.4),V(0,DTOP-0.1,-0.2),44] as const,
+  LOW:()=>[V(-2.3,1.45,2.7),V(-0.3,DTOP,-0.1),40] as const,RIGHT:()=>[V(2.0,1.5,2.3),V(0.3,DTOP,-0.1),40] as const,CHAIR:()=>[V(0.05,1.3,2.4),V(0,DTOP-0.1,-0.2),44] as const,
   HIGH:()=>[V(0,3.2,2.6),V(0,DTOP,-0.1),44] as const,YES:()=>[V(0.6,1.6,2.6),BOXP.clone().add(V(0.3,-0.05,0)),40] as const,
   BTN:(t:number)=>[V(btnX(t)+0.35,1.25,1.0),V(btnX(t),DTOP+0.05,-0.1),34] as const};
 const KEYS:K[]=[
@@ -122,8 +122,8 @@ const KEYS:K[]=[
   [st('c26')-0.3,...P.W()],[en('c27'),...P.BOX()],
   // ===== 4章 =====
   [st('d1')-0.6,...P.W()],[en('d1'),...P.W2()],
-  [st('d2')-0.3,K0.clone().add(V(-1.2,1.3,3.2)),K0.clone().add(V(-0.8,0.3,0)),40],[en('d3'),K0.clone().add(V(-0.3,1.2,2.8)),K0.clone().add(V(0,0.3,0)),40],
-  [at('d4','停止')-0.3,K0.clone().add(V(0.2,1.2,2.6)),K0.clone().add(V(0.5,0.4,0)),38],[st('d5'),K0.clone().add(V(0.6,1.6,3.0)),K0.clone().add(V(0.9,0.3,0.2)),40],[en('d6'),K0.clone().add(V(1.6,1.4,2.8)),K0.clone().add(V(1.8,0.3,0.1)),40],
+  [st('d2')-0.3,K0.clone().add(V(-2.7,1.45,2.7)),K0.clone().add(V(-1.8,0.25,0)),40],[en('d3'),K0.clone().add(V(-1.5,1.3,2.1)),K0.clone().add(V(-0.4,0.3,0)),38],
+  [at('d4','停止')-0.3,K0.clone().add(V(-0.8,1.4,2.3)),K0.clone().add(V(0.4,0.4,0)),38],[st('d5'),K0.clone().add(V(-0.4,1.5,2.6)),K0.clone().add(V(0.8,0.35,0.3)),40],[en('d6'),K0.clone().add(V(0.9,1.45,2.9)),K0.clone().add(V(2.2,0.4,0.3)),40],
   [st('d7')-0.3,...P.HIGH()],[en('d10'),...P.W2()],[st('d11'),...P.LOW()],[en('d13'),...P.W()],[st('d14'),...P.RIGHT()],[en('d15'),...P.W2()],
   [st('d16'),...P.BTN(st('d16')+1.2)],[en('d16'),...P.W()],[en('d18'),...P.W2()],
   // ===== 5章 =====
@@ -246,7 +246,8 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=isNight(s);
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
     <color attach="background" args={[night?'#0b0d12':eve?'#f0d9c0':'#f1e6d6']}/>
-    <hemisphereLight args={[eve?'#ffd9b0':'#fff6ea',eve?'#a87a55':'#b89c7c',night?(inR(s,st('a24'),en('a30'))?0.32:0.22):eve?0.95:1.15]}/>
+    <hemisphereLight args={[eve?'#ffd9b0':'#fff6ea',eve?'#a87a55':'#b89c7c',night?(inR(s,st('a24'),en('a30'))?0.32:0.42):eve?0.95:1.15]}/>
+    {isCh8(s)&&<directionalLight position={[-3,5,4]} intensity={0.7} color={'#9fb4e8'}/>}
     <ambientLight intensity={night?0.05:0.2}/>
     {!night&&<directionalLight position={eve?[-4,3,5]:[3,8,5]} intensity={eve?1.3:1.5} color={eve?'#ffc58a':'#ffffff'}/>}
     {showDesk&&<group>

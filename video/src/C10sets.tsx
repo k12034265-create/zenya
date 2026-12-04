@@ -9,9 +9,11 @@ import {RED,rnd,V,Shade,Spot,AIBox,Core,spinAt,ledOf} from './C10parts';
 // ================= 細胞（アポトーシス） =================
 export const C0=V(0,0,40);
 const DISH_R=1.7,DISH_H=0.08;
-const CELLS=Array.from({length:70},(_,i)=>{let x=0,z=0,ok=false,tries=0;
-  while(!ok&&tries<200){tries++;const a=rnd(i*3.1+tries)*Math.PI*2,r=Math.sqrt(rnd(i*7.7+tries*1.3))*(DISH_R-0.22);x=Math.cos(a)*r;z=Math.sin(a)*r;ok=true;}
-  return {x,z,r:0.1+rnd(i*2.3)*0.05,ph:rnd(i*5.1)*8,dies:rnd(i*9.7)<0.35};});
+// 細胞どうしは重ならないように置く（めり込み防止）
+const CELLS=(()=>{const out:{x:number,z:number,r:number,ph:number,dies:boolean}[]=[];
+  for(let i=0;out.length<60&&i<3000;i++){const a=rnd(i*3.1)*Math.PI*2,rr=Math.sqrt(rnd(i*7.7+1.3))*(DISH_R-0.2);const x=Math.cos(a)*rr,z=Math.sin(a)*rr,r=0.1+rnd(i*2.3)*0.05;
+    if(out.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+r+0.03))out.push({x,z,r,ph:rnd(i*5.1)*8,dies:rnd(i*9.7)<0.35});}
+  return out;})();
 // がん：1つの細胞が赤くなり、まわりに増える
 const CANCER=(()=>{let best=0,d=1e9;CELLS.forEach((c,i)=>{const dd=Math.hypot(c.x-0.35,c.z-0.15);if(dd<d){d=dd;best=i;}});return best;})();
 const SPAWN=Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2+rnd(i)*0.4,r=0.2+0.13*Math.floor(i/6)+rnd(i*4)*0.05;return {dx:Math.cos(a)*r,dz:Math.sin(a)*r,t:i*0.28};});
@@ -37,7 +39,7 @@ export const GATE_X=0.6;
 // 台車の位置：d2〜d3で進み、d4で門の手前で止まる。d5で横へよけて門の先へ
 export const cartPos=(s:number)=>{const a=st('d2'),b=at('d4','停止'),c=st('d5'),d=en('d5');
   let x=-2.6+(GATE_X-0.55+2.6)*ease((s-a)/(b-a));let z=0;
-  if(s>c){const u=(s-c)/(d-c);z=0.62*ease(u/0.35)-0.62*ease((u-0.7)/0.3);x+=1.9*ease((u-0.2)/0.6);}
+  if(s>c){const u=(s-c)/(d-c);z=0.82*ease(u/0.35)-0.82*ease((u-0.7)/0.3);x+=1.9*ease((u-0.2)/0.6);}
   return [x,z];};
 const gateDown=(s:number)=>ease((s-at('d4','停止')+0.5)/0.5);
 export const Cart:React.FC<{s:number}>=({s})=>{const [x,z]=cartPos(s);const g=gateDown(s);
@@ -46,7 +48,7 @@ export const Cart:React.FC<{s:number}>=({s})=>{const [x,z]=cartPos(s);const g=ga
     <mesh position={[0,2.5,-2.2]}><boxGeometry args={[30,5,0.05]}/><meshStandardMaterial color={'#f3ece0'} roughness={1}/></mesh>
     {/* 床の通り道 */}
     <RBox w={6.6} h={0.01} d={0.5} r={0.004} at={[0.3,0,0]} color={'#d8cbb5'}/>
-    <RBox w={2.6} h={0.01} d={0.5} r={0.004} at={[1.2,0,0.62]} color={'#e1d6c3'}/>
+    <RBox w={2.6} h={0.01} d={0.5} r={0.004} at={[1.2,0,0.82]} color={'#e1d6c3'}/>
     {/* ゴール：コーヒーを待つ机とマグの置き場 */}
     <Shade at={[3.1,0,0]} w={1.1} d={0.9} o={0.3}/>
     <RBox w={0.8} h={0.05} d={0.6} r={0.02} at={[3.1,0.7,0]} color={'#c99560'}/>
@@ -58,10 +60,11 @@ export const Cart:React.FC<{s:number}>=({s})=>{const [x,z]=cartPos(s);const g=ga
       {Array.from({length:6},(_,i)=><mesh key={i} position={[0,0,0.07+i*0.14]}><boxGeometry args={[0.06,0.06,0.14]}/><meshStandardMaterial color={i%2?'#f4f1ea':RED} roughness={0.5}/></mesh>)}
     </group>
     {/* 赤い八角形の札（文字なし） */}
-    <mesh position={[GATE_X,1.06,-0.42]} rotation={[0,-Math.PI/2,0]}><cylinderGeometry args={[0.13,0.13,0.02,8]}/><meshStandardMaterial color={RED} roughness={0.5}/></mesh>
-    <RBox w={0.025} h={0.12} d={0.025} r={0.005} at={[GATE_X,0.9,-0.42]} color={'#4b5563'}/>
+    {/* 札の柱は門の柱の上面(0.9)から。札は柱の上面に下端を合わせる（立てた円盤） */}
+    <RBox w={0.025} h={0.05} d={0.025} r={0.005} at={[GATE_X,0.9,0.42]} color={'#4b5563'}/>
+    <mesh position={[GATE_X,0.95+0.13,0.42]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.13,0.13,0.02,8]}/><meshStandardMaterial color={RED} roughness={0.5}/></mesh>
     {/* 台車：車輪の半径＝床からの高さ */}
-    <group position={[x,0,z]}>
+    <group position={[x,0,z]} scale={1.5}>
       <Shade at={[0,0,0]} w={0.62} d={0.46} o={0.4}/>
       {[[-0.17,-0.13],[0.17,-0.13],[-0.17,0.13],[0.17,0.13]].map(([a,b])=><mesh key={a+'_'+b} position={[a,0.05,b]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.05,0.05,0.03,18]}/><meshStandardMaterial color={'#2a2f3a'} roughness={0.6}/></mesh>)}
       <RBox w={0.46} h={0.12} d={0.32} r={0.03} at={[0,0.08,0]} color={'#6f8fb3'}/>
@@ -69,7 +72,8 @@ export const Cart:React.FC<{s:number}>=({s})=>{const [x,z]=cartPos(s);const g=ga
       <mesh position={[0.08,0.2+0.055,0]}><cylinderGeometry args={[0.045,0.04,0.11,24]}/><meshStandardMaterial color={'#f4f1ea'} roughness={0.4}/></mesh>
       <mesh position={[0.13,0.2+0.06,0]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[0.025,0.007,8,16,Math.PI]}/><meshStandardMaterial color={'#f4f1ea'} roughness={0.4}/></mesh>
       {/* 台車のAI：小さな回る輪 */}
-      <group position={[-0.1,0.2+0.1,0]} scale={0.45}><Core t={spinAt(s)} led={ledOf(s)}/></group>
+      <RBox w={0.05} h={0.03} d={0.05} r={0.01} at={[-0.1,0.2,0]} color={'#3a3d45'}/>
+      <group position={[-0.1,0.23+0.13,0]} scale={0.45}><Core t={spinAt(s)} led={ledOf(s)}/></group>
     </group>
   </group>;};
 
@@ -97,10 +101,11 @@ export const Library:React.FC<{s:number,night:boolean}>=({s,night})=>{
         <RBox w={0.03} h={SH_H} d={SH_W} r={0.008} at={[side*(AISLE/2+SH_D+0.015),0,-u*SH_W]} color={night?'#3d3024':'#7a5636'}/>
       </group>)}
     </group>)}
-    <RBox w={0.04} h={SH_H} d={0.04} r={0.01} at={[0,0,-SH_N*SH_W-0.3]} color={'#000'}/>
+    {/* 通路の奥の壁 */}
+    <mesh position={[0,2.5,-SH_N*SH_W-0.6]}><boxGeometry args={[8,5,0.05]}/><meshStandardMaterial color={night?'#2e2a24':'#efe4d0'} roughness={1}/></mesh>
     <instancedMesh key={night?'n':'d'+Math.round(red*40)} ref={setup} args={[undefined as any,undefined as any,BOOKS.length]}><boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={0.7}/></instancedMesh>
     {/* 天井の明かり */}
-    {Array.from({length:4},(_,i)=><pointLight key={i} position={[0,2.6,-i*2.4-0.6]} intensity={night?0.5:1.1} distance={4} decay={1.4} color={night?'#ffb07a':'#fff1dc'}/>)}
+    {Array.from({length:4},(_,i)=><pointLight key={i} position={[0,2.6,-i*2.4-0.6]} intensity={night?1.2:1.1} distance={4.5} decay={1.3} color={night?'#ffb07a':'#fff1dc'}/>)}
   </group>;};
 
 // ================= 広がるAI（もしも）：コピーが町の建物へ =================
@@ -132,12 +137,13 @@ export const Spread:React.FC<{s:number}>=({s})=>{const ks=copiesAt(s);
   return <group position={S0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[40,40]}/><meshStandardMaterial color={'#23262e'} roughness={1}/></mesh>
     {/* 町の道 */}
-    <mesh position={[0,0.002,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.3,1.6,64]}/><meshStandardMaterial color={'#33363f'} roughness={1}/></mesh>
+    <mesh position={[0,0.006,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.3,1.6,64]}/><meshStandardMaterial color={'#33363f'} roughness={1}/></mesh>
     {BLDG.map((b,i)=><Building key={i} b={b}/>)}
     <Shade at={[0,0,0]} w={0.75} d={0.66} o={0.5} rotY={-0.25}/>
     <AIBox p={V(0,0.37,0)} s={s}/>
-    {SLOTS.map(([x,z],i)=>{const k=ks[i];if(k<0.01)return null;const px=x*k,pz=z*k;const hop=Math.sin(Math.PI*cl(k))*0.35;
-      return <group key={i}><Shade at={[px,0,pz]} w={0.42} d={0.38} o={0.45*k}/><group position={[px,hop,pz]} scale={0.5}><AIBox p={V(0,0.37,0)} s={s+i*0.7} rotY={0.25+i*0.4}/></group></group>;})}
+    {SLOTS.map(([x,z],i)=>{const k=ks[i];if(k<0.01)return null;const u=0.35+0.65*k;const px=x*u,pz=z*u;
+      // 床をすべって移動（浮かせない）。影の板は建物の影と重なるので置かない
+      return <group key={i}><group position={[px,0,pz]} scale={0.5*Math.min(1,k*1.5)}><AIBox p={V(0,0.37,0)} s={s+i*0.7} rotY={0.25+i*0.4}/></group></group>;})}
     {/* 夜の町の明かり */}
     <Spot position={[0,4.2,2.6]} target={[0,0,-0.3]} angle={0.75} penumbra={0.9} intensity={22} distance={10} decay={1.4} color={'#cfd9ff'}/>
     <pointLight position={[0,1.6,0.8]} intensity={1.2} distance={5} decay={1.4} color={'#ffe2b8'}/>
