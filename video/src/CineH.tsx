@@ -348,11 +348,11 @@ const ChDoor:React.FC<{s:number}>=({s})=>{const a=prevEn('h1')+1.6,b=st('h1')+0.
     <div style={{width:420*kk,height:4,background:YEL,marginTop:26}}/></AbsoluteFill>;};
 // 左上：章の札と鍵の札（5本、開いたら黄）
 const KeyHud:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h1','ユニット')+0.1,en('h18')+2.6,0.5,0.6);if(o<=0)return null;
-  return <div style={{position:'absolute',left:52,top:44,opacity:o,background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
+  return <div style={{position:'absolute',left:20,top:18,opacity:o,transform:'scale(0.68)',transformOrigin:'left top',background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
     <div style={{fontSize:28,fontWeight:800,color:'#cfd5df',...nw}}>問1　10時間で、何が起きたのか</div>
     <div style={{display:'flex',gap:10,marginTop:10}}>{KEY_NAMES.map((n,i)=>{const k=keyOn(i,s);return <div key={i} style={{textAlign:'center',width:96,padding:'6px 0',background:k>0.5?YEL:'#2e3440',color:k>0.5?INK:'#9aa3b2',fontWeight:900,fontSize:28,transform:`scale(${1+0.12*Math.sin(Math.PI*cl((s-KEY_T[i]())/0.6))})`}}>
       <div style={{fontSize:30,lineHeight:1}}>{k>0.5?'●':'○'}</div><div style={{...nw}}>{n}</div></div>;})}</div></div>;};
-const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:60,bottom:170,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:26,color:'#fff',background:'rgba(20,24,32,.7)',padding:'6px 16px',letterSpacing:2}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
+const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:20,top:136,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
 const Agent:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h3','AIエージェント')-0.2,en('h4')+0.3,0.3,0.3);if(o<=0)return null;const k=cl((s-st('h4'))/0.3);
   return <Card o={o} top={300} w={1100} c={BLUE}><div style={{fontFamily:SANS,fontWeight:900,fontSize:56,...nw}}>AIエージェント<span style={{fontSize:30,color:'#6b7280',marginLeft:16}}>AI agent</span></div>
     <div style={{fontFamily:SANS,fontSize:34,marginTop:10,fontWeight:700}}>話すだけでなく、自分で道具を使い、作業を続けるAI</div>
@@ -380,7 +380,7 @@ const MemoFact:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h13')-0.05,en('h13'
     <div style={{fontFamily:'monospace',fontSize:28,color:'#374151',marginTop:12}}>state.md　→　次のAIが読んで、続きから</div><Sr t={'Palo Alto Networks Unit 42（2026年9月2日）'}/></Card>;};
 const NotYet:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h18')-0.05,en('h18')+2.6,0.3,0.6);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:440,transform:'translateX(-50%)',opacity:o,...band(80,'rgba(20,24,32,.88)')}}>まだ<span style={{color:YEL}}>1日</span>もたっていない</div>;};
-const Mode:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o3'),en('o4')+0.2,0.3,0.3);if(o<=0)return null;return <div style={{position:'absolute',left:60,bottom:170,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:26,color:'#fff',background:'rgba(20,24,32,.7)',padding:'6px 16px',letterSpacing:2}}>イメージ（報告書の内容をもとに）</div>;};
+const Mode:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o3'),en('o4')+0.2,0.3,0.3);if(o<=0)return null;return <div style={{position:'absolute',left:20,top:18,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>イメージ（報告書の内容をもとに）</div>;};
 const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=fo(s,E-1.6,E+1,0.9,0.1);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12'}}/>;};
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
@@ -396,7 +396,7 @@ const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catc
 const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+8);const o=fo(s,a,b,0.2,0.25);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
     <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:'saturate(.75) brightness(.8) sepia(.12)'}}/></AbsoluteFill>
-    <div style={{position:'absolute',left:60,bottom:170,fontFamily:SANS,fontSize:22,letterSpacing:2,color:'#fff',padding:'6px 14px',background:'rgba(20,24,32,.55)'}}>{cap}（実写・イメージ）</div>
+    <div style={{position:'absolute',left:20,top:18,fontFamily:SANS,fontSize:20,letterSpacing:1,color:'#fff',padding:'4px 12px',background:'rgba(20,24,32,.55)'}}>{cap}（実写・イメージ）</div>
   </AbsoluteFill></Sequence>;})}</>;
 const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='480' height='480' filter='url(#n)'/></svg>`)}")`;
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.045;
