@@ -69,12 +69,12 @@ const You:React.FC<{s:number}>=({s})=>{const m=at('o7','いま小学生')-0.1;co
 const Plaques:React.FC<{s:number,p:Pose}>=({s,p})=>{if(!inRoom(s))return null;const hot=plHot(s);
   const cover=Math.max(fo(s,0.05,en('o1')+0.15,0.2,0.25)); // 冒頭の大きい文字の間は「？」を出さない（重なるため）
   return <>{[0,1,2,3,4].map(i=>{const c=scr(p,[plX(i),PLY+PLH/2,BF+0.035]);const top=scr(p,[plX(i),PLY+PLH,BF+0.035]);const bot=scr(p,[plX(i),PLY,BF+0.035]);const lf=scr(p,[plX(i)-PLW/2,PLY+PLH/2,BF+0.035]),rt=scr(p,[plX(i)+PLW/2,PLY+PLH/2,BF+0.035]);
-    const hpx=bot[1]-top[1],wpx=rt[0]-lf[0];if(lf[0]<64||rt[0]>1856)return null;const o=plOpen(s,i);const sx=Math.abs(Math.cos(o*Math.PI));const open=o>0.5;const red=i===4&&hot>0.5;
+    const hpx=bot[1]-top[1],wpx=rt[0]-lf[0];if(lf[0]<110||rt[0]>1810||top[1]<70||bot[1]>1000)return null;const o=plOpen(s,i);const sx=Math.abs(Math.cos(o*Math.PI));const open=o>0.5;const red=i===4&&hot>0.5;
     const txt=open?PL[i]:'？';const fs=open?Math.min(hpx*0.42,wpx*0.9/Math.max(3.2,PL[i].length)):hpx*0.62;
     const nk=s<RESET()?ease((s-numAp(i))/0.3):1;const bx=scr(p,[plX(i),TLY-0.2,BF+0.01]);
     return <React.Fragment key={i}>
       <div style={{position:'absolute',left:c[0],top:c[1],transform:`translate(-50%,-50%) scaleX(${sx})`,fontFamily:SANS,fontWeight:900,fontSize:fs,color:red?'#fff':open?(i===4?RED:INK):'#8a7550',whiteSpace:'pre',lineHeight:1}}>{txt}</div>
-      {nk>0&&(cover<=0)&&<div style={{position:'absolute',left:bx[0],top:bx[1],transform:'translate(-50%,-50%)',opacity:nk,fontFamily:SANS,fontWeight:900,fontSize:hpx*0.3,color:i===4&&hot>0.5?'#ffb0a8':'#f4f1e6',whiteSpace:'pre',lineHeight:1}}>{'①②③④⑤'[i]}</div>}
+      {nk>0&&(cover<=0)&&bx[0]>110&&bx[0]<1810&&bx[1]>70&&bx[1]<1000&&<div style={{position:'absolute',left:bx[0],top:bx[1],transform:'translate(-50%,-50%)',opacity:nk,fontFamily:SANS,fontWeight:900,fontSize:hpx*0.3,color:i===4&&hot>0.5?'#ffb0a8':'#f4f1e6',whiteSpace:'pre',lineHeight:1}}>{'①②③④⑤'[i]}</div>}
     </React.Fragment>;})}</>;};
 // 予告：5つの未来
 const Preview:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o8')-0.05,st('o9')-0.25,0.25,0.2);const o2=fo(s,st('o10')-0.05,en('o10')+0.1,0.25,0.25);
