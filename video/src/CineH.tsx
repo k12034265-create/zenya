@@ -4,6 +4,7 @@ import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,getInputProps} from 'remotion';
 import {SceneLint,HtmlLint} from './SceneLint';
+import {AiNet} from './AIDesign';
 import {TextRoot} from './TextFit';
 import {RBox} from './SoftKit';
 import {proj3} from './DKit';
@@ -140,18 +141,14 @@ const aiYel=(s:number)=>Math.max(fo(s,st('h4b')-0.2,en('h4b')+0.4,0.3,0.5),fo(s,
 let SPIN:number[]|null=null;
 const spinAt=(s:number)=>{if(!SPIN){SPIN=[0];let a=0;for(let k=1;k*0.1<CH_DUR/FPS+5;k++){const y=aiYel((k-0.5)*0.1);a+=0.1*(1+1.8*y);SPIN.push(a);}}const k=Math.max(0,s/0.1),i=Math.min(SPIN.length-2,Math.floor(k));return SPIN[i]+(SPIN[i+1]-SPIN[i])*(k-i);};
 const ledOf=(s:number)=>new THREE.Color('#36d27a').lerp(new THREE.Color(YEL),aiYel(s));
-const AIBox:React.FC<{p:THREE.Vector3,s:number,sc?:number,rotY?:number}>=({p,s,sc=AIS,rotY=0.25})=>{const led=ledOf(s);const glass=<meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/>;
-  return <group position={p} rotation={[0,rotY,0]} scale={sc}>
-  {[-0.3,0.3].map(y=><mesh key={y} position={[0,y,0]}><boxGeometry args={[0.5,0.02,0.42]}/><meshStandardMaterial color="#eceae4" roughness={0.45}/></mesh>)}
-  {[[-0.24,0.2],[0.24,0.2],[-0.24,-0.2],[0.24,-0.2]].map(([x,z],i)=><mesh key={i} position={[x,0,z]}><boxGeometry args={[0.02,0.58,0.02]}/><meshStandardMaterial color="#d9d6ce" roughness={0.4}/></mesh>)}
-  <mesh position={[0,0,-0.2]}><boxGeometry args={[0.46,0.58,0.012]}/><meshStandardMaterial color="#161a22" roughness={0.7}/></mesh>
-  <mesh position={[0,0,0.205]}><boxGeometry args={[0.44,0.58,0.006]}/>{glass}</mesh>
-  {[-0.242,0.242].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.006,0.58,0.36]}/>{glass}</mesh>)}
-  <Core t={spinAt(s)} led={led}/>
-  <mesh position={[0,-0.34,0]}><boxGeometry args={[0.56,0.06,0.48]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
-</group>;};
+// AI役：1本目からのチャンネル共通のAI（つながる点の球・アカツキ）。台の上に浮かぶ
+const aiF=(s:number)=>spinAt(s)*55;
+const AIBox:React.FC<{p:THREE.Vector3,s:number,sc?:number,rotY?:number}>=({p,s,sc=AIS,rotY=0.25})=><group position={p} rotation={[0,rotY,0]} scale={sc}>
+  <group userData={{float:true}} position={[0,0.02+Math.sin(s*1.6)*0.02,0]}><AiNet f={aiF(s)} p={[0,0,0]} s={0.27} n={110} power={1+0.9*aiYel(s)}/></group>
+  <mesh position={[0,-0.34,0]}><cylinderGeometry args={[0.22,0.25,0.06,40]}/><meshStandardMaterial color="#d9d6ce" roughness={0.5}/></mesh>
+</group>;
 // 小さなAI（輪だけ、浮いて飛ぶ）
-const Mini:React.FC<{p:THREE.Vector3,t:number,s:number}>=({p,t,s})=><group position={p} scale={0.8}><Core t={t} led={ledOf(s)}/></group>;
+const Mini:React.FC<{p:THREE.Vector3,t:number,s:number}>=({p,t,s})=><group position={p} userData={{float:true}}><AiNet f={t*55} p={[0,0,0]} s={0.09} n={60} power={1+0.9*aiYel(s)}/></group>;
 
 // ================= 窓の外の町（キャンバスに描いた絵。文字なし） =================
 const skyTex=(night:boolean)=>{const c=document.createElement('canvas');c.width=1024;c.height=480;const g=c.getContext('2d')!;
@@ -263,7 +260,7 @@ const Floor:React.FC<{s:number}>=({s})=>{
     {/* 偵察のAI */}
     {scout&&(()=>{const u=su;const P=[V(0,0,2.0),V(0,0,0.1),V(-2.4,0,0.1),V(2.4,0,0.1),V(0,0,0.1)];const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+P[i].distanceTo(P[i-1]));const d=u*L[L.length-1];let i=1;while(i<L.length-1&&d>L[i])i++;const p=P[i-1].clone().lerp(P[i],(d-L[i-1])/(L[i]-L[i-1]));p.y=0.32+Math.sin(s*5)*0.015;return <Mini p={p} t={spinAt(s)*2} s={s}/>;})()}
     {/* 小さなAIたち */}
-    {s>at('h9','送り出し')-0.1&&MINIS.map(([to],i)=>{const p=path(to,sp(i));p.y=0.32+Math.sin(s*4+i)*0.015;return <Mini key={i} p={p} t={spinAt(s)*2+i} s={s}/>;})}
+    {s>at('h9','送り出し')-0.1&&MINIS.map(([to],i)=>{if(sp(i)<=0.002)return null;const p=path(to,sp(i));p.y=0.32+Math.sin(s*4+i)*0.015;return <Mini key={i} p={p} t={spinAt(s)*2+i} s={s}/>;})}
   </group>;};
 
 // ================= 3Dの世界 =================
@@ -281,7 +278,7 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const w=where(s);const 
   </>;};
 
 // ================= 画面に重ねる文字 =================
-const Card:React.FC<{o:number,top?:number,w?:number,c?:string,children:any}>=({o,top=250,w=1000,c=ORANGE,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(255,255,255,.96)',borderTop:`6px solid ${c}`,padding:'24px 40px',boxShadow:'0 12px 40px rgba(0,0,0,.25)',color:INK}}>{children}</div>;
+const Card:React.FC<{o:number,top?:number,w?:number,c?:string,children:any}>=({o,top=250,w=1000,c=ORANGE,children})=>o<=0?null:<div style={{position:'absolute',left:20,top:205,transform:'scale(0.82)',transformOrigin:'left top',width:w,opacity:o,background:'rgba(255,255,255,.96)',borderTop:`6px solid ${c}`,padding:'24px 40px',boxShadow:'0 12px 40px rgba(0,0,0,.25)',color:INK}}>{children}</div>;
 const Sr:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,color:'#6b7280',marginTop:12}}>出典：{t}</div>;
 const band=(fs:number,bg:string,col='#fff'):React.CSSProperties=>({fontFamily:SANS,fontWeight:900,fontSize:fs,color:col,background:bg,display:'inline-block',padding:'6px 36px',...nw});
 
@@ -348,11 +345,11 @@ const ChDoor:React.FC<{s:number}>=({s})=>{const a=prevEn('h1')+1.6,b=st('h1')+0.
     <div style={{width:420*kk,height:4,background:YEL,marginTop:26}}/></AbsoluteFill>;};
 // 左上：章の札と鍵の札（5本、開いたら黄）
 const KeyHud:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h1','ユニット')+0.1,en('h18')+2.6,0.5,0.6);if(o<=0)return null;
-  return <div style={{position:'absolute',left:20,top:18,opacity:o,transform:'scale(0.68)',transformOrigin:'left top',background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
+  return <div style={{position:'absolute',left:20,top:18,opacity:o,transform:'scale(0.85)',transformOrigin:'left top',background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
     <div style={{fontSize:28,fontWeight:800,color:'#cfd5df',...nw}}>問1　10時間で、何が起きたのか</div>
     <div style={{display:'flex',gap:10,marginTop:10}}>{KEY_NAMES.map((n,i)=>{const k=keyOn(i,s);return <div key={i} style={{textAlign:'center',width:96,padding:'6px 0',background:k>0.5?YEL:'#2e3440',color:k>0.5?INK:'#9aa3b2',fontWeight:900,fontSize:28,transform:`scale(${1+0.12*Math.sin(Math.PI*cl((s-KEY_T[i]())/0.6))})`}}>
       <div style={{fontSize:30,lineHeight:1}}>{k>0.5?'●':'○'}</div><div style={{...nw}}>{n}</div></div>;})}</div></div>;};
-const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:20,top:136,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
+const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:20,top:165,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
 const Agent:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h3','AIエージェント')-0.2,en('h4')+0.3,0.3,0.3);if(o<=0)return null;const k=cl((s-st('h4'))/0.3);
   return <Card o={o} top={300} w={1100} c={BLUE}><div style={{fontFamily:SANS,fontWeight:900,fontSize:56,...nw}}>AIエージェント<span style={{fontSize:30,color:'#6b7280',marginLeft:16}}>AI agent</span></div>
     <div style={{fontFamily:SANS,fontSize:34,marginTop:10,fontWeight:700}}>話すだけでなく、自分で道具を使い、作業を続けるAI</div>
