@@ -1,8 +1,9 @@
 import DURS from './ckdur.json';
+import {LINES2,Beat} from './ck2lines';
 export const FPS=30;export const GAP=10;export const LEAD=0.6;
 // 「超知能に育てられる、最初の子どもたち」試作：冒頭〜0歳の章（字幕の文・読み・前の間）。行は key で呼ぶ
 export type Ln=[string,string,string|null,number];
-export const LINES:Ln[]=[
+const BASE:Ln[]=[
   // ===== 冒頭 =====
   ["k1","今年生まれた子は、20歳までに、親より長く、AIと話すことになります。","今年生まれた子は、はたちまでに、親より長く、AIと話すことになります。",0],
   ["k2","絵本を読んでもらう時間より。",null,0.1],
@@ -37,6 +38,9 @@ export const LINES:Ln[]=[
   ["c19","ミルクの量も、熱の高さも、寝かしつけ方も。",null,0],
   ["c20","子どもがAIに育てられる前に、まず、親の子育てが、AIに育てられるのです。",null,0.2],
 ];
+export const LINES:Ln[]=[...BASE,...LINES2.map(l=>[l[0],l[1],l[2],l[3]] as Ln)];
+export const NB=BASE.length; // ここから先は ck2lines（画面の指定つき）
+export const BEATS:Beat[]=LINES2.map(l=>l[4]);
 export const T:string[]=LINES.map(l=>l[1]);
 export const VOICE_LINES=LINES.map(l=>l[2]??l[1]);
 const KI:{[k:string]:number}={};LINES.forEach((l,i)=>{KI[l[0]]=i;});

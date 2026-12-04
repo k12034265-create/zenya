@@ -6,9 +6,9 @@ import {V,Shade,rnd,Plush,Blocks,Books,ToyBot,Crib,WallClock,BLUE,CREAM,Person} 
 import {Spot} from './C10parts';
 import {st,en,at,ease,fo,cl,dur} from './ckscript';
 const RED='#d9423b';
-const Floor:React.FC<{c:string}>=({c})=><mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[40,40]}/><meshStandardMaterial color={c} roughness={1}/></mesh>;
-const BackWall:React.FC<{z:number,c:string}>=({z,c})=><mesh position={[0,2.5,z]}><boxGeometry args={[40,5,0.05]}/><meshStandardMaterial color={c} roughness={1}/></mesh>;
-const Win:React.FC<{at:number[],night?:boolean,w?:number,h?:number}>=({at,night=false,w=1.5,h=1.1})=><group position={at as any}>
+export const Floor:React.FC<{c:string}>=({c})=><mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[40,40]}/><meshStandardMaterial color={c} roughness={1}/></mesh>;
+export const BackWall:React.FC<{z:number,c:string}>=({z,c})=><mesh position={[0,2.5,z]}><boxGeometry args={[40,5,0.05]}/><meshStandardMaterial color={c} roughness={1}/></mesh>;
+export const Win:React.FC<{at:number[],night?:boolean,w?:number,h?:number}>=({at,night=false,w=1.5,h=1.1})=><group position={at as any}>
   <RBox w={w+0.16} h={h+0.16} d={0.05} r={0.02} at={[0,-0.08,0.03]} color={night?'#4a4e5a':'#f6f1e6'} shadow={false}/>
   <mesh position={[0,h/2,0.062]}><planeGeometry args={[w,h]}/><meshBasicMaterial color={night?'#1b2740':'#cfe6f3'} toneMapped={false}/></mesh>
   <mesh position={[0,h/2,0.066]}><boxGeometry args={[0.035,h,0.012]}/><meshStandardMaterial color={night?'#4a4e5a':'#f6f1e6'}/></mesh>
@@ -27,9 +27,9 @@ export const CHART_Y0=0.35,CHART_H=1.75;
 // 試算：その子が話した時間の合計（時間）。年齢 a 歳の終わりまで
 export const hoursAt=(a:number)=>{let ai=0,pa=0;for(let y=0;y<20;y++){const k=cl(a-y);if(k<=0)break;const d=y<2?0.25:y<3?0.5:y<6?1:y<13?2:4;const p=y<6?2:y<13?1:0.5;ai+=d*365*k;pa+=p*365*k;}return [ai,pa];};
 export const chartAge=(s:number)=>20*ease((s-st('k4')+0.2)/(dur('k4')+0.2))*0.999;
-export const Room:React.FC<{s:number,night:boolean}>=({s,night})=>{
+export const Room:React.FC<{s:number,night:boolean,f?:{[k:string]:number},u?:number}>=({s,night,f={},u=0})=>{
   const lit=night?ease((s-0.35)/0.5):1;const tilt=0.1*Math.sin(s*0.9)*0;
-  const age=chartAge(s);const [ai,pa]=hoursAt(age);const MAXH=18000;const showChart=s<st('k5')+0.5;
+  const age=f.chart===1?10.5+4.2*ease(u*1.3):f.chart===2?19.99:chartAge(s);const [ai,pa]=hoursAt(age);const MAXH=18000;const showChart=s<st('k5')+0.5||!!f.chart;const eyes=f.eyes||0;const botLit=f.botdim===undefined?(eyes>=3?1:0):f.botdim===0?1:f.botdim===1?1-ease(u*1.2):0;
   const ribbit=s>=st('c9')-0.5&&s<=en('c9')+0.5;const lean=ribbit?0.35*ease((s-st('c9'))/1.2):0;
   return <group>
     <Floor c={night?'#6f6252':'#dcc4a0'}/><BackWall z={-2.4} c={night?'#56596a':'#f3ead8'}/>
@@ -54,9 +54,9 @@ export const Room:React.FC<{s:number,night:boolean}>=({s,night})=>{
     {/* 棚の中のかご */}
     {[[-0.55,0.06,'#c9a57a'],[0.55,0.06,'#9fb7c9'],[-0.55,0.46,'#e9a15b'],[0.5,0.46,'#7fb685']].map(([x,y,c],i)=><RBox key={i} w={0.7} h={0.26} d={0.3} r={0.04} at={[x as number,y as number,SHELF_Z+0.02]} color={c as string} shadow={false}/>)}
     {/* 棚の上のおもちゃ：積み木・絵本・ロボット・うさぎ */}
-    <Shade at={[TOYX.blocks,SHELF_H,SHELF_Z]} w={0.46} d={0.3} o={0.3}/><Blocks at={[TOYX.blocks,SHELF_H,SHELF_Z]}/>
-    <Shade at={[TOYX.books,SHELF_H,SHELF_Z]} w={0.3} d={0.3} o={0.3}/><Books at={[TOYX.books,SHELF_H,SHELF_Z]}/>
-    <Shade at={[TOYX.bot,SHELF_H,SHELF_Z]} w={0.38} d={0.28} o={0.3}/><ToyBot at={[TOYX.bot,SHELF_H,SHELF_Z]}/>
+    <Shade at={[TOYX.blocks,SHELF_H,SHELF_Z]} w={0.46} d={0.3} o={0.3}/><Blocks at={[TOYX.blocks,SHELF_H,SHELF_Z]} lit={eyes>=1?1:0}/>
+    <Shade at={[TOYX.books,SHELF_H,SHELF_Z]} w={0.3} d={0.3} o={0.3}/><Books at={[TOYX.books,SHELF_H,SHELF_Z]} lit={eyes>=2?1:0}/>
+    <Shade at={[TOYX.bot,SHELF_H,SHELF_Z]} w={0.38} d={0.28} o={0.3}/><ToyBot at={[TOYX.bot,SHELF_H,SHELF_Z]} lit={botLit}/>
     <Plush at={[RAB.x,RAB.y,RAB.z]} s={0.82} rotY={-0.12} lit={lit}/>
     {/* ベビーベッド。c9 ではうさぎが柵の上からのぞきこむ */}
     <Crib at={[CRIB_AT.x,0,CRIB_AT.z]} rotY={0.5} night={night}>{ribbit&&<Plush at={[0.28,0.925,-0.3]} s={0.7} rotY={0.1} lit={1} lean={lean} shadow={false}/>}</Crib>
@@ -112,9 +112,9 @@ export const Kids:React.FC<{s:number}>=({s})=>{const n=kidsN(s);let c=0;return <
 export const Y0=V(-40,0,0);export const GATE_Z=[0,-3.2,-6.4,-9.6,-12.8];export const GATE_T=['1歳','3歳','7歳','13歳','20歳'];
 const GC=['#f2c94c','#7fb685','#6fa8dc','#e9a15b',RED];
 export const gateOn=(s:number,i:number)=>{const t=i<4?at('k10',GATE_T[i]):at('k10','そして')+0.2;return ease((s-t+0.15)/0.45);};
-export const Gates:React.FC<{s:number}>=({s})=>{const hot=ease((s-st('k11'))/0.5);return <group position={Y0}>
+export const Gates:React.FC<{s:number,gi?:number}>=({s,gi=-1})=>{const hot=ease((s-st('k11'))/0.5);return <group position={Y0}>
   <Floor c={'#dfe9d5'}/>
-  <Person at={[0.3,0,2.0]} k={0.5} head={1.25} rotY={Math.PI} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>
+  <Person at={gi>=0?[gi>=3?0.95:0.3,0,GATE_Z[gi]+0.9]:[0.3,0,2.0]} k={gi>=0?[0.42,0.52,0.66,0.86,1.0][gi]:0.5} head={gi>=0?[1.3,1.25,1.15,1.05,1][gi]:1.25} rotY={Math.PI} shirt={'#f2c94c'} pants={'#6f8fb3'} hair={'#5a4636'}/>
   <mesh position={[0,0.012,-6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.7,26]}/><meshStandardMaterial color={'#f3ead8'} roughness={1}/></mesh>
   {Array.from({length:24},(_,i)=><mesh key={i} position={[0,0.016,6-i*1.1]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.08,0.5]}/><meshStandardMaterial color={'#d9c7a6'}/></mesh>)}
   {GATE_Z.map((z,i)=>{const k=s<st('k10')-0.3?1:gateOn(s,i);const c=GC[i];const big=i===4?1+0.12*hot:1;return <group key={i} position={[0,0,z]} scale={[big,big*(0.25+0.75*k),big]}>
@@ -134,7 +134,7 @@ type Toy={x:number,r:number,kind:number,ai:boolean};
 const TOYS:Toy[]=(()=>{const a:Toy[]=[];for(let r=0;r<3;r++)for(let i=0;i<6;i++){const k=(i+r*2)%4;a.push({x:-1.5+i*0.6,r,kind:k,ai:(i+r)%2===0||(r===1&&i===3)});}return a;})();
 export const AI_TOYS=TOYS.filter(t=>t.ai).length;
 export const goneN=(s:number)=>Math.floor(cl((s-st('c3')+0.2)/(dur('c3')-0.2))*AI_TOYS+0.001);
-export const Store:React.FC<{s:number}>=({s})=>{let ai=0;const t0=st('c3')-0.2,step=(dur('c3')-0.2)/AI_TOYS;const bar=ease((s-st('c6')+0.1)/0.7);
+export const Store:React.FC<{s:number,back?:number}>=({s,back=0})=>{let ai=0;const t0=back>=2?1e9:st('c3')-0.2,step=(dur('c3')-0.2)/AI_TOYS;const bar=back>=2?0:ease((s-st('c6')+0.1)/0.7);
   return <group position={S0}>
     <Floor c={'#e4dccd'}/><BackWall z={-1.0} c={'#f1ebe0'}/>
     <Shade at={[0,0,-0.5]} w={4.3} d={0.9} o={0.3}/>

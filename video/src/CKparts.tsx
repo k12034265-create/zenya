@@ -44,11 +44,13 @@ export const Plush:React.FC<{at:number[],s?:number,rotY?:number,lit?:number,kind
   </group>;};
 
 // 積み木（3つ重ね）
-export const Blocks:React.FC<{at:number[]}>=({at})=><group position={at as any}>
+export const Blocks:React.FC<{at:number[],lit?:number}>=({at,lit=0})=><group position={at as any}>
+  {lit>0&&[-1,1].map(k=><mesh key={k} position={[k*0.035,0.25,0.082]}><sphereGeometry args={[0.014,12,10]}/><meshBasicMaterial color={new THREE.Color('#2a2f3a').lerp(new THREE.Color('#7fd0ff'),lit)} toneMapped={false}/></mesh>)}
   <RBox w={0.16} h={0.16} d={0.16} r={0.02} at={[-0.09,0,0]} color={'#e77f67'}/><RBox w={0.16} h={0.16} d={0.16} r={0.02} at={[0.09,0,0.01]} color={'#6fa8dc'}/>
   <RBox w={0.16} h={0.16} d={0.16} r={0.02} at={[0,0.16,0]} rotY={0.3} color={'#f2c94c'} shadow={false}/></group>;
 // 絵本（立てかけた3冊）
-export const Books:React.FC<{at:number[]}>=({at})=><group position={at as any}>
+export const Books:React.FC<{at:number[],lit?:number}>=({at,lit=0})=><group position={at as any}>
+  {lit>0&&[-1,1].map(k=><mesh key={k} position={[0.024,0.2+k*0.035,0.06]}><sphereGeometry args={[0.012,12,10]}/><meshBasicMaterial color={new THREE.Color('#2a2f3a').lerp(new THREE.Color('#7fd0ff'),lit)} toneMapped={false}/></mesh>)}
   {[['#7fb685',0.26,0],['#e9a15b',0.3,0.045],['#8fa6d6',0.24,0.09]].map(([c,h,x],i)=><RBox key={i} w={0.04} h={h as number} d={0.2} r={0.008} at={[(x as number)-0.045,0,0]} color={c as string} shadow={i===0}/>)}</group>;
 // おもちゃのロボット（箱の体。棚の飾り）
 export const ToyBot:React.FC<{at:number[],lit?:number}>=({at,lit=0})=>{const eye=new THREE.Color('#2a2f3a').lerp(new THREE.Color('#7fd0ff'),lit);return <group position={at as any} userData={{one:1}}>

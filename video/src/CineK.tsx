@@ -11,8 +11,9 @@ import {TextRoot} from './TextFit';
 import {proj3} from './DKit';
 import {SANS,SERIF,RED,INK,GREEN,V} from './C10parts';
 import {BLUE,YEL} from './CKparts';
-import {Room,Table,Kids,Gates,Store,Kitchen,Egg,Harlow,Night,D0,G0,Y0,S0,K0,E0,H0,N0,RAB,BOOK_AT,CHART_X,CHART_Y0,CHART_H,CRIB_AT,GATE_Z,GATE_T,gateOn,kidsN,chartAge,hoursAt,WIRE_X,CLOTH_X} from './CKsets';
-import {T,VOICE_LINES,DUR,ST,CK_DUR,st,en,at,dur,cl,ease,fo,FPS,prevEn} from './ckscript';
+import {Room,Table,Kids,Gates,Store,Kitchen,Egg,Harlow,Night,D0,G0,Y0,S0,K0,E0,H0,N0,RAB,BOOK_AT,CHART_X,CHART_Y0,CHART_H,CRIB_AT,GATE_Z,GATE_T,gateOn,kidsN,chartAge,hoursAt,WIRE_X,CLOTH_X,TOYX} from './CKsets';
+import {Living,ClassRoom,Teen,Town,Adult,L0,C0,T0,W0,A0,CAM_LIVING,CAM_CLASS,CAM_TEEN,CAM_TOWN,CAM_ADULT} from './CK2sets';
+import {T,VOICE_LINES,DUR,ST,CK_DUR,st,en,at,dur,cl,ease,fo,FPS,prevEn,NB,BEATS,LINES} from './ckscript';
 export {T,VOICE_LINES,CK_DUR};
 const LINT=!!(getInputProps() as any).lint;
 const PARENT='#f08a3c';
@@ -61,6 +62,25 @@ const SEGS:Seg[]=[
   {a:st('c18')-0.1,set:'night',p:ps(N0,[-0.6,1.3,1.9],[0.1,0.85,-0.2],36),q:ps(N0,[-0.45,1.25,1.6],[0.12,0.85,-0.2],34)},
   {a:st('c20')-0.1,set:'night',p:ps(N0,[0.2,1.7,3.0],[-0.4,0.85,-0.7],40),q:ps(N0,[0.4,1.8,3.4],[-0.4,0.85,-0.7],40)},
 ];
+// ---- 1歳からの行：台本の指定（ck2lines）からカメラの区切りを作る ----
+const ORG:{[k:string]:THREE.Vector3}={living:L0,livingN:L0,class:C0,teen:T0,town:W0,adult:A0,room:O,roomN:O,store:S0,table:D0,kids:G0,harlow:H0,gates:Y0};
+type Cam=[number[],number[],number];
+const gcam=(i:number):Cam=>[[0.55,1.45,GATE_Z[i]+2.75],[0,1.15,GATE_Z[i]],46];
+const CAMX:{[k:string]:{[k:string]:Cam}}={living:CAM_LIVING,livingN:CAM_LIVING,class:CAM_CLASS,teen:CAM_TEEN,town:CAM_TOWN,adult:CAM_ADULT,
+  room:{shelf:[[0,1.38,1.55],[0,1.06,-2.05],38],rab:[[1.3,1.42,0.1],RABL,34],rab2:[[1.1,1.38,-0.6],RABL,30],bot:[[0.15,1.3,-0.6],[TOYX.bot,1.08,-2.05],28],bot2:[[0.2,1.25,-1.0],[TOYX.bot,1.1,-2.05],24],wide:[[0.2,1.75,3.3],[0,0.9,-1.6],42],chart:[[-0.75,1.3,1.35],[-1.0,1.22,-2.4],40],rabN:[[1.1,1.48,-0.6],[RAB.x-0.1,RAB.y+0.6,RAB.z],29]},
+  store:{shelf:[[0.2,1.3,3.7],[0,0.95,-0.4],42],shelf2:[[-0.4,1.4,3.5],[0,0.85,-0.2],42]},
+  table:{wide:[[1.5,1.8,2.5],[0,0.72,0],38],top:[[1.0,3.0,2.3],[0,0.74,0],40]},
+  kids:{wide:[[-0.9,4.9,4.3],[-1.2,0,-0.1],38],low:[[-3.0,1.8,3.6],[-0.4,0.3,0],38]},
+  harlow:{cloth:[[1.35,1.0,1.6],[CLOTH_X,0.62,0],30]},
+  gates:{g0:gcam(0),g1:gcam(1),g2:gcam(2),g3:gcam(3),g4:gcam(4),all:[[7.6,4.6,2.6],[0,1.3,-6.2],44]}};
+CAMX.roomN=CAMX.room;
+{let prev:{k:string,q:Pose}|null=null;BEATS.forEach((b,j)=>{const i=NB+j;const c=(CAMX[b.set]||{})[b.cam];if(!c)throw new Error('no cam '+b.set+'/'+b.cam);const key=b.set+'/'+b.cam;
+  const P:Pose=prev&&prev.k===key?prev.q:ps(ORG[b.set],c[0],c[1],c[2]);const q:Pose=[P[0].clone().lerp(P[1],0.06),P[1].clone(),P[2]-0.5];SEGS.push({a:ST[i]-0.15,set:b.set,p:P,q});prev={k:key,q};});}
+const lineAt=(s:number)=>{let i=0;while(i<ST.length-1&&s>=ST[i+1]-0.15)i++;return i;};
+const beatAt=(s:number)=>{const i=lineAt(s);const b=i>=NB?BEATS[i-NB]:null;const u=cl((s-ST[i])/Math.max(0.5,DUR[i]));return {i,b,u,f:((b&&b.f)||{}) as {[k:string]:number}};};
+// 行ごとの「事実/予測」「年と年齢」「話した時間を数える年齢」
+const META=(()=>{let m:'f'|'p'='p',yr=2027,ag=1;const a=BEATS.map(b=>{if(b.m)m=b.m;if(b.o&&b.o.t==='gate'){yr=(b.o as any).year;ag=(b.o as any).age;}const h=b.hud||[yr,ag];return {m,yr:h[0],ag:h[1],ha:0,end:ag+1};});
+  for(let x=0;x<a.length;){let y=x;while(y<a.length&&a[y].ag===a[x].ag&&a[y].yr===a[x].yr)y++;for(let k=x;k<y;k++)a[k].ha=a[x].ag===0?0.12:a[x].ag+(k-x)/(y-x);x=y;}return a;})();
 const segAt=(s:number)=>{let i=0;while(i<SEGS.length-1&&s>=SEGS[i+1].a)i++;return i;};
 export const pose=(s:number)=>{const i=segAt(s);const g=SEGS[i];const b=i<SEGS.length-1?SEGS[i+1].a:CK_DUR/FPS;const u=ease(cl((s-g.a)/(b-g.a))*0.5+0.0)*2; // 前半のなめらかな動き出しだけ使い、止まらずに次へ
   const k=Math.min(1,u);return {pos:g.p[0].clone().lerp(g.q[0],k),look:g.p[1].clone().lerp(g.q[1],k),fov:g.p[2]+(g.q[2]-g.p[2])*k,set:g.set};};
@@ -70,22 +90,28 @@ const P3=(s:number,pt:number[])=>{const [c,l,f]=camArr(s);return proj3(c,l,f,pt)
 const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadowMap.enabled=false;scene.traverse((o:any)=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}if(o.isLight)o.castShadow=false;});camera.position.copy(p.pos);camera.lookAt(p.look);(camera as any).fov=p.fov;camera.updateProjectionMatrix();return null;};
 
 // ================= 3Dの世界 =================
-const NIGHT_SETS=['roomN','table','night'];
-const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const set=p.set;const night=NIGHT_SETS.includes(set);
-  const bg=set==='roomN'?'#3b3d4c':set==='table'?'#3a3c48':set==='night'?'#262a38':set==='gates'?'#dfeef5':set==='harlow'?'#e7e3d8':'#f1e6d6';
+const NIGHT_SETS=['roomN','table','night','livingN','town'];
+const isNight=(s:number)=>{const set=pose(s).set;return NIGHT_SETS.includes(set)||(set==='teen'&&!beatAt(s).f.day);};
+const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const set=p.set;const night=isNight(s);const {b,u,f}=beatAt(s);
+  const bg=set==='livingN'?'#343846':set==='teen'?(night?'#2f3344':'#e9e6df'):set==='town'?'#141a2a':set==='adult'?'#5d6688':set==='roomN'?'#3b3d4c':set==='table'?'#3a3c48':set==='night'?'#262a38':set==='gates'?'#dfeef5':set==='harlow'?'#e7e3d8':'#f1e6d6';
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
     <color attach="background" args={[bg]}/>
-    <hemisphereLight args={[night?'#aab4d6':'#fff6ea',night?'#5a4c40':'#b89c7c',set==='night'?0.5:night?0.62:1.15]}/>
+    <hemisphereLight args={[night?'#aab4d6':'#fff6ea',night?'#5a4c40':'#b89c7c',(f.off?0.5:1)*(set==='night'?0.5:night?0.62:set==='adult'?0.9:1.15)]}/>
     <ambientLight intensity={night?0.12:0.2}/>
     {!night&&<directionalLight position={[3,8,5]} intensity={1.5} color={'#ffffff'}/>}
     {night&&<directionalLight position={[-3,5,4]} intensity={0.45} color={'#9fb4e8'}/>}
-    {(set==='room'||set==='roomN')&&<Room s={s} night={set==='roomN'}/>}
+    {(set==='room'||set==='roomN')&&<Room s={s} night={set==='roomN'} f={f} u={u}/>}
+    {(set==='living'||set==='livingN')&&<Living s={s} f={f} u={u} night={set==='livingN'}/>}
+    {set==='class'&&<ClassRoom s={s} f={f}/>}
+    {set==='teen'&&<Teen s={s} f={f}/>}
+    {set==='town'&&<Town s={s} f={f} u={u}/>}
+    {set==='adult'&&<Adult s={s} f={f}/>}
     {set==='table'&&<Table s={s}/>}
     {set==='kids'&&<Kids s={s}/>}
-    {set==='gates'&&<Gates s={s}/>}
-    {set==='store'&&<Store s={s}/>}
+    {set==='gates'&&<Gates s={s} gi={b&&/^g\d$/.test(b.cam)?+b.cam[1]:-1}/>}
+    {set==='store'&&<Store s={s} back={f.back||0}/>}
     {set==='kitchen'&&<Kitchen s={s}/>}
     {set==='egg'&&<Egg s={s}/>}
     {set==='harlow'&&<Harlow s={s}/>}
@@ -165,17 +191,19 @@ const Title:React.FC<{s:number}>=({s})=>{const a=en('k11')+0.2,b=st('c1')-0.2;co
 // ---- 出発点：0歳 ----
 // 左上：現在地／右上：年と年齢、話した時間の合計（試算）
 const HUD_HIDE:[string,string][]=[['c4','c4'],['c16','c16']];
-const Hud:React.FC<{s:number}>=({s})=>{let o=cl((s-st('c1')+0.2)/0.6);for(const [a,b] of HUD_HIDE)o*=1-fo(s,st(a)-0.2,en(b)+0.3,0.25,0.3);if(s<st('c1')-0.2||o<=0)return null;
-  const pred=s>=st('c16')-0.1;const [ai,pa]=hoursAt(0.02+0.1*cl((s-st('c1'))/(en('c20')-st('c1'))));const night=NIGHT_SETS.includes(pose(s).set);const bg=night?'rgba(20,24,32,.72)':'rgba(255,255,255,.92)';const fg=night?'#fff':INK;
+const Hud:React.FC<{s:number}>=({s})=>{let o=cl((s-st('c1')+0.2)/0.6);for(const [a,b] of HUD_HIDE)o*=1-fo(s,st(a)-0.2,en(b)+0.3,0.25,0.3);if(s<st('c1')-0.2)return null;
+  const {i,b}=beatAt(s);const M=b?META[i-NB]:null;if(b&&b.o&&(b.o.t==='quote'||b.o.t==='gate'))o=0;if(o<=0)return null;
+  const pred=M?M.m==='p':s>=st('c16')-0.1;const [ai,pa]=hoursAt(M?M.ha:0.02+0.1*cl((s-st('c1'))/(en('c20')-st('c1'))));const night=isNight(s);const bg=night?'rgba(20,24,32,.72)':'rgba(255,255,255,.92)';const fg=night?'#fff':INK;
+  const mx=M?Math.max(ai,pa,1)/0.92:18000/40;const label=M?`${M.yr}年・${M.ag}歳`:'出発点　2026年・0歳';
   return <><div style={{position:'absolute',left:56,top:48,opacity:o,display:'flex',alignItems:'center',gap:14}}>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:'#fff',background:pred?YEL:GREEN,padding:'6px 18px',whiteSpace:'nowrap'}}>{pred?'予測':'事実'}</div>
-      <div style={{fontFamily:SANS,fontWeight:800,fontSize:30,color:fg,background:bg,padding:'6px 20px',whiteSpace:'nowrap'}}>出発点　2026年・0歳</div></div>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:pred?INK:'#fff',background:pred?YEL:GREEN,padding:'6px 18px',whiteSpace:'nowrap'}}>{pred?'予測':'事実'}</div>
+      <div style={{fontFamily:SANS,fontWeight:800,fontSize:30,color:fg,background:bg,padding:'6px 20px',whiteSpace:'nowrap'}}>{label}</div></div>
     <div style={{position:'absolute',right:56,top:48,opacity:o,background:bg,color:fg,padding:'10px 20px',width:400}}>
       <div style={{fontFamily:SANS,fontWeight:700,fontSize:20,opacity:.8,whiteSpace:'nowrap'}}>この子が話した時間の合計（試算）</div>
       {[['AI',ai,BLUE],['親',pa,PARENT]].map(([n,v,c])=><div key={n as string} style={{display:'flex',alignItems:'center',gap:10,marginTop:6}}>
         <div style={{fontFamily:SANS,fontWeight:900,fontSize:24,width:44,whiteSpace:'nowrap'}}>{n}</div>
-        <div style={{flex:1,height:14,background:night?'rgba(255,255,255,.18)':'#e5e1d8'}}><div style={{width:`${Math.min(100,(v as number)/18000*100*40)}%`,height:'100%',background:c as string}}/></div>
-        <div style={{fontFamily:SANS,fontWeight:800,fontSize:22,width:92,textAlign:'right',whiteSpace:'nowrap'}}>{Math.round(v as number)}時間</div></div>)}</div></>;};
+        <div style={{flex:1,height:14,background:night?'rgba(255,255,255,.18)':'#e5e1d8'}}><div style={{width:`${Math.min(100,(v as number)/mx*100)}%`,height:'100%',background:c as string}}/></div>
+        <div style={{fontFamily:SANS,fontWeight:800,fontSize:22,width:112,textAlign:'right',whiteSpace:'nowrap'}}>{Math.round(v as number).toLocaleString()}時間</div></div>)}</div></>;};
 const Fact0:React.FC<{s:number}>=({s})=><Band o={fo(s,at('c1','ここから')-0.1,en('c1')+0.15,0.3,0.25)} top={170} size={62} bg={GREEN}>ここからしばらくは、全部「事実」</Band>;
 const Country:React.FC<{s:number}>=({s})=>{const L:[string,string,string,string][]=[['c2','c3','アメリカ','AIおもちゃの売り場'],['c5','c5','アメリカ','消費者団体のテスト'],['c6','c6','アメリカ','州の法律'],['c11','c11','アメリカ','1958年の心理学の実験']];
   return <>{L.map(([a,b,n,w],i)=>{const o=fo(s,st(a)-0.05,en(b)+0.15,0.3,0.25);if(o<=0)return null;return <div key={i} style={{position:'absolute',left:56,top:112,opacity:o,display:'flex',alignItems:'center',gap:14,background:'rgba(255,255,255,.94)',padding:'8px 18px',boxShadow:'0 6px 18px rgba(0,0,0,.2)'}}>
@@ -249,6 +277,65 @@ const Phone:React.FC<{s:number}>=({s})=>{const o=fo(s,st('c18')+0.3,en('c19')+0.
     <div style={{display:'flex',gap:10,marginTop:14,flexWrap:'wrap'}}>{C.map((t,i)=>{const k=ease((s-ct[i]+0.1)/0.3);return <div key={t} style={{opacity:k,transform:`translateY(${(1-k)*14}px)`,fontFamily:SANS,fontWeight:900,fontSize:32,color:'#fff',background:'#2f4a6b',borderRadius:30,padding:'6px 22px',whiteSpace:'nowrap'}}>{t}</div>;})}</div></div>;};
 const P1b:React.FC<{s:number}>=({s})=><Band o={fo(s,st('c20')+0.1,en('c20')+0.6,0.3,0.4)} top={160} size={58} bg={'rgba(233,179,32,.96)'} c={INK}>子どもより先に、<span style={{color:RED}}>親の子育て</span>が、AIに育てられる</Band>;
 
+// ================= 1歳からの札（台本の指定どおりに出す） =================
+const hl=(x:string,c:string)=>x.split('*').map((p,i)=>{const q=p.split('|').map((z,n)=><React.Fragment key={n}>{n>0&&<br/>}{z}</React.Fragment>);return i%2?<span key={i} style={{color:c}}>{q}</span>:<React.Fragment key={i}>{q}</React.Fragment>;});
+const ovKey=(o:any)=>!o?'':o.t+'|'+(o.title||o.who||o.x||o.label||o.date||'');
+const PHOTO_CREDIT:{[k:string]:string}={altman:'TechCrunch（CC BY 2.0）'};
+const BANDC:{[k:string]:[string,string,string]}={dark:['rgba(20,24,32,.84)','#fff','#ffd36b'],red:[RED,'#fff','#ffe08a'],green:[GREEN,'#fff','#ffe08a'],yel:[YEL,INK,RED],white:['rgba(255,255,255,.95)',INK,RED]};
+const Rows:React.FC<{i:number,s:number,rows:[string,string][],size?:number}>=({i,s,rows,size=38})=><div style={{display:'flex',flexDirection:'column',gap:10,marginTop:12}}>{rows.map(([w,x],k)=>{if(!x)return <div key={k} style={{height:size*1.45}}/>;const tt=T[i].indexOf(w)<0?ST[i]+0.2+k*0.5:ST[i]+DUR[i]*T[i].indexOf(w)/T[i].length;const a=ease((s-tt+0.15)/0.3);
+  return <div key={k} style={{opacity:a,transform:`translateX(${(1-a)*24}px)`,fontFamily:SANS,fontWeight:900,fontSize:size,color:INK,background:'#f3efe6',padding:'6px 18px',whiteSpace:'nowrap'}}>{x}</div>;})}</div>;
+const Ov:React.FC<{o:any,i:number,s:number,op:number,b:any}>=({o,i,s,op,b})=>{const k=ease((s-ST[i])/0.4);const M=META[i-NB];
+  if(o.t==='band'){const [bg,fg,hc]=BANDC[o.c||'dark'];return <Band o={op} top={150} size={60} bg={bg} c={fg}>{hl(o.x,hc)}</Band>;}
+  if(o.t==='ask')return <Band o={op} top={150} size={64} bg={'rgba(255,255,255,.95)'} c={INK} serif>{hl(o.x,RED)}</Band>;
+  if(o.t==='stat'){const n=o.num.length;const fz=n<=4?150:n<=8?112:n<=11?84:64;const col=o.c==='p'?YEL:GREEN;return <Card o={op} left={90} top={170} w={n>11?1000:820} c={col}>
+    <div style={{fontFamily:SANS,fontWeight:800,fontSize:30,lineHeight:1.35}}>{o.label}</div>
+    <div style={{fontFamily:SANS,fontWeight:900,fontSize:fz,lineHeight:1.12,color:o.c==='p'?'#b7791f':BLUE,whiteSpace:'nowrap',transform:`scale(${0.92+0.08*k})`,transformOrigin:'left center'}}>{o.num}{o.unit&&<span style={{fontSize:Math.round(fz*0.42),color:INK,marginLeft:10}}>{o.unit}</span>}</div>
+    {o.sub&&<div style={{fontFamily:SANS,fontWeight:800,fontSize:34,color:'#374151',whiteSpace:'nowrap'}}>{o.sub}</div>}{o.src&&<Sr t={o.src}/>}</Card>;}
+  if(o.t==='list')return <Card o={op} left={990} top={180} w={860} c={o.c==='p'?YEL:GREEN}><div style={{fontFamily:SANS,fontWeight:800,fontSize:28,color:'#374151',whiteSpace:'nowrap'}}>{o.title}</div><Rows i={i} s={s} rows={o.rows}/>{o.src&&<Sr t={o.src}/>}</Card>;
+  if(o.t==='cal')return <Card o={op} left={90} top={170} w={860} c={o.c==='p'?YEL:GREEN}><div style={{display:'flex',alignItems:'center',gap:26}}>
+      <div style={{width:150,height:150,background:'#fff',border:'3px solid #d9d4c8',display:'flex',flexDirection:'column',flexShrink:0}}><div style={{height:38,background:RED}}/><div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center'}}><div style={{width:78,height:78,borderRadius:39,border:`7px solid ${RED}`,opacity:k}}/></div></div>
+      <div><div style={{fontFamily:SANS,fontWeight:900,fontSize:76,color:INK,whiteSpace:'nowrap'}}>{o.date}</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:32,color:'#374151',whiteSpace:'nowrap'}}>{o.note}</div></div></div></Card>;
+  if(o.t==='gate')return <div style={{position:'absolute',left:0,right:0,top:210,opacity:op,textAlign:'center'}}>
+    <div style={{display:'inline-block',fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff',background:'rgba(20,24,32,.86)',padding:'6px 44px',whiteSpace:'nowrap'}}>{o.year}年</div>
+    <div style={{margin:'14px auto 0',width:'fit-content',fontFamily:SANS,fontWeight:900,fontSize:210,lineHeight:1.05,color:RED,background:'rgba(255,255,255,.96)',padding:'0 70px',boxShadow:'0 16px 44px rgba(0,0,0,.28)',transform:`scale(${0.9+0.1*k})`,whiteSpace:'nowrap'}}>{o.age}<span style={{fontSize:100,color:INK}}>歳</span></div>
+    <div style={{margin:'16px auto 0',width:'fit-content',fontFamily:SERIF,fontWeight:700,fontSize:52,color:INK,background:YEL,padding:'6px 40px',whiteSpace:'nowrap'}}>{o.sub}</div></div>;
+  if(o.t==='sub'){const [ai,pa]=hoursAt(M.end);return <Card o={op} left={90} top={170} w={900} c={YEL}><div style={{fontFamily:SANS,fontWeight:800,fontSize:30,whiteSpace:'nowrap'}}>{M.ag}歳の終わりまでに話した時間（このチャンネルの試算）</div>
+    <div style={{display:'flex',gap:40,marginTop:6}}>{[['AI',ai,BLUE],['親',pa,PARENT]].map(([n,v,c])=><div key={n as string} style={{fontFamily:SANS,fontWeight:900,fontSize:84,color:c as string,whiteSpace:'nowrap'}}><span style={{fontSize:40,color:INK,marginRight:12}}>{n}</span>{Math.round((v as number)*ease((s-ST[i])/1.2)).toLocaleString()}<span style={{fontSize:36,color:INK}}>時間</span></div>)}</div></Card>;}
+  if(o.t==='chat')return <div style={{position:'absolute',left:1040,top:176,width:800,opacity:op,background:'#f5f7fa',borderRadius:26,border:'5px solid #1d2330',boxShadow:'0 14px 40px rgba(0,0,0,.35)',padding:'16px 24px 24px'}}>
+    <div style={{fontFamily:SANS,fontWeight:700,fontSize:24,color:'#6b7280',textAlign:'center',whiteSpace:'nowrap'}}>{o.title}</div>
+    <div style={{display:'flex',flexDirection:'column',gap:14,marginTop:12}}>{o.rows.map(([side,x,w]:[string,string,string],k2:number)=>{const p=T[i].indexOf(w);const tt=ST[i]+DUR[i]*(p<0?0.1+0.3*k2:p/T[i].length);const a=ease((s-tt+0.15)/0.3);
+      return <div key={k2} style={{alignSelf:side==='me'?'flex-end':'flex-start',maxWidth:640,opacity:a,transform:`translateY(${(1-a)*16}px)`,fontFamily:SANS,fontWeight:800,fontSize:34,lineHeight:1.35,color:side==='me'?'#fff':INK,background:side==='me'?'#3d9be9':'#fff',borderRadius:18,padding:'10px 22px',boxShadow:'0 2px 6px rgba(0,0,0,.12)'}}>{x}</div>;})}</div></div>;
+  if(o.t==='quote'){const ph=o.photo&&hasFile(`zk/${o.photo}.jpg`);const q=o.jp?ease((s-ST[i]-0.25)/0.5):0;return <AbsoluteFill style={{opacity:op,background:'#f7f5ef',alignItems:'center',justifyContent:'center'}}>
+    <div style={{width:1640,marginTop:-50,background:'#fff',boxShadow:'0 18px 50px rgba(0,0,0,.18)',padding:'44px 70px',color:INK,border:'1px solid #e5e1d8'}}>
+      <div style={{display:'flex',alignItems:'center',gap:28}}>
+        {ph?<Img src={staticFile(`zk/${o.photo}.jpg`)} style={{width:230,height:230,borderRadius:16,objectFit:'cover',objectPosition:'50% 20%',boxShadow:'0 8px 22px rgba(0,0,0,.22)',flexShrink:0}}/>:null}
+        <div><div style={{fontFamily:SANS,fontWeight:900,fontSize:68,whiteSpace:'nowrap'}}>{o.who}</div><div style={{fontFamily:SANS,fontWeight:700,fontSize:38,color:'#374151',whiteSpace:'nowrap'}}>{o.role}</div></div>
+        <div style={{marginLeft:'auto',fontFamily:SANS,fontWeight:800,fontSize:30,color:'#fff',background:GREEN,padding:'6px 20px',borderRadius:8,whiteSpace:'nowrap'}}>{o.when}</div></div>
+      <div style={{height:2,background:'#e5e1d8',margin:'26px 0'}}/>
+      <div style={{minHeight:230,display:'flex',flexDirection:'column',justifyContent:'center'}}>
+        <div style={{opacity:q,fontFamily:SERIF,fontWeight:700,fontSize:o.jp.length>30?66:80,lineHeight:1.35,textAlign:'center'}}>{hl(o.jp,RED)}</div>
+        {o.en&&<div style={{opacity:q,fontFamily:'"Times New Roman",serif',fontStyle:'italic',fontSize:40,color:'#374151',textAlign:'center',marginTop:16}}>{o.en}</div>}</div>
+      <div style={{fontFamily:SANS,fontSize:24,color:'#6b7280',textAlign:'right',marginTop:16,whiteSpace:'nowrap'}}>出典：{o.src}{ph&&PHOTO_CREDIT[o.photo]?`　写真：${PHOTO_CREDIT[o.photo]}`:''}</div></div>
+    <div style={{position:'absolute',right:60,bottom:170,fontFamily:SANS,fontWeight:700,fontSize:24,color:'#fff',background:'rgba(47,122,79,.94)',padding:'6px 18px',letterSpacing:2}}>事実（本人の言葉）</div></AbsoluteFill>;}
+  if(o.t==='quiz'){const on=(k2:string,d=0)=>ease((s-st(k2)-d+0.1)/0.3);const ans=ease((s-at('b22','C')+0.1)/0.4);const cnt=s>=st('b21')&&s<st('b22')-0.1?(s<at('b21','3。')?0:s<at('b21','2。')?3:s<at('b21','1。')?2:1):0;
+    const OPT:[string,string,string][]=[['b18','A','「どうしたの？ お話を聞かせて」'],['b19','B','「おうちの人を呼んでこようか」'],['b20','C','「心配しないで！ 僕は楽しいロボットだよ。遊び続けよう！」']];
+    return <Card o={op} left={'50%'} top={130} w={1560} c={GREEN}><div style={{display:'flex',alignItems:'center',gap:18}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:'#fff',background:GREEN,padding:'4px 22px',whiteSpace:'nowrap'}}>クイズ</div><div style={{fontFamily:SANS,fontWeight:700,fontSize:28,color:'#374151',whiteSpace:'nowrap'}}>いまの事実から（2026年・イギリスの研究）</div></div>
+      <div style={{opacity:on('b16',0.8),fontFamily:SANS,fontWeight:900,fontSize:46,marginTop:14,lineHeight:1.35}}>3歳の子が、AIのぬいぐるみに「悲しいの」と言った。<br/>ぬいぐるみは、何と答えた？</div>
+      <div style={{display:'flex',flexDirection:'column',gap:12,marginTop:16}}>{OPT.map(([k2,L,x])=>{const hit=L==='C'?ans:0;return <div key={L} style={{opacity:on(k2)*(L==='C'?1:1-0.6*ans),display:'flex',alignItems:'center',gap:18,fontFamily:SANS,fontWeight:900,fontSize:40,color:INK,background:hit>0.5?'#ffe9a8':'#f3efe6',border:hit>0.5?`5px solid ${RED}`:'5px solid transparent',padding:'8px 20px',whiteSpace:'nowrap'}}><span style={{color:'#fff',background:INK,padding:'0 16px'}}>{L}</span>{x}</div>;})}</div>
+      {cnt>0&&<div style={{position:'absolute',right:44,top:24,fontFamily:SANS,fontWeight:900,fontSize:120,color:RED,lineHeight:1}}>{cnt}</div>}
+      <div style={{opacity:ans,fontFamily:'"Times New Roman",serif',fontStyle:'italic',fontSize:34,color:'#374151',marginTop:14,whiteSpace:'nowrap'}}>“Don’t worry! I’m a happy little bot. Let’s keep the fun going.”</div>
+      <div style={{opacity:ans}}><Sr t="ケンブリッジ大学 PEDAL（2026年）／BBC（2026年3月）"/></div></Card>;}
+  if(o.t==='sure'){const C:[string,string,string,string,string[]][]=[['g7',GREEN,'#fff','緑：事実・決まった予定',['子どもの86%がAIを使っている','AIおもちゃの販売停止','家庭用のAI機器が出てくる']],['g8',YEL,INK,'黄：このチャンネルの試算',['13歳で、AIと話した時間が','親を追い越す','（仮定しだいで前後）']],['g9','#8d939c','#fff','灰：誰にも分からない',['超知能に育てられた子が','どんな大人になるのか','答えが出るのは2046年']]];
+    return <div style={{position:'absolute',left:60,right:60,top:170,opacity:op,display:'flex',gap:24,justifyContent:'center'}}>{C.map(([k2,bg,fg,tt,rows])=>{const a=ease((s-st(k2)+0.1)/0.4);return <div key={k2} style={{width:580,opacity:0.25+0.75*a,background:'rgba(255,255,255,.96)',boxShadow:'0 12px 40px rgba(0,0,0,.25)'}}>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:fg,background:bg,padding:'8px 20px',whiteSpace:'nowrap'}}>{tt}</div><div style={{padding:'14px 20px 18px',opacity:a}}>{rows.map((x,n)=><div key={n} style={{fontFamily:SANS,fontWeight:800,fontSize:32,color:INK,lineHeight:1.5,whiteSpace:'nowrap'}}>{x}</div>)}</div></div>;})}</div>;}
+  return null;};
+const Beats:React.FC<{s:number}>=({s})=>{const out:any[]=[];
+  for(let j=0;j<BEATS.length;j++){const i=NB+j;const b=BEATS[j];const o=b.o as any;if(!o||o.t==='none')continue;const last=j===BEATS.length-1;
+    const sameP=j>0&&ovKey(BEATS[j-1].o)===ovKey(o),sameN=!last&&ovKey(BEATS[j+1].o)===ovKey(o);const a=ST[i]-0.05,e=sameN?ST[i+1]-0.05:Math.min(ST[i]+DUR[i]+0.2,last?1e9:ST[i+1]-0.15);
+    if(s<a-0.1||s>e+0.1)continue;const op=Math.min(sameP?(s>=a?1:0):cl((s-a)/0.25),sameN?(s<e?1:0):cl((e-s)/0.2));if(op<=0)continue;
+    out.push(<Ov key={j} o={o} i={i} s={s} op={op} b={b}/>);}
+  const {b,f}=beatAt(s);if(b&&(b.set==='living')&&f.box&&(b.cam==='box'||b.cam==='wide')){const [x,y]=P3(s,[L0.x-1.5,0.16,L0.z-1.84]);out.push(<Chip key="box" o={1} x={x} y={y} bg={RED} size={30}>AIおもちゃ：販売停止</Chip>);}
+  return <>{out}</>;};
 const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=cl((s-(E-1.6))/1.2);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12'}}/>;};
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
@@ -264,6 +351,7 @@ const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),
 // 実写（イメージ映像）。ファイルがある時だけ、その区間を全画面で差し込む
 const FOOT:[string,()=>number,()=>number][]=[['zk/v_book.mp4',()=>st('k2')-0.2,()=>st('k3')-0.15],['zk/v_table.mp4',()=>st('k3')-0.15,()=>st('k4')-0.15],['zk/v_phone.mp4',()=>st('k8')-0.15,()=>st('k8')+2.3],['zk/v_night.mp4',()=>st('c17')-0.2,()=>st('c17')+2.6],
   ['zk/v_store.mp4',()=>st('c2')-0.25,()=>st('c2')+2.5],['zk/v_bear.mp4',()=>st('c5')-0.15,()=>st('c5')+2.6],['zk/v_hug.mp4',()=>st('c10')-0.2,()=>st('c10')+3.0],['zk/v_monkey.mp4',()=>st('c14')-0.1,()=>st('c15')-0.2]];
+BEATS.forEach((b,j)=>{if(b.foot){const i=NB+j;FOOT.push(['zk/'+b.foot+'.mp4',()=>ST[i]-0.15,()=>ST[i]+Math.min(3.0,DUR[i]*0.6)]);}});
 const Footage:React.FC<{s:number}>=({s})=><>{FOOT.map(([n,a,b])=>{if(!hasFile(n))return null;const A=Math.round(a()*FPS),B=Math.round(b()*FPS);const z=1.04+0.04*cl((s-a())/(b()-a()));
   return <Sequence key={n} from={A} durationInFrames={B-A} layout="none"><AbsoluteFill style={{background:'#000'}}><AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(n)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:n.includes('night')?'brightness(.62) saturate(.8) hue-rotate(-8deg)':n.includes('phone')?'brightness(1.12)':'none'}}/></AbsoluteFill>
     <div style={{position:'absolute',left:56,bottom:170,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(20,24,32,.6)',padding:'4px 14px',letterSpacing:2}}>イメージ映像</div></AbsoluteFill></Sequence>;})}</>;
@@ -280,6 +368,7 @@ export const CineK:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
       <Hook s={s}/><Cross s={s}/><ChartTxt s={s}/><Quote s={s}/><You s={s}/><KidsTxt s={s}/><GateTxt s={s}/>
       <Fact0 s={s}/><Country s={s}/><Amazon s={s}/><Gone s={s}/><BearTxt s={s}/><Laws s={s}/><Dates s={s}/><Care s={s}/><HarlowTxt s={s}/><Cloth s={s}/>
       <P1 s={s}/><Phone s={s}/><P1b s={s}/>
+      <Beats s={s}/>
       <Hud s={s}/><Mode0 s={s}/>
       <Letter s={s}/><PredGate s={s}/><Title s={s}/>
       <Fin s={s} E={END}/>
