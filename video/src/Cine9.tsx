@@ -562,7 +562,11 @@ const Spot:React.FC<any>=({position,target,...rest})=>{const t=useMemo(()=>new T
 const canvasTex=(w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d')!);const t=new THREE.CanvasTexture(c);t.anisotropy=8;(t as any).colorSpace=THREE.SRGBColorSpace;return t;};
 // 置いた影：ふちのぼけた四角の暗い板。下の面から 3mm 上に1枚だけ（重ねない）。影の形と濃さは置いた物の大きさで決める
 let BLOB_T:THREE.Texture|null=null;
-const blobTex=()=>BLOB_T||(BLOB_T=canvasTex(256,256,g=>{g.filter='blur(22px)';g.fillStyle='#000';g.fillRect(48,48,160,160);}));
+// 影の形は数式で作る（canvas の blur は書き出す環境によって効かないことがあるため使わない）
+const blobTex=()=>{if(BLOB_T)return BLOB_T;const N=128,d=new Uint8Array(N*N*4);const sm=(x:number)=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t);};
+  const f=(u:number)=>sm((0.5-Math.abs(u-0.5))/0.2); // 中央はこい、外側0.2でうすくなる
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;d[k]=d[k+1]=d[k+2]=0;d[k+3]=Math.round(255*f((i+0.5)/N)*f((j+0.5)/N));}
+  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearFilter;t.needsUpdate=true;BLOB_T=t;return t;};
 export const Blob:React.FC<{w:number,d:number,y?:number,x?:number,z?:number,a?:number,o?:number}>=({w,d,y=0,x=0,z=0,a=0,o=0.38})=><mesh position={[x,y+0.003,z]} rotation={[-Math.PI/2,0,a]} userData={{ns:1,shadow:1}} renderOrder={-1}>
   <planeGeometry args={[w*1.6,d*1.6]}/><meshBasicMaterial map={blobTex()} color="#000" transparent opacity={o} depthWrite={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} toneMapped={false}/></mesh>;
 
