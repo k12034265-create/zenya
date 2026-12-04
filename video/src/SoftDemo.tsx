@@ -4,7 +4,7 @@ import React from 'react';
 import {AbsoluteFill,useCurrentFrame,getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
-import {SOFT,SoftStage,SoftCam,TheaterScreen,WallFrame,Wall,DeskStudy,YearRow,yearLabels,Peg,RBox,DESK_TOP,ramp} from './SoftKit';
+import {SOFT,SoftStage,SoftCam,TheaterScreen,WallFrame,Wall,DeskStudy,YearRow,yearLabels,Peg,RBox,Shade,DESK_TOP,ramp} from './SoftKit';
 import {TextRoot} from './TextFit';
 import {SceneLint,HtmlLint} from './SceneLint';
 
@@ -32,19 +32,20 @@ const World:React.FC<{s:number}>=({s})=>{const c=camAt(s);
   return <>
     <SoftCam pos={c.pos} look={c.look} fov={c.fov}/>
     <SoftStage>
-      {s<5.2&&<group>
+      {s<5&&<group>
         <TheaterScreen img="earth_night.jpg" open={ramp(s,0.6,2.6)} at={[0,0,0]}/>
       </group>}
-      {s>=4.9&&s<10.2&&<group position={[0,0,0]}>
+      {s>=5&&s<10&&<group position={[0,0,0]}>
         <Wall/>
         <WallFrame img="ek/loom.jpg" at={[-1.1,1.65,0]} w={1.5} h={1.0}/>
         <WallFrame img="ek/canary.jpg" at={[1.2,1.65,0]} w={1.2} h={0.9}/>
         {/* 見ている人のコマ：床に立つ */}
         <Peg at={[-0.9,0,0.7]} color={SOFT.PEG[1]} s={1.4}/><Peg at={[1.35,0,0.8]} color={SOFT.PEG[3]} s={1.4}/>
       </group>}
-      {s>=9.9&&s<15.2&&<DeskStudy hl={ramp(s,11.0,12.4)} hlLine={3} mx={ramp(s,12.6,14.6)}/>}
-      {s>=14.9&&<group>
-        <RBox w={4.2} h={0.06} d={1.4} r={0.02} at={[0,DESK_TOP-0.06,0]} color={SOFT.WOOD}/>
+      {s>=10&&s<15&&<DeskStudy hl={ramp(s,11.0,12.4)} hlLine={3} mx={ramp(s,12.6,14.6)}/>}
+      {s>=15&&<group>
+        <Shade w={4.2} d={1.4} at={[0,0,0]} h={DESK_TOP} o={0.26}/>
+        <RBox w={4.2} h={0.06} d={1.4} r={0.02} at={[0,DESK_TOP-0.06,0]} color={SOFT.WOOD} shadow={false}/>
         {[[-1.9,-0.5],[1.9,-0.5],[-1.9,0.5],[1.9,0.5]].map(([x,z])=><RBox key={x+'_'+z} w={0.08} h={DESK_TOP-0.06} d={0.08} r={0.02} at={[x,0,z]} color={SOFT.WOOD2}/>)}
         <YearRow n={6} now={s<17.2?3:4}/>
       </group>}
@@ -57,7 +58,7 @@ export const SoftDemo:React.FC=()=>{
   // 場面の切り替えは0.25秒の白い切り替え（物どうしを半透明で重ねない）
   const cut=[5,10,15].map(t=>1-Math.min(1,Math.abs(s-t)/0.18)).reduce((a,b)=>Math.max(a,b),0);
   return <AbsoluteFill style={{background:SOFT.SKY}}>
-    <ThreeCanvas width={1920} height={1080} shadows gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.05,far:120}}>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.05,far:120}}>
       <World s={s}/>
     </ThreeCanvas>
     <AbsoluteFill style={{background:SOFT.SKY,opacity:cut}}/>

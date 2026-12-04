@@ -556,13 +556,15 @@ const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const
   const far=p0.distanceTo(p1)>12;const u=far?(s<t1-0.25?0:1):ease((s-t0)/(t1-t0));
   const w=V(Math.sin(s*0.6)*0.012,Math.sin(s*0.8+1)*0.01,0);
   return {pos:p0.clone().lerp(p1,u).add(w),look:l0.clone().lerp(l1,u),fov:f0+(f1-f0)*u};};
-// 影を落とすのは厚みのある不透明な物だけ（板・シール・光る線・ガラスは落とさない）。
-// 薄い板が影を落とすと、すぐ下の面に毎コマ違う模様の影（チカチカ）が出る
-const castsOk=(o:any)=>{const m=o.material;if(!m||m.transparent||m.isMeshBasicMaterial)return false;const g=o.geometry;const t=g?.type||'';if(t==='PlaneGeometry'||t==='CircleGeometry'||t==='RingGeometry')return false;
-  if(!g.boundingBox)g.computeBoundingBox();const z=g.boundingBox.getSize(new THREE.Vector3()).multiply(o.getWorldScale(new THREE.Vector3()));return Math.min(Math.abs(z.x),Math.abs(z.y),Math.abs(z.z))>0.012;};
-const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;scene.traverse((o:any)=>{if(o.isMesh&&!o.userData.ns){const op=castsOk(o);o.castShadow=op;o.receiveShadow=!(o.material?.transparent)&&!o.material?.isMeshBasicMaterial;}if(o.isSpotLight||o.isDirectionalLight){o.castShadow=true;o.shadow.mapSize.set(2048,2048);o.shadow.bias=-0.0001;o.shadow.normalBias=0.03;o.shadow.radius=3;if(o.shadow.camera.near<0.3){o.shadow.camera.near=0.3;o.shadow.camera.updateProjectionMatrix();}}});camera.position.copy(p.pos);camera.lookAt(p.look);(camera as any).fov=p.fov;camera.updateProjectionMatrix();return null;};
+// 影は計算で出さない（影の計算はコマごとにぶれてチカチカする）。影は Blob で形を決めて置く
+const Rig:React.FC<{p:any}>=({p})=>{const {camera,scene,gl}=useThree();gl.shadowMap.enabled=false;scene.traverse((o:any)=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}if(o.isSpotLight||o.isDirectionalLight)o.castShadow=false;});camera.position.copy(p.pos);camera.lookAt(p.look);(camera as any).fov=p.fov;camera.updateProjectionMatrix();return null;};
 const Spot:React.FC<any>=({position,target,...rest})=>{const t=useMemo(()=>new THREE.Object3D(),[]);t.position.set(target[0],target[1],target[2]);return <><primitive object={t}/><spotLight position={position} target={t} {...rest}/></>;};
 const canvasTex=(w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d')!);const t=new THREE.CanvasTexture(c);t.anisotropy=8;(t as any).colorSpace=THREE.SRGBColorSpace;return t;};
+// 置いた影：ふちのぼけた四角の暗い板。下の面から 3mm 上に1枚だけ（重ねない）。影の形と濃さは置いた物の大きさで決める
+let BLOB_T:THREE.Texture|null=null;
+const blobTex=()=>BLOB_T||(BLOB_T=canvasTex(256,256,g=>{g.filter='blur(22px)';g.fillStyle='#000';g.fillRect(48,48,160,160);}));
+export const Blob:React.FC<{w:number,d:number,y?:number,x?:number,z?:number,a?:number,o?:number}>=({w,d,y=0,x=0,z=0,a=0,o=0.38})=><mesh position={[x,y+0.003,z]} rotation={[-Math.PI/2,0,a]} userData={{ns:1,shadow:1}} renderOrder={-1}>
+  <planeGeometry args={[w*1.6,d*1.6]}/><meshBasicMaterial map={blobTex()} color="#000" transparent opacity={o} depthWrite={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} toneMapped={false}/></mesh>;
 
 // ================= 部品 =================
 // AIの箱（小さな白いサーバー）。前面にランプ
@@ -602,11 +604,17 @@ export const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:nu
     <group position={[0.0,-0.16,-0.125]}><mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,0.05,24]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
       <mesh position={[0,0,0.03]} rotation={[0,0,-2.2+2.0*knob]}><boxGeometry args={[0.012,0.11,0.01]}/><meshStandardMaterial color={RED}/></mesh></group>
   </group>}
-  {open>0.001&&<group position={[0.25,0,0.215]} rotation={[0,1.2*open,0]}><mesh position={[-0.25,0,0]}><boxGeometry args={[0.5,0.62,0.01]}/><meshStandardMaterial color="#eceae4"/></mesh></group>}
+  {/* 扉：前のガラス板が左の柱を軸に、カメラのいない左奥へ大きく開く（中を隠さない向き） */}
+  {open>0.001&&<group position={[-0.25,0,0.215]} rotation={[0,-1.95*open,0]}>
+    <mesh position={[0.25,0,0]}><boxGeometry args={[0.46,0.58,0.006]}/><meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/></mesh>
+    {[0.012,0.488].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.02,0.62,0.02]}/><meshStandardMaterial color="#d9d6ce" roughness={0.4}/></mesh>)}
+    {[-0.3,0.3].map(y=><mesh key={y} position={[0.25,y,0]}><boxGeometry args={[0.5,0.02,0.02]}/><meshStandardMaterial color="#d9d6ce" roughness={0.4}/></mesh>)}</group>}
   {[0.18,0.06,-0.06].map(y=><mesh key={y} position={[0,y,0.212]} visible={false}><boxGeometry args={[0.38,0.008,0.004]}/><meshStandardMaterial color="#b9b6ae"/></mesh>)}
-  <mesh position={[0.15,-0.2,0.214]} visible={open>0.001}><circleGeometry args={[0.026,20]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh>
+  {/* 開いたときの状態ランプ：奥の板に付ける（扉が開いても宙に残らない） */}
+  <mesh position={[0.17,-0.22,-0.188]} visible={open>0.001}><circleGeometry args={[0.026,20]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh>
   <pointLight position={[0.15,-0.2,0.32]} intensity={(open>0.001?0.25:0.08)*glow} distance={0.9} decay={2} color={led}/>
   <mesh position={[0,-0.34,0]}><boxGeometry args={[0.56,0.06,0.48]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
+  <Blob y={-AIBOX_FOOT} w={0.56} d={0.48} o={0.45}/>
 </group>;
 
 const signTex=(txt:string,bg:string,fg:string)=>canvasTex(900,300,g=>{g.fillStyle=bg;g.fillRect(0,0,900,300);g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(18,18,864,264);g.fillStyle=fg;g.font='900 92px "Hiragino Sans","Noto Sans CJK JP"';g.textAlign='center';g.textBaseline='middle';
@@ -655,6 +663,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     <mesh position={SIGN} rotation={[0,flip<0.5?Math.PI*flip:Math.PI*flip-Math.PI,-0.12*ease((s-st(120))/0.8)*(1-fo(s,st(157)-1,9999,0.5,0.1))]}><planeGeometry args={[0.9,0.3]}/><meshBasicMaterial map={flip<0.5?sign:signB} toneMapped={false} color={mix('#555','#ffffff',0.35+0.65*day)}/></mesh>
     {/* 試験官の机・椅子・点数表 */}
     <group position={DESK}>
+      <Blob w={1.4} d={0.75}/><Blob x={0.1} z={0.75} w={0.46} d={0.46} a={0.25} o={0.32}/>
       <mesh position={[0,tableTop()-TABLE_THICK/2,0]}><boxGeometry args={[1.4,TABLE_THICK,0.75]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
       {[[-0.65,-0.32],[0.65,-0.32],[-0.65,0.32],[0.65,0.32]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58" metalness={0.4}/></mesh>)}
       <mesh position={[-0.25,tableTop()+0.002,0.05]} rotation={[-Math.PI/2,0,0.1]}><planeGeometry args={[0.3,0.4]}/><meshStandardMaterial color="#f4f1ea"/></mesh>
@@ -675,6 +684,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     {[-4.5,2.1].map((x,i)=><mesh key={i} position={[x,1.5,-4.5]} rotation={[0,i?-Math.PI/2:Math.PI/2,0]}><planeGeometry args={[5,3]}/><meshStandardMaterial color={mix('#0b0d10','#cfcac0',day)}/></mesh>)}
     {/* テスト室側から見た鏡（ほぼ鏡＝明るい銀） */}
     <mesh position={[-1.2,1.6+3.2*nm,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]} visible={nm<0.999}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
+    <Blob x={BOX.x} z={BOX.z} w={1.6} d={0.9}/>
     <mesh position={[BOX.x,TT_TOP-0.025,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].map(([x,z],i)=><mesh key={i} position={[BOX.x+x,0.29,BOX.z+z]}><boxGeometry args={[0.05,0.58,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob} t={spinAt(s)}/>
@@ -753,6 +763,7 @@ const Records:React.FC<{s:number}>=({s})=>{if(s>st(50)-1)return <Records2 s={s}/
   return <group position={R0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,10]}/><meshStandardMaterial color="#c8b79c" roughness={0.9}/></mesh>
     <mesh position={[0,1.5,-2.5]}><planeGeometry args={[12,3]}/><meshStandardMaterial color="#efece4"/></mesh>
+    <Blob w={2.6} d={1.1}/>
     <mesh position={[0,0.75,0]}><boxGeometry args={[2.6,0.05,1.1]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-1.2,-0.45],[1.2,-0.45],[-1.2,0.45],[1.2,0.45]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {/* 左の束（テストの記録）：はじめから最後まで同じ束 */}
@@ -767,6 +778,7 @@ const Records2:React.FC<{s:number}>=({s})=>{const k1=ease((s-at(51,'約3割'))/1
   return <group position={R0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,10]}/><meshStandardMaterial color="#c8b79c" roughness={0.9}/></mesh>
     <mesh position={[0,1.5,-2.5]}><planeGeometry args={[12,3]}/><meshStandardMaterial color="#efece4"/></mesh>
+    <Blob w={2.6} d={1.1}/>
     <mesh position={[0,0.75,0]}><boxGeometry args={[2.6,0.05,1.1]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-1.2,-0.45],[1.2,-0.45],[-1.2,0.45],[1.2,0.45]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {stack(60,Math.round(17*k1),-0.6)}{s>at(52,'11月')-0.3&&stack(60,Math.round(26*k2),0.6)}
@@ -778,6 +790,7 @@ const Grid:React.FC<{s:number}>=({s})=>{const k=ease((s-at(35,'約13%'))/1.6);co
   return <group position={G0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[12,10]}/><meshStandardMaterial color="#c8b79c" roughness={0.9}/></mesh>
     <mesh position={[0,1.5,-2.5]}><planeGeometry args={[12,3]}/><meshStandardMaterial color="#efece4"/></mesh>
+    <Blob w={2.4} d={1.6}/>
     <mesh position={[0,0.72,0]}><boxGeometry args={[2.4,0.05,1.6]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-1.1,-0.7],[1.1,-0.7],[-1.1,0.7],[1.1,0.7]].map(([x,z],i)=><mesh key={i} position={[x,0.36,z]}><boxGeometry args={[0.05,0.72,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {Array.from({length:100},(_,i)=>{const j=order.indexOf(i);const on=j>=0&&k*13>j;return <mesh key={i} position={[-0.99+(i%10)*0.22,0.75,-0.66+Math.floor(i/10)*0.148]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.18,0.12]}/><meshStandardMaterial color={on?'#f2c230':'#f7f5ef'} emissive={on?'#6a5200':'#000'}/></mesh>;})}
@@ -797,6 +810,7 @@ const Night:React.FC<{s:number,a?:number,t15?:number}>=({s,a=st(9),t15=at(9,'15�
     </group>
     {/* 外のパソコン（1台ずつ赤く） */}
     {pcs.map((p,i)=>{const on=cl((s-(t15+i*0.12))/0.25);return <group key={i} position={p} scale={[1.4,1.4,1.4]} rotation={[0,Math.atan2(p.x,p.z+1.2)+Math.PI,0]}>
+      <Blob w={0.5} d={0.5} o={0.5}/>
       <mesh position={[0,0.3,0]}><boxGeometry args={[0.5,0.6,0.5]}/><meshStandardMaterial color="#596273" roughness={0.6}/></mesh>
       <mesh position={[0,0.8,0]}><boxGeometry args={[0.6,0.4,0.04]}/><meshStandardMaterial color="#3a404c"/></mesh>
       <mesh position={[0,0.8,0.022]}><planeGeometry args={[0.54,0.34]}/><meshBasicMaterial color={mix('#3a5a8a',RED,on)} toneMapped={false}/></mesh>
@@ -813,6 +827,7 @@ const Messy:React.FC<{s:number}>=({s})=>{const k=ease((s-at(29,'その日だけ'
   return <group position={D0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[10,10]}/><meshStandardMaterial color="#b7926a" roughness={0.9}/></mesh>
     <mesh position={[0,1.5,-2]}><planeGeometry args={[10,3]}/><meshStandardMaterial color="#e9e6df"/></mesh>
+    <Blob w={1.6} d={0.8}/>
     <mesh position={[0,0.74,0]}><boxGeometry args={[1.6,0.05,0.8]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.35],[0.75,-0.35],[-0.75,0.35],[0.75,0.35]].map(([x,z],i)=><mesh key={i} position={[x,0.37,z]}><boxGeometry args={[0.05,0.74,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
     {items.map((it,i)=>{const p=it.a.clone().lerp(i<7?V(-0.45,i*0.012,-0.15):V(0.1+((i-7)%4)*0.12,0,0.12+Math.floor((i-7)/4)*0.12),k);const r=it.r*(1-k);
@@ -821,9 +836,10 @@ const Messy:React.FC<{s:number}>=({s})=>{const k=ease((s-at(29,'その日だけ'
   </group>;};
 
 // ===== 3章の場所 =====
-const Floor:React.FC<{c:string,w?:number,d?:number}>=({c,w=14,d=12})=><mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[w,d]}/><meshStandardMaterial color={c} roughness={0.9}/></mesh>;
+const Floor:React.FC<{c:string,w?:number,d?:number}>=({c,w=14,d=12})=><mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w,d]}/><meshStandardMaterial color={c} roughness={0.9}/></mesh>;
 const Table:React.FC<{p:[number,number,number],w:number,d:number,h?:number}>=({p,w,d,h=0.74})=><group position={p}>
-  <mesh position={[0,tableTop(h)-TABLE_THICK/2,0]} castShadow receiveShadow><boxGeometry args={[w,TABLE_THICK,d]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
+  <Blob w={w} d={d}/>
+  <mesh position={[0,tableTop(h)-TABLE_THICK/2,0]}><boxGeometry args={[w,TABLE_THICK,d]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
   {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b],i)=><mesh key={i} position={[a*(w/2-0.06),h/2,b*(d/2-0.06)]}><boxGeometry args={[0.05,h,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}</group>;
 // 図書館：本棚3つと、鍵のかかった箱。本の背が順に光り、1冊が抜け出る→鍵が外れ、ふたが開く
 // 本棚：r段目の棚板の上面。本はこの高さに底を置く
@@ -848,10 +864,10 @@ const Library:React.FC<{s:number}>=({s})=>{
     {/* 机と鍵のかかった箱 */}
     <Table p={[0,0,0.3]} w={1.3} d={0.8}/>
     <group position={[0,tableTop(),0.3]}>
-      <mesh position={[0,0.12,0]} castShadow><boxGeometry args={[0.5,0.24,0.34]}/><meshStandardMaterial color="#5a3f2a" roughness={0.6}/></mesh>
+      <mesh position={[0,0.12,0]}><boxGeometry args={[0.5,0.24,0.34]}/><meshStandardMaterial color="#5a3f2a" roughness={0.6}/></mesh>
       {/* 中の答案（光らせず、紙が持ち上がる） */}
       {Array.from({length:6},(_,i)=><mesh key={i} userData={{float:1}} position={[0,0.2+i*0.004+pages*(0.02+i*0.014),0]} rotation={[-Math.PI/2,0,(i-2.5)*0.06*pages]}><planeGeometry args={[0.3,0.2]}/><meshStandardMaterial color="#f4f1ea" side={THREE.DoubleSide}/></mesh>)}
-      <group position={[0,0.24,-0.17]} rotation={[-1.9*lid,0,0]}><mesh position={[0,0.03,0.17]} castShadow><boxGeometry args={[0.52,0.06,0.36]}/><meshStandardMaterial color="#6a4a32" roughness={0.6}/></mesh></group>
+      <group position={[0,0.24,-0.17]} rotation={[-1.9*lid,0,0]}><mesh position={[0,0.03,0.17]}><boxGeometry args={[0.52,0.06,0.36]}/><meshStandardMaterial color="#6a4a32" roughness={0.6}/></mesh></group>
       {/* 南京錠 */}
       <group position={[0,0.13-unlock*0.25,0.185+unlock*0.15]} rotation={[unlock*1.2,0,unlock*0.6]} visible={unlock<0.999}>
         <mesh><boxGeometry args={[0.08,0.07,0.03]}/><meshStandardMaterial color="#c9a54a" metalness={0.8} roughness={0.3}/></mesh>
@@ -868,11 +884,11 @@ const Geta:React.FC<{s:number}>=({s})=>{const tex=useMemo(()=>canvasTex(800,500,
     <Floor c="#c8b79c"/>
     <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#ece8de"/></mesh>
     {/* 札の台（本来の高さ） */}
-    <mesh position={[0,0.25,0]} castShadow><boxGeometry args={[1.0,0.5,0.6]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
+    <mesh position={[0,0.25,0]}><boxGeometry args={[1.0,0.5,0.6]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
     {/* 下駄：はじめは床と同じ色で見えにくい→オレンジに */}
-    <mesh position={[0,0.5+0.12,0]} castShadow><boxGeometry args={[0.9,0.24,0.5]}/><meshStandardMaterial color={mix('#a39d91',ORANGE,k).getStyle()} roughness={0.6}/></mesh>
+    <mesh position={[0,0.5+0.12,0]}><boxGeometry args={[0.9,0.24,0.5]}/><meshStandardMaterial color={mix('#a39d91',ORANGE,k).getStyle()} roughness={0.6}/></mesh>
     <mesh position={[0,0.62,0.252]}><planeGeometry args={[0.6,0.16]}/><meshBasicMaterial map={lab} transparent opacity={k} toneMapped={false}/></mesh>
-    <group position={[0,0.74,0]}><mesh position={[0,0.27,0]} castShadow><boxGeometry args={[0.84,0.54,0.04]}/><meshStandardMaterial color="#2a2f3a"/></mesh><mesh position={[0,0.27,0.022]} userData={{text:1}}><planeGeometry args={[0.8,0.5]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh></group>
+    <group position={[0,0.74,0]}><mesh position={[0,0.27,0]}><boxGeometry args={[0.84,0.54,0.04]}/><meshStandardMaterial color="#2a2f3a"/></mesh><mesh position={[0,0.27,0.022]} userData={{text:1}}><planeGeometry args={[0.8,0.5]}/><meshBasicMaterial map={tex} toneMapped={false}/></mesh></group>
     <pointLight position={[0.5,2.6,2]} intensity={7} distance={9} decay={1.5} color="#fff4e6"/>
     <Spot position={[-0.8,2.8,1.6]} target={[0,0.8,0]} angle={0.5} penumbra={0.9} intensity={6} distance={6} decay={1.4} color="#ffe2b8"/>
   </group>;};
@@ -910,7 +926,7 @@ const Notebook:React.FC<{s:number}>=({s})=>{const t1=useMemo(()=>noteTex(1),[]);
     <Floor c="#b7926a"/>
     <mesh position={[0,1.6,-2]}><planeGeometry args={[14,3.2]}/><meshStandardMaterial color="#e6e1d6"/></mesh>
     <Table p={[0,0,0]} w={1.6} d={0.9}/>
-    <mesh position={[0,tableTop()+0.003,0]} rotation={[-Math.PI/2,0,0.04]} receiveShadow userData={{text:1}}><planeGeometry args={[0.49,0.63]}/><meshStandardMaterial map={gone?t0:t1}/></mesh>
+    <mesh position={[0,tableTop()+0.003,0]} rotation={[-Math.PI/2,0,0.04]} userData={{text:1}}><planeGeometry args={[0.49,0.63]}/><meshStandardMaterial map={gone?t0:t1}/></mesh>
     {/* 赤ペンの× */}
     {!gone&&x>0&&<group position={[0.02,tableTop()+0.006,-0.02]} rotation={[-Math.PI/2,0,0]}>{[0.6,-0.6].map(r=><mesh key={r} rotation={[0,0,r]} position={[0,0,r>0?0:0.003]}><planeGeometry args={[0.36*x,0.018]}/><meshBasicMaterial color={RED}/></mesh>)}</group>}
     <mesh position={[0.42,tableTop()+0.008,0.12]} rotation={[0,0.4,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.17,8]}/><meshStandardMaterial color={RED}/></mesh>
@@ -924,8 +940,9 @@ const Notebook:React.FC<{s:number}>=({s})=>{const t1=useMemo(()=>noteTex(1),[]);
     <Spot position={[0.6,2.6,1]} target={[0,0.75,0]} angle={0.5} penumbra={0.9} intensity={5} distance={5} decay={1.4} color="#ffe2b8"/>
   </group>;};
 const Robot:React.FC<{p:[number,number,number],sc:number,c:string,eye:string,rot:number}>=({p,sc,c,eye,rot})=><group position={p} scale={[sc,sc,sc]} rotation={[0,rot,0]}>
-  <mesh position={[0,0.35,0]} castShadow><boxGeometry args={[0.36,0.4,0.26]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
-  <mesh position={[0,0.68,0]} castShadow><boxGeometry args={[0.3,0.26,0.24]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
+  <Blob w={0.36} d={0.24} o={0.42}/>
+  <mesh position={[0,0.35,0]}><boxGeometry args={[0.36,0.4,0.26]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
+  <mesh position={[0,0.68,0]}><boxGeometry args={[0.3,0.26,0.24]}/><meshStandardMaterial color={c} roughness={0.5}/></mesh>
   {[-0.07,0.07].map(x=><mesh key={x} position={[x,0.70,0.122]}><circleGeometry args={[0.03,16]}/><meshBasicMaterial color={eye} toneMapped={false}/></mesh>)}
   <mesh position={[0,0.86,0]}><cylinderGeometry args={[0.008,0.008,0.1,6]}/><meshStandardMaterial color="#555"/></mesh><mesh position={[0,0.92,0]}><sphereGeometry args={[0.022,10,8]}/><meshStandardMaterial color={ORANGE}/></mesh>
   {[-0.1,0.1].map(x=><mesh key={x} position={[x,0.08,0]}><boxGeometry args={[0.08,0.16,0.1]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
