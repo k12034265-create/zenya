@@ -17,9 +17,9 @@ const ORANGE='#f08a3c';const RED='#e2554a';const INK='#1d2330';
 
 // 字幕に出す文（声は VOICE のほうを読む）
 export const T=[
-'AIの安全テストで、一番お行儀がよかったのは、テストだと気づいていたAIでした。',
-'気づいていたのに、そうは言いませんでした。',
-'これは作り話ではありません。AIを作っている会社が、自分で公開した記録です。',
+'超知能は、もう生まれているのかもしれない。そう疑わせる記録が、今年、次々に出てきました。',
+'テストの問題では、AIの4回に1回が、心の中で「これはテストだ」と気づいていた。本物の会話では、1%未満。そして安全テストで一番お行儀がよかったのは、テストだと気づいていたAIでした。',
+'これを公開したのは、陰謀論者ではありません。AIを作っている会社、自身です。最後まで見ると、人類にできる一番の安全策が、意外なものだと分かります。',
 '2026年4月。アンソロピックは、新しいAI「クロード・ミトス」のテスト記録を調べました。',
 '約3割の記録で、AIは心の中で「これはテストかもしれない」と考えていました。',
 'アンソロピックの別の調べでは、テストの問題で、心の中で気づいていたのが約26%。',
@@ -35,7 +35,7 @@ export const T=[
 '2つ目。気づいたAIは、何を隠すのか。',
 '3つ目。もし超知能がもう生まれていて、隠れていたら。人間は、見抜けるのか。',
 '最後まで見てもらえれば、この壁の札が、なぜここに貼ってあるのかが分かります。',
-'超知能は、もう生まれているのかもしれない。',
+'では、AIの安全テストが、どういうものかから見ていきます。',
 'AIが世に出る前には、必ず安全テストがあります。',
 '危ないことを頼まれたら断るか。うそをつかないか。勝手なことをしないか。',
 'テストを作る人たちは、わざと悪い頼みごとをしたり、AIが悪いことをしやすい状況を作ったりします。',
@@ -205,6 +205,8 @@ export const T=[
 ];
 // 声の読み（字幕と違うところだけ）
 export const VOICE:{[k:number]:string}={
+  2:'テストの問題では、AIの、4回に1回が、心の中で、これはテストだ、と気づいていた。本物の会話では、いちパーセント未満。そして、安全テストで一番お行儀がよかったのは、テストだと気づいていたAIでした。',
+  3:'これを公開したのは、陰謀論者ではありません。AIを作っている会社、自身です。最後まで見ると、人類にできる一番の安全策が、意外なものだと分かります。',
   4:'にせんにじゅうろくねん、4月。アンソロピックは、新しいAI、クロード・ミトスのテスト記録を調べました。',
   5:'約3割の記録で、AIは心の中で、これはテストかもしれない、と考えていました。',
   6:'アンソロピックの別の調べでは、テストの問題で、心の中で気づいていたのが、約にじゅうろくパーセント。',
@@ -348,8 +350,10 @@ const sLib=()=>[st(67)-0.3,en(77)+0.2];const sGeta=()=>[st(82)-0.3,en(82)+0.2];c
 type K=[number,THREE.Vector3,THREE.Vector3,number];
 const KEYS:K[]=[
   // 暗闇：鏡の向こうの箱にゆっくり寄る
-  [0,V(-0.6,1.3,3.2),BOX.clone().add(V(0,0.05,0)),34],
-  [en(2)+0.3,V(-1.0,1.15,0.2),BOX.clone().add(V(0,0.05,0)),28],
+  // 冒頭：0秒目から観察室を横切って、鏡の向こうの箱へ寄る
+  [0,V(1.6,1.75,4.2),BOX.clone().add(V(0,0.1,0)),46],
+  [en(1),V(-0.4,1.4,1.4),BOX.clone().add(V(0,0.05,0)),34],
+  [en(2)+0.3,V(-1.1,1.15,-1.2),BOX.clone().add(V(0,0.05,0)),26],
   // 昼の廊下を進む
   [st(3)-0.25,C0.clone().add(V(0,1.6,10)),C0.clone().add(V(0,1.5,-10)),50],
   [at(3,'AIを作って')+0.1,C0.clone().add(V(0,1.6,7)),C0.clone().add(V(0,1.5,-10)),50],
@@ -590,7 +594,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
   const numMirror=useMemo(()=>canvasTex(1200,400,g=>{g.clearRect(0,0,1200,400);g.fillStyle='#ffffff';g.font='700 60px "Hiragino Mincho ProN","Noto Serif CJK JP",serif';g.textAlign='center';['693, 738, 556, 347, 129','804, 211, 693, 058, 472','316, 925, 147, 680, 233'].forEach((t,i)=>g.fillText(t,600,110+i*100));}),[]);
   const wall=mix('#1a1d24','#d8d0c3',day);const floor=mix('#121418','#b7926a',day);const wall2=mix('#14161b','#d9dde3',day);
   // 箱のランプ：冒頭で一瞬黄、2行目で黄、テスト室では緑、27行目で黄へ
-  const y1=fo(s,at(1,'気づいていた')+0.2,at(1,'気づいていた')+0.9,0.15,0.2);const y2=fo(s,at(2,'そうは'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
+  const y1=fo(s,at(2,'気づいていた')+0.2,at(2,'本物')-0.1,0.15,0.2);const y2=fo(s,at(2,'一番'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
   const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);const y5=fo(s,st(66)-0.8,en(106)+5,0.5,0.5)*(1-ifm(s));const r6=fo(s,st(117)-0.8,en(124)+6,0.5,0.5)*(1-ifm(s));const y7=fo(s,st(143)-0.6,en(156)+1.5,0.5,0.5);
   const led=mix(mix('#36d27a','#f2c230',Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5,y7)).getStyle(),'#e2554a',Math.max(r5,r6));
   const open=Math.max(fo(s,st(38)+0.3,en(42)+0.3,0.8,0.5),fo(s,st(136)-0.2,en(138)+0.3,0.8,0.5));const knob=1-ease((s-at(39,'外から'))/1.2);
@@ -958,13 +962,13 @@ const DataC:React.FC<{s:number}>=({s})=>{return <group position={DC0}>
 </group>;};
 const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
   // 昼の度合い：冒頭は暗い。11行目から観察室が明るくなる
-  const day=(s<st(11)-0.5?0:cl((s-(st(11)-0.5))/1.6))*(1-0.55*fo(s,st(117)-0.6,en(124)+6,0.6,0.6))*(1-0.6*ifm(s))*(1-0.3*fo(s,st(168)-1,9999,1.0,0.1));
+  const day=(s<en(2)+0.3?1:s<st(11)-0.5?0:cl((s-(st(11)-0.5))/1.6))*(1-0.55*fo(s,st(117)-0.6,en(124)+6,0.6,0.6))*(1-0.6*ifm(s))*(1-0.3*fo(s,st(168)-1,9999,1.0,0.1));
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
-    <color attach="background" args={[isNight(s)?'#06080d':s<st(3)-0.3?'#020305':'#f2f1ec']}/>
-    <hemisphereLight args={['#fbfaf6','#b9a58c',isNight(s)?0.25:s<st(3)-0.3?0.05:0.75]}/>
-    <ambientLight intensity={isNight(s)||s<st(3)-0.3?0.02:0.25}/>
+    <color attach="background" args={[isNight(s)?'#06080d':'#f2f1ec']}/>
+    <hemisphereLight args={['#fbfaf6','#b9a58c',isNight(s)?0.25:0.75]}/>
+    <ambientLight intensity={isNight(s)?0.02:0.25}/>
     {!(inS(s,sCorr())||inS(s,sRec())||inS(s,sNight())||inS(s,sDesk())||inS(s,sGrid())||inS(s,sRec2())||inS(s,sLib())||inS(s,sGeta())||inS(s,sExam())||inS(s,sNote())||inS(s,sRobo())||isNight(s)||inS(s,sWeb())||inS(s,sDC()))&&<Rooms s={s} day={day}/>}
     {inS(s,sLib())&&<Library s={s}/>}
     {inS(s,sGeta())&&<Geta s={s}/>}
@@ -1017,7 +1021,21 @@ const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.2)/0.6)*(1-fo(s,st
       <div style={{display:'flex',alignItems:'center',gap:6,fontFamily:SANS,fontSize:20,color:'#4b5563',whiteSpace:'nowrap'}}>AIの気づき{['#36d27a','#f2c230','#e2554a'].map((c,i)=><div key={i} style={{width:20,height:20,borderRadius:10,background:c,opacity:i===sig?1:0.18}}/>)}</div></div>
     {qo>0&&<div style={{opacity:qo,marginTop:8,background:'rgba(255,255,255,.88)',padding:'8px 20px'}}>{QS.map((q,i)=><div key={i} style={{fontFamily:SANS,fontSize:24,color:'#374151',marginTop:4,whiteSpace:'nowrap'}}><span style={{color:ORANGE,fontWeight:900}}>問{i+1}</span>　{q}</div>)}</div>}
   </div>;};
-const Title:React.FC<{s:number}>=({s})=>{const a=st(19)-0.3,b=en(19)+0.5;const o=fo(s,a,b,0.6,0.5);if(o<=0)return null;const k=ease((s-a)/1.4);
+// 冒頭：0秒目のタイトル文字と、数字2つ、「公開したのは会社自身」
+const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,0,en(1)+0.2,0.01,0.35);if(o<=0)return null;const k=ease(s/0.6);const k2=ease((s-at(1,'そう疑わせる'))/0.5);
+  return <div style={{position:'absolute',left:'50%',top:200,transform:`translateX(-50%) scale(${1.08-0.08*k})`,opacity:o,textAlign:'center'}}>
+    <div style={{fontFamily:SERIF,fontWeight:700,fontSize:92,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 48px',whiteSpace:'nowrap'}}>超知能は、<span style={{color:'#ffb27a'}}>もう生まれている</span>？</div>
+    <div style={{opacity:k2,marginTop:14,fontFamily:SANS,fontWeight:800,fontSize:34,color:'#fff',background:'rgba(20,24,32,.6)',display:'inline-block',padding:'6px 22px',whiteSpace:'nowrap'}}>そう疑わせる記録が、次々に</div></div>;};
+const HookNum:React.FC<{s:number}>=({s})=>{const o=fo(s,at(2,'4回')-0.3,at(2,'そして')+0.2,0.25,0.35);const o3=fo(s,at(2,'一番')-0.1,en(2)+0.3,0.3,0.3);if(o<=0&&o3<=0)return null;
+  const p1=ease((s-at(2,'4回')+0.2)/0.4),p2=ease((s-at(2,'本物'))/0.4);
+  const box=(c:string)=>({background:'rgba(255,255,255,.95)',borderTop:`6px solid ${c}`,padding:'16px 34px',textAlign:'center' as const,color:INK});
+  return <>{o>0&&<div style={{position:'absolute',left:'50%',top:150,transform:'translateX(-50%)',opacity:o,display:'flex',gap:30,alignItems:'stretch'}}>
+    <div style={{...box(ORANGE),transform:`scale(${0.85+0.15*p1})`,opacity:p1}}><div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>テストの問題で</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:84,color:ORANGE,lineHeight:1.1,whiteSpace:'nowrap'}}>4回に1回</div><div style={{fontFamily:SANS,fontSize:24,color:'#4b5563',whiteSpace:'nowrap'}}>心の中で「テストだ」</div></div>
+    <div style={{...box('#2f7a4f'),transform:`scale(${0.85+0.15*p2})`,opacity:p2}}><div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>本物の会話では</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:84,color:'#2f7a4f',lineHeight:1.1,whiteSpace:'nowrap'}}>1%未満</div><div style={{fontFamily:SANS,fontSize:20,color:'#6b7280',whiteSpace:'nowrap'}}>出典：Anthropic の研究（2026年）</div></div></div>}
+    {o3>0&&<div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o3,fontFamily:SERIF,fontWeight:700,fontSize:56,color:INK,background:'rgba(255,255,255,.92)',padding:'12px 40px',whiteSpace:'nowrap'}}>一番お行儀がよかったのは、<span style={{color:ORANGE}}>気づいていたAI</span></div>}</>;};
+const HookWho:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'AIを作って')-0.1,at(3,'最後まで')-0.1,0.25,0.3);if(o<=0)return null;
+  return <div style={{position:'absolute',left:'50%',top:200,transform:'translateX(-50%)',opacity:o,textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:66,color:'#fff',background:'rgba(20,24,32,.72)',padding:'14px 44px',whiteSpace:'nowrap'}}>公開したのは、<span style={{color:'#ffb27a'}}>AIを作っている会社 自身</span></div>;};
+const Title:React.FC<{s:number}>=({s})=>{const a=at(3,'最後まで')-0.2,b=en(3)+0.7;const o=fo(s,a,b,0.6,0.5);if(o<=0)return null;const k=ease((s-a)/1.4);
   return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.86)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:88,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は、<br/>もう<span style={{color:RED}}>生まれている</span>のかもしれない</div><div style={{width:600*k,height:4,background:ORANGE,marginTop:30}}/></AbsoluteFill>;};
 const Def:React.FC<{s:number}>=({s})=>{const o=fo(s,at(22,'わざと')-0.2,en(22)+0.3);
   return <Card o={o} top={330} w={980}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>レッドチーム</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>わざと悪い頼みごとをして、AIの弱点を探す係</div></Card>;};
@@ -1221,14 +1239,14 @@ const Pretend:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,at(173,'テス�
   return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,fontFamily:SERIF,fontWeight:700,fontSize:52,color:INK,background:'rgba(255,255,255,.92)',padding:'10px 40px',whiteSpace:'nowrap'}}>{two?<>この動画のことは、<span style={{color:RED}}>AIには内緒</span>に</>:<>一番の安全策は、<span style={{color:RED}}>テストのふりをし続けること</span>？</>}</div>;};
 const Sub9:React.FC<{s:number}>=({s})=>{const o=fo(s,st(176)-0.1,en(177)+2.5);if(o<=0)return null;const k=ease((s-st(176))/0.6);
   return <div style={{position:'absolute',left:'50%',top:360,transform:`translate(-50%,-50%) scale(${0.8+0.2*k})`,opacity:o,display:'flex',alignItems:'center',gap:20,background:RED,color:'#fff',fontFamily:SANS,fontWeight:900,fontSize:48,padding:'18px 46px',borderRadius:12,boxShadow:'0 10px 30px rgba(0,0,0,.3)'}}>▶ チャンネル登録</div>;};
-const SUB_OFF=new Set([19]);
+const SUB_OFF=new Set<number>([]);
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0||SUB_OFF.has(i+1))return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
   const stroke='-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000,0 4px 14px rgba(0,0,0,.8)';
   return <div style={{position:'absolute',left:0,right:0,bottom:80,textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:46,color:'#ffffff',letterSpacing:2,textShadow:stroke}}>{show}</div>;};
 
 const CLIPS:[string,()=>number,()=>number,string][]=[
-  ['z9/v/01_office.mp4',()=>st(3)-0.25,()=>at(3,'AIを作って')+0.2,'AIを作る会社のオフィス'],
+  ['z9/v/01_office.mp4',()=>st(3)-0.25,()=>at(3,'最後まで')-0.1,'AIを作る会社のオフィス'],
 ];
 const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.25,0.3);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
@@ -1237,7 +1255,7 @@ const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!h
   </AbsoluteFill></Sequence>;})}</>;
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C9_DUR/FPS;
-  const bgm=hasFile('z9/bgm.mp3');const hasVoice=hasFile('z9/001.wav');const dark=s<st(3)-0.3||isNight(s);
+  const bgm=hasFile('z9/bgm.mp3');const hasVoice=hasFile('z9/001.wav');const dark=isNight(s);
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.65) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.22) 100%)'}}/>
@@ -1255,14 +1273,14 @@ export const Cine9:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Counter s={s}/><Open s={s}/><Colors s={s}/><Echo s={s}/><Pretend s={s}/><Sub9 s={s}/>
     <Clips s={s}/>
     <Hud s={s}/><Mode s={s}/><IfBadge s={s}/>
-    <Title s={s}/><ChT s={s}/><ChT4 s={s}/><ChT5 s={s}/><ChT6 s={s}/><ChT7 s={s}/><ChT8 s={s}/>
+    <Hook s={s}/><HookNum s={s}/><HookWho s={s}/><Title s={s}/><ChT s={s}/><ChT4 s={s}/><ChT5 s={s}/><ChT6 s={s}/><ChT7 s={s}/><ChT8 s={s}/>
     <Fin s={s} E={END}/>
     <Sub s={s}/>
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z9/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {bgm&&<Audio loop src={staticFile('z9/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/>}
-    <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.8)}}/>
+    <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.25)}}/>
   </AbsoluteFill>;};
 // 確認用：各行の途中と終わりのコマ
 const CKF=[...ST.map((t,i)=>t+DUR[i]*0.3),...ST.map((t,i)=>t+DUR[i]*0.65),...ST.map((t,i)=>t+DUR[i]*0.95)].sort((a,b)=>a-b);
