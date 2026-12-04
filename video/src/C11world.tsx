@@ -78,7 +78,7 @@ const SEG:Seg[]=[
   [st('b1')-0.6,st('b2')-0.15,[V(-1.2,1.9,0.8),V(-1.6,1.9,BZ),40],[V(-1.6,1.9,-0.3),V(-1.85,1.95,BZ),40]],
   // 物差し：机のAIの箱
   [st('b2')-0.15,at('b2','AIが人の')-0.1,[V(-1.6,1.6,1.4),V(-2.7,1.1,-1.6),40],[V(-1.8,1.55,1.0),V(-2.75,1.1,-1.6),40]],
-  [at('b2','AIが人の')-0.1,st('b3')-0.2,[V(-2.2,1.5,0.7),BOX.clone().add(V(0.15,0.25,0)),34],[V(-2.35,1.45,0.4),BOX.clone().add(V(0.12,0.25,0)),34]],
+  [at('b2','AIが人の')-0.1,st('b3')-0.2,[V(-1.5,1.45,-0.2),BOX.clone().add(V(0,0.1,0)),34],[V(-1.6,1.42,-0.4),BOX.clone().add(V(0,0.1,0)),34]],
   // （グラフは全面）→ 仕事を渡す
   [st('b3')-0.2,en('b7')+9,[V(-2.2,1.75,2.4),V(-2.3,1.15,-1.6),40],[V(-2.3,1.7,2.0),V(-2.3,1.15,-1.6),40]],
 ];
@@ -161,7 +161,7 @@ const Back:React.FC<{night?:boolean}>=({night})=><group>
 const Lab:React.FC<{s:number}>=({s})=>{const n=Math.max(0,Math.floor((s-st('o3'))/0.22));
   return <group position={L0}><Back/>
     <Desk at={[0,0,0]} w={1.9} d={0.85} drawer/>
-    <Whiteboard at={[0.5,0,-1.5]} w={1.8} h={1.0}/>
+    <Whiteboard at={[0.5,0,-1.5]} w={1.8} h={1.0} drawn={false}/>
     <Shade at={[-0.35,DESK_TOP,-0.05]} w={0.6} d={0.52} h={0.2} o={0.36}/>
     <AIBox p={[-0.35,DESK_TOP+AIFOOT,-0.05]} t={s*2.2} rotY={0.3}/>
     {[0,1,2].map(i=>{const m=Math.min(14,Math.max(0,n-i*5));return m>0?<PaperStack key={i} at={[0.25+i*0.27,DESK_TOP,0.05-(i%2)*0.08]} rotY={(i-1)*0.15} n={m} seed={i}/>:null;})}
