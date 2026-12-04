@@ -187,8 +187,8 @@ const Lobby:React.FC<{s:number,night:boolean}>=({s,night})=>{const drop=ease((s-
       <group position={[0,(1-boxIn)*0.5,0]}><AIBox p={LBOX} s={s}/></group>
 </group>}
     {/* 予想：守り手としてやってくる超知能と、会社の人。マスターキーを渡す */}
-    {late&&inK('p20','r1')&&(()=>{const mk=ease((s-st('p23'))/2.0);const a=V(0.55,CTOP+0.12,-0.45),b=LBOX.clone().add(V(0.02,0.06,0.16));const q=a.clone().lerp(b,mk);q.y+=Math.sin(mk*Math.PI)*0.22;
-      return <group><Shade at={[0.8,0,0.3]} w={0.7} d={0.7} o={0.3}/><Peg at={[0.8,0,0.3]} s={2.6} color={'#3b4a69'}/>
+    {late&&inK('p20','r1')&&(()=>{const mk=ease((s-st('p23'))/2.0);const a=V(0.9,CTOP+0.14,-0.4),b=LBOX.clone().add(V(0.02,0.06,0.16));const q=a.clone().lerp(b,mk);q.y+=Math.sin(mk*Math.PI)*0.22;
+      return <group><Shade at={[1.3,0,0.08]} w={0.6} d={0.36} o={0.3}/><Peg at={[1.3,0,0.05]} s={2.3} color={'#3b4a69'}/>
         <RBox w={0.2} h={0.004} d={0.28} r={0.002} at={[-0.25,CTOP,-0.42]} color={'#fffdf5'}/>
         {s>st('p23')-0.3&&<group userData={{float:true}} position={q.toArray()} scale={2.2} rotation={[0,0,-0.6]}><Key on={1} gold/></group>}</group>;})()}
     {/* 植木（昼の部屋らしさ） */}

@@ -55,7 +55,7 @@ sh('p6','F',FL(0.4,3.6,4.2),FL(0,0.1,-0.9),FL(0,4.8,5.0),FL(0,0,-0.9),{night:tru
 sh('p9','G5',g5(2,-0.8,3.6,7.0),g5(2,0,0.4,-0.6),g5(2,0.8,3.0,6.2),g5(2,0,0.4,-0.6),{night:true,cut:true,fov:42});
 sh('p14','G5',g5(4,0.6,1.8,5.4),g5(4,0,0.8,-0.3),g5(4,-0.3,1.6,4.8),g5(4,0,0.8,-0.3),{night:true,cut:true});
 sh('p18','L',[0.9,1.36,0.25],[0.62,1.27,-0.55],[0.82,1.34,0.05],[0.62,1.26,-0.55],{night:true,cut:true,fov:30,lead:0.6});
-sh('p20','L',[-0.1,1.7,2.7],[-0.1,1.15,-0.6],[-0.4,1.6,2.1],[-0.2,1.15,-0.6],{cut:true,fov:42,lead:0.3});
+sh('p20','L',[-0.5,1.75,2.9],[0,1.15,-0.6],[-0.8,1.65,2.4],[-0.05,1.15,-0.6],{cut:true,fov:42,lead:0.3});
 sh('p26','L',[-0.9,1.5,1.2],[-0.2,1.15,-0.6],[-0.6,1.42,0.9],[-0.2,1.15,-0.6],{fov:38});
 // ---- 6章・締め
 sh('r1','G6',g6(0,-0.5,1.7,5.6),g6(0,0,0.85,0),g6(0,0.4,1.55,5.0),g6(0,0,0.85,0),{cut:true,lead:1.0});
@@ -118,7 +118,7 @@ const G2:React.FC<{s:number}>=({s})=>{const z=G2Z;const B=(i:number,x:number,y:n
     </group>}
     {/* 2 国の大会：63個の箱 */}
     {near(1)&&<group><Plinth p={B(1,0,0,0.1)} w={4.2} d={2.8}/>
-      {Array.from({length:63},(_,j)=>{const c=j%9,r=Math.floor(j/9);const pop=ease((s-st('b8')-0.2-j*0.02)/0.3);const fd=RANK63[j]<54?cl((s-at('b9','54')+0.6-RANK63[j]*0.03)/0.25):0;const fx=RANK63[j]<43?cl((s-at('b9','43')+0.4-RANK63[j]*0.03)/0.25):0;
+      {Array.from({length:63},(_,j)=>{const c=j%9,r=Math.floor(j/9);const pop=ease((s-st('b7')-0.3-j*0.02)/0.3);const fd=RANK63[j]<54?cl((s-at('b9','54')+0.6-RANK63[j]*0.03)/0.25):0;const fx=RANK63[j]<43?cl((s-at('b9','43')+0.4-RANK63[j]*0.03)/0.25):0;
         return <Cube key={j} p={B(1,(c-4)*0.26,PT,(r-3)*0.26-0.15)} a={0.16} k={pop} c={lerpC(lerpC('#7b8494',YEL,fd),'#36d27a',fx)}/>;})}
       {Array.from({length:18},(_,j)=><Cube key={j} p={B(1,(j-8.5)*0.135,PT,1.15)} a={0.1} k={ease((s-at('b12','18個')+0.8-j*0.05)/0.3)} c={'#f08a3c'}/>)}
       <Orb p={B(1,-1.7,PT+0.8,-0.4)} s={s} sc={0.2}/>
@@ -168,7 +168,7 @@ const G2:React.FC<{s:number}>=({s})=>{const z=G2Z;const B=(i:number,x:number,y:n
       <group userData={AS}><mesh position={B(6,2.45,PT+0.02+0.25,-0.5)}><cylinderGeometry args={[0.05,0.06,0.5,10]}/><meshStandardMaterial color={'#7a5a3c'}/></mesh><mesh position={B(6,2.45,PT+0.02+0.7,-0.5)}><sphereGeometry args={[0.32,20,14]}/><meshStandardMaterial color={'#5f9a55'} roughness={0.9}/></mesh></group>
       <mesh userData={FLT} position={B(6,1.78,PT+0.18+0.36,-0.08)} rotation={[0,0.4,0]}><boxGeometry args={[0.1,0.05,0.08]}/><meshStandardMaterial color={'#e8c36a'}/></mesh>
       {m>0&&<mesh userData={FLT} position={got?B(6,2.0,PT+0.185+0.01,-0.2):B(6,ex,ey,0.1)} rotation={[got?0:0.4,0.3,0]}><boxGeometry args={[0.2,0.014,0.13]}/><meshStandardMaterial color={'#ffffff'} emissive={'#ffffff'} emissiveIntensity={0.25}/></mesh>}
-      {s>at('b46','書き込んで')-1.2&&[0,1,2].map(j=>{const k=ease((s-at('b46','書き込んで')+1.2-j*0.3)/0.4);return k<=0?null:<mesh key={j} userData={FLT} position={B(6,-2.0+j*0.5,PT+1.05+j*0.06,-0.95)} scale={k}><boxGeometry args={[0.34,0.24,0.012]}/><meshStandardMaterial color={'#fffdf5'} emissive={'#ff6a5a'} emissiveIntensity={0.25}/></mesh>;})}
+      {s>at('b46','書き込んで')-1.2&&[0,1,2].map(j=>{const k=ease((s-at('b46','書き込んで')+1.2-j*0.3)/0.4);return k<=0?null:<mesh key={j} userData={FLT} position={B(6,-0.75+j*0.42,PT+0.85+j*0.06,-0.95)} scale={k}><boxGeometry args={[0.34,0.24,0.012]}/><meshStandardMaterial color={'#fffdf5'} emissive={'#ff6a5a'} emissiveIntensity={0.25}/></mesh>;})}
     </group>;})()}
     {/* 8 おとりのサーバー */}
     {near(7)&&(()=>{const ap=ease((s-st('b49'))/1.6);return <group><Plinth p={B(7,-0.3,0,0)} w={4.0} d={1.9}/>
@@ -262,13 +262,13 @@ const G5:React.FC<{s:number}>=({s})=>{const z=G5Z;const B=(i:number,x:number,y:n
       {CITY.map((b,j)=>{const p=B(2,-3.6+b.c*0.55,PT,-2.3+b.r*0.55);const k=on(j),gg=j%2===0?g(j):0;const flick=j%2===1&&s>st('p12')?0.6+0.4*Math.sin(s*5+j):1;
         return <group key={j}><RBox w={0.34} h={b.h} d={0.34} r={0.01} at={p} color={'#4a5a86'}/>{k>0&&<mesh userData={FLT} position={[p[0],p[1]+b.h+0.1,p[2]]}><sphereGeometry args={[0.055*k,10,8]}/><meshBasicMaterial color={lerpC(lerpC('#8fe0ff','#36d27a',gg),'#ff5a4a',j%2===1&&s>st('p12')?1:0)} transparent opacity={flick} toneMapped={false}/></mesh>}</group>;})}
     </group>;})()}
-    {near(4)&&(()=>{const m=ease((s-st('p16')+0.3)/1.5);const fight=1-m;const a=s*6.5;return <group><Plinth p={B(4,0,0,-0.3)} w={6.4} d={2.6} c={'#3a4152'}/>
+    {near(4)&&(()=>{const m=ease((s-st('p16')+0.3)/1.5);const fight=1-m;const a=s*2.6;return <group><Plinth p={B(4,0,0,-0.3)} w={6.4} d={2.6} c={'#3a4152'}/>
       {[-2.6,-2.0,-1.4,-0.8,-0.2,0.4].map((x,j)=><Rack key={j} p={B(4,x,PT,-1.1)} s={s} seed={j+5} h={1.3}/>)}
       {fight>0.05&&<group><Orb p={B(4,-1.1+Math.sin(a)*1.3*fight,PT+0.9+Math.sin(a*1.7)*0.3,0.1+Math.cos(a*1.3)*0.4)} s={s*3} sc={0.17*fight+0.02}/><Orb p={B(4,-1.1-Math.sin(a+0.6)*1.3*fight,PT+0.9+Math.cos(a*1.9)*0.3,0.1-Math.cos(a*1.1)*0.4)} s={s*3} sc={0.17*fight+0.02} col={SIR}/></group>}
       <RBox w={0.9} h={0.42} d={0.5} r={0.02} at={B(4,2.0,PT,0.2)} color={'#b98a5a'}/><RBox w={0.3} h={0.02+0.1*m} d={0.22} r={0.004} at={B(4,1.85,PT+0.42,0.2)} color={'#f4f1ea'}/>
       <mesh userData={AS} position={B(4,2.3,PT+0.42+0.05,0.3)}><cylinderGeometry args={[0.04,0.035,0.1,14]}/><meshStandardMaterial color={'#ffffff'}/></mesh>
       <RBox w={0.24} h={0.3} d={0.24} r={0.02} at={B(4,2.0,PT,-0.35)} color={'#6b7280'}/><Peg at={B(4,2.0,PT+0.3,-0.35)} s={1.5} color={'#6c8fb8'}/>
-      <mesh position={B(4,2.0,2.2,-2.74)}><planeGeometry args={[1.6,1.0]}/><meshBasicMaterial color={lerpC('#0d1730','#ffd9a0',m)} toneMapped={false}/></mesh>
+      <RBox w={1.76} h={1.16} d={0.04} r={0.01} at={B(4,2.0,2.2-0.58,-2.74)} color={'#55607a'}/><mesh position={B(4,2.0,2.2,-2.715)}><planeGeometry args={[1.6,1.0]}/><meshBasicMaterial color={lerpC('#0d1730','#ffd9a0',m)} toneMapped={false}/></mesh>
     </group>;})()}
   </group>;};
 // ---------- 6章 ----------
@@ -281,7 +281,7 @@ const G6:React.FC<{s:number}>=({s})=>{const z=G6Z;const B=(i:number,x:number,y:n
       <Orb p={B(0,2.1,PT+0.9,0.1)} s={s} sc={0.18}/>
     </group>}
     {near(1)&&<group><Plinth p={B(1,0,0,0)} w={4.8} d={1.6}/>
-      {[['#36d27a',-1.45],['#f2c230',0],['#9aa3b2',1.45]].map(([c,x]:any,j)=>{const on=s>st('r8')-0.3&&j===col;return <RBox key={j} w={1.0} h={on?0.75:0.5} d={1.0} r={0.03} at={B(1,x,PT,0)} color={on?c:lerpC(c,'#d9d6ce',0.6)}/>;})}
+      {[['#36d27a',-1.45],['#f2c230',0],['#9aa3b2',1.45]].map(([c,x]:any,j)=>{const on=s>st('r8')-0.3&&j===col;const tk=['r8','r9','r10'][j];const up=ease((s-st(tk)+0.3)/0.6)*(1-ease((s-(j<2?st(['r9','r10'][j]):1e9)+0.3)/0.6));return <RBox key={j} w={1.0} h={0.5+0.25*up} d={1.0} r={0.03} at={B(1,x,PT,0)} color={on?c:lerpC(c,'#d9d6ce',0.6)}/>;})}
     </group>}
   </group>;};
 // ================= 3Dの世界（展示室） =================
@@ -298,8 +298,8 @@ const Tag:React.FC<{s:number,a:number,b:number,p:P3,t:string,dy?:number,c?:strin
 // 左上の角の説明の札
 const Dock:React.FC<{o:number,w?:number,c?:string,title?:string,src?:string,children?:any}>=({o,w=640,c=BLUE,title,src,children})=>o<=0?null:<div style={{position:'absolute',left:20,top:70,width:w,opacity:o,background:'rgba(255,255,255,.96)',borderTop:`6px solid ${c}`,padding:'16px 26px 16px',boxShadow:'0 10px 30px rgba(0,0,0,.25)',color:INK,fontFamily:SANS}}>
   {title&&<div style={{fontWeight:900,fontSize:32,lineHeight:1.3}}>{title}</div>}{children}{src&&<div style={{fontSize:20,color:'#6b7280',marginTop:10}}>出典：{src}</div>}</div>;
-const Row:React.FC<{k:number,l:string,v:string,c?:string}>=({k,l,v,c=INK})=><div style={{opacity:cl(k),display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:20,marginTop:8,borderBottom:'2px solid #e5e7eb',paddingBottom:4}}><span style={{fontSize:28,fontWeight:700,color:'#4b5563',...nw}}>{l}</span><span style={{fontSize:44,fontWeight:900,color:c,...nw}}>{v}</span></div>;
-const Bar:React.FC<{k:number,l:string,v:string,f:number,c:string}>=({k,l,v,f,c})=><div style={{opacity:cl(k*3),marginTop:10}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}><span style={{fontSize:27,fontWeight:700,color:'#4b5563',...nw}}>{l}</span><span style={{fontSize:40,fontWeight:900,color:c,...nw}}>{v}</span></div><div style={{height:22,background:'#e5e7eb',marginTop:2}}><div style={{width:`${f*ease(k)*100}%`,height:'100%',background:c}}/></div></div>;
+const Row:React.FC<{k:number,l:string,v:string,c?:string}>=({k,l,v,c=INK})=>k<=0?null:<div style={{opacity:cl(k),display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:20,marginTop:8,borderBottom:'2px solid #e5e7eb',paddingBottom:4}}><span style={{fontSize:28,fontWeight:700,color:'#4b5563',...nw}}>{l}</span><span style={{fontSize:44,fontWeight:900,color:c,...nw}}>{v}</span></div>;
+const Bar:React.FC<{k:number,l:string,v:string,f:number,c:string}>=({k,l,v,f,c})=>k<=0?null:<div style={{opacity:cl(k*3),marginTop:10}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}><span style={{fontSize:27,fontWeight:700,color:'#4b5563',...nw}}>{l}</span><span style={{fontSize:40,fontWeight:900,color:c,...nw}}>{v}</span></div><div style={{height:22,background:'#e5e7eb',marginTop:2}}><div style={{width:`${f*ease(k)*100}%`,height:'100%',background:c}}/></div></div>;
 // 左上の章のラベル
 const LABELS:[string,string,string][]=[['b1','c1','問2　いまのAIの腕は、どこまで来たのか'],['c1','d1','問2　なぜ、そんなに速いのか'],['d1','p1','あなたの会社、あなたの財布'],['p1','r1','問3　超知能がハッカーになったら（予想）'],['r1','e1','反論と、確かさ']];
 const Label:React.FC<{s:number}>=({s})=><>{LABELS.map(([a,b,t],i)=>{const o=fo(s,st(a)-0.2,st(b)-1.6,0.4,0.4);return o<=0?null:<div key={i} style={{position:'absolute',left:20,top:18,opacity:o,fontFamily:SANS,fontWeight:800,fontSize:24,color:'#e8ecf3',background:'rgba(16,19,26,.86)',padding:'8px 16px'}}><span style={{...nw}}>{t}</span></div>;})}</>;
@@ -359,7 +359,7 @@ const Ov2b:React.FC<{s:number}>=({s})=>{const z=G2Z;const B=(i:number,x:number,y
     <Tag s={s} a={st('b54')+0.2} b={en('b55')+0.3} p={B(7,1.2,PT+0.85,-0.62)} t={'teh → the　打ち間違い＝人間のしるし'} dy={-100} c={GREEN}/>
   </>;};
 
-const T2:React.FC<{k?:number,children:any,c?:string,fs?:number}>=({k=1,children,c='#374151',fs=28})=><div style={{opacity:cl(k),fontSize:fs,fontWeight:700,color:c,marginTop:8,lineHeight:1.45}}>{children}</div>;
+const T2:React.FC<{k?:number,children:any,c?:string,fs?:number}>=({k=1,children,c='#374151',fs=28})=>k<=0?null:<div style={{opacity:cl(k),fontSize:fs,fontWeight:700,color:c,marginTop:8,lineHeight:1.45}}>{children}</div>;
 const dk=(s:number,a:string,b:string)=>fo(s,st(a)-0.1,en(b)+0.3,0.3,0.3);
 const rk=(s:number,k:string,w?:string)=>(s-(w?at(k,w):st(k)))/0.3;
 const Ov3:React.FC<{s:number}>=({s})=>{const z=G3Z;const B=(i:number,x:number,y:number,dz:number):P3=>[BX(i)+x,y,z+dz];
