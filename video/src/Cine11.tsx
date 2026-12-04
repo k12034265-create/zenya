@@ -12,6 +12,7 @@ import {World,pose,scr,Pose,isNight,SANS,SERIF,ORANGE,RED,INK,GREEN,BLUE,I0,TT,I
 import {T,VOICE_LINES,DUR,ST,C11_DUR,st,en,at,dur,cl,ease,fo,FPS} from './c11script';
 export {T,VOICE_LINES,C11_DUR};
 const LINT=!!(getInputProps() as any).lint;
+const BGM_F=Math.floor(134.4*30); // bgm.mp3 の長さ（134.46秒）より少し短く区切る
 
 // ================= 共通の部品 =================
 // 札：予測／試算／実際の文章
@@ -243,7 +244,8 @@ export const Cine11:React.FC=()=>{const f=useCurrentFrame();const {width,height}
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`z11/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
-    {bgm&&<Audio loop src={staticFile('z11/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;const cut=st('i12')-1.3;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(cut-t)/0.25));}}/>}
+    {/* BGM：ループさせず、曲の長さごとに並べる（音量は動画の頭からの秒で決める。ループだと音量の時計が毎回0に戻るため） */}
+    {bgm&&Array.from({length:Math.ceil(C11_DUR/BGM_F)},(_,k)=><Sequence key={'b'+k} from={k*BGM_F} durationInFrames={BGM_F} layout="none"><Audio src={staticFile('z11/bgm.mp3')} volume={(fr:number)=>{const t=(fr+k*BGM_F)/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;const cut=st('i12')-1.3;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(cut-t)/0.25));}}/></Sequence>)}
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.25)}}/>
   </AbsoluteFill>;};
 // 検査用：各行の途中のコマ（[行,フレーム]）
