@@ -5,7 +5,6 @@ import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,ge
 import {SceneLint,HtmlLint} from './SceneLint';
 import {TextRoot} from './TextFit';
 import {tableTop,TABLE_THICK} from './Place';
-import {Swarm} from './Swarm';
 const LINT=!!(getInputProps() as any).lint;
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
@@ -564,6 +563,24 @@ const canvasTex=(w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{co
 
 // ================= 部品 =================
 // AIの箱（小さな白いサーバー）。前面にランプ
+// AIの状態：yel＝気づいている（黄）、redA＝警戒・隠す（赤）
+const aiState=(s:number):[number,number]=>{
+  const y1=fo(s,at(2,'気づいていた')+0.2,at(2,'本物')-0.1,0.15,0.2);const y2=fo(s,at(2,'一番'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
+  const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);const y5=fo(s,st(66)-0.8,en(106)+5,0.5,0.5)*(1-ifm(s));const r6=fo(s,st(117)-0.8,en(124)+6,0.5,0.5)*(1-ifm(s));const y7=fo(s,st(143)-0.6,en(156)+1.5,0.5,0.5);
+  const yel=Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5,y7),redA=Math.max(r5,r6);
+  return [yel,redA];};
+// 輪の回った角度：ふだん1、気づくと速く（最大2.8倍）、赤のときはほぼ止まる。速さを0.1秒ごとに足しておく（急に角度が飛ばないように）
+let SPIN:number[]|null=null;
+const spinAt=(s:number)=>{if(!SPIN){SPIN=[0];let a=0;for(let k=1;k*0.1<C9_DUR/FPS+5;k++){const [y,r]=aiState((k-0.5)*0.1);a+=0.1*(1+1.8*y)*(1-0.9*r);SPIN.push(a);}}
+  const k=Math.max(0,s/0.1),i=Math.min(SPIN.length-2,Math.floor(k));return SPIN[i]+(SPIN[i+1]-SPIN[i])*(k-i);};
+// AIの芯：ガラスの箱の中で、細い金属の輪が3本ずっと回る。輪のふちの細い線が状態の色（緑・黄・赤）。光は線だけで、まわりを照らさない
+const Core:React.FC<{t:number,led:THREE.Color}>=({t,led})=><group>
+  <mesh><cylinderGeometry args={[0.006,0.006,0.58,8]}/><meshStandardMaterial color="#8d939c" metalness={0.8} roughness={0.3}/></mesh>
+  <mesh><sphereGeometry args={[0.045,24,16]}/><meshStandardMaterial color="#2a2f3a" metalness={0.7} roughness={0.25}/></mesh>
+  {[[0.195,0.7,0,0.3],[0.155,0,0.9,1.1],[0.115,0.5,0.4,0]].map(([r,a,b,c],i)=><group key={i} rotation={[a*t+(i?0:0.4),b*t+i,c]}>
+    <mesh><torusGeometry args={[r,0.008,12,72]}/><meshStandardMaterial color="#c9ccd2" metalness={0.85} roughness={0.25}/></mesh>
+    <mesh><torusGeometry args={[r+0.0095,0.003,6,72]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh></group>)}
+</group>;
 const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,open?:number,knob?:number,t?:number,order?:number,scatter?:number}>=({p,led,rotY,glow,open=0,knob=1,t=0,order=0,scatter=0})=><group position={p} rotation={[0,rotY,0]}>
   {open<=0.001?<group>
     {/* ガラスの箱：白い天板と底板、四すみの柱、暗い背板、前と左右はガラス（ガラスどうしは柱で離して重ねない） */}
@@ -572,7 +589,7 @@ const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,op
     <mesh position={[0,0,-0.2]}><boxGeometry args={[0.46,0.58,0.012]}/><meshStandardMaterial color="#161a22" roughness={0.7}/></mesh>
     <mesh position={[0,0,0.205]}><boxGeometry args={[0.44,0.58,0.006]}/><meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/></mesh>
     {[-0.242,0.242].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.006,0.58,0.36]}/><meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/></mesh>)}
-    <Swarm t={t} color={led} order={order} scatter={scatter}/></group>:<group>
+    <Core t={t} led={led}/></group>:<group>
     {/* 開いた箱：側面と背面だけ＋中の部品 */}
     {[-0.24,0.24].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.02,0.62,0.42]}/><meshStandardMaterial color="#eceae4"/></mesh>)}
     <mesh position={[0,0,-0.2]}><boxGeometry args={[0.5,0.62,0.02]}/><meshStandardMaterial color="#d9d6ce"/></mesh>
@@ -602,9 +619,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
   const numMirror=useMemo(()=>canvasTex(1200,400,g=>{g.clearRect(0,0,1200,400);g.fillStyle='#ffffff';g.font='700 60px "Hiragino Mincho ProN","Noto Serif CJK JP",serif';g.textAlign='center';['693, 738, 556, 347, 129','804, 211, 693, 058, 472','316, 925, 147, 680, 233'].forEach((t,i)=>g.fillText(t,600,110+i*100));}),[]);
   const wall=mix('#1a1d24','#d8d0c3',day);const floor=mix('#121418','#b7926a',day);const wall2=mix('#14161b','#d9dde3',day);
   // 箱のランプ：冒頭で一瞬黄、2行目で黄、テスト室では緑、27行目で黄へ
-  const y1=fo(s,at(2,'気づいていた')+0.2,at(2,'本物')-0.1,0.15,0.2);const y2=fo(s,at(2,'一番'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
-  const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);const y5=fo(s,st(66)-0.8,en(106)+5,0.5,0.5)*(1-ifm(s));const r6=fo(s,st(117)-0.8,en(124)+6,0.5,0.5)*(1-ifm(s));const y7=fo(s,st(143)-0.6,en(156)+1.5,0.5,0.5);
-  const yel=Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5,y7),redA=Math.max(r5,r6);
+  const [yel,redA]=aiState(s);
   const led=mix(mix('#36d27a','#f2c230',yel).getStyle(),'#e2554a',redA);
   const open=Math.max(fo(s,st(38)+0.3,en(42)+0.3,0.8,0.5),fo(s,st(136)-0.2,en(138)+0.3,0.8,0.5));const knob=1-ease((s-at(39,'外から'))/1.2);
   const face=s>at(27,'つまり')?ease((s-at(27,'つまり'))/1.8):0; // 箱がこちら（鏡）を向く
@@ -659,7 +674,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     <mesh position={[-1.2,1.6+3.2*nm,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]} visible={nm<0.999}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
     <mesh position={[BOX.x,TT_TOP-0.025,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].map(([x,z],i)=><mesh key={i} position={[BOX.x+x,0.29,BOX.z+z]}><boxGeometry args={[0.05,0.58,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
-    <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob} t={s} order={yel*(1-redA)} scatter={redA}/>
+    <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob} t={spinAt(s)}/>
     {/* 締め：鏡にうっすら、スマホの光の部屋 */}
     {rf>0&&<mesh position={[-1.2,1.6,MIRROR_Z+0.016]}><planeGeometry args={[6.4,1.75]}/><meshBasicMaterial map={refl} transparent opacity={0.4*rf} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>}
     {/* 7章：うそ発見器（聴診器）を箱に当てる */}
