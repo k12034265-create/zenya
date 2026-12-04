@@ -88,7 +88,9 @@ export const RoomDemo:React.FC<{only?:number}>=({only})=>{
     </TextRoot>
   </AbsoluteFill>;};
 
+export const MugClose:React.FC=()=><AbsoluteFill style={{background:SOFT.SKY}}><ThreeCanvas width={1920} height={1080} gl={{antialias:true}} camera={{fov:30,position:[0,0.3,0.5],near:0.01,far:50}}><SoftCam pos={[0.12,0.16,0.3]} look={[0.01,0.045,0]} fov={30}/><SoftStage><Mug at={[0,0,0]} rotY={0.4}/></SoftStage></ThreeCanvas></AbsoluteFill>;
 export const RootRoom=()=>(<>
+  <Composition id="MugClose" component={MugClose} durationInFrames={1} fps={30} width={1920} height={1080}/>
   <Composition id="RoomDemo" component={RoomDemo} durationInFrames={ROOM_DUR} fps={30} width={1920} height={1080}/>
   {[0,1,2,3,4].map(i=><Composition key={i} id={`RoomPart${i}`} component={RoomDemo} defaultProps={{only:i}} durationInFrames={ROOM_DUR} fps={30} width={1920} height={1080}/>)}
 </>);

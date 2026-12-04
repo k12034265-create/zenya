@@ -256,7 +256,8 @@ export const Mug:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[0,0,0
     <Shade w={0.08} d={0.08} at={[0,0,0]} h={0.09} round o={0.3}/>
     <mesh geometry={g}><meshStandardMaterial color={color} roughness={0.35} side={THREE.DoubleSide}/></mesh>
     <mesh position={[0,0.072,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.031,24]}/><meshStandardMaterial color="#5a3a24" roughness={0.2}/></mesh>
-    <mesh position={[0.04,0.048,0]}><torusGeometry args={[0.021,0.006,10,20,Math.PI*1.2]}/><meshStandardMaterial color={color} roughness={0.35}/></mesh>
+    {/* 取っ手：本体の横に付く半円（両端が本体の側面に入り込む） */}
+    <mesh position={[0.034,0.05,0]} rotation={[0,0,-Math.PI/2]} userData={{allowSink:true}}><torusGeometry args={[0.024,0.0065,12,24,Math.PI]}/><meshStandardMaterial color={color} roughness={0.35}/></mesh>
   </group>;};
 // ペン（寝かせる）：胴・先・クリップ
 export const Pen:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[0,0,0],rotY=0,color='#2f4a63'})=>
