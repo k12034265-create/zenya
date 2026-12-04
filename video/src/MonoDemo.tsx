@@ -31,8 +31,8 @@ const World:React.FC<{s:number}>=({s})=>{
   return <>
     <MonoCam pos={pos} look={look} fov={36}/>
     <MonoStage>
-      {s<6.6&&<HexField t={s} start={0.6} speed={0.9} rings={9} r={0.5} maxRing={4}/>}
-      {s>=6.4&&s<13.4&&<PickRow t={s-6.4} kind="desk" cols={6} rows={4} pick={14} onAt={1.6} p={[0.4,0,0]}/>}
+      {s<6.45&&<HexField t={s} start={0.6} speed={0.9} rings={9} r={0.5} maxRing={4}/>}
+      {s>=6.45&&s<13.4&&<PickRow t={s-6.4} kind="desk" cols={6} rows={4} pick={14} onAt={1.6} p={[0.4,0,0]}/>}
       {s>=13.4&&<PickRow t={s-13} kind="house" cols={9} rows={4} gap={[1.4,1.5]} pick={22} onAt={1.0} spread={1.8} p={[0,0,-1.5]}/>}
     </MonoStage>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
