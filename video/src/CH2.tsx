@@ -64,6 +64,7 @@ sh('e1','L',[0.2,1.55,1.5],[-0.1,1.12,-0.55],[0,1.45,1.0],[-0.1,1.1,-0.55],{nigh
 sh('e3','F',FL(1.75,1.05,3.5),FL(2.2,0.47,1.4),FL(1.95,0.98,3.1),FL(2.2,0.47,1.4),{night:true,cut:true,fov:34});
 sh('e5','L',[-0.3,1.6,2.3],[0,1.25,-1],[0,1.55,2.0],[0,1.25,-1],{night:true,cut:true,fov:44});
 sh('e9','L',[0.5,1.6,2.4],[0.2,1.25,-0.8],[0.2,1.55,2.0],[0.1,1.25,-0.8],{cut:true,fov:42,lead:0.5});
+sh('e13','L',[-0.5,1.5,1.5],[-0.72,1.27,-0.62],[-0.62,1.4,0.75],[-0.72,1.27,-0.62],{night:true,cut:true,fov:34,lead:1.5});
 const A=(i:number)=>st(SH[i].k)-SH[i].lead;
 export const X0=()=>A(0);
 export const shotIx=(s:number)=>{if(s<A(0))return -1;let i=0;while(i<SH.length-1&&s>=A(i+1))i++;return i;};
@@ -168,7 +169,7 @@ const G2:React.FC<{s:number}>=({s})=>{const z=G2Z;const B=(i:number,x:number,y:n
       <group userData={AS}><mesh position={B(6,2.45,PT+0.02+0.25,-0.5)}><cylinderGeometry args={[0.05,0.06,0.5,10]}/><meshStandardMaterial color={'#7a5a3c'}/></mesh><mesh position={B(6,2.45,PT+0.02+0.7,-0.5)}><sphereGeometry args={[0.32,20,14]}/><meshStandardMaterial color={'#5f9a55'} roughness={0.9}/></mesh></group>
       <mesh userData={FLT} position={B(6,1.78,PT+0.18+0.36,-0.08)} rotation={[0,0.4,0]}><boxGeometry args={[0.1,0.05,0.08]}/><meshStandardMaterial color={'#e8c36a'}/></mesh>
       {m>0&&<mesh userData={FLT} position={got?B(6,2.0,PT+0.185+0.01,-0.2):B(6,ex,ey,0.1)} rotation={[got?0:0.4,0.3,0]}><boxGeometry args={[0.2,0.014,0.13]}/><meshStandardMaterial color={'#ffffff'} emissive={'#ffffff'} emissiveIntensity={0.25}/></mesh>}
-      {s>at('b46','書き込んで')-1.2&&[0,1,2].map(j=>{const k=ease((s-at('b46','書き込んで')+1.2-j*0.3)/0.4);return k<=0?null:<mesh key={j} userData={FLT} position={B(6,-0.75+j*0.42,PT+0.85+j*0.06,-0.95)} scale={k}><boxGeometry args={[0.34,0.24,0.012]}/><meshStandardMaterial color={'#fffdf5'} emissive={'#ff6a5a'} emissiveIntensity={0.25}/></mesh>;})}
+      {s>at('b46','書き込んで')-1.2&&[0,1,2].map(j=>{const k=ease((s-at('b46','書き込んで')+1.2-j*0.3)/0.4);return k<=0?null:<mesh key={j} userData={FLT} position={B(6,-0.75+j*0.42,PT+0.85+j*0.06,-0.95)} scale={k}><boxGeometry args={[0.34,0.24,0.012]}/><meshStandardMaterial color={'#fffdf5'} emissive={'#ff6a5a'} emissiveIntensity={0.25}/>{[0.06,0.01,-0.04].map((y,i)=><mesh key={i} position={[i===2?-0.04:0,y,0.008]}><boxGeometry args={[i===2?0.18:0.26,0.022,0.002]}/><meshBasicMaterial color={i===0?'#d9423b':'#6b7280'}/></mesh>)}</mesh>;})}
     </group>;})()}
     {/* 8 おとりのサーバー */}
     {near(7)&&(()=>{const ap=ease((s-st('b49'))/1.6);return <group><Plinth p={B(7,-0.3,0,0)} w={4.0} d={1.9}/>
@@ -268,7 +269,7 @@ const G5:React.FC<{s:number}>=({s})=>{const z=G5Z;const B=(i:number,x:number,y:n
       <RBox w={0.9} h={0.42} d={0.5} r={0.02} at={B(4,2.0,PT,0.2)} color={'#b98a5a'}/><RBox w={0.3} h={0.02+0.1*m} d={0.22} r={0.004} at={B(4,1.85,PT+0.42,0.2)} color={'#f4f1ea'}/>
       <mesh userData={AS} position={B(4,2.3,PT+0.42+0.05,0.3)}><cylinderGeometry args={[0.04,0.035,0.1,14]}/><meshStandardMaterial color={'#ffffff'}/></mesh>
       <RBox w={0.24} h={0.3} d={0.24} r={0.02} at={B(4,2.0,PT,-0.35)} color={'#6b7280'}/><Peg at={B(4,2.0,PT+0.3,-0.35)} s={1.5} color={'#6c8fb8'}/>
-      <RBox w={1.76} h={1.16} d={0.04} r={0.01} at={B(4,2.0,2.2-0.58,-2.74)} color={'#55607a'}/><mesh position={B(4,2.0,2.2,-2.715)}><planeGeometry args={[1.6,1.0]}/><meshBasicMaterial color={lerpC('#0d1730','#ffd9a0',m)} toneMapped={false}/></mesh>
+      <RBox w={1.76} h={1.16} d={0.04} r={0.01} at={B(4,2.0,2.2-0.58,-2.74)} color={'#55607a'}/><RBox w={0.04} h={1.0} d={0.02} r={0.004} at={B(4,2.0,2.2-0.5,-2.70)} color={'#55607a'}/><RBox w={1.6} h={0.04} d={0.02} r={0.004} at={B(4,2.0,2.2-0.02,-2.70)} color={'#55607a'}/><mesh position={B(4,2.0,2.2,-2.715)}><planeGeometry args={[1.6,1.0]}/><meshBasicMaterial color={lerpC('#0d1730','#ffd9a0',m)} toneMapped={false}/></mesh>
     </group>;})()}
   </group>;};
 // ---------- 6章 ----------
@@ -414,7 +415,7 @@ const Ov5:React.FC<{s:number}>=({s})=>{const z=G5Z;const B=(i:number,x:number,y:
 // ロビーと見取り図の場面にのせる札（予想とエンディング）
 const OvLF:React.FC<{s:number}>=({s})=>{
   const ph=fo(s,st('e6')-0.2,en('e8')+0.4,0.4,0.3);const up=ease((s-st('e6')+0.2)/0.7);const btn=s>st('e8')?1:0;const ring=0.5+0.5*Math.sin(s*6);
-  const sub=fo(s,st('e9')-0.1,en('e12')+2.5,0.4,0.3);const push=ease((s-at('e9','チャンネル登録'))/0.4);
+  const sub=fo(s,st('e9')-0.1,en('e12')+0.25,0.4,0.2);const push=ease((s-at('e9','チャンネル登録'))/0.4);
   const cm='うちの会社で危ないのは、';const typed=cm.slice(0,Math.max(0,Math.floor((s-st('e11')-0.3)*7)));const strike=s>at('e11','泥棒も');
   return <>
     <Dock o={dk(s,'p6','p6')} w={640} c={RED} title={'会社の乗っ取りの時計'}><Bar k={(s-st('p6')-0.3)/0.8} l={'2026年'} v={'10時間'} f={1} c={'#9aa3b2'}/><Bar k={(s-at('p6','1時間'))/0.8} l={'2027年（予想）'} v={'1時間'} f={0.1} c={RED}/></Dock>
