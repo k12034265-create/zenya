@@ -142,15 +142,19 @@ export const Shield:React.FC<{at?:number[],rotY?:number,s?:number,color?:string}
       <mesh position={[0,0.06,0.05]}><circleGeometry args={[0.04,24]}/><M c={STORY.GOLD} r={0.35} m={0.5}/></mesh>
     </group>
   </group>;};
-// 錠前：金の本体・銀のつる（open で片側が外れて上がる）・鍵穴
+// 錠前：金の本体・銀のつる（open 0〜1。長い足は刺さったまま、短い足だけ抜けて回る）・鍵穴
 export const Padlock:React.FC<{at?:number[],rotY?:number,s?:number,open?:number,color?:string}>=({at=[0,0,0],rotY=0,s=1,open=0,color=STORY.GOLD})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.3} d={0.14} at={[0,0,0]} h={0.3} o={0.3}/>
     <RBox w={0.28} h={0.22} d={0.1} r={0.03} at={[0,0,0]} color={color} rough={0.35} shadow={false}/>
-    <group position={[-0.075,0.2+open*0.06,0]} rotation={[0,-open*1.2,0]}>
+    {/* つる：長い足（左）は本体に刺さったまま。前半で 5cm 上がって短い足が抜け、後半で長い足を軸に回る */}
+    <group position={[-0.075,0.2+Math.min(1,open*2)*0.05,0]} rotation={[0,-Math.max(0,open*2-1)*1.0,0]}>
       <mesh position={[0.075,0.08,0]} {...SK}><torusGeometry args={[0.075,0.02,12,24,Math.PI]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
-      {[0,0.15].map(x=><mesh key={x} position={[x,0.03,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.1,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>)}
+      <mesh position={[0,-0.02,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.2,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
+      <mesh position={[0.15,0.035,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.09,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
     </group>
+    {/* 短い足の入る穴（上面から3mm） */}
+    <mesh position={[0.075,0.223,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.024,16]}/><M c={STORY.BLACK}/></mesh>
     <mesh position={[0,0.125,0.053]}><circleGeometry args={[0.024,20]}/><M c={STORY.BLACK}/></mesh>
     <mesh position={[0,0.085,0.053]}><planeGeometry args={[0.02,0.06]}/><M c={STORY.BLACK}/></mesh>
   </group>;
