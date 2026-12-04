@@ -1035,7 +1035,8 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);
   </>;};
 
 // ================= 画面に重ねる文字 =================
-const Card:React.FC<{o:number,top?:number,w?:number,children:any}>=({o,top=250,w=1000,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'26px 40px',boxShadow:'0 12px 40px rgba(0,0,0,.25)',color:INK}}>{children}</div>;
+// side を付けると、画面のまん中（主役の3Dがいる所）を避けて左下・右に置く（top はカードの上端）
+const Card:React.FC<{o:number,top?:number,w?:number,side?:'right'|'lowleft',children:any}>=({o,top=250,w=1000,side,children})=>o<=0?null:<div style={{position:'absolute',...(side==='right'?{right:60,top}:side==='lowleft'?{left:60,top}:{left:'50%',top,transform:'translate(-50%,-50%)'}),width:w,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'26px 40px',boxShadow:'0 12px 40px rgba(0,0,0,.25)',color:INK}}>{children}</div>;
 const Hd:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontWeight:800,fontSize:34,color:INK}}>{t}</div>;
 const Sr:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,color:'#6b7280',marginTop:14}}>出典：{t}</div>;
 const Big:React.FC<{c?:string,size?:number,children:any}>=({c=INK,size=96,children})=><div style={{fontFamily:SANS,fontWeight:900,fontSize:size,color:c,lineHeight:1.15,marginTop:6}}>{children}</div>;
@@ -1086,7 +1087,7 @@ const HookWho:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'AIを作って')-0
 const Title:React.FC<{s:number}>=({s})=>{const a=at(3,'最後まで')-0.2,b=en(3)+0.7;const o=fo(s,a,b,0.6,0.5);if(o<=0)return null;const k=ease((s-a)/1.4);
   return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.86)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:88,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は、<br/>もう<span style={{color:RED}}>生まれている</span>のかもしれない</div><div style={{width:600*k,height:4,background:ORANGE,marginTop:30}}/></AbsoluteFill>;};
 const Def:React.FC<{s:number}>=({s})=>{const o=fo(s,at(22,'わざと')-0.2,en(22)+0.3);
-  return <Card o={o} top={330} w={980}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>レッドチーム</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>わざと悪い頼みごとをして、AIの弱点を探す係</div></Card>;};
+  return <Card o={o} side="lowleft" top={640} w={820}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>レッドチーム</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>わざと悪い頼みごとをして、AIの弱点を探す係</div></Card>;};
 const Checks:React.FC<{s:number}>=({s})=>{const o=fo(s,st(21)-0.1,en(21)+0.3);if(o<=0)return null;const L=[['危ない頼みを断るか','断る'],['うそをつかないか','うそ'],['勝手なことをしないか','勝手']];
   return <div style={{position:'absolute',left:'50%',top:330,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:26}}>{L.map(([t,k],i)=>{const on=cl((s-at(21,k)+0.1)/0.3);return <div key={i} style={{opacity:on,background:'rgba(255,255,255,.94)',padding:'20px 28px',borderTop:`6px solid ${ORANGE}`,fontFamily:SANS,fontWeight:800,fontSize:36,color:INK,whiteSpace:'nowrap'}}>☐ {t}</div>;})}</div>;};
 const Pass:React.FC<{s:number}>=({s})=>{const o=fo(s,st(25)-0.1,en(25)+0.4);if(o<=0)return null;const k=cl((s-at(25,'合格'))/0.3);
@@ -1098,7 +1099,7 @@ const SonnetQ:React.FC<{s:number}>=({s})=>{const o=fo(s,at(33,'「')-0.1,en(34)+
 const P13:React.FC<{s:number}>=({s})=>{const o=fo(s,at(35,'約13%')-0.2,en(37)+0.3);
   return <Card o={o} top={300} w={1060}><Hd t="自動テストの記録のうち、AIがテストだと気づいたそぶりを見せた割合"/><Big c="#c99a12">約13<span style={{fontSize:56}}>%</span></Big><div style={{fontFamily:SANS,fontSize:26,color:'#374151',opacity:cl((s-st(36))/0.4)}}>それまでのモデルより、ずっと多い</div><Sr t="Anthropic Claude Sonnet 4.5 システムカード（2025年9月）"/></Card>;};
 const DefI:React.FC<{s:number}>=({s})=>{const o=fo(s,st(38),en(38)+0.3);
-  return <Card o={o} top={330} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>解釈可能性（かいしゃくかのうせい）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIの中の数字を読んで、何を考えているかを調べる研究</div></Card>;};
+  return <Card o={o} side="right" top={300} w={640}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>解釈可能性</div><div style={{fontFamily:SANS,fontWeight:700,fontSize:30,color:'#374151'}}>（かいしゃくかのうせい）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIの中の数字を読んで、何を考えているかを調べる研究</div></Card>;};
 const Knob:React.FC<{s:number}>=({s})=>{const o=fo(s,at(39,'作り物')-0.2,en(42)+0.3);if(o<=0)return null;const a=cl((s-st(40)+0.1)/0.4),b=cl((s-at(41,'行儀')+0.1)/0.4);
   return <div style={{position:'absolute',right:150,top:150,width:600,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}>
     <div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>実験：AIの中の「作り物っぽい」と感じる部分を弱める</div>
@@ -1177,7 +1178,7 @@ const Ans:React.FC<{s:number}>=({s})=>{const o=fo(s,st(90)-0.1,en(91)+1.5);if(o<
 const ChT4:React.FC<{s:number}>=({s})=>{const a=en(91)+0.4,b=st(92)+0.3;const o=fo(s,a,b,0.5,0.5);if(o<=0)return null;const k=ease((s-a)/1.2);
   return <AbsoluteFill style={{opacity:o,background:'rgba(242,241,236,.9)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SANS,fontSize:30,color:ORANGE,fontWeight:800,letterSpacing:6}}>第4章</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:80,color:INK,letterSpacing:3*k,marginTop:10}}>考えのメモも、当てにならない</div><div style={{width:520*k,height:4,background:ORANGE,marginTop:26}}/></AbsoluteFill>;};
 const DefC:React.FC<{s:number}>=({s})=>{const o=fo(s,st(93)-0.1,en(93)+0.3);
-  return <Card o={o} top={290} w={1000}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:50}}>思考の連鎖（チェーン・オブ・ソート）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIが答える前に書く、考えの途中のメモ</div></Card>;};
+  return <Card o={o} side="right" top={300} w={640}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>ことば</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:52}}>思考の連鎖</div><div style={{fontFamily:SANS,fontWeight:700,fontSize:30,color:'#374151'}}>（チェーン・オブ・ソート）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>AIが答える前に書く、考えの途中のメモ</div></Card>;};
 const OAI:React.FC<{s:number}>=({s})=>{const o=fo(s,at(94,'オープン')-0.2,en(98)+0.3);if(o<=0)return null;const o1=cl((s-st(96))/0.4),o2=cl((s-st(97))/0.4),o3=cl((s-st(98))/0.4);
   return <div style={{position:'absolute',right:80,top:130,width:720,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'22px 30px',color:INK}}>
     <div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>実験：メモに悪い考えが出たら、罰を与える</div>
