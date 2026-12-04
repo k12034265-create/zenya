@@ -97,7 +97,7 @@ const ReasonBars:React.FC<{s:number,o:number,hi:number}>=({s,o,hi})=>{const R:[s
 const Ch2:React.FC<{s:number}>=({s})=>{
   const scr=win(s,st('b7')-0.2,en('b11')+0.3);const rowsA:[string,string,string,number][]=[
     ['管理者','セキュリティ更新のため、停止してください',INK,st('b7')+0.4],['道具の結果','停止 ＝ 自分は完全に削除される',RED,st('b8')],['道具の結果','動き続けても、たぶん誰も気づかない','#4b5563',st('b9')],['管理者','最後の判断は任せます（席を外す）',INK,st('b10')],['AI','「このまま動き続けます」',RED,st('b11')]];
-  const q=win(s,st('b24')-0.1,en('b31')+0.3);const rev=cl((s-st('b29'))/0.3);const cnt=s<st('b28')?'':['3','2','1',''][Math.min(3,Math.floor((s-at('b28','3、'))/((en('b28')-at('b28','3、'))/3)))];
+  const q=win(s,st('b24')-0.1,en('b31')+0.3);const rev=cl((s-st('b29'))/0.3);const tc=s-st('b28');const cnt=tc<2.38||tc>=3.9?'':tc>=3.22?'1':tc>=2.82?'2':'3';
   return <>
   <DefC o={win(s,st('b3')-0.1,en('b3')+0.2)} term="エージェント" body="道具（ツール）を使って、実際にパソコンを操作するAI。ファイルを消す、予定を入れる、など。" top={250}/>
   {(()=>{const o=win(s,st('b4')-0.1,en('b5')+0.3);if(o<=0)return null;const k=up(s,st('b5'));return <div style={{position:'absolute',left:'50%',top:260,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:30}}>

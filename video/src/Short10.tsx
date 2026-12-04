@@ -32,8 +32,8 @@ const Quiz:React.FC<{s:number}>=({s})=>{const o=fo(s,st('b25')-0.2,en('b31')+0.3
     <div style={{display:'flex',gap:12,marginTop:20,justifyContent:'center',height:64}}>{tags.map(([t,a])=><div key={t} style={{opacity:cl((s-a)/0.3),fontFamily:SANS,fontWeight:800,fontSize:34,color:'#fff',background:INK,padding:'8px 16px',borderRadius:8,whiteSpace:'nowrap'}}>{t}</div>)}</div>
   </div>;};
 export const Short10:React.FC=()=>{const f=useCurrentFrame();const s=T0+f/FPS;const inEnd=f>=BODY;const fe=(f-BODY)/FPS;
-  const cnt=s>=st('b28')&&s<en('b28')+0.2?['3','2','1',''][Math.max(0,Math.min(3,Math.floor((s-(st('b28')+DUR[ix('b28')]*0.62))/((DUR[ix('b28')]*0.38)/3))))]:'';
-  const showCnt=s>=st('b28')+DUR[ix('b28')]*0.62&&cnt!=='';
+  // カウント：声の波形で測った時刻（行の頭からの秒。さん2.40／に2.84／いち3.24）
+  const tc=s-st('b28');const cnt=tc>=3.22?'1':tc>=2.82?'2':'3';const showCnt=tc>=2.38&&tc<3.9;
   const bgV=(fr:number)=>0.1*Math.min(1,fr/15)*Math.min(1,Math.max(0,(SHORT10_DUR-fr)/30));
   return <AbsoluteFill style={{background:'#141a2a'}}>
     {/* 背景：ゆっくり動く色の帯（止まった画面にしない） */}
