@@ -2,28 +2,21 @@
 // 札は3種類：「予測」（実在の人・機関の予想。出典つき）／「このチャンネルの試算」／「実写・イメージ」
 import React from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,getInputProps} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,Img,getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {HtmlLint} from './SceneLint';
 import {TextRoot} from './TextFit';
-import {World,pose,scr,Pose,SANS,SERIF,ORANGE,RED,INK,GREEN,BLUE,I0,TT,ITX,BX,BS,AIFOOT,BOX,BF,BZ,TLY,PLW,PLH,PLY,plX,PL,plOpen,plHot,numAp,RESET,boxAp,itemAp,inRoom,inInv,isO5} from './C11world';
+import {Tag,Band,Lbl,Face,hasFile,MONO,TIMES} from './C11ui';
+import {RestA,RestB,hudNum,chapOf} from './C11b';
+import {World,pose,scr,Pose,isNight,SANS,SERIF,ORANGE,RED,INK,GREEN,BLUE,I0,TT,ITX,BX,BS,AIFOOT,BOX,BF,BZ,TLY,PLW,PLH,PLY,plX,PL,plOpen,plHot,numAp,RESET,boxAp,itemAp,inRoom,inInv,isO5} from './C11world';
 import {T,VOICE_LINES,DUR,ST,C11_DUR,st,en,at,dur,cl,ease,fo,FPS} from './c11script';
 export {T,VOICE_LINES,C11_DUR};
 const LINT=!!(getInputProps() as any).lint;
-const MONO='"Menlo","DejaVu Sans Mono",monospace';const TIMES='"Times New Roman","Liberation Serif",serif';
 
 // ================= 共通の部品 =================
 // 札：予測／試算／実際の文章
-const Tag:React.FC<{k:'予測'|'試算'|'実際',t?:string,style?:any}>=({k,t,style})=>{const c=k==='予測'?BLUE:k==='試算'?ORANGE:GREEN;const lab=k==='予測'?'予測':k==='試算'?'このチャンネルの試算':'実際の文章・発言';
-  return <div style={{display:'inline-flex',alignItems:'center',fontFamily:SANS,whiteSpace:'nowrap',boxShadow:'0 6px 18px rgba(0,0,0,.2)',...style}}>
-    <div style={{background:c,color:'#fff',fontWeight:900,fontSize:34,padding:'6px 20px',letterSpacing:3}}>{lab}</div>
-    {t&&<div style={{background:'rgba(255,255,255,.95)',color:INK,fontWeight:700,fontSize:32,padding:'7px 20px'}}>{t}</div>}</div>;};
 // 上の帯（黒）と強調（赤）
-const Band:React.FC<{o:number,top?:number,a:any,b?:any,kb?:number,serif?:boolean,size?:number}>=({o,top=120,a,b,kb=1,serif,size=64})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
-  <div style={{fontFamily:serif?SERIF:SANS,fontWeight:serif?700:900,fontSize:size,color:'#fff',background:'rgba(20,24,32,.84)',padding:'10px 44px',whiteSpace:'nowrap'}}>{a}</div>
-  {b&&<div style={{opacity:kb,transform:`scale(${0.9+0.1*kb})`,marginTop:12,fontFamily:SANS,fontWeight:900,fontSize:size*0.8,color:'#fff',background:RED,display:'inline-block',padding:'6px 34px',whiteSpace:'nowrap'}}>{b}</div>}</div>;
 // 3Dの物の上に重ねる小さな名札
-const Lbl:React.FC<{xy:number[],o:number,children:any,c?:string,size?:number,dy?:number}>=({xy,o,children,c=INK,size=34,dy=0})=>o<=0?null:<div style={{position:'absolute',left:xy[0],top:xy[1]+dy,transform:'translate(-50%,-50%)',opacity:o,fontFamily:SANS,fontWeight:800,fontSize:size,color:c,background:'rgba(255,255,255,.94)',padding:'4px 18px',borderRadius:10,boxShadow:'0 6px 16px rgba(0,0,0,.22)',whiteSpace:'nowrap'}}>{children}</div>;
 
 // ================= 冒頭 =================
 // 0秒：答えの1文（タイトルの問いへの答え。時間を1つ入れる）
@@ -39,6 +32,8 @@ const Three:React.FC<{s:number}>=({s})=>{const L:[string,string,string,string,st
       <div style={{opacity:kk,transform:`translateX(${(1-kk)*-30}px)`,display:'inline-block',marginTop:12,fontFamily:SANS,fontWeight:900,fontSize:62,color:INK,background:'rgba(255,255,255,.96)',padding:'6px 30px',whiteSpace:'nowrap'}}>{t}</div></div>
       <Tag k={'予測'} t={src} style={{position:'absolute',left:90,bottom:180,opacity:o*kk}}/></React.Fragment>;})}</>;};
 // 作り話ではない → 本人たちの名前と日付（白い画面に明暗をひっくり返す）
+// 顔写真（Wikimedia Commons。出どころは概要欄に書く）
+const PHOTO=['altman','amodei','hassabis'];const CREDIT=['写真：TechCrunch（CC BY 2.0）','写真：TechCrunch（CC BY 2.0）','写真：Arthur Petron（CC BY-SA 4.0）'];
 const PEOPLE:[string,string,string,string,string][]=[
   ['サム・アルトマン','OpenAI　CEO','2025年・本人の文章','2030年代、|知能と|エネルギーは、|とてつもなく|豊富になる','“In the 2030s, intelligence and energy … are going to become wildly abundant.”'],
   ['ダリオ・アモデイ','Anthropic　CEO','2024年10月・本人の文章','50〜100年分の|生物学の進歩が、|5〜10年で','“the next 50-100 years of biological progress in 5-10 years”'],
@@ -50,6 +45,7 @@ const Proof:React.FC<{s:number}>=({s})=>{const a=st('o6')-0.1,b=st('o7')-0.2;con
     <div style={{position:'absolute',left:560,top:74,fontFamily:SANS,fontWeight:800,fontSize:40,color:INK,whiteSpace:'nowrap'}}>AIを作る会社のトップ本人が、名前を出して残した予想</div>
     <div style={{position:'absolute',left:80,right:80,top:200,display:'flex',gap:30,transform:`scale(${zz})`}}>{PEOPLE.map(([n,r,d,j,e],i)=>{const kk=ease((s-tm[i])/0.4);
       return <div key={n} style={{flex:1,opacity:kk,transform:`translateY(${(1-kk)*40}px)`,background:'#fff',borderTop:`8px solid ${BLUE}`,boxShadow:'0 16px 40px rgba(0,0,0,.16)',padding:'28px 30px 30px',color:INK,height:590,position:'relative'}}>
+        <Face who={PHOTO[i]} size={132} credit={CREDIT[i]} style={{position:'absolute',right:22,top:-46}}/>
         <div style={{fontFamily:SANS,fontWeight:800,fontSize:27,whiteSpace:'nowrap'}}><span style={{color:kr>0.5?'#fff':'#6b7280',background:kr>0.5?BLUE:'transparent',padding:'2px 10px',marginLeft:-10}}>{r}</span></div>
         <div style={{fontFamily:SANS,fontWeight:900,fontSize:52,marginTop:4,whiteSpace:'nowrap'}}><span style={{backgroundImage:'linear-gradient(#ffe27a,#ffe27a)',backgroundRepeat:'no-repeat',backgroundPosition:'0 88%',backgroundSize:`${kn*100}% 34%`}}>{n}</span></div>
         <div style={{display:'inline-block',marginTop:12,fontFamily:SANS,fontWeight:800,fontSize:26,color:'#fff',background:GREEN,padding:'4px 16px',borderRadius:6,whiteSpace:'nowrap'}}>{d}</div>
@@ -74,14 +70,14 @@ const Plaques:React.FC<{s:number,p:Pose}>=({s,p})=>{if(!inRoom(s))return null;co
     const nk=s<RESET()?ease((s-numAp(i))/0.3):1;const bx=scr(p,[plX(i),TLY-0.2,BF+0.01]);
     return <React.Fragment key={i}>
       <div style={{position:'absolute',left:c[0],top:c[1],transform:`translate(-50%,-50%) scaleX(${sx})`,fontFamily:SANS,fontWeight:900,fontSize:fs,color:red?'#fff':open?(i===4?RED:INK):'#8a7550',whiteSpace:'pre',lineHeight:1}}>{txt}</div>
-      {nk>0&&(cover<=0)&&bx[0]>110&&bx[0]<1810&&bx[1]>70&&bx[1]<1000&&<div style={{position:'absolute',left:bx[0],top:bx[1],transform:'translate(-50%,-50%)',opacity:nk,fontFamily:SANS,fontWeight:900,fontSize:hpx*0.3,color:i===4&&hot>0.5?'#ffb0a8':'#f4f1e6',whiteSpace:'pre',lineHeight:1}}>{'①②③④⑤'[i]}</div>}
+      {nk>0&&(cover<=0)&&bx[0]>110&&bx[0]<1810&&bx[1]>70&&bx[1]<820&&<div style={{position:'absolute',left:bx[0],top:bx[1],transform:'translate(-50%,-50%)',opacity:nk,fontFamily:SANS,fontWeight:900,fontSize:hpx*0.3,color:i===4&&hot>0.5?'#ffb0a8':'#f4f1e6',whiteSpace:'pre',lineHeight:1}}>{'①②③④⑤'[i]}</div>}
     </React.Fragment>;})}</>;};
 // 予告：5つの未来
 const Preview:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o8')-0.05,st('o9')-0.25,0.25,0.2);const o2=fo(s,st('o10')-0.05,en('o10')+0.1,0.25,0.25);
   return <><Band o={o} top={96} a={<>予想されている未来を、年表の順に<span style={{color:'#ffb27a'}}>5つ</span></>}/>
     <Band o={o2} top={96} a={<><span style={{color:'#ff9a90'}}>5つ目</span>が、一番やっかい</>}/></>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=en('o10')+0.1,b=st('a1')-0.2;const o=fo(s,a,b,0.35,0.35);if(o<=0)return null;const k=ease((s-a)/1.2);
-  return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.97)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:104,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.35}}>超知能は<br/>「<span style={{color:RED}}>人類最後の発明</span>」になる</div><div style={{width:700*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
+  return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.97)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:104,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.35}}>超知能は<br/><span style={{color:RED}}>人類最後の発明</span>になる</div><div style={{width:700*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
 
 // ================= 1章：なぜ「最後」と言えるのか =================
 const Ch1:React.FC<{s:number,p:Pose}>=({s,p})=>{
@@ -192,12 +188,12 @@ const Give:React.FC<{s:number,p:Pose}>=({s,p})=>{const o=fo(s,st('b7')-0.1,en('b
 // ================= いつも出ている物 =================
 // 左上：章の札／右上：定点のカウンター「最後の発明まで あと？年」
 const Hud:React.FC<{s:number}>=({s})=>{const full=(s>=st('o6')-0.1&&s<st('o8')-0.3)||(s>en('o10')&&s<st('a1')-0.2);
-  const oc=full?0:Math.max(fo(s,0.6,en('o1'),0.3,0.2)*0,cl((s-st('o8')+0.2)/0.4));const ch=s>=st('b1')-0.6?'① 2027年':s>=st('a1')-0.2?'はじめに':'';const ochap=ch?cl((s-(s>=st('b1')-0.6?st('b1')-0.6:st('a1')-0.2))/0.4):0;
+  const oc=full?0:Math.max(fo(s,0.6,en('o1'),0.3,0.2)*0,cl((s-st('o8')+0.2)/0.4));const [ch,chRed,ochap]=chapOf(s);const num=hudNum(s);
   const pulse=0.55+0.45*(0.5+0.5*Math.sin(s*2.6));const shiftDown=(s>=st('o8')-0.2&&s<en('o10'))||(s>=st('a1')-0.2&&s<st('a2')-0.2)||(s>=st('a4')-0.05&&s<st('a7')-0.3)||(s>=st('a9')-0.1&&s<st('a10')-0.3)||(s>=st('a11')-0.1&&s<st('b1')-0.7);
   return <>{oc>0&&<div style={{position:'absolute',right:50,top:44,opacity:oc*0.96,background:'rgba(20,24,32,.84)',padding:'10px 22px 12px',textAlign:'center',color:'#fff'}}>
       <div style={{fontFamily:SANS,fontWeight:700,fontSize:22,letterSpacing:2,whiteSpace:'nowrap'}}>最後の発明まで</div>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:40,whiteSpace:'nowrap',lineHeight:1.15}}>あと <span style={{color:'#ffb27a',opacity:pulse,fontSize:52}}>？</span> 年</div></div>}
-    {ochap>0&&!full&&<div style={{position:'absolute',left:50,top:44,opacity:ochap,fontFamily:SANS,fontWeight:900,fontSize:32,color:'#fff',background:s>=st('b1')-0.6?RED:'rgba(20,24,32,.84)',padding:'8px 24px',whiteSpace:'nowrap'}}>{ch}</div>}</>;};
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:40,whiteSpace:'nowrap',lineHeight:1.15}}>あと <span style={{color:'#ffb27a',opacity:num==='？'?pulse:1,fontSize:52}}>{num}</span> 年</div></div>}
+    {ochap>0&&!full&&<div style={{position:'absolute',left:50,top:44,opacity:ochap,fontFamily:SANS,fontWeight:900,fontSize:32,color:'#fff',background:chRed?RED:'rgba(20,24,32,.84)',padding:'8px 24px',whiteSpace:'nowrap'}}>{ch}</div>}</>;};
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
   const stroke='-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000,0 4px 14px rgba(0,0,0,.8)';
@@ -208,20 +204,25 @@ const CLIPS:[string,()=>number,()=>number,string][]=[
   ['z11/v/01_commute.mp4',()=>st('o7')-0.2,()=>at('o7','いま小学生')-0.1,'街を歩く人'],
   ['z11/v/02_kids.mp4',()=>at('o7','いま小学生')-0.1,()=>st('o8')-0.25,'学校へ向かう子どもたち'],
   ['z11/v/03_fire.mp4',()=>st('a3')-1.0,()=>st('a3')+0.45,'たき火'],
+  ['z11/v/04_stadium.mp4',()=>st('c6')-0.15,()=>en('c6')+0.2,'サッカーの試合'],
+  ['z11/v/05_breakfast.mp4',()=>st('e13')-0.15,()=>at('e13','昼ごはん')+0.5,'朝ごはん'],
 ];
-const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.15,0.15);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
   return <Sequence key={i} from={Math.round(a*FPS)} durationInFrames={Math.round((b-a+0.1)*FPS)} layout="none"><AbsoluteFill style={{opacity:o,background:'#000'}}>
     <AbsoluteFill style={{transform:`scale(${z})`}}><OffthreadVideo src={staticFile(src)} muted style={{width:'100%',height:'100%',objectFit:'cover',filter:'saturate(.8) brightness(.82) sepia(.1)'}}/></AbsoluteFill>
     <div style={{position:'absolute',left:60,bottom:170,fontFamily:SANS,fontSize:22,letterSpacing:2,color:'#fff',padding:'6px 14px',background:'rgba(20,24,32,.55)',whiteSpace:'nowrap'}}>{cap}（実写・イメージ）</div>
   </AbsoluteFill></Sequence>;})}</>;
+// 実写の上に重ねる文字（①の答え合わせ・③の換算）
+const ClipTxt:React.FC<{s:number}>=({s})=>{const o1=fo(s,st('c6')-0.05,en('c6')+0.1,0.2,0.15);const o2=fo(s,st('e13')-0.05,at('e13','昼ごはん')+0.4,0.2,0.15);
+  return <><Band o={o1} top={150} a={<>2026年7月19日。<span style={{color:'#ffb27a'}}>ワールドカップ決勝</span>の日曜</>} b={'世界が試合を見ていた日に、AIは数学の予想を崩した'} kb={ease((s-st('c6')-0.6)/0.4)} size={56}/>
+    <Band o={o2} top={150} a={<>朝ごはんから、昼ごはんまでに</>} b={'1年分の進歩'} kb={ease((s-at('e13','1年分')+0.3)/0.3)}/></>;};
 // フィルムの粒（チカチカしない形：1.2秒かけて次の模様へ溶かす）
 const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='480' height='480' filter='url(#n)'/></svg>`)}")`;
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.04;
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
 
 export const Cine11:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C11_DUR/FPS;const p=pose(s);
-  const bgm=hasFile('z11/bgm.mp3');const hasVoice=hasFile('z11/001.wav');const dark=inInv(s)&&isO5(s);
+  const bgm=hasFile('z11/bgm.mp3');const hasVoice=hasFile('z11/001.wav');const dark=isNight(s);
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.2) 100%)'}}/>
@@ -231,11 +232,13 @@ export const Cine11:React.FC=()=>{const f=useCurrentFrame();const {width,height}
     <Hook s={s}/><Three s={s}/><Preview s={s}/>
     <Ch1 s={s} p={p}/><TableTxt s={s} p={p}/><Sixty s={s} p={p}/>
     <Ruler s={s}/><Give s={s} p={p}/>
+    <RestA s={s} p={p}/>
     <Hud s={s}/>
-    <Clips s={s}/><You s={s}/>
     <Proof s={s}/><Quote s={s}/><Graph s={s}/>
+    <RestB s={s}/>
+    <Clips s={s}/><You s={s}/><ClipTxt s={s}/>
     <Title s={s}/>
-    <AbsoluteFill style={{background:'#0b0d12',opacity:cl((s-(END-1.6))/1.2)}}/>
+    <AbsoluteFill style={{background:'#0b0d12',opacity:cl((s-(END-1.3))/1.0)}}/>
     <Sub s={s}/>
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}

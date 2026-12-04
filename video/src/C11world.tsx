@@ -20,6 +20,8 @@ const sm=(x:number)=>{const t=cl(x);return t*t*(3-2*t);};
 export const L0=V(40,0,0);   // 研究室（2028年）
 export const M0=V(-40,0,0);  // 薬の棚（2030年代）
 export const I0=V(0,0,40);   // 発明の机
+export const D0=V(0,0,-40);  // はしご（知能の爆発）
+export const F0=V(40,0,40);  // ロボットを作るロボット
 // 教室の黒板（奥の壁の内側 z=-3）
 export const BZ=-3,BD=0.05,BF=BZ+BD;            // 黒板の表の面
 export const BY=1.05,BH=1.6,BW=5.4;              // 黒板の下・高さ・幅
@@ -31,8 +33,8 @@ export const plAp=(i:number)=>-9; // 最初から伏せて並んでいる
 export const numAp=(i:number)=>st('o8')+0.5+i*0.42; // 予告で①〜⑤を数える
 export const plRev=(i:number)=>at('o9',PL[i])-0.1;
 export const RESET=()=>st('a1')-1.6; // タイトルの裏で伏せ直す
-export const plOpen=(s:number,i:number)=>s<RESET()?Math.max(i===3?fo(s,at('o1','2030年代')-0.15,st('o3')-0.2,0.4,0.1):0,ease((s-plRev(i))/0.45)):(i===0?ease((s-st('b1')-0.5)/0.5):0);
-export const plHot=(s:number)=>s<RESET()?ease((s-st('o10')-0.1)/0.4):0;
+export const plOpen=(s:number,i:number)=>s<RESET()?Math.max(i===3?fo(s,at('o1','2030年代')-0.15,st('o3')-0.2,0.4,0.1):0,ease((s-plRev(i))/0.45)):ease((s-st(['b1','d1','e1','f1','g1'][i])-0.5)/0.5);
+export const plHot=(s:number)=>s<RESET()?ease((s-st('o10')-0.1)/0.4):ease((s-st('g1')-1.1)/0.4);
 // 教室の机とAIの箱
 export const AIFOOT=0.37;
 export const DSK=V(-2.6,0,-1.6);export const BOX=V(-2.95,DESK_TOP+AIFOOT,-1.6);
@@ -41,7 +43,7 @@ export const TT=0.77;export const ITX=[-2.6,-1.9,-1.2,-0.5];
 export const BX=[0.6,1.5,2.55],BS=[1,1.3,1.7];
 export const boxAp=(i:number)=>i===0?at('a5','発明できたら')-0.9:i===1?at('a6','もっと')-0.1:at('a6','設計')-0.1;
 export const itemAp=(i:number)=>at('a3',['火も','車輪','電気','コンピューター'][i])-0.1;
-export const isO5=(s:number)=>s<st('o6');
+export const isO5=(s:number)=>s<st('o6')||(s>=st('g1')&&s<st('g22')-0.2);
 
 // ================= カメラ：場面ごとに「ここからここへゆっくり」。場面の間はカット =================
 type Shot=[THREE.Vector3,THREE.Vector3,number];
@@ -83,8 +85,83 @@ const SEG:Seg[]=[
   [st('b3')-0.2,en('b7')+9,[V(-2.2,1.75,2.4),V(-2.3,1.15,-1.6),40],[V(-2.3,1.7,2.0),V(-2.3,1.15,-1.6),40]],
 ];
 SEG[SEG.length-1][0]=st('b7')-0.3;SEG.splice(SEG.length-1,0,[st('b3')-0.2,st('b7')-0.3,W,W]);
+
+// ================= ①後半からの場面（場所と、カメラの「ここからここへ」） =================
+const sh=(o:THREE.Vector3,p:number[],l:number[],f=40):Shot=>[o.clone().add(V(p[0],p[1],p[2])),o.clone().add(V(l[0],l[1],l[2])),f];
+const Z0=V(0,0,0);
+const PQ=(i:number):[Shot,Shot]=>[sh(Z0,[plX(i)+0.4,2.12,0.1],[plX(i)+0.1,2.08,BZ],34),sh(Z0,[plX(i)+0.25,2.12,-0.4],[plX(i),2.1,BZ],34)];
+const LAB:[Shot,Shot]=[sh(L0,[1.0,1.55,2.5],[-0.05,1.05,-0.2],36),sh(L0,[0.6,1.4,2.0],[-0.1,1.05,-0.2],36)];
+const MED:[Shot,Shot]=[sh(M0,[-0.3,1.3,1.9],[0.1,1.15,-2.2]),sh(M0,[0.4,1.28,1.5],[0.3,1.15,-2.2])];
+const LAD:[Shot,Shot]=[sh(D0,[1.9,0.5,4.4],[0,0.75,0],42),sh(D0,[1.5,0.4,4.0],[0,0.8,0],42)];
+type Sc=[number,string,Shot,Shot];
+const sc=(k:string,pl:string,ab:[Shot,Shot],off=-0.2):Sc=>[st(k)+off,pl,ab[0],ab[1]];
+export const SC:Sc[]=[
+  sc('c1','R',[W,W]),
+  sc('c4','R',[sh(Z0,[0,1.85,2.9],[0,1.75,BZ],46),W]),
+  sc('c5','R',[W,W]),
+  sc('c7','R',[W,sh(Z0,[0,1.85,2.9],[0,1.75,BZ],46)]),
+  sc('c8','R',[W,W]),
+  sc('c12','R',[sh(Z0,[-0.6,1.85,2.6],[-0.9,1.7,BZ],46),sh(Z0,[-0.8,1.85,2.3],[-1.0,1.7,BZ],46)]),
+  // ② 2028年
+  sc('d1','R',PQ(1),-0.7),
+  sc('d2','L',LAB),
+  sc('d4','L',LAB),
+  sc('d6','L',[LAB[1],LAB[1]]),
+  sc('d8','L',[sh(L0,[0.2,1.35,1.9],[-0.2,1.08,-0.1],36),sh(L0,[0,1.3,1.6],[-0.25,1.08,-0.1],36)]),
+  sc('d9','L',[LAB[1],LAB[1]]),
+  sc('d10','L',[sh(L0,[2.0,2.4,4.6],[2.6,0.35,-0.4],44),sh(L0,[2.6,3.1,5.8],[2.9,0.3,-0.5],44)]),
+  sc('d11','L',[LAB[1],LAB[1]]),
+  sc('d16','L',[sh(L0,[0.3,1.5,2.7],[0.5,1.0,-0.3],40),sh(L0,[0.7,1.45,2.3],[0.7,1.0,-0.3],40)]),
+  // ③ 知能の爆発
+  sc('e1','R',PQ(2),-0.7),
+  sc('e2','I',[sh(I0,[1.5,1.95,4.5],[1.55,1.3,0]),sh(I0,[1.5,1.95,4.5],[1.55,1.3,0])]),
+  sc('e3','D',LAD),
+  sc('e5','D',[LAD[1],LAD[1]]),
+  sc('e27','D',[sh(D0,[-1.7,0.3,4.2],[0,0.8,0],42),sh(D0,[-1.4,0.2,3.8],[0,0.85,0],42)]),
+  sc('e29','R',[W,sh(Z0,[0,1.85,2.9],[0,1.75,BZ],46)]),
+  // ④ 2030年代
+  sc('f1','R',PQ(3),-0.7),
+  [at('f1','爆発のあと')-0.15,'M',MED[0],MED[1]],
+  sc('f2','M',[MED[1],MED[1]]),
+  sc('f5','M',[sh(M0,[-0.9,1.3,2.0],[-0.6,1.15,-2.2]),sh(M0,[-0.6,1.28,1.7],[-0.5,1.15,-2.2])]),
+  sc('f8','M',[MED[1],MED[1]]),
+  sc('f13','M',[sh(M0,[0.1,1.5,2.6],[1.0,1.5,-1.4]),sh(M0,[0.4,1.5,2.2],[1.2,1.5,-1.4])]),
+  sc('f16','M',[MED[1],MED[1]]),
+  sc('f19','F',[sh(F0,[-1.2,1.7,5.0],[-0.4,0.75,0]),sh(F0,[0.6,1.6,4.6],[0.5,0.75,0])]),
+  sc('f20','R',[W,W]),
+  sc('f24','R',[sh(Z0,[1.2,1.85,2.2],[1.9,1.75,BZ],44),sh(Z0,[1.4,1.85,1.8],[2.0,1.75,BZ],44)]),
+  sc('f27','M',MED),
+  sc('f28','R',[W,sh(Z0,[0,1.85,2.7],[0,1.75,BZ],46)]),
+  // ⑤ 最後の発明の日（もしも）
+  sc('g1','R',PQ(4),-0.7),
+  sc('g2','R',[W,W]),
+  sc('g5','I',[sh(I0,[3.6,1.35,2.4],[1.6,0.95,0.2]),sh(I0,[1.2,1.5,3.0],[0.2,0.9,0.2])]),
+  sc('g6','L',[LAB[0],LAB[0]]),
+  sc('g7','L',[sh(L0,[1.3,1.5,2.4],[0.3,1.05,-0.3],38),sh(L0,[1.0,1.42,2.0],[0.3,1.05,-0.3],38)]),
+  sc('g9','L',[LAB[0],LAB[0]]),
+  sc('g12','L',[sh(L0,[0.9,1.4,1.7],[0.4,1.15,-0.6],38),sh(L0,[0.8,1.38,1.5],[0.4,1.15,-0.6],38)]),
+  sc('g13','M',MED),
+  sc('g14','M',[sh(M0,[-0.4,1.5,1.5],[-1.3,1.6,-1.7],40),sh(M0,[-0.5,1.5,1.2],[-1.35,1.6,-1.7],40)]),
+  sc('g15','M',[sh(M0,[0.3,1.35,0.2],[0.3,1.25,-2.3],38),sh(M0,[0.3,1.3,-0.9],[0.3,1.25,-2.3],38)]),
+  sc('g17','M',[MED[1],MED[0]]),
+  sc('g18','I',[sh(I0,[2.9,1.6,3.4],[2.3,1.25,0],38),sh(I0,[2.7,1.55,2.7],[2.4,1.3,0],38)]),
+  sc('g20','D',[sh(D0,[1.6,0.2,4.6],[0,0.9,0],42),sh(D0,[1.2,0.1,5.2],[0,1.0,0],42)]),
+  sc('g22','R',[W,W],-0.9),
+  // 締め
+  sc('i1','R',[sh(Z0,[0,1.9,3.6],[0,1.75,BZ],46),sh(Z0,[0,1.88,3.2],[0,1.75,BZ],46)],-0.6),
+  sc('i2','R',[W,W]),
+  sc('i6','R',[sh(Z0,[0,2.0,3.3],[0,2.2,BZ],46),sh(Z0,[0,2.0,3.0],[0,2.2,BZ],46)]),
+  sc('i7','R',[sh(Z0,[0.6,1.9,2.4],[1.6,1.9,BZ],44),sh(Z0,[1.0,1.9,1.4],[1.9,1.95,BZ],44)]),
+  sc('i9','R',[W,W]),
+];
+export const place=(s:number)=>{if(s<SC[0][0])return '';let i=0;while(i<SC.length-1&&s>=SC[i+1][0])i++;return SC[i][1];};
+// はしご：AIの箱が登った高さ（登るほど速くなる）と、継ぎ足した段の数
+export const RUNG=0.32;
+export const ladH=(s:number)=>{if(s>=st('g20')-0.2)return 16+0.25*(s-st('g20'));if(s>=st('e27')-0.2)return 9.5+0.7*(s-st('e27'));const u=Math.max(0,s-st('e3')+0.2);return 0.0+0.22*u+0.022*u*u;};
 export type Pose={pos:THREE.Vector3,look:THREE.Vector3,fov:number};
-export const pose=(s:number):Pose=>{let i=0;while(i<SEG.length-1&&s>=SEG[i+1][0])i++;const [a,b,A,Bq]=SEG[i];const u=sm((s-a)/(b-a));
+export const pose=(s:number):Pose=>{if(s>=SC[0][0]){let j=0;while(j<SC.length-1&&s>=SC[j+1][0])j++;const [a,pl,A,Bq]=SC[j];const b=j<SC.length-1?SC[j+1][0]:a+30;const u=sm((s-a)/(b-a));const up=pl==='D'?V(0,ladH(s),0):V(0,0,0);
+    return {pos:A[0].clone().lerp(Bq[0],u).add(up),look:A[1].clone().lerp(Bq[1],u).add(up),fov:A[2]+(Bq[2]-A[2])*u};}
+  let i=0;while(i<SEG.length-1&&s>=SEG[i+1][0])i++;const [a,b,A,Bq]=SEG[i];const u=sm((s-a)/(b-a));
   return {pos:A[0].clone().lerp(Bq[0],u),look:A[1].clone().lerp(Bq[1],u),fov:A[2]+(Bq[2]-A[2])*u};};
 // 画面の上の位置（札を重ねる用）
 export const scr=(p:Pose,v:number[],W2=1920,H2=1080)=>{const c=new THREE.PerspectiveCamera(p.fov,W2/H2,0.1,300);c.position.copy(p.pos);c.lookAt(p.look);c.updateMatrixWorld();c.updateProjectionMatrix();const q=new THREE.Vector3(v[0],v[1],v[2]).project(c);return [(q.x+1)/2*W2,(1-q.y)/2*H2];};
@@ -162,6 +239,7 @@ const Back:React.FC<{night?:boolean}>=({night})=><group>
 
 // ================= 2028年：研究室（AIの箱の前に論文が積もっていく） =================
 const Lab:React.FC<{s:number}>=({s})=>{const n=Math.max(0,Math.floor((s-st('o3'))/0.22));
+  const cpOn=(s>=st('d10')-0.2&&s<st('d11')-0.2)||(s>=st('d16')-0.2&&s<st('e1'));const cpN=!cpOn?0:s>=st('d16')-0.2?48:Math.min(48,Math.floor(Math.pow(2,(s-st('d10')+0.1)/0.42)));
   return <group position={L0}><Back/>
     <Desk at={[0,0,0]} w={1.9} d={0.85} drawer/>
     <Whiteboard at={[0.5,0,-1.5]} w={1.8} h={1.0} drawn={false}/>
@@ -169,18 +247,20 @@ const Lab:React.FC<{s:number}>=({s})=>{const n=Math.max(0,Math.floor((s-st('o3')
     <AIBox p={[-0.35,DESK_TOP+AIFOOT,-0.05]} t={s*2.2} rotY={0.3}/>
     {[0,1,2].map(i=>{const m=Math.min(14,Math.max(0,n-i*5));return m>0?<PaperStack key={i} at={[0.25+i*0.27,DESK_TOP,0.05-(i%2)*0.08]} rotY={(i-1)*0.15} n={m} seed={i}/>:null;})}
     <Plant at={[-1.6,0,-1.6]} s={2.2} seed={5}/>
+    {/* コピーされたAIの研究者（床に並ぶ） */}
+    {Array.from({length:cpN},(_,j)=>{const c=j%8,r=Math.floor(j/8);const x=1.45+c*0.62,z=1.3-r*0.62;return <group key={j}><Shade at={[x,0,z]} w={0.4} d={0.36} h={0.2} o={0.34}/><AIBox p={[x,AIFOOT*0.62,z]} t={s*(1.5+rnd(j)*1.5)+j} k={0.62} rotY={0.25}/></group>;})}
     {/* 研究者（白衣） */}
     <Person at={[0.4,0,-0.85]} rotY={-0.35} s={2.6} cloth={'#f4f4f0'} pants={'#4b5563'} hair={'#2b2420'}/>
   </group>;};
 
 // ================= 2030年代：薬の棚（瓶が次々に並ぶ） =================
 const BC=['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b'];
-const Med:React.FC<{s:number}>=({s})=>{const n=Math.floor((s-st('o4')+0.3)/0.13);const WF=-2.375;
+const Med:React.FC<{s:number}>=({s})=>{const t0=s>=st('f5')-0.25&&s<st('f8')?st('f5')+0.3:st('o4');const n=Math.floor((s-t0+0.3)/0.13);const WF=-2.375;
   return <group position={M0}><Back/>
     {[0,1,2].map(r=><group key={r}>
       <RBox w={2.9} h={0.04} d={0.3} r={0.01} at={[0,0.62+r*0.5,WF+0.15]} color={'#c99560'} shadow={false}/>
       <Shade w={2.9} d={0.14} at={[0,0.62+r*0.5-0.06,WF]} h={0.1} o={0.25} vertical/>
-      {Array.from({length:8},(_,i)=>{const idx=(2-r)*8+i;if(idx>=n)return null;const k=ease((s-st('o4')+0.3-idx*0.13)/0.25);const h=0.2+rnd(idx)*0.1,rr=0.06+rnd(idx*3)*0.016;const x=-1.19+i*0.34,y=0.66+r*0.5;
+      {Array.from({length:8},(_,i)=>{const idx=(2-r)*8+i;if(idx>=n)return null;const k=ease((s-t0+0.3-idx*0.13)/0.25);const h=0.2+rnd(idx)*0.1,rr=0.06+rnd(idx*3)*0.016;const x=-1.19+i*0.34,y=0.66+r*0.5;
         return <group key={i} position={[x,y,WF+0.15]} scale={[1,k,1]}>
           <mesh position={[0,h/2,0]}><cylinderGeometry args={[rr,rr,h,24]}/><meshStandardMaterial color={BC[idx%6]} roughness={0.35}/></mesh>
           <mesh position={[0,h+0.018,0]}><cylinderGeometry args={[rr*0.7,rr*0.7,0.036,20]}/><meshStandardMaterial color={'#f7f5f0'} roughness={0.5}/></mesh>
@@ -222,7 +302,7 @@ const GC=['#f2a65a','#6fb3d2','#e86a6a','#7cc47f','#b79be0','#f3d36b'];
 const Invent:React.FC<{s:number}>=({s})=>{const o5=isO5(s);
   const bk=(i:number)=>o5?1:ease((s-boxAp(i))/0.5);
   // 機械が作る発明（小さな光る物が、机の手前に次々に並ぶ）
-  const g0=o5?st('o5')-0.2:at('a9','全部')-0.3;const gStep=o5?0.16:0.22;const NG=22;const showG=o5||s>st('a9')-0.3;
+  const g0=o5?(s<st('o6')?st('o5')-0.2:s<st('g18')-0.3?st('g5')-0.2:-99):at('a9','全部')-0.3;const gStep=o5?0.16:0.22;const NG=22;const showG=o5||s>st('a9')-0.3;
   const away=o5?1:ease((s-at('a9','全部'))/1.2);
   return <group position={I0}><Back night={o5}/>
     <Shade at={[0,0,0]} w={6.6} d={1.1} h={0.77} o={o5?0.5:0.3}/>
@@ -243,16 +323,58 @@ const Invent:React.FC<{s:number}>=({s})=>{const o5=isO5(s);
     {o5&&<pointLight position={[1.5,2.2,2.0]} intensity={14} distance={9} decay={1.6} color={'#ffe2b8'}/>}
   </group>;};
 
+
+// ================= はしご（知能の爆発）：登りながら、上の段が継ぎ足される =================
+const Ladder:React.FC<{s:number}>=({s})=>{const h=ladH(s);const late=s>=st('g20')-0.2;const top=h+1.5+0.25*h;const nR=Math.max(4,Math.floor(top/RUNG));const railH=nR*RUNG+0.25;const lo=Math.max(0,Math.floor((h-4)/RUNG));
+  return <group position={D0}>
+    <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[60,60]}/><meshStandardMaterial color={'#1d2433'} roughness={1}/></mesh>
+    {/* 星（遠くの小さな光） */}
+    <group userData={{float:true}}>{Array.from({length:150},(_,j)=><mesh key={j} position={[-16+rnd(j)*32,0.6+rnd(j*7+1)*30,-14-rnd(j*3+2)*6]}><sphereGeometry args={[0.022+rnd(j*5)*0.03,8,6]}/><meshBasicMaterial color={j%5===0?'#ffe2b8':'#dfe8ff'} toneMapped={false}/></mesh>)}</group>
+    {/* はしご（2本の柱と段） */}
+    {[-0.36,0.36].map(x=><mesh key={x} position={[x,railH/2,0]}><boxGeometry args={[0.07,railH,0.07]}/><meshStandardMaterial color={'#c99560'} roughness={0.8}/></mesh>)}
+    <group userData={{float:true}}>{Array.from({length:nR-lo},(_,q)=>{const j=q+lo+1;const fresh=j>nR-2;return <mesh key={j} position={[0,j*RUNG,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.026,0.026,0.72,12]}/><meshStandardMaterial color={fresh?'#ffd58a':'#b98852'} emissive={fresh?'#ffb347':'#000000'} emissiveIntensity={fresh?0.8:0} roughness={0.7}/></mesh>;})}</group>
+    {/* 登るAIの箱 */}
+    <AIBox p={[0,h+AIFOOT+0.05,0.32]} t={s*(late?0.8:2.4)} rotY={0.25} float led={late?'#f2c230':'#36d27a'}/>
+    <pointLight position={[1.2,h+1.2,2.4]} intensity={late?5*(1-ease((s-st('g21')-1.0)/4)):12} distance={8} decay={1.6} color={'#ffe2b8'}/>
+  </group>;};
+
+// ================= ロボットを作るロボット =================
+const Arm:React.FC<{x:number,k:number,a:number,b:number}>=({x,k,a,b})=><group position={[x,0,0]}>
+  <Shade at={[0,0,0]} w={0.7} d={0.7} h={0.2} o={0.34*k} round/>
+  <group scale={[1,k,1]}>
+    <mesh userData={{allowSink:true}} position={[0,0.06,0]}><cylinderGeometry args={[0.26,0.3,0.12,32]}/><meshStandardMaterial color={'#59606b'} roughness={0.6}/></mesh>
+    <mesh userData={{allowSink:true}} position={[0,0.27,0]}><cylinderGeometry args={[0.12,0.14,0.3,24]}/><meshStandardMaterial color={ORANGE} roughness={0.5}/></mesh>
+    <group position={[0,0.46,0]} rotation={[0,0,a]}>
+      <mesh userData={{allowSink:true}} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.1,0.1,0.2,20]}/><meshStandardMaterial color={'#3b3f4a'} roughness={0.5}/></mesh>
+      <mesh userData={{allowSink:true}} position={[0,0.3,0]}><boxGeometry args={[0.12,0.6,0.12]}/><meshStandardMaterial color={ORANGE} roughness={0.5}/></mesh>
+      <group position={[0,0.6,0]} rotation={[0,0,b]}>
+        <mesh userData={{allowSink:true}} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.08,0.08,0.17,20]}/><meshStandardMaterial color={'#3b3f4a'} roughness={0.5}/></mesh>
+        <mesh userData={{allowSink:true}} position={[0,0.24,0]}><boxGeometry args={[0.09,0.48,0.09]}/><meshStandardMaterial color={'#f2c14e'} roughness={0.5}/></mesh>
+        {[-1,1].map(q=><mesh userData={{allowSink:true}} key={q} position={[q*0.045,0.53,0]}><boxGeometry args={[0.025,0.11,0.05]}/><meshStandardMaterial color={'#3b3f4a'} roughness={0.5}/></mesh>)}
+      </group>
+    </group>
+  </group>
+</group>;
+export const ARMX=[-2.6,-1.3,0,1.3,2.6];export const armAp=(i:number)=>i===0?-99:st('f19')+0.4+(i-1)*((en('f19')-st('f19')-1.2)/4);
+const Robots:React.FC<{s:number}>=({s})=><group position={F0}><Back/>
+  {ARMX.map((x,i)=>{const k=ease((s-armAp(i))/0.9);if(k<=0.001)return null;const busy=i<4&&s>armAp(i+1)-0.5&&s<armAp(i+1)+1.1; // 次の腕を組み立てている間は、右へ手を伸ばす
+    const w=busy?1:0;const a=-0.35-0.5*w+0.06*Math.sin(s*2+i),b=-1.0-0.35*w+(busy?0.12*Math.sin(s*9):0.05*Math.sin(s*1.7+i));
+    return <Arm key={i} x={x} k={k} a={a} b={b}/>;})}
+  <Plant at={[-4.2,0,-1.8]} s={2.4} seed={4}/>
+</group>;
+
 // ================= 3Dの世界 =================
-export const inRoom=(s:number)=>s<st('o3')-0.1||(s>=st('o6')+0.3&&s<st('a3')-1.0)||s>=st('a11')-0.2;
-export const inLab=(s:number)=>s>=st('o3')-0.1&&s<st('o4')-0.1;
-export const inMed=(s:number)=>s>=st('o4')-0.1&&s<st('o5')-0.1;
-export const inInv=(s:number)=>(s>=st('o5')-0.1&&s<st('o6')+0.3)||(s>=st('a3')-1.0&&s<st('a11')-0.2);
-export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=inInv(s)&&isO5(s);
+export const inRoom=(s:number)=>s>=SC[0][0]?place(s)==='R':(s<st('o3')-0.1||(s>=st('o6')+0.3&&s<st('a3')-1.0)||s>=st('a11')-0.2);
+export const inLab=(s:number)=>s>=SC[0][0]?place(s)==='L':(s>=st('o3')-0.1&&s<st('o4')-0.1);
+export const inMed=(s:number)=>s>=SC[0][0]?place(s)==='M':(s>=st('o4')-0.1&&s<st('o5')-0.1);
+export const inInv=(s:number)=>s>=SC[0][0]?place(s)==='I':((s>=st('o5')-0.1&&s<st('o6')+0.3)||(s>=st('a3')-1.0&&s<st('a11')-0.2));
+export const inLad=(s:number)=>place(s)==='D';export const inFac=(s:number)=>place(s)==='F';
+export const isNight=(s:number)=>(inInv(s)&&isO5(s))||inLad(s);
+export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=isNight(s);
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
-    <color attach="background" args={[night?'#0e1118':'#f1e6d6']}/>
+    <color attach="background" args={[night?(inLad(s)?'#101a33':'#0e1118'):'#f1e6d6']}/>
     <hemisphereLight args={['#fff6ea',night?'#3a3f52':'#b89c7c',night?0.4:1.15]}/>
     <ambientLight intensity={night?0.05:0.2}/>
     {!night&&<directionalLight position={[3,8,5]} intensity={1.4} color={'#ffffff'}/>}
@@ -260,4 +382,6 @@ export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=inIn
     {inLab(s)&&<Lab s={s}/>}
     {inMed(s)&&<Med s={s}/>}
     {inInv(s)&&<Invent s={s}/>}
+    {inLad(s)&&<Ladder s={s}/>}
+    {inFac(s)&&<Robots s={s}/>}
   </>;};
