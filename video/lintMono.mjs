@@ -4,8 +4,8 @@ import {bundle} from '@remotion/bundler';
 import {renderStill,selectComposition} from '@remotion/renderer';
 import path from 'path';import fs from 'fs';
 
-const serveUrl=await bundle({entryPoint:path.resolve('src/indexMono.ts')});
-const composition=await selectComposition({serveUrl,id:'MonoDemo',inputProps:{lint:true}});
+const serveUrl=await bundle({entryPoint:path.resolve('src/'+(process.env.ENTRY||'indexMono.ts'))});
+const composition=await selectComposition({serveUrl,id:(process.env.COMP||'MonoDemo'),inputProps:{lint:true}});
 const a=Number(process.argv[2]||1),b=Number(process.argv[3]||9999);
 const CK=JSON.parse(fs.readFileSync('/dev/stdin','utf8')); // [[行,フレーム],...]
 const res=[];
