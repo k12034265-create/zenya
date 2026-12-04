@@ -5,6 +5,7 @@ import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,ge
 import {SceneLint,HtmlLint} from './SceneLint';
 import {TextRoot} from './TextFit';
 import {tableTop,TABLE_THICK} from './Place';
+import {Swarm} from './Swarm';
 const LINT=!!(getInputProps() as any).lint;
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
@@ -563,8 +564,15 @@ const canvasTex=(w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{co
 
 // ================= 部品 =================
 // AIの箱（小さな白いサーバー）。前面にランプ
-const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,open?:number,knob?:number}>=({p,led,rotY,glow,open=0,knob=1})=><group position={p} rotation={[0,rotY,0]}>
-  {open<=0.001?<mesh><boxGeometry args={[0.5,0.62,0.42]}/><meshStandardMaterial color="#eceae4" roughness={0.45} metalness={0.05}/></mesh>:<group>
+const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,open?:number,knob?:number,t?:number,order?:number,scatter?:number}>=({p,led,rotY,glow,open=0,knob=1,t=0,order=0,scatter=0})=><group position={p} rotation={[0,rotY,0]}>
+  {open<=0.001?<group>
+    {/* ガラスの箱：白い天板と底板、四すみの柱、暗い背板、前と左右はガラス（ガラスどうしは柱で離して重ねない） */}
+    {[-0.3,0.3].map(y=><mesh key={y} position={[0,y,0]}><boxGeometry args={[0.5,0.02,0.42]}/><meshStandardMaterial color="#eceae4" roughness={0.45}/></mesh>)}
+    {[[-0.24,0.2],[0.24,0.2],[-0.24,-0.2],[0.24,-0.2]].map(([x,z],i)=><mesh key={i} position={[x,0,z]}><boxGeometry args={[0.02,0.58,0.02]}/><meshStandardMaterial color="#d9d6ce" roughness={0.4}/></mesh>)}
+    <mesh position={[0,0,-0.2]}><boxGeometry args={[0.46,0.58,0.012]}/><meshStandardMaterial color="#161a22" roughness={0.7}/></mesh>
+    <mesh position={[0,0,0.205]}><boxGeometry args={[0.44,0.58,0.006]}/><meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/></mesh>
+    {[-0.242,0.242].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.006,0.58,0.36]}/><meshStandardMaterial color="#b9c7d4" transparent opacity={0.16} roughness={0.05} metalness={0.3} depthWrite={false}/></mesh>)}
+    <Swarm t={t} color={led} order={order} scatter={scatter}/></group>:<group>
     {/* 開いた箱：側面と背面だけ＋中の部品 */}
     {[-0.24,0.24].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[0.02,0.62,0.42]}/><meshStandardMaterial color="#eceae4"/></mesh>)}
     <mesh position={[0,0,-0.2]}><boxGeometry args={[0.5,0.62,0.02]}/><meshStandardMaterial color="#d9d6ce"/></mesh>
@@ -575,9 +583,9 @@ const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,op
       <mesh position={[0,0,0.03]} rotation={[0,0,-2.2+2.0*knob]}><boxGeometry args={[0.012,0.11,0.01]}/><meshStandardMaterial color={RED}/></mesh></group>
   </group>}
   {open>0.001&&<group position={[0.25,0,0.215]} rotation={[0,1.2*open,0]}><mesh position={[-0.25,0,0]}><boxGeometry args={[0.5,0.62,0.01]}/><meshStandardMaterial color="#eceae4"/></mesh></group>}
-  {[0.18,0.06,-0.06].map(y=><mesh key={y} position={[0,y,0.212]} visible={open<=0.001}><boxGeometry args={[0.38,0.008,0.004]}/><meshStandardMaterial color="#b9b6ae"/></mesh>)}
-  <mesh position={[0.15,-0.2,0.214]}><circleGeometry args={[0.026,20]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh>
-  <pointLight position={[0.15,-0.2,0.32]} intensity={0.25*glow} distance={0.9} decay={2} color={led}/>
+  {[0.18,0.06,-0.06].map(y=><mesh key={y} position={[0,y,0.212]} visible={false}><boxGeometry args={[0.38,0.008,0.004]}/><meshStandardMaterial color="#b9b6ae"/></mesh>)}
+  <mesh position={[0.15,-0.2,0.214]} visible={open>0.001}><circleGeometry args={[0.026,20]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh>
+  <pointLight position={[0.15,-0.2,0.32]} intensity={(open>0.001?0.25:0.08)*glow} distance={0.9} decay={2} color={led}/>
   <mesh position={[0,-0.34,0]}><boxGeometry args={[0.56,0.06,0.48]}/><meshStandardMaterial color="#9c968a" roughness={0.7}/></mesh>
 </group>;
 
@@ -596,7 +604,8 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
   // 箱のランプ：冒頭で一瞬黄、2行目で黄、テスト室では緑、27行目で黄へ
   const y1=fo(s,at(2,'気づいていた')+0.2,at(2,'本物')-0.1,0.15,0.2);const y2=fo(s,at(2,'一番'),en(2)+0.3,0.3,0.3);const y3=cl((s-at(27,'つまり'))/0.6)*(s<en(30)+5?1:0);
   const y4=fo(s,at(33,'「'),en(37)+0.3,0.3,0.3);const r5=fo(s,at(41,'行儀'),en(42)+0.2,0.3,0.3);const y5=fo(s,st(66)-0.8,en(106)+5,0.5,0.5)*(1-ifm(s));const r6=fo(s,st(117)-0.8,en(124)+6,0.5,0.5)*(1-ifm(s));const y7=fo(s,st(143)-0.6,en(156)+1.5,0.5,0.5);
-  const led=mix(mix('#36d27a','#f2c230',Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5,y7)).getStyle(),'#e2554a',Math.max(r5,r6));
+  const yel=Math.max(y1,y2,s<st(31)-0.5?y3:0,y4,y5,y7),redA=Math.max(r5,r6);
+  const led=mix(mix('#36d27a','#f2c230',yel).getStyle(),'#e2554a',redA);
   const open=Math.max(fo(s,st(38)+0.3,en(42)+0.3,0.8,0.5),fo(s,st(136)-0.2,en(138)+0.3,0.8,0.5));const knob=1-ease((s-at(39,'外から'))/1.2);
   const face=s>at(27,'つまり')?ease((s-at(27,'つまり'))/1.8):0; // 箱がこちら（鏡）を向く
   const rotY=0.6-0.6*face;
@@ -650,7 +659,7 @@ const Rooms:React.FC<{s:number,day:number}>=({s,day})=>{
     <mesh position={[-1.2,1.6+3.2*nm,MIRROR_Z-0.01]} rotation={[0,Math.PI,0]} visible={nm<0.999}><planeGeometry args={[6.6,1.8]}/><meshStandardMaterial color="#c9d2da" metalness={0.95} roughness={0.12}/></mesh>
     <mesh position={[BOX.x,TT_TOP-0.025,BOX.z]}><boxGeometry args={[1.6,0.05,0.9]}/><meshStandardMaterial color="#a77b52" roughness={0.6}/></mesh>
     {[[-0.75,-0.4],[0.75,-0.4],[-0.75,0.4],[0.75,0.4]].map(([x,z],i)=><mesh key={i} position={[BOX.x+x,0.29,BOX.z+z]}><boxGeometry args={[0.05,0.58,0.05]}/><meshStandardMaterial color="#4a4f58"/></mesh>)}
-    <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob}/>
+    <AIBox p={BOX} led={led} rotY={rotY} glow={1} open={open} knob={knob} t={s} order={yel*(1-redA)} scatter={redA}/>
     {/* 締め：鏡にうっすら、スマホの光の部屋 */}
     {rf>0&&<mesh position={[-1.2,1.6,MIRROR_Z+0.016]}><planeGeometry args={[6.4,1.75]}/><meshBasicMaterial map={refl} transparent opacity={0.4*rf} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>}
     {/* 7章：うそ発見器（聴診器）を箱に当てる */}
