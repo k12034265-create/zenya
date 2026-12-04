@@ -77,7 +77,7 @@ const Preview:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o8')-0.05,st('o9')-0
   return <><Band o={o} top={96} a={<>予想されている未来を、年表の順に<span style={{color:'#ffb27a'}}>5つ</span></>}/>
     <Band o={o2} top={96} a={<><span style={{color:'#ff9a90'}}>5つ目</span>が、一番やっかい</>}/></>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=en('o10')+0.1,b=st('a1')-0.2;const o=fo(s,a,b,0.35,0.35);if(o<=0)return null;const k=ease((s-a)/1.2);
-  return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.97)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:104,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.35}}>超知能は<br/><span style={{color:RED}}>人類最後の発明</span>になる</div><div style={{width:700*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
+  return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.97)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:104,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.35}}>超知能は<br/><span style={{color:RED}}>人類最後の発明</span>になるのか</div><div style={{width:700*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
 
 // ================= 1章：なぜ「最後」と言えるのか =================
 const Ch1:React.FC<{s:number,p:Pose}>=({s,p})=>{
