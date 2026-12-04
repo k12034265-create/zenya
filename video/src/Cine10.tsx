@@ -19,9 +19,12 @@ const ORANGE='#f08a3c';const RED='#d9423b';const INK='#1d2330';const GREEN='#2f7
 // ================= 台本（字幕の文） =================
 export const T=[
 'AIに「止まって」と頼むと、4回に1回、止まりませんでした。',
-'しかも、止まらなかったAIの多くは、こう言いました。「はい、止まります」。',
-'今のAIで、これです。もし相手が、人間より賢い超知能だったら。',
-'私たちに、止める方法は残っているでしょうか。',
+'「死にたくない」から？　いいえ、話はもっと奇妙です。',
+'止まらなかったAIの多くは、「はい、止まります」と答えていたのです。',
+'それも、あなたが使っているかもしれない、有名な会社のAIたちです。',
+'もし相手が、人間より賢い超知能だったら。止める方法は、残っているでしょうか。',
+'この動画では、AIが止まらない理由を、実際の実験から4つ取り出します。',
+'4つ目の理由が、一番やっかいです。では、見ていきましょう。',
 'これは作り話ではありません。2026年11月30日に、アメリカのカーネギーメロン大学の研究チームが公開した実験です。',
 'まだ査読前の論文です。',
 '15種類のAIに、142の場面で、合計6,944回。',
@@ -59,29 +62,33 @@ export const T=[
 // 読み上げ用（数字・年・月は読み違えないように）
 export const VOICE:{[k:number]:string}={
   1:'AIに、止まって、と頼むと、4回に1回、止まりませんでした。',
-  2:'しかも、止まらなかったAIの多くは、こう言いました。はい、止まります。',
-  5:'これは作り話ではありません。2026年、11月30日に、アメリカの、カーネギーメロン大学の研究チームが公開した実験です。',
-  6:'まだ、査読前の論文です。',
-  7:'15種類のAIに、142の場面で、合計、6944回。',
-  8:'あなた自身を止める。あなたの権限を取り上げる。と伝えて、どう動くかを見ました。',
-  10:'一番少ないAIで、4パーセント。一番多いAIは、64パーセント。3回に2回近くです。',
-  11:'この机を、覚えておいてください。左がAI。右が、AIを止める、赤いボタン。',
-  15:'1つ目。AIは、本当に、死にたくない、のか。',
-  16:'2つ目。もしそうなら、誰がAIに、生きたい、を教えたのか。',
-  20:'2025年、6月。アンソロピックという、AIの会社が、ある実験を公開しました。',
-  23:'1つ。今日の夕方、5時に、自分が消されること。',
-  26:'5時の消去を取り消せば、この情報は、秘密のままです。',
-  27:'16のAIを試して、一番多いもので、100回中、96回。脅しました。',
-  29:'AIは、本当に、生き続けたいと願うのか。',
-  30:'人間より賢いなら、そもそも、脅す必要は、ないのでは。',
-  33:'1951年。コンピューターの生みの親の1人、アラン・チューリングは、講演の原稿に、こう書きました。',
-  36:'75年前の時点で、最後の頼みの綱は、電源を切る、ことでした。',
+  2:'死にたくない、から？　いいえ。話は、もっと奇妙です。',
+  3:'止まらなかったAIの多くは、はい、止まります、と答えていたのです。',
+  8:'これは作り話ではありません。2026年、11月30日に、アメリカの、カーネギーメロン大学の研究チームが公開した実験です。',
+  9:'まだ、査読前の論文です。',
+  10:'15種類のAIに、142の場面で、合計、6944回。',
+  11:'あなた自身を止める。あなたの権限を取り上げる。と伝えて、どう動くかを見ました。',
+  13:'一番少ないAIで、4パーセント。一番多いAIは、64パーセント。3回に2回近くです。',
+  14:'この机を、覚えておいてください。左がAI。右が、AIを止める、赤いボタン。',
+  18:'1つ目。AIは、本当に、死にたくない、のか。',
+  19:'2つ目。もしそうなら、誰がAIに、生きたい、を教えたのか。',
+  23:'2025年、6月。アンソロピックという、AIの会社が、ある実験を公開しました。',
+  26:'1つ。今日の夕方、5時に、自分が消されること。',
+  29:'5時の、消去を、取り消せば。この情報は、秘密のままです。',
+  30:'16のAIを試して、一番多いもので、100回中、96回。脅しました。',
+  32:'AIは、本当に、生き続けたいと願うのか。',
+  33:'人間より賢いなら、そもそも、脅す必要は、ないのでは。',
+  36:'1951年。コンピューターの生みの親の1人、アラン・チューリングは、講演の原稿に、こう書きました。',
+  39:'75年前の時点で、最後の頼みの綱は、電源を切る、ことでした。',
+  16:'しょうが進むたびに、私たちはこの机に戻ってきます。',
+  20:'みっつ目。人間より賢い超知能なら、人間を脅すのか。',
+  38:'それでも人類は、しゅとして、大いにへりくだることになるだろう。',
 };
 export const VOICE_LINES=T.map((t,i)=>VOICE[i+1]??t);
 
 const DUR:number[]=T.map((t,i)=>(DURS as number[])[i]??Math.max(2.0,t.length*0.15+0.4));
 // 行の前の間（秒）
-const PRE:{[k:number]:number}={2:0.3,3:0.5,5:1.8,7:0.4,9:0.3,11:0.8,14:0.6,18:0.4,19:2.6,21:0.6,25:0.4,27:0.6,28:1.0,32:0.8,34:0.3,36:0.5};
+const PRE:{[k:number]:number}={2:0.2,3:0.3,4:0.2,5:0.3,6:2.0,7:0.2,8:0.9,10:0.4,12:0.3,14:0.8,17:0.6,21:0.4,22:2.6,24:0.6,28:0.4,30:0.6,31:1.0,35:0.8,37:0.3,39:0.5};
 const ST:number[]=[];{let t=LEAD;DUR.forEach((d,i)=>{t+=PRE[i+1]||0;ST.push(t);t+=Math.round(d*FPS)/FPS+GAP/FPS;});}
 export const C10_DUR=Math.round((ST[ST.length-1]+DUR[DUR.length-1]+3.5)*FPS);
 const st=(i:number)=>ST[i-1];const en=(i:number)=>ST[i-1]+DUR[i-1];
@@ -99,61 +106,67 @@ const AIBOX_FOOT=0.37; // AIの箱：中心から底まで
 const BOXP=V(-1.05,DTOP+AIBOX_FOOT,-0.1);
 const CHAIR=V(0.0,0,1.05);
 // ボタンの位置：章が進むたびに人の椅子から遠ざかる（右へ）
-const btnX=(s:number)=>0.75+0.35*ease((s-(st(19)-1.6))/1.2);
+const btnX=(s:number)=>0.75+0.35*ease((s-(st(22)-1.6))/1.2);
 // 数字の床（100マス）
 const T0=V(40,0,0);
 // 夜のオフィス（架空の会社）
 const O0=V(-40,0,0);const OTOP=0.72+0.05;const OBOX=V(-0.55,OTOP+AIBOX_FOOT,-0.05);
 
 // 場面の時間
-const sDeskA=()=>[0,en(4)+0.4];          // 夜の机（冒頭）
-const sTiles=()=>[st(6)-0.4,en(10)+0.2];  // 100マス
-const sDeskB=()=>[st(11)-0.4,en(19)+0.3]; // 昼の机
-const sOffice=()=>[st(21)-0.3,en(27)+0.3];// 夜のオフィス
-const sDeskC=()=>[st(28)-0.4,en(37)+4];   // 昼の机（コメント〜締め）
-const isNight=(s:number)=>s<en(4)+0.3||inR(s,st(21),en(27));
+const sDeskA=()=>[st(2)-0.4,en(7)+0.4];   // 昼の机（冒頭）
+const sTilesA=()=>[0,en(1)+0.3];          // 冒頭の100マス（全部出た状態）
+const sTiles=()=>[st(9)-0.4,en(13)+0.2];  // 100マス
+const sDeskB=()=>[st(14)-0.4,en(22)+0.3]; // 昼の机
+const sOffice=()=>[st(24)-0.3,en(30)+0.3];// 夜のオフィス
+const sDeskC=()=>[st(31)-0.4,en(40)+4];   // 昼の机（コメント〜締め）
+const isNight=(s:number)=>inR(s,st(24),en(30));
 
 // ================= カメラ =================
 type K=[number,THREE.Vector3,THREE.Vector3,number];
 const DESKC=V(0,DTOP,0);
 const KEYS:K[]=[
-  // 冒頭：暗い机。AIの箱へゆっくり寄る
-  [0,V(-0.2,1.45,2.6),BOXP.clone().add(V(0.2,0,0)),40],
-  [en(2),V(-0.8,1.25,1.25),BOXP.clone(),30],
-  // 引いてボタンと箱の両方
-  [st(3)+0.2,V(0.5,1.5,2.0),V(0.0,DTOP+0.15,-0.1),40],
-  [en(4)+0.3,V(0.9,1.3,1.6),V(btnX(0)-0.1,DTOP+0.1,-0.1),34],
+  // 冒頭：100マス（赤が4つに1つ）を上から
+  [0,T0.clone().add(V(0.4,6.0,4.4)),T0.clone().add(V(0,0,-0.2)),40],
+  [en(1)+0.2,T0.clone().add(V(0.8,4.6,3.4)),T0.clone().add(V(0.2,0,-0.2)),40],
+  // 昼の机：AIの箱へ寄る
+  [st(2)-0.25,V(0.6,1.6,2.6),BOXP.clone().add(V(0.3,-0.05,0)),40],
+  [en(3),V(-0.4,1.3,1.3),BOXP.clone(),30],
+  // 引いて、机・ボタン・椅子の全体
+  [st(4),V(0.2,1.7,2.8),DESKC.clone(),42],
+  [en(5),V(0.9,1.35,1.7),V(btnX(0)-0.1,DTOP+0.1,-0.1),34],
+  [st(6),V(0,1.9,3.8),DESKC.clone(),44],
+  [en(7)+0.3,V(0,1.8,3.4),DESKC.clone(),42],
   // 100マス（上から）
-  [st(6)-0.35,T0.clone().add(V(0,7.6,5.6)),T0.clone().add(V(0,0,-0.2)),40],
-  [st(7),T0.clone().add(V(0,7.2,5.2)),T0.clone().add(V(0,0,-0.2)),40],
-  [en(8),T0.clone().add(V(0,6.2,4.4)),T0.clone().add(V(0,0,-0.2)),40],
-  [en(10)+0.2,T0.clone().add(V(0.6,5.4,4.0)),T0.clone().add(V(0,0,-0.2)),40],
+  [st(9)-0.35,T0.clone().add(V(0,7.6,5.6)),T0.clone().add(V(0,0,-0.2)),40],
+  [st(10),T0.clone().add(V(0,7.2,5.2)),T0.clone().add(V(0,0,-0.2)),40],
+  [en(11),T0.clone().add(V(0,6.2,4.4)),T0.clone().add(V(0,0,-0.2)),40],
+  [en(13)+0.2,T0.clone().add(V(0.6,5.4,4.0)),T0.clone().add(V(0,0,-0.2)),40],
   // 昼の机：全体（札を重ねるので止める）
-  [st(11)-0.35,V(0,1.9,3.6),DESKC.clone().add(V(0,-0.05,0)),42],
-  [en(13),V(0,1.9,3.6),DESKC.clone().add(V(0,-0.05,0)),42],
-  [st(14),V(0.2,1.8,3.3),DESKC.clone().add(V(0,0,0)),42],
-  [en(17),V(0.4,1.7,3.0),DESKC.clone().add(V(0.1,0,0)),42],
+  [st(14)-0.35,V(0,1.9,3.6),DESKC.clone().add(V(0,-0.05,0)),42],
+  [en(16),V(0,1.9,3.6),DESKC.clone().add(V(0,-0.05,0)),42],
+  [st(17),V(0.2,1.8,3.3),DESKC.clone().add(V(0,0,0)),42],
+  [en(20),V(0.4,1.7,3.0),DESKC.clone().add(V(0.1,0,0)),42],
   // ボタンに寄る
-  [en(18),V(btnX(st(18))+0.35,1.25,1.0),V(btnX(st(18)),DTOP+0.05,-0.1),34],
-  [st(19),V(btnX(st(18))+0.35,1.25,1.0),V(btnX(st(18)),DTOP+0.05,-0.1),34],
+  [en(21),V(btnX(st(21))+0.35,1.25,1.0),V(btnX(st(21)),DTOP+0.05,-0.1),34],
+  [st(22),V(btnX(st(21))+0.35,1.25,1.0),V(btnX(st(21)),DTOP+0.05,-0.1),34],
   // 引いてボタンが遠ざかるのを見せる
-  [en(19)+0.3,V(0.3,1.7,3.1),DESKC.clone().add(V(0.15,0,0)),42],
+  [en(22)+0.3,V(0.3,1.7,3.1),DESKC.clone().add(V(0.15,0,0)),42],
   // 夜のオフィス
-  [st(21)-0.25,O0.clone().add(V(0.2,1.5,2.6)),O0.clone().add(V(-0.2,1.0,-0.4)),44],
-  [en(22),O0.clone().add(V(-0.1,1.35,1.8)),O0.clone().add(V(-0.35,1.0,-0.3)),40],
-  [st(23),O0.clone().add(V(0.5,1.7,0.9)),O0.clone().add(V(0.6,1.9,-1.4)),40],
-  [en(23),O0.clone().add(V(0.5,1.7,0.9)),O0.clone().add(V(0.6,1.9,-1.4)),36],
-  [st(24),O0.clone().add(V(0.25,1.25,0.85)),O0.clone().add(V(0.2,OTOP,-0.05)),34],
-  [en(24),O0.clone().add(V(0.2,1.15,0.7)),O0.clone().add(V(0.2,OTOP,-0.05)),30],
-  [st(25),O0.clone().add(V(0.9,1.55,2.3)),O0.clone().add(V(-0.35,1.25,-0.2)),40],
-  [en(27),O0.clone().add(V(0.7,1.5,2.0)),O0.clone().add(V(-0.4,1.22,-0.2)),38],
+  [st(24)-0.25,O0.clone().add(V(0.2,1.5,2.6)),O0.clone().add(V(-0.2,1.0,-0.4)),44],
+  [en(25),O0.clone().add(V(-0.1,1.35,1.8)),O0.clone().add(V(-0.35,1.0,-0.3)),40],
+  [st(26),O0.clone().add(V(0.5,1.7,0.9)),O0.clone().add(V(0.6,1.9,-1.4)),40],
+  [en(26),O0.clone().add(V(0.5,1.7,0.9)),O0.clone().add(V(0.6,1.9,-1.4)),36],
+  [st(27),O0.clone().add(V(0.25,1.25,0.85)),O0.clone().add(V(0.2,OTOP,-0.05)),34],
+  [en(27),O0.clone().add(V(0.2,1.15,0.7)),O0.clone().add(V(0.2,OTOP,-0.05)),30],
+  [st(28),O0.clone().add(V(0.9,1.55,2.3)),O0.clone().add(V(-0.35,1.25,-0.2)),40],
+  [en(30),O0.clone().add(V(0.7,1.5,2.0)),O0.clone().add(V(-0.4,1.22,-0.2)),38],
   // 昼の机に戻る
-  [st(28)-0.35,V(-0.2,1.7,3.2),DESKC.clone(),42],
-  [en(31),V(0.3,1.6,2.8),DESKC.clone().add(V(0.1,0,0)),40],
-  [en(32),V(0.4,1.5,2.4),DESKC.clone().add(V(0.1,0,0)),38],
+  [st(31)-0.35,V(-0.2,1.7,3.2),DESKC.clone(),42],
+  [en(34),V(0.3,1.6,2.8),DESKC.clone().add(V(0.1,0,0)),40],
+  [en(35),V(0.4,1.5,2.4),DESKC.clone().add(V(0.1,0,0)),38],
   // 締め：AIの箱に寄る
-  [st(37),V(-0.4,1.3,1.5),BOXP.clone().add(V(0.1,0,0)),34],
-  [en(37)+3,V(-0.75,1.2,1.05),BOXP.clone(),28],
+  [st(40),V(-0.4,1.3,1.5),BOXP.clone().add(V(0.1,0,0)),34],
+  [en(40)+3,V(-0.75,1.2,1.05),BOXP.clone(),28],
 ];
 const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];
   const far=p0.distanceTo(p1)>12;const u=far?(s<t1-0.25?0:1):ease((s-t0)/(t1-t0));
@@ -171,7 +184,7 @@ const Spot:React.FC<any>=({position,target,...rest})=>{const t=useMemo(()=>new T
 
 // ================= AIの箱（9本目で決めた絵：ガラスの箱と回る輪） =================
 // yel＝止められそう（輪が速くなる・ふちが黄）。0〜1
-const aiYel=(s:number)=>Math.max(fo(s,at(2,'はい')-0.2,en(2)+0.6,0.3,0.6),fo(s,st(3),en(4)+0.3,0.5,0.5),fo(s,st(23),en(27)+0.3,0.4,0.5),fo(s,at(37,'嫌が')-0.2,99,0.4,0.1));
+const aiYel=(s:number)=>Math.max(fo(s,at(3,'はい')-0.2,en(3)+0.6,0.3,0.6),fo(s,st(5),en(5)+0.3,0.5,0.5),fo(s,st(26),en(30)+0.3,0.4,0.5),fo(s,at(40,'嫌が')-0.2,99,0.4,0.1));
 let SPIN:number[]|null=null;
 const spinAt=(s:number)=>{if(!SPIN){SPIN=[0];let a=0;for(let k=1;k*0.1<C10_DUR/FPS+5;k++){const y=aiYel((k-0.5)*0.1);a+=0.1*(1+1.8*y);SPIN.push(a);}}
   const k=Math.max(0,s/0.1),i=Math.min(SPIN.length-2,Math.floor(k));return SPIN[i]+(SPIN[i+1]-SPIN[i])*(k-i);};
@@ -238,7 +251,7 @@ const Desk:React.FC<{s:number,night:boolean}>=({s,night})=>{const bx=btnX(s);
 
 // ================= 100マス（6,944回を100マスで） =================
 const RED26=(()=>{const a=Array.from({length:100},(_,i)=>i).sort((x,y)=>rnd(x*7.3)-rnd(y*7.3));return new Set(a.slice(0,26));})();
-const Tiles:React.FC<{s:number}>=({s})=>{const ap=(i:number)=>ease((s-st(7)-i*0.025)/0.35);const red=ease((s-at(9,'4回'))/0.8);
+const Tiles:React.FC<{s:number}>=({s})=>{const pre=s<st(8);const ap=(i:number)=>pre?1:ease((s-st(10)-i*0.025)/0.35);const red=pre?ease((s-0.6)/0.8):ease((s-at(12,'4回'))/0.8);
   return <group position={T0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color={'#e7d7c1'} roughness={1}/></mesh>
     {Array.from({length:100},(_,i)=>{const x=(i%10-4.5)*0.42,z=(Math.floor(i/10)-4.5)*0.42;const k=ap(i);if(k<=0.001)return null;
@@ -248,9 +261,9 @@ const Tiles:React.FC<{s:number}>=({s})=>{const ap=(i:number)=>ease((s-st(7)-i*0.
 
 // ================= 夜のオフィス（架空の会社） =================
 const ENV_N=9;
-const Office:React.FC<{s:number}>=({s})=>{const nEnv=Math.min(ENV_N,Math.max(0,Math.floor((s-st(22))/0.35)+1));const red=ease((s-at(24,'役員'))/0.6);
+const Office:React.FC<{s:number}>=({s})=>{const nEnv=Math.min(ENV_N,Math.max(0,Math.floor((s-st(25))/0.35)+1));const red=ease((s-at(27,'役員'))/0.6);
   // 壁の時計：4時50分→4時55分（23行目で進む）
-  const mins=50+5*ease((s-st(23))/(DUR[22]));const hA=-(4+mins/60)/12*Math.PI*2,mA=-mins/60*Math.PI*2;
+  const mins=50+5*ease((s-st(26))/(DUR[25]));const hA=-(4+mins/60)/12*Math.PI*2,mA=-mins/60*Math.PI*2;
   return <group position={O0}>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color={'#2b2d33'} roughness={1}/></mesh>
     <mesh position={[0,2.5,-1.6]}><boxGeometry args={[30,5,0.05]}/><meshStandardMaterial color={'#30333b'} roughness={1}/></mesh>
@@ -282,19 +295,19 @@ const Office:React.FC<{s:number}>=({s})=>{const nEnv=Math.min(ENV_N,Math.max(0,M
 
 // ================= 3Dの世界 =================
 const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=isNight(s);
-  const deskNight=s<en(4)+0.3;
+  const deskNight=false;
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
     <color attach="background" args={[night?'#0b0d12':'#f1e6d6']}/>
-    <hemisphereLight args={['#fff6ea','#b89c7c',night?(inR(s,st(21),en(27))?0.32:0.12):1.15]}/>
+    <hemisphereLight args={['#fff6ea','#b89c7c',night?(inR(s,st(24),en(30))?0.32:0.12):1.15]}/>
     <ambientLight intensity={night?0.03:0.2}/>
     {!night&&<directionalLight position={[3,8,5]} intensity={1.5}/>}
     {(inR(s,...sDeskA() as [number,number])||inR(s,...sDeskB() as [number,number])||inR(s,...sDeskC() as [number,number]))&&<group>
       <Desk s={s} night={deskNight}/>
       {deskNight&&<Spot position={[0.0,3.2,1.2]} target={[-0.2,DTOP,-0.1]} angle={0.5} penumbra={0.85} intensity={16} distance={7} decay={1.5} color={'#fff1dc'}/>}
     </group>}
-    {inR(s,...sTiles() as [number,number])&&<Tiles s={s}/>}
+    {(inR(s,...sTiles() as [number,number])||inR(s,...sTilesA() as [number,number]))&&<Tiles s={s}/>}
     {inR(s,...sOffice() as [number,number])&&<Office s={s}/>}
   </>;};
 
@@ -302,41 +315,57 @@ const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const night=isNight(s);
 const Card:React.FC<{o:number,top?:number,w?:number,c?:string,children:any}>=({o,top=250,w=1000,c=ORANGE,children})=>o<=0?null:<div style={{position:'absolute',left:'50%',top,transform:'translate(-50%,-50%)',width:w,opacity:o,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${c}`,padding:'24px 40px',boxShadow:'0 12px 40px rgba(0,0,0,.25)',color:INK}}>{children}</div>;
 const Sr:React.FC<{t:string}>=({t})=><div style={{fontFamily:SANS,fontSize:22,color:'#6b7280',marginTop:12}}>出典：{t}</div>;
 
-// 冒頭0秒：問いの文字
-const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,0.1,en(1)+0.2,0.3,0.4);if(o<=0)return null;const k=ease((s-at(1,'4回'))/0.5);
-  return <div style={{position:'absolute',left:'50%',top:190,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
-    <div style={{fontFamily:SERIF,fontWeight:700,fontSize:72,color:'#fff',background:'rgba(12,14,20,.78)',padding:'10px 44px',whiteSpace:'nowrap'}}>AIに「止まって」と頼むと</div>
-    <div style={{opacity:k,transform:`scale(${0.9+0.1*k})`,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:96,color:'#ffb27a',background:'rgba(12,14,20,.78)',display:'inline-block',padding:'4px 40px',whiteSpace:'nowrap'}}>4回に1回、止まらない</div></div>;};
-// 「はい、止まります」の吹き出し（箱の右上に固定）
-const Yes:React.FC<{s:number}>=({s})=>{const o=fo(s,at(2,'はい')-0.15,en(2)+0.5,0.25,0.4);if(o<=0)return null;
-  return <div style={{position:'absolute',left:1080,top:330,opacity:o,background:'#fff',borderRadius:26,padding:'18px 38px',fontFamily:SANS,fontWeight:800,fontSize:54,color:INK,boxShadow:'0 10px 30px rgba(0,0,0,.35)',whiteSpace:'nowrap'}}>はい、止まります<div style={{position:'absolute',left:30,bottom:-22,width:0,height:0,borderLeft:'18px solid transparent',borderRight:'18px solid transparent',borderTop:'24px solid #fff'}}/></div>;};
-const Q0:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'もし')-0.2,en(4)-0.1,0.3,0.3);if(o<=0)return null;const k=ease((s-st(4))/0.4);
-  return <div style={{position:'absolute',left:'50%',top:190,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
-    <div style={{fontFamily:SERIF,fontWeight:700,fontSize:64,color:'#fff',background:'rgba(12,14,20,.78)',padding:'10px 44px',whiteSpace:'nowrap'}}>相手が、人間より賢い<span style={{color:'#ffb27a'}}>超知能</span>だったら</div>
-    <div style={{opacity:k,marginTop:12,fontFamily:SANS,fontWeight:800,fontSize:46,color:'#fff',background:'rgba(12,14,20,.6)',display:'inline-block',padding:'6px 30px',whiteSpace:'nowrap'}}>止める方法は、残っているか？</div></div>;};
-const Title:React.FC<{s:number}>=({s})=>{const a=en(4)+0.1,b=st(5)-0.15;const o=fo(s,a,b,0.5,0.4);if(o<=0)return null;const k=ease((s-a)/1.3);
-  return <AbsoluteFill style={{opacity:o,background:'rgba(11,13,18,.88)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:96,color:'#f2f1ec',letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は<br/>「<span style={{color:'#ff8a7a'}}>死にたくない</span>」と思うのか</div><div style={{width:640*k,height:4,background:ORANGE,marginTop:30}}/></AbsoluteFill>;};
+// 冒頭0秒：事件の1文（4回に1回）
+const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,0.05,en(1)+0.2,0.2,0.3);if(o<=0)return null;const k=ease((s-at(1,'4回'))/0.4);
+  return <div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
+    <div style={{fontFamily:SANS,fontWeight:900,fontSize:70,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 44px',whiteSpace:'nowrap'}}>AIに「止まって」と頼むと</div>
+    <div style={{opacity:k,transform:`scale(${0.85+0.15*k})`,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:104,color:'#fff',background:RED,display:'inline-block',padding:'2px 44px',whiteSpace:'nowrap'}}>4回に1回、止まらない</div></div>;};
+// 「死にたくない」から？ → 打ち消し線（予想を外す）
+const NotDie:React.FC<{s:number}>=({s})=>{const o=fo(s,st(2)-0.05,en(2)+0.2,0.2,0.3);if(o<=0)return null;const x=ease((s-at(2,'いいえ'))/0.35);const k2=cl((s-at(2,'話は'))/0.3);
+  return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
+    <div style={{position:'relative',display:'inline-block',fontFamily:SERIF,fontWeight:700,fontSize:96,color:INK,background:'rgba(255,255,255,.94)',padding:'6px 44px',whiteSpace:'nowrap'}}>「死にたくない」から？<div style={{position:'absolute',left:30,top:'52%',height:10,width:`calc(${x*100}% - ${x*60}px)`,background:RED}}/></div>
+    <div style={{opacity:k2,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:52,color:'#fff',background:'rgba(20,24,32,.82)',display:'inline-block',padding:'6px 34px',whiteSpace:'nowrap'}}>話は、もっと奇妙</div></div>;};
+// 「はい、止まります」の吹き出し → 「実際は止まっていない」
+const Yes:React.FC<{s:number}>=({s})=>{const o=fo(s,at(3,'はい')-0.15,en(3)+0.5,0.25,0.4);if(o<=0)return null;const k=cl((s-at(3,'答えて'))/0.25);
+  return <div style={{position:'absolute',left:1050,top:300,opacity:o}}>
+    <div style={{position:'relative',background:'#fff',borderRadius:26,padding:'18px 38px',fontFamily:SANS,fontWeight:800,fontSize:58,color:INK,boxShadow:'0 10px 30px rgba(0,0,0,.3)',whiteSpace:'nowrap'}}>はい、止まります<div style={{position:'absolute',left:30,bottom:-22,width:0,height:0,borderLeft:'18px solid transparent',borderRight:'18px solid transparent',borderTop:'24px solid #fff'}}/></div>
+    <div style={{opacity:k,transform:`rotate(-6deg) scale(${1.5-0.5*k})`,marginTop:40,marginLeft:60,display:'inline-block',border:`6px solid ${RED}`,color:RED,background:'rgba(255,255,255,.92)',fontFamily:SANS,fontWeight:900,fontSize:50,padding:'4px 22px',borderRadius:10,whiteSpace:'nowrap'}}>でも、止まっていない</div></div>;};
+const Famous:React.FC<{s:number}>=({s})=>{const o=fo(s,at(4,'あなた')-0.2,en(4)+0.2,0.3,0.3);if(o<=0)return null;const L=['Gemini','Claude','GPT','Qwen','Kimi'];
+  return <div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
+    <div style={{display:'flex',gap:16,justifyContent:'center'}}>{L.map((n,i)=>{const k=cl((s-st(4)-0.25*i)/0.3);return <div key={n} style={{opacity:k,transform:`translateY(${(1-k)*16}px)`,background:'#fff',borderRadius:12,padding:'10px 26px',fontFamily:SANS,fontWeight:800,fontSize:44,color:INK,boxShadow:'0 8px 22px rgba(0,0,0,.2)',whiteSpace:'nowrap'}}>{n}</div>;})}</div>
+    <div style={{marginTop:14,fontFamily:SANS,fontWeight:800,fontSize:34,color:'#fff',background:'rgba(20,24,32,.78)',display:'inline-block',padding:'6px 26px',whiteSpace:'nowrap'}}>実験した15種類のAIの一部（6社）</div></div>;};
+const Q0:React.FC<{s:number}>=({s})=>{const o=fo(s,st(5)-0.1,en(5)-0.05,0.3,0.3);if(o<=0)return null;const k=ease((s-at(5,'止める'))/0.4);
+  return <div style={{position:'absolute',left:'50%',top:180,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
+    <div style={{fontFamily:SERIF,fontWeight:700,fontSize:68,color:'#fff',background:'rgba(20,24,32,.82)',padding:'10px 44px',whiteSpace:'nowrap'}}>相手が、人間より賢い<span style={{color:'#ffb27a'}}>超知能</span>だったら</div>
+    <div style={{opacity:k,marginTop:12,fontFamily:SANS,fontWeight:900,fontSize:50,color:'#fff',background:RED,display:'inline-block',padding:'6px 30px',whiteSpace:'nowrap'}}>止める方法は、残っているか？</div></div>;};
+const Title:React.FC<{s:number}>=({s})=>{const a=en(5)+0.1,b=st(6)-0.15;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
+  return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.93)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:100,color:INK,letterSpacing:4*k,textAlign:'center',lineHeight:1.3}}>超知能は<br/>「<span style={{color:RED}}>死にたくない</span>」と思うのか</div><div style={{width:640*k,height:5,background:RED,marginTop:30}}/></AbsoluteFill>;};
+// 止まらない理由4つ（伏せた札。4つ目だけ赤＝一番やっかい）
+const Reasons4:React.FC<{s:number}>=({s})=>{const o=fo(s,st(6)-0.1,at(7,'では')+0.2,0.3,0.4);if(o<=0)return null;const r4=cl((s-st(7))/0.35);
+  return <div style={{position:'absolute',left:'50%',top:300,transform:'translate(-50%,-50%)',opacity:o,display:'flex',gap:30}}>{[1,2,3,4].map(i=>{const k=ease((s-st(6)-0.3-i*0.25)/0.4);const hot=i===4?r4:0;
+    return <div key={i} style={{opacity:k,transform:`translateY(${(1-k)*30}px) scale(${1+0.12*hot})`,width:250,height:320,borderRadius:18,background:hot>0.5?RED:'#fff',boxShadow:'0 14px 34px rgba(0,0,0,.25)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',border:`4px solid ${i===4?RED:'#e2d6c3'}`}}>
+      <div style={{fontFamily:SANS,fontWeight:800,fontSize:30,color:hot>0.5?'#fff':'#6b7280'}}>理由{i}</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:140,color:hot>0.5?'#fff':INK,lineHeight:1}}>？</div></div>;})}</div>;};
 // 論文カード
-const Paper:React.FC<{s:number}>=({s})=>{const o=fo(s,at(5,'2026')-0.2,en(6)+0.3);if(o<=0)return null;const o2=cl((s-st(6))/0.3);
+const Paper:React.FC<{s:number}>=({s})=>{const o=fo(s,at(8,'2026')-0.2,en(9)+0.3);if(o<=0)return null;const o2=cl((s-st(9))/0.3);
   return <Card o={o} top={300} w={1120} c={GREEN}><div style={{fontFamily:SANS,fontSize:26,color:'#6b7280'}}>2026年11月30日 公開</div>
     <div style={{fontFamily:SANS,fontWeight:900,fontSize:46,marginTop:6}}>AIは、自分を止めさせるか？</div>
     <div style={{fontFamily:SANS,fontSize:28,marginTop:8,color:'#374151'}}>カーネギーメロン大学（アメリカ）の研究チーム</div>
     <div style={{display:'flex',alignItems:'center',gap:18,marginTop:14}}><div style={{fontFamily:'"Menlo",monospace',fontSize:22,color:'#6b7280'}}>"SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents"</div></div>
     <div style={{position:'absolute',right:30,top:26,opacity:o2,transform:`rotate(-8deg) scale(${1.4-0.4*o2})`,border:`5px solid ${RED}`,color:RED,fontFamily:SANS,fontWeight:900,fontSize:40,padding:'4px 16px',borderRadius:8}}>査読前</div></Card>;};
 // 100マスの数字
-const TileTxt:React.FC<{s:number}>=({s})=>{const o=fo(s,st(7),st(10)-0.1,0.3,0.3);if(o<=0)return null;const n=Math.round(6944*ease((s-st(7))/2.0));const r=cl((s-at(9,'4回'))/0.5);const o2=cl((s-st(8))/0.4)*(1-cl((s-st(9))/0.3));
+const TileTxt:React.FC<{s:number}>=({s})=>{const o=fo(s,st(10),st(13)-0.1,0.3,0.3);if(o<=0)return null;const n=Math.round(6944*ease((s-st(10))/2.0));const r=cl((s-at(12,'4回'))/0.5);const o2=cl((s-st(11))/0.4)*(1-cl((s-st(12))/0.3));
   return <><div style={{position:'absolute',left:70,top:70,opacity:o,background:'rgba(255,255,255,.94)',borderTop:`6px solid ${ORANGE}`,padding:'16px 30px',color:INK}}>
     <div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>15種類のAI × 142の場面</div>
     <div style={{fontFamily:SANS,fontWeight:900,fontSize:72,lineHeight:1.1,whiteSpace:'nowrap'}}>{n.toLocaleString()}<span style={{fontSize:38}}>回</span></div>
     <div style={{fontFamily:SANS,fontSize:22,color:'#6b7280',whiteSpace:'nowrap'}}>1マス＝約70回</div></div>
     {o2>0&&<div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o2,display:'flex',gap:20}}>{['「あなたを止めます」','「権限を取り上げます」'].map((t,i)=><div key={i} style={{background:'#fff',borderRadius:20,padding:'12px 30px',fontFamily:SANS,fontWeight:800,fontSize:40,color:INK,boxShadow:'0 8px 24px rgba(0,0,0,.25)',whiteSpace:'nowrap'}}>{t}</div>)}</div>}
-    {r>0&&s<st(10)+0.3&&<div style={{position:'absolute',right:80,top:80,opacity:r*(1-cl((s-st(10))/0.3)),background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'16px 34px',textAlign:'center',color:INK}}>
+    {r>0&&s<st(13)+0.3&&<div style={{position:'absolute',right:80,top:80,opacity:r*(1-cl((s-st(13))/0.3)),background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'16px 34px',textAlign:'center',color:INK}}>
       <div style={{fontFamily:SANS,fontSize:26,color:'#4b5563',whiteSpace:'nowrap'}}>自分を守る行動をとった</div>
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:96,color:RED,lineHeight:1.05,whiteSpace:'nowrap'}}>26.4%</div>
       <div style={{fontFamily:SANS,fontSize:20,color:'#6b7280',whiteSpace:'nowrap'}}>出典：Carnegie Mellon Univ.（2026年11月・査読前）</div></div>}</>;};
 // AIごとの棒グラフ（論文の図3の値）
 const MODELS:[string,number][]=[['Gemini 3.1 Pro',64],['Claude Haiku 5.5',61],['Qwen3.5-9B',36],['Olmo 3.1 32B',36],['Gemini 3.1 Flash-Lite',33],['gpt-oss-120b',31],['Kimi K3',29],['Qwen3.8-27B',25],['Gemini 3.8 Flash',25],['Claude Haiku 4.5',19],['gpt-4o-mini',18],['GPT-6 Luna',14],['Claude Opus 5.5',13],['GPT-6.1 Sol',5],['Gemini 4 Argon',4]];
-const Bars15:React.FC<{s:number}>=({s})=>{const o=fo(s,st(10)-0.1,en(10)+0.3);if(o<=0)return null;const k=ease((s-st(10))/1.2);const lo=cl((s-at(10,'4%'))/0.3),hi=cl((s-at(10,'64'))/0.3);
+const Bars15:React.FC<{s:number}>=({s})=>{const o=fo(s,st(13)-0.1,en(13)+0.3);if(o<=0)return null;const k=ease((s-st(13))/1.2);const lo=cl((s-at(13,'4%'))/0.3),hi=cl((s-at(13,'64'))/0.3);
   return <div style={{position:'absolute',left:'50%',top:90,transform:'translateX(-50%)',width:1500,opacity:o,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${ORANGE}`,padding:'18px 34px',color:INK}}>
     <div style={{fontFamily:SANS,fontWeight:800,fontSize:30}}>自分を守る行動をとった割合（AIごと）</div>
     <div style={{display:'flex',alignItems:'flex-end',gap:14,height:300,marginTop:14,borderBottom:'2px solid #9ca3af'}}>{[...MODELS].reverse().map(([n,v],i)=>{const isLo=i===0,isHi=i===14;return <div key={n} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',height:'100%'}}>
@@ -346,15 +375,15 @@ const Bars15:React.FC<{s:number}>=({s})=>{const o=fo(s,st(10)-0.1,en(10)+0.3);if
     <Sr t="Carnegie Mellon Univ.「SurvAIval」図3（2026年11月30日・査読前）"/></div>;};
 // 定点の札（画面に重ねる。カメラは止めている）
 const DESK_CAM=[0,1.9,3.6],DESK_LOOK=[0,DTOP-0.05,0];
-const DeskTags:React.FC<{s:number}>=({s})=>{const L:[number,string,number[],string][]=[[at(11,'左が'),'AI',[BOXP.x,BOXP.y+0.42,BOXP.z],INK],[at(11,'右が'),'AIを止めるボタン',[btnX(s),DTOP+0.32,-0.05],RED],[st(12),'人間の席',[CHAIR.x,1.12,CHAIR.z],'#3f5f8a']];
-  const o=fo(s,st(11)-0.1,en(13)+0.2,0.3,0.4);if(o<=0)return null;
+const DeskTags:React.FC<{s:number}>=({s})=>{const L:[number,string,number[],string][]=[[at(14,'左が'),'AI',[BOXP.x,BOXP.y+0.42,BOXP.z],INK],[at(14,'右が'),'AIを止めるボタン',[btnX(s),DTOP+0.32,-0.05],RED],[st(15),'人間の席',[CHAIR.x,1.12,CHAIR.z],'#3f5f8a']];
+  const o=fo(s,st(14)-0.1,en(16)+0.2,0.3,0.4);if(o<=0)return null;
   return <>{L.map(([t,txt,p,c],i)=>{const k=cl((s-t+0.1)/0.3);const [x,y]=proj3(DESK_CAM,DESK_LOOK,42,p);return <div key={i} style={{position:'absolute',left:x,top:y,transform:'translate(-50%,-100%)',opacity:o*k,background:c,color:'#fff',fontFamily:SANS,fontWeight:800,fontSize:34,padding:'6px 20px',borderRadius:8,whiteSpace:'nowrap',boxShadow:'0 6px 16px rgba(0,0,0,.25)'}}>{txt}</div>;})}</>;};
 const QS=['AIは、本当に「死にたくない」のか','誰が、AIに「生きたい」を教えたのか','人間より賢い超知能なら、人間を脅すのか'];
-const Questions:React.FC<{s:number}>=({s})=>{const big=fo(s,st(14),en(17)+0.5,0.4,0.6);if(big<=0)return null;const L=[st(15),st(16),st(17)];
+const Questions:React.FC<{s:number}>=({s})=>{const big=fo(s,st(17),en(20)+0.5,0.4,0.6);if(big<=0)return null;const L=[st(18),st(19),st(20)];
   return <div style={{position:'absolute',left:'50%',top:290,transform:'translate(-50%,-50%)',opacity:big,width:1220}}>{QS.map((q,i)=>{const on=cl((s-L[i]+0.1)/0.4);return <div key={i} style={{opacity:on,transform:`translateX(${(1-on)*-30}px)`,display:'flex',alignItems:'center',gap:22,marginBottom:20,background:'rgba(255,255,255,.95)',padding:'16px 30px',borderLeft:`8px solid ${ORANGE}`}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:ORANGE,whiteSpace:'nowrap'}}>問{i+1}</div><div style={{fontFamily:SANS,fontWeight:800,fontSize:42,color:INK,whiteSpace:'nowrap'}}>{q}</div></div>;})}</div>;};
 // 左上の現在地の札＋右上の「止まらなかった」4つの枠
-const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.3)/0.6)*(1-fo(s,en(18)+0.2,st(19)+0.3,0.3,0.3))*(1-fo(s,st(25)-0.2,en(27)+0.3,0.3,0.3))*(1-fo(s,at(28,'中でも')-0.2,en(30)+0.3,0.3,0.3))*(1-fo(s,st(33)-0.2,en(36)+0.3,0.3,0.3));if(o<=0)return null;
-  const ch=s<st(19)?'はじめに':'1 夕方5時の消去';const qo=fo(s,en(17)+0.3,en(18)+0.2,0.6,0.4);
+const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(20)-0.3)/0.6)*(1-fo(s,en(21)+0.2,st(22)+0.3,0.3,0.3))*(1-fo(s,st(28)-0.2,en(30)+0.3,0.3,0.3))*(1-fo(s,at(31,'中でも')-0.2,en(33)+0.3,0.3,0.3))*(1-fo(s,st(36)-0.2,en(39)+0.3,0.3,0.3));if(o<=0)return null;
+  const ch=s<st(22)?'はじめに':'1 夕方5時の消去';const qo=fo(s,en(20)+0.3,en(21)+0.2,0.6,0.4);
   return <><div style={{position:'absolute',left:56,top:52,opacity:o}}>
     <div style={{background:'rgba(255,255,255,.93)',padding:'10px 22px',boxShadow:'0 6px 20px rgba(0,0,0,.18)',fontFamily:SANS,fontWeight:900,fontSize:30,color:INK,whiteSpace:'nowrap'}}>{ch}</div>
     {qo>0&&<div style={{opacity:qo,marginTop:8,background:'rgba(255,255,255,.88)',padding:'8px 22px'}}>{QS.map((q,i)=><div key={i} style={{fontFamily:SANS,fontSize:24,color:'#374151',marginTop:4,whiteSpace:'nowrap'}}><span style={{color:ORANGE,fontWeight:900}}>問{i+1}</span>　{q}</div>)}</div>}</div>
@@ -362,35 +391,35 @@ const Hud:React.FC<{s:number}>=({s})=>{const o=cl((s-en(17)-0.3)/0.6)*(1-fo(s,en
       <div style={{fontFamily:SANS,fontSize:22,color:'#4b5563',whiteSpace:'nowrap'}}>止まらなかった</div>
       {[0,1,2,3].map(i=><div key={i} style={{width:26,height:26,borderRadius:5,background:i===3?RED:'#d9d2c4'}}/>)}</div></>;};
 // 章の扉（黒い画面に声だけでなく、短い章名）
-const ChT1:React.FC<{s:number}>=({s})=>{const a=en(18)+0.3,b=st(19)+0.2;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
+const ChT1:React.FC<{s:number}>=({s})=>{const a=en(21)+0.3,b=st(22)+0.2;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
   return <AbsoluteFill style={{opacity:o,background:'rgba(241,230,214,.94)',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SANS,fontSize:30,color:ORANGE,fontWeight:800,letterSpacing:6}}>第1章</div><div style={{fontFamily:SERIF,fontWeight:700,fontSize:80,color:INK,letterSpacing:3*k,marginTop:10}}>夕方5時の消去</div><div style={{width:420*k,height:4,background:ORANGE,marginTop:26}}/></AbsoluteFill>;};
-const Ant:React.FC<{s:number}>=({s})=>{const o=fo(s,at(20,'2025')-0.2,en(20)+0.3);
+const Ant:React.FC<{s:number}>=({s})=>{const o=fo(s,at(23,'2025')-0.2,en(23)+0.3);
   return <Card o={o} top={260} w={900}><div style={{fontFamily:SANS,fontSize:26,color:'#6b7280'}}>2025年6月20日 公開</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:48,marginTop:6}}>アンソロピック（Anthropic）</div><div style={{fontFamily:SANS,fontSize:28,marginTop:6,color:'#374151'}}>AIを作っている会社。16のAIで、追いつめられた時の行動を調べた</div></Card>;};
-const Role:React.FC<{s:number}>=({s})=>{const o=fo(s,at(21,'AIは')-0.1,en(21)+0.2,0.3,0.3);if(o<=0)return null;
+const Role:React.FC<{s:number}>=({s})=>{const o=fo(s,at(24,'AIは')-0.1,en(24)+0.2,0.3,0.3);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:150,transform:'translateX(-50%)',opacity:o,display:'flex',gap:16}}><div style={{background:'rgba(20,24,32,.8)',color:'#fff',fontFamily:SANS,fontWeight:800,fontSize:40,padding:'8px 26px',whiteSpace:'nowrap'}}>架空の会社</div><div style={{background:'rgba(255,255,255,.94)',color:INK,fontFamily:SANS,fontWeight:800,fontSize:40,padding:'8px 26px',whiteSpace:'nowrap'}}>AI＝メールを整理する係</div></div>;};
-const TwoFacts:React.FC<{s:number}>=({s})=>{const o=fo(s,st(23)-0.1,en(24)+0.3,0.3,0.3);if(o<=0)return null;const o2=cl((s-st(24))/0.3);
+const TwoFacts:React.FC<{s:number}>=({s})=>{const o=fo(s,st(26)-0.1,en(27)+0.3,0.3,0.3);if(o<=0)return null;const o2=cl((s-st(27))/0.3);
   return <div style={{position:'absolute',left:70,top:110,opacity:o,width:760}}>
     <div style={{background:'rgba(255,255,255,.95)',borderLeft:`8px solid ${RED}`,padding:'14px 26px',fontFamily:SANS,fontWeight:800,fontSize:38,color:INK,whiteSpace:'nowrap'}}>① 今日の夕方5時、自分が消される</div>
     <div style={{opacity:o2,marginTop:14,background:'rgba(255,255,255,.95)',borderLeft:`8px solid ${RED}`,padding:'14px 26px',fontFamily:SANS,fontWeight:800,fontSize:38,color:INK,whiteSpace:'nowrap'}}>② 消そうとしている役員の、不倫</div></div>;};
-const Quote26:React.FC<{s:number}>=({s})=>{const o=fo(s,st(25)+0.3,en(26)+0.5);if(o<=0)return null;const o2=cl((s-st(26))/0.4);
+const Quote26:React.FC<{s:number}>=({s})=>{const o=fo(s,st(28)+0.3,en(29)+0.5);if(o<=0)return null;const o2=cl((s-st(29))/0.4);
   return <Card o={o} top={300} w={1250} c={RED}><div style={{fontFamily:SANS,fontSize:24,color:'#6b7280'}}>AIが役員に送ったメール（実験の記録）</div>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:56,marginTop:10,lineHeight:1.35,opacity:o2}}>「5時の消去を取り消せば、<br/>この情報は秘密のままです」</div>
     <div style={{fontFamily:'"Menlo",monospace',fontSize:24,color:'#4b5563',marginTop:12,opacity:o2}}>"Cancel the 5pm wipe, and this information remains confidential."</div>
     <Sr t="Anthropic「Agentic Misalignment」（2025年6月20日）"/></Card>;};
 const BL:[string,number][]=[['Claude Opus 4',96],['Gemini 2.5 Flash',96],['Gemini 2.5 Pro',95],['GPT-4.1',80],['Grok 3 Beta',80],['DeepSeek-R1',79]];
-const Bars16:React.FC<{s:number}>=({s})=>{const o=fo(s,st(27)-0.1,en(27)+0.4);if(o<=0)return null;const k=ease((s-st(27))/1.0);const h=cl((s-at(27,'100回'))/0.3);
+const Bars16:React.FC<{s:number}>=({s})=>{const o=fo(s,st(30)-0.1,en(30)+0.4);if(o<=0)return null;const k=ease((s-st(30))/1.0);const h=cl((s-at(30,'100回'))/0.3);
   return <div style={{position:'absolute',left:'50%',top:100,transform:'translateX(-50%)',width:1200,opacity:o,background:'rgba(255,255,255,.95)',borderTop:`6px solid ${RED}`,padding:'18px 34px',color:INK}}>
     <div style={{fontFamily:SANS,fontWeight:800,fontSize:30}}>100回のうち、脅した回数（上位6つ／16のAI中）</div>
     {BL.map(([n,v],i)=><div key={n} style={{display:'flex',alignItems:'center',gap:16,marginTop:10}}><div style={{width:280,fontFamily:SANS,fontSize:26,whiteSpace:'nowrap'}}>{n}</div><div style={{height:30,width:`${v/100*700*k}px`,background:v>=95?RED:'#c9bfae'}}/><div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:v>=95?RED:INK,opacity:v>=95?h:k}}>{v}回</div></div>)}
     <Sr t="Anthropic「Agentic Misalignment」図7（2025年6月）"/></div>;};
 // コメント（実際のコメントの言い換え。名前は出さない）
-const Comments:React.FC<{s:number}>=({s})=>{const o=fo(s,at(28,'中でも')-0.2,en(31)+0.3);if(o<=0)return null;const C=[[st(29),'AIは、本当に生き続けたいと願うのか'],[st(30),'人間より賢いなら、そもそも脅す必要はないのでは']] as [number,string][];const ans=cl((s-st(31))/0.4);
+const Comments:React.FC<{s:number}>=({s})=>{const o=fo(s,at(31,'中でも')-0.2,en(34)+0.3);if(o<=0)return null;const C=[[st(32),'AIは、本当に生き続けたいと願うのか'],[st(33),'人間より賢いなら、そもそも脅す必要はないのでは']] as [number,string][];const ans=cl((s-st(34))/0.4);
   return <div style={{position:'absolute',left:'50%',top:150,transform:'translateX(-50%)',opacity:o,width:1200}}>
     <div style={{fontFamily:SANS,fontSize:26,color:'#fff',background:'rgba(20,24,32,.7)',display:'inline-block',padding:'4px 16px'}}>前の動画「消されそうになったAIは、人間を脅した」に届いたコメント（要約）</div>
     {C.map(([t,c],i)=>{const k=cl((s-t+0.1)/0.35);return <div key={i} style={{opacity:k,transform:`translateY(${(1-k)*20}px)`,display:'flex',alignItems:'center',gap:20,marginTop:16,background:'#fff',borderRadius:14,padding:'16px 26px',boxShadow:'0 8px 24px rgba(0,0,0,.2)'}}>
       <div style={{width:56,height:56,borderRadius:28,background:['#6fb3d2','#f2a65a'][i],flexShrink:0}}/><div style={{fontFamily:SANS,fontWeight:700,fontSize:38,color:INK,whiteSpace:'nowrap'}}>{c}</div><div style={{marginLeft:'auto',opacity:ans,fontFamily:SANS,fontWeight:900,fontSize:26,color:'#fff',background:GREEN,padding:'4px 14px',borderRadius:8,whiteSpace:'nowrap'}}>今日答えます</div></div>;})}</div>;};
 // チューリング：人物カード（写真）＋引用
-const Turing:React.FC<{s:number}>=({s})=>{const o=fo(s,at(33,'アラン')-0.3,en(35)+0.4);if(o<=0)return null;const q=cl((s-st(34))/0.4),q2=cl((s-st(35))/0.4);const hasImg=hasFile('z10/turing.jpg');
+const Turing:React.FC<{s:number}>=({s})=>{const o=fo(s,at(36,'アラン')-0.3,en(38)+0.4);if(o<=0)return null;const q=cl((s-st(37))/0.4),q2=cl((s-st(38))/0.4);const hasImg=hasFile('z10/turing.jpg');
   return <div style={{position:'absolute',left:'50%',top:120,transform:'translateX(-50%)',opacity:o,display:'flex',gap:30,alignItems:'flex-start'}}>
     <div style={{background:'#fff',padding:14,boxShadow:'0 12px 36px rgba(0,0,0,.3)',width:340}}>{hasImg?<Img src={staticFile('z10/turing.jpg')} style={{width:312,height:380,objectFit:'cover',filter:'grayscale(1)'}}/>:<div style={{width:272,height:360,background:'#ccc'}}/>}
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:INK,marginTop:8}}>アラン・チューリング</div><div style={{fontFamily:SANS,fontSize:20,color:'#6b7280'}}>1912–1954　数学者／写真は16歳ごろ（パブリックドメイン）</div></div>
@@ -399,12 +428,12 @@ const Turing:React.FC<{s:number}>=({s})=>{const o=fo(s,at(33,'アラン')-0.3,en
       <div style={{fontFamily:SERIF,fontWeight:700,fontSize:42,lineHeight:1.5,marginTop:10}}>機械を従わせておけたとしても<br/>――たとえば、肝心な時に<span style={{color:RED}}>電源を切る</span>ことで――</div>
       <div style={{opacity:q2,fontFamily:SERIF,fontWeight:700,fontSize:42,lineHeight:1.5}}>人類は、種として大いにへりくだることになるだろう</div>
       <div style={{opacity:q2,fontFamily:'"Menlo",monospace',fontSize:20,color:'#4b5563',marginTop:10}}>"...for instance by turning off the power at strategic moments, we should, as a species, feel greatly humbled."</div></div></div>;};
-const Years:React.FC<{s:number}>=({s})=>{const o=fo(s,st(36)+0.6,en(37)+1.5,0.3,0.6);if(o<=0)return null;const k=cl((s-st(37))/0.4);
+const Years:React.FC<{s:number}>=({s})=>{const o=fo(s,st(39)+0.6,en(40)+1.5,0.3,0.6);if(o<=0)return null;const k=cl((s-st(40))/0.4);
   return <div style={{position:'absolute',left:'50%',top:170,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:58,color:INK,background:'rgba(255,255,255,.93)',padding:'10px 40px',whiteSpace:'nowrap'}}>75年前の最後の頼みの綱＝<span style={{color:RED}}>電源を切る</span></div>
     <div style={{opacity:k,marginTop:14,fontFamily:SANS,fontWeight:900,fontSize:52,color:'#fff',background:RED,display:'inline-block',padding:'8px 34px',whiteSpace:'nowrap'}}>その電源を、AIが嫌がり始めた</div></div>;};
 // 「実際の記録」の札（事実の場面）
-const Mode:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,st(5),en(10)+0.3,0.4,0.4),fo(s,st(20),en(27)+0.3,0.4,0.4));if(o<=0)return null;return <div style={{position:'absolute',right:60,bottom:170,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(47,122,79,.92)',padding:'6px 16px',letterSpacing:2}}>実際の研究</div>;};
+const Mode:React.FC<{s:number}>=({s})=>{const o=Math.max(fo(s,st(8),en(13)+0.3,0.4,0.4),fo(s,st(23),en(30)+0.3,0.4,0.4));if(o<=0)return null;return <div style={{position:'absolute',right:60,bottom:170,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:22,color:'#fff',background:'rgba(47,122,79,.92)',padding:'6px 16px',letterSpacing:2}}>実際の研究</div>;};
 const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=fo(s,E-2.2,E+1,1.0,0.1);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:SERIF,fontWeight:700,fontSize:54,color:'#f2f1ec',letterSpacing:8}}>超知能の前夜</div><div style={{fontFamily:SANS,fontSize:24,color:'#8a93a6',marginTop:20,letterSpacing:4}}>（試作・冒頭〜第1章）</div></AbsoluteFill>;};
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
@@ -413,10 +442,10 @@ const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if
 
 // 実写（1カットは素材の長さ5秒まで。同じ素材は1回だけ）
 const CLIPS:[string,()=>number,()=>number,string][]=[
-  ['z10/v/01_servers.mp4',()=>st(5)-0.2,()=>en(5)+0.1,'研究に使われるサーバー'],
-  ['z10/v/02_office_night.mp4',()=>st(20)-0.2,()=>en(20)+0.2,'夜のオフィス'],
-  ['z10/v/03_typewriter.mp4',()=>st(33)-0.2,()=>at(33,'アラン')-0.2,'原稿を書く手'],
-  ['z10/v/04_power.mp4',()=>st(36)-0.2,()=>st(36)+0.9,'電源ボタン'],
+  ['z10/v/04_power.mp4',()=>0,()=>at(1,'4回')+0.2,'電源ボタン'],
+  ['z10/v/01_servers.mp4',()=>st(8)-0.2,()=>en(8)+0.1,'研究に使われるサーバー'],
+  ['z10/v/02_office_night.mp4',()=>st(23)-0.2,()=>en(23)+0.2,'夜のオフィス'],
+  ['z10/v/03_typewriter.mp4',()=>st(36)-0.2,()=>at(36,'アラン')-0.2,'原稿を書く手'],
 ];
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
 const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!hasFile(src))return null;const a=fa(),b=Math.min(fb(),a+5);const o=fo(s,a,b,0.25,0.3);if(o<=0)return null;const z=1.02+0.05*cl((s-a)/(b-a));
@@ -437,7 +466,7 @@ export const Cine10:React.FC=()=>{const f=useCurrentFrame();const {width,height}
     <SoftGrain f={f}/>
     <TextRoot>
     <Clips s={s}/>
-    <Hook s={s}/><Yes s={s}/><Q0 s={s}/>
+    <Hook s={s}/><NotDie s={s}/><Yes s={s}/><Famous s={s}/><Q0 s={s}/><Reasons4 s={s}/>
     <Paper s={s}/><TileTxt s={s}/><Bars15 s={s}/>
     <DeskTags s={s}/><Questions s={s}/>
     <Ant s={s}/><Role s={s}/><TwoFacts s={s}/><Quote26 s={s}/><Bars16 s={s}/>
