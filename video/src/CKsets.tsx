@@ -248,7 +248,9 @@ export const Harlow:React.FC<{s:number}>=({s})=>{const k=monkeyK(s);const x=WIRE
   </group>;};
 
 // ================= 夜中3時の寝室（c17〜c20：予測） =================
-export const N0=V(-40,0,-40);export const PHONE=V(0.42,0.98,0.3);
+export const N0=V(-40,0,-40);export const PHONE=V(0.5,0.855,0.02);
+// 2点をつなぐ腕（カプセル）
+const Limb:React.FC<{a:number[],b:number[],r:number,color:string}>=({a,b,r,color})=>{const A=V(a[0],a[1],a[2]),B=V(b[0],b[1],b[2]);const d=B.clone().sub(A);const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());return <mesh position={A.clone().add(B).multiplyScalar(0.5)} quaternion={q}><capsuleGeometry args={[r,d.length(),6,12]}/><meshStandardMaterial color={color} roughness={0.9}/></mesh>;};
 export const Night:React.FC<{s:number}>=({s})=>{const glow=0.7+0.3*ease((s-st('c18'))/0.6);const rock=Math.sin(s*1.4)*0.03;
   return <group position={N0}>
     <Floor c={'#4d4a52'}/><BackWall z={-1.9} c={'#3d4152'}/><Win at={[1.9,1.25,-1.9]} night/>
@@ -268,12 +270,14 @@ export const Night:React.FC<{s:number}>=({s})=>{const glow=0.7+0.3*ease((s-st('c
       {[-1,1].map(k=><mesh key={k} position={[k*0.14,0.02,0.2]} rotation={[Math.PI/2,0,0]}><capsuleGeometry args={[0.065,0.3,6,14]}/><meshStandardMaterial color={'#5d6b82'} roughness={0.9}/></mesh>)}
       <mesh position={[-0.06,0.28,0.17]} rotation={[0,0,1.25]}><capsuleGeometry args={[0.085,0.2,8,16]}/><meshStandardMaterial color={'#fbf8f1'} roughness={1}/></mesh>
       <mesh position={[-0.2,0.31,0.17]}><sphereGeometry args={[0.062,20,14]}/><meshStandardMaterial color={'#f3d2b3'} roughness={0.8}/></mesh>
-      <mesh position={[0.17,0.3,0.12]} rotation={[0.9,0,-0.3]}><capsuleGeometry args={[0.045,0.2,6,12]}/><meshStandardMaterial color={'#c98f7a'} roughness={0.9}/></mesh>
+      {/* スマホを持つ腕：肩→ひじ→手。スマホは手の中 */}
+      <Limb a={[0.17,0.4,0.0]} b={[0.24,0.24,0.14]} r={0.045} color={'#c98f7a'}/><Limb a={[0.24,0.24,0.14]} b={[0.2,0.34,0.3]} r={0.04} color={'#c98f7a'}/>
+      <mesh position={[0.2,0.36,0.31]}><sphereGeometry args={[0.045,16,12]}/><meshStandardMaterial color={'#f3d2b3'} roughness={0.8}/></mesh>
+      <group position={[0.2,0.435,0.32]} rotation={[-0.6,-0.25,0]}>
+        <mesh><boxGeometry args={[0.085,0.17,0.01]}/><meshStandardMaterial color={'#1d2330'} roughness={0.4}/></mesh>
+        <mesh position={[0,0,0.006]}><planeGeometry args={[0.075,0.155]}/><meshBasicMaterial color={'#cfe8ff'} toneMapped={false}/></mesh></group>
     </group>
-    </group>{/* スマホ（手に持っている） */}
-    <group position={PHONE} rotation={[-0.75,-0.35,0]} userData={{float:1}}>
-      <mesh><boxGeometry args={[0.085,0.17,0.01]}/><meshStandardMaterial color={'#1d2330'} roughness={0.4}/></mesh>
-      <mesh position={[0,0,0.006]}><planeGeometry args={[0.075,0.155]}/><meshBasicMaterial color={'#cfe8ff'} toneMapped={false}/></mesh></group>
+    </group>
     <pointLight position={[PHONE.x,PHONE.y+0.08,PHONE.z+0.02]} intensity={0.9*glow} distance={2.2} decay={1.6} color={'#bfe0ff'}/>
     <pointLight position={[2.0,2.2,0.8]} intensity={1.5} distance={8} decay={1.2} color={'#8fa6d6'}/>
     {/* 床の常夜灯 */}
