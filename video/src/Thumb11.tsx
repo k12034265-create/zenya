@@ -74,5 +74,9 @@ export const Thumb11:React.FC<{v:number}>=({v})=>{
     <div style={{position:'absolute',left:90,top:150}}>
       <G size={74} color="#ffd9d2" w={700} ls={8} glow="rgba(255,110,90,.7)">人類にとって</G>
       <G size={230} style={{marginTop:30}} glow="rgba(255,110,90,.6)">これが</G>
-      <Grad size={190} from="#ffffff" to="#ff5a4a" glow="rgba(255,70,50,.8)" style={{marginTop:22}}>最後の発明</Grad></div></AbsoluteFill>;
+      <Grad size={190} from="#ffffff" to="#ff5a4a" glow="rgba(255,70,50,.8)" style={{marginTop:22}}>最後の発明</Grad></div>
+    {v===4&&<div style={{position:'absolute',left:90,top:842,background:'#ffd84a',color:'#1a0a0a',fontFamily:SANS,fontWeight:900,fontSize:68,padding:'12px 34px',borderRadius:10,boxShadow:'0 12px 30px rgba(0,0,0,.7)',whiteSpace:'nowrap'}}>AIを作る本人たちの予測</div>}
+    {v===5&&<div style={{position:'absolute',left:90,top:850}}><G size={92} color="#fff" glow="rgba(255,90,70,.7)">その先は、<span style={{color:'#ffd84a'}}>あなた次第</span></G></div>}
+    {v===6&&<div style={{position:'absolute',left:90,top:842,background:'#ffd84a',color:'#1a0a0a',fontFamily:SANS,fontWeight:900,fontSize:68,padding:'12px 34px',borderRadius:10,boxShadow:'0 12px 30px rgba(0,0,0,.7)',whiteSpace:'nowrap'}}>2030年代、発明家はAIになる</div>}
+  </AbsoluteFill>;
 };
