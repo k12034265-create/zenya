@@ -13,7 +13,7 @@ import {SANS,SERIF,RED,INK,GREEN,V} from './C10parts';
 import {BLUE,YEL} from './CKparts';
 import {Room,Table,Kids,Gates,Store,Kitchen,Egg,Harlow,Night,D0,G0,Y0,S0,K0,E0,H0,N0,RAB,BOOK_AT,CHART_X,CHART_Y0,CHART_H,CRIB_AT,GATE_Z,GATE_T,gateOn,kidsN,chartAge,hoursAt,WIRE_X,CLOTH_X,TOYX} from './CKsets';
 import {Living,ClassRoom,Teen,Town,Adult,L0,C0,T0,W0,A0,CAM_LIVING,CAM_CLASS,CAM_TEEN,CAM_TOWN,CAM_ADULT} from './CK2sets';
-import {T,VOICE_LINES,DUR,ST,CK_DUR,st,en,at,dur,cl,ease,fo,FPS,prevEn,NB,BEATS,LINES} from './ckscript';
+import {T,VOICE_LINES,DUR,ST,CK_DUR,st,en,at,dur,cl,ease,fo,FPS,prevEn,NB,BEATS,LINES,ix} from './ckscript';
 export {T,VOICE_LINES,CK_DUR};
 const LINT=!!(getInputProps() as any).lint;
 const PARENT='#f08a3c';
@@ -391,4 +391,59 @@ export const ThumbK:React.FC=()=>{const {width,height}=useVideoConfig();const S=
       <div style={{fontSize:250,letterSpacing:-6}}>親より</div>
       <div style={{fontSize:400,color:'#ffd23a',letterSpacing:-4,marginTop:-10}}>AI</div></div>
     <div style={{position:'absolute',left:76,top:860,fontFamily:SANS,fontWeight:900,fontSize:84,color:'#101522',background:'#fff',padding:'6px 30px',borderRadius:10}}>2026年生まれの<span style={{color:'#e23b2e'}}>20年</span></div>
+  </AbsoluteFill>;};
+
+// ================= ショート（縦 1080x1920）=================
+// 本編の行と声をそのまま使う。3Dは本編の同じ時刻の場面を縦に広く映す
+type SL={k:string,m:'p'|'f',h:string,sub?:string,foot?:string,quote?:boolean,nums?:number,nv?:[number,number,string]};
+const SHORT:SL[]=[
+  {k:'k1',m:'p',h:'今年生まれた子は|*親より長くAI*と話す'},
+  {k:'k2',m:'p',h:'絵本の時間より',foot:'zk/v_book.mp4'},
+  {k:'k3',m:'p',h:'食卓の時間より*長く*',foot:'zk/v_table.mp4'},
+  {k:'k4',m:'p',h:'追い越すのは|たぶん*13歳*'},
+  {k:'k5',m:'f',h:'ChatGPTの会社の社長は|*わが子*について言った'},
+  {k:'k6',m:'f',h:'',quote:true},
+  {k:'e9',m:'p',h:'試算：*13歳*で逆転',nums:13,nv:[8030,7118,'13歳の終わりまでに話した時間']},
+  {k:'f5',m:'p',h:'20年で、親の*2倍以上*',nums:20,nv:[18250,8395,'20歳の終わりまでに話した時間']},
+  {k:'f12',m:'p',h:'「あなたを|*育てたのは誰*ですか」'},
+  {k:'h4',m:'p',h:'今日、*一番長く|話した相手*は？',sub:'続きは本編で'},
+];
+const SGAP=0.12;const SST:number[]=[];{let a=0.15;SHORT.forEach(l=>{SST.push(a);a+=dur(l.k)+SGAP;});}
+export const SHORT_DUR=Math.ceil((SST[SST.length-1]+dur(SHORT[SHORT.length-1].k)+0.5)*FPS);
+const sAt=(tau:number)=>{let j=0;for(let n=0;n<SHORT.length;n++)if(tau>=SST[n]-SGAP/2)j=n;return j;};
+const chunks=(x:string)=>{const parts=x.split(/(?<=[、。？])/).filter(Boolean);const out:string[]=[];parts.forEach(q=>{if(out.length&&(out[out.length-1]+q).length<=11)out[out.length-1]+=q;else out.push(q);});return out;};
+export const ShortK:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const tau=f/FPS;const j=sAt(tau);const L=SHORT[j];const i=ix(L.k);
+  const u=tau-SST[j];const s=ST[i]+Math.max(0,Math.min(u,DUR[i]+0.1));const p0=pose(s);
+  const fovW=2*Math.atan(Math.tan(p0.fov*Math.PI/360)*1.55)*180/Math.PI;const look=p0.look.clone();look.y-=0.12*p0.pos.distanceTo(p0.look)*Math.tan(fovW*Math.PI/360)*0.5;
+  const ov={fov:fovW,look};const pop=ease(u/0.28);const yel='#ffd23a';
+  const tx=T[i].replace(/[「」]/g,'');const ch=chunks(tx);const tot=ch.reduce((a,c)=>a+c.length,0);let acc=0,ci=0;const pr=cl(u/DUR[i])*tot;for(let n=0;n<ch.length;n++){if(pr>=acc)ci=n;acc+=ch[n].length;}
+  const [ai,pa]=L.nv?[L.nv[0],L.nv[1]]:[0,0];const cu=ease(cl((u-0.4)/1.6));
+  const dark=NIGHT_SETS.includes(p0.set);
+  return <AbsoluteFill style={{background:'#0d1226'}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:dark?1.35:1.05}} camera={{fov:60,position:[0,1.6,6],near:0.02,far:200}}><World s={s} ov={ov}/></ThreeCanvas>
+    {L.foot&&hasFile(L.foot)?<AbsoluteFill style={{background:'#000'}}><AbsoluteFill style={{transform:`scale(${1.04+0.05*cl(u/DUR[i])})`}}><OffthreadVideo src={staticFile(L.foot)} muted startFrom={30} style={{width:'100%',height:'100%',objectFit:'cover'}}/></AbsoluteFill>
+      <div style={{position:'absolute',left:60,top:1250,fontFamily:SANS,fontWeight:700,fontSize:30,color:'#fff',background:'rgba(20,24,32,.6)',padding:'6px 18px',letterSpacing:2}}>イメージ映像</div>
+      <div style={{position:'absolute',left:'50%',top:'42%',transform:`translate(-50%,-50%) scale(${0.6+0.4*ease((u-0.5)/0.25)})`,opacity:cl((u-0.5)/0.15),fontFamily:SANS,fontWeight:900,fontSize:620,color:'#e23b2e',textShadow:'0 10px 0 rgba(0,0,0,.35)',lineHeight:1}}>×</div></AbsoluteFill>:null}
+    {L.quote?<AbsoluteFill style={{background:'#f7f5ef',alignItems:'center'}}>
+      <div style={{position:'absolute',top:330,left:70,right:70,background:'#fff',borderRadius:28,boxShadow:'0 14px 40px rgba(0,0,0,.18)',padding:'56px 50px 46px',transform:`scale(${0.94+0.06*pop})`,opacity:pop}}>
+        <div style={{display:'flex',gap:34,alignItems:'center'}}>
+          {hasFile('zk/altman.jpg')?<Img src={staticFile('zk/altman.jpg')} style={{width:250,height:250,borderRadius:20,objectFit:'cover',objectPosition:'50% 20%',flexShrink:0}}/>:null}
+          <div><div style={{fontFamily:SANS,fontWeight:900,fontSize:64,color:'#1a2030',lineHeight:1.2}}>サム・<br/>アルトマン</div><div style={{fontFamily:SANS,fontWeight:700,fontSize:34,color:'#5b6474',marginTop:10}}>OpenAI の社長（CEO）</div></div></div>
+        <div style={{fontFamily:SERIF,fontWeight:900,fontSize:92,color:'#1a2030',lineHeight:1.32,marginTop:50}}>「私の子は、<br/><span style={{color:'#d23a2e'}}>AIより賢く</span><br/>育つことは、<br/>決してない」</div>
+        <div style={{fontFamily:SERIF,fontStyle:'italic',fontSize:34,color:'#6b7280',marginTop:30}}>“My kid is never gonna grow up being smarter than AI.”</div>
+        <div style={{fontFamily:SANS,fontSize:26,color:'#6b7280',marginTop:26,lineHeight:1.5}}>出典：Fortune（2025年1月18日）／ポッドキャスト「Re:Thinking」<br/>写真：TechCrunch（CC BY 2.0）</div></div></AbsoluteFill>:null}
+    <AbsoluteFill style={{background:L.quote||L.foot?'none':'linear-gradient(180deg, rgba(8,12,30,.82) 0%, rgba(8,12,30,.55) 22%, rgba(8,12,30,0) 36%, rgba(8,12,30,0) 54%, rgba(8,12,30,.6) 74%, rgba(8,12,30,.75) 100%)'}}/>
+    <SoftGrain f={f}/>
+    <div style={{position:'absolute',left:60,top:205,fontFamily:SANS,fontWeight:900,fontSize:40,color:L.m==='p'?'#1a2030':'#fff',background:L.m==='p'?yel:'#2f8f5b',padding:'6px 24px',borderRadius:8,letterSpacing:4}}>{L.m==='p'?'予測':'事実'}</div>
+    {L.h?<div style={{position:'absolute',left:50,right:50,top:290,textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:L.h.replace(/[*|]/g,'').split('|')[0].length>11?84:100,lineHeight:1.22,color:'#fff',textShadow:'0 6px 0 rgba(0,0,0,.6), 0 0 24px rgba(0,0,0,.7)',transform:`scale(${0.86+0.14*pop})`,opacity:cl(u/0.12)}}>{hl(L.h,yel)}</div>:null}
+    {L.nums?<div style={{position:'absolute',left:70,right:70,top:560,background:'rgba(255,255,255,.96)',borderRadius:24,padding:'30px 44px',boxShadow:'0 12px 30px rgba(0,0,0,.35)',opacity:ease((u-0.3)/0.3)}}>
+      <div style={{fontFamily:SANS,fontWeight:700,fontSize:32,color:'#5b6474'}}>{L.nv?L.nv[2]:''}（このチャンネルの試算）</div>
+      {[['AI',ai,'#2f8fe0'],['親',pa,'#f08a3c']].map(([n,v,c])=><div key={n as string} style={{display:'flex',alignItems:'center',gap:20,marginTop:16}}>
+        <div style={{width:80,fontFamily:SANS,fontWeight:900,fontSize:54,color:'#1a2030'}}>{n}</div>
+        <div style={{flex:1,height:44,background:'#e9e6df',borderRadius:8,overflow:'hidden'}}><div style={{width:`${100*cu*(v as number)/18500}%`,height:'100%',background:c as string}}/></div>
+        <div style={{width:300,textAlign:'right',fontFamily:SANS,fontWeight:900,fontSize:60,color:c as string}}>{Math.round((v as number)*cu/10)*10>0?(Math.round((v as number)*cu/10)*10).toLocaleString():'0'}<span style={{fontSize:30,color:'#1a2030'}}>時間</span></div></div>)}</div>:null}
+    <div style={{position:'absolute',left:40,right:40,top:1200,textAlign:'center',whiteSpace:'nowrap',display:L.quote?'none':'block',fontFamily:SANS,fontWeight:900,fontSize:Math.min(74,Math.floor(940/Math.max(1,ch[ci].length))),lineHeight:1.25,color:L.quote||L.foot?'#fff':'#fff',WebkitTextStroke:'0px',textShadow:'0 0 14px rgba(0,0,0,.95), 0 4px 0 rgba(0,0,0,.8), 0 0 4px #000'}}><span style={{background:'rgba(10,14,28,.72)',padding:'10px 26px',borderRadius:14,boxDecorationBreak:'clone',WebkitBoxDecorationBreak:'clone'}}>{ch[ci]}</span></div>
+    {L.sub?<div style={{position:'absolute',left:0,right:0,top:1040,textAlign:'center',opacity:ease((u-1.2)/0.3),transform:`scale(${0.9+0.1*ease((u-1.2)/0.3)})`}}><span style={{fontFamily:SANS,fontWeight:900,fontSize:70,color:'#1a2030',background:yel,padding:'10px 40px',borderRadius:14}}>{L.sub} ▶</span></div>:null}
+    {hasFile('zk/001.wav')&&SHORT.map((l,n)=><Sequence key={n} from={Math.round(SST[n]*FPS)} layout="none"><Audio src={staticFile(`zk/${String(ix(l.k)+1).padStart(3,'0')}.wav`)}/></Sequence>)}
+    {hasFile('zk/bgm.mp3')&&<Audio loop src={staticFile('zk/bgm.mp3')} volume={0.1}/>}
   </AbsoluteFill>;};
