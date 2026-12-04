@@ -387,10 +387,16 @@ export const ThumbK:React.FC=()=>{const {width,height}=useVideoConfig();const S=
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.5}} camera={{fov:30,position:[0,1.6,6],near:0.02,far:200}}><World s={S} ov={ov}/></ThreeCanvas>
     <AbsoluteFill style={{background:'linear-gradient(90deg, rgba(8,12,30,.88) 0%, rgba(8,12,30,.75) 45%, rgba(8,12,30,0) 68%)'}}/>
-    <div style={{position:'absolute',left:64,top:70,fontFamily:SANS,fontWeight:900,color:'#fff',lineHeight:1.12,textShadow:'0 8px 0 rgba(0,0,0,.55)',whiteSpace:'nowrap'}}>
-      <div style={{fontSize:170,letterSpacing:-4}}>子どもは</div>
-      <div style={{fontSize:170,letterSpacing:-6}}>人間の親より</div>
-      <div style={{fontSize:300,letterSpacing:-6,marginTop:-6}}><span style={{color:'#ffd23a'}}>AI</span><span style={{fontSize:200,color:'#ff3b30'}}>を選ぶ</span></div></div>
+    {(()=>{const v=String((getInputProps() as any).v||'A');
+      // A：上2行を黄色、AIを白抜きの赤い箱、を選ぶ を赤　B：上2行を水色がかった白＋「人間の親」を黄、AIを選ぶ を赤　C：全部黄色で AIを選ぶ だけ赤に白フチ
+      const edge=(c:string,w:number)=>({WebkitTextStroke:`${w}px ${c}`,paintOrder:'stroke fill'} as any);
+      const top=v==='A'?'#ffd23a':v==='B'?'#fff':'#ffd23a';
+      return <div style={{position:'absolute',left:64,top:70,fontFamily:SANS,fontWeight:900,color:top,lineHeight:1.12,textShadow:'0 8px 0 rgba(0,0,0,.55)',whiteSpace:'nowrap'}}>
+        <div style={{fontSize:170,letterSpacing:-4}}>子どもは</div>
+        <div style={{fontSize:170,letterSpacing:-6}}>{v==='B'?<><span style={{color:'#ffd23a'}}>人間の親</span>より</>:'人間の親より'}</div>
+        {v==='A'?<div style={{fontSize:300,letterSpacing:-6,marginTop:8,display:'flex',alignItems:'center',gap:14}}><span style={{color:'#fff',background:'#e62a1f',padding:'0 26px',borderRadius:18,lineHeight:1.05,textShadow:'none'}}>AI</span><span style={{fontSize:200,color:'#ff3b30',...edge('#fff',14)}}>を選ぶ</span></div>
+        :<div style={{fontSize:300,letterSpacing:-6,marginTop:-6,color:'#ff3b30',...edge('#fff',v==='C'?16:0)}}><span>AI</span><span style={{fontSize:200}}>を選ぶ</span></div>}
+      </div>;})()}
     <div style={{position:'absolute',left:70,top:900,fontFamily:SANS,fontWeight:900,fontSize:72,color:'#101522',background:'#fff',padding:'4px 28px',borderRadius:10}}>2026年生まれの<span style={{color:'#e23b2e'}}>20年</span></div>
   </AbsoluteFill>;};
 
