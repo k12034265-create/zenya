@@ -581,7 +581,7 @@ const Core:React.FC<{t:number,led:THREE.Color}>=({t,led})=><group>
     <mesh><torusGeometry args={[r,0.008,12,72]}/><meshStandardMaterial color="#c9ccd2" metalness={0.85} roughness={0.25}/></mesh>
     <mesh><torusGeometry args={[r+0.0095,0.003,6,72]}/><meshBasicMaterial color={led} toneMapped={false}/></mesh></group>)}
 </group>;
-const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,open?:number,knob?:number,t?:number,order?:number,scatter?:number}>=({p,led,rotY,glow,open=0,knob=1,t=0,order=0,scatter=0})=><group position={p} rotation={[0,rotY,0]}>
+export const AIBox:React.FC<{p:THREE.Vector3,led:THREE.Color,rotY:number,glow:number,open?:number,knob?:number,t?:number,order?:number,scatter?:number}>=({p,led,rotY,glow,open=0,knob=1,t=0,order=0,scatter=0})=><group position={p} rotation={[0,rotY,0]}>
   {open<=0.001?<group>
     {/* ガラスの箱：白い天板と底板、四すみの柱、暗い背板、前と左右はガラス（ガラスどうしは柱で離して重ねない） */}
     {[-0.3,0.3].map(y=><mesh key={y} position={[0,y,0]}><boxGeometry args={[0.5,0.02,0.42]}/><meshStandardMaterial color="#eceae4" roughness={0.45}/></mesh>)}
