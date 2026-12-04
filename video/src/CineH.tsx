@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,OffthreadVideo,getInputProps} from 'remotion';
 import {SceneLint,HtmlLint} from './SceneLint';
 import {AiNet} from './AIDesign';
+import {X0,shotAt,pose2,where2,night2,World2,Ov2,END_POSE} from './CH2';
+import {Peg} from './SoftKit';
 import {TextRoot} from './TextFit';
 import {RBox} from './SoftKit';
 import {proj3} from './DKit';
@@ -30,21 +32,21 @@ const F0=V(30,0,0);const WALL_H=0.3,WALL_T=0.06;
 const FBOX=V(0,0.37*AIS,2.55); // 玄関の外のAIの箱（床の上）
 
 // ================= 時間 =================
-const nightLobby=(s:number)=>s>=st('o3')-0.15; // 明暗の切り替えは1回だけ
-const KEY_T=[()=>at('h5','1本目'),()=>at('h7','地図'),()=>st('h14')+0.5,()=>st('h16')+0.5,()=>9999];
+const nightLobby=(s:number)=>s>=X0()?night2(s):s>=st('o3')-0.15; // 冒頭の明暗の切り替えは1回だけ
+const KEY_T=[()=>at('h5','1本目'),()=>at('h7','地図'),()=>st('h14')+0.5,()=>st('h16')+0.5,()=>at('a1','工場')];
 const keyOn=(i:number,s:number)=>ease((s-KEY_T[i]())/0.7);
 // 1章の時計（再現イメージ：報告書は段階ごとの時刻を書いていない）
-const CLOCK:[()=>number,number][]=[[()=>st('h5'),0],[()=>st('h7'),0.8],[()=>st('h9'),1.6],[()=>st('h14'),3.2],[()=>st('h16'),4.6],[()=>st('h18'),6.1]];
+const CLOCK:[()=>number,number][]=[[()=>st('h5'),0],[()=>st('h7'),0.8],[()=>st('h9'),1.6],[()=>st('h14'),3.2],[()=>st('h16'),4.6],[()=>st('h18'),6.1],[()=>st('a1'),7.4],[()=>st('a6'),8.7],[()=>st('a9')-0.2,9.98]];
 const aiHours=(s:number)=>{let v=0;for(let i=0;i<CLOCK.length;i++){const [t,h]=CLOCK[i];const p=i?CLOCK[i-1][1]:0;v=p+(h-p)*ease((s-t())/1.4);if(s<t()+1.4)break;}return v;};
 // 場面（カメラがどこにいるか）
-type Seg=[()=>number,()=>number,'L'|'F'|'K'];
+type Seg=[()=>number,()=>number,'L'|'F'|'K'|'X'];
 const SEGS:Seg[]=[
   [()=>0,()=>st('h1')+0.1,'L'],
   [()=>at('h1','ユニット')+0.1,()=>st('h5')-0.1,'F'],
   [()=>st('h5')-0.1,()=>en('h5')+0.15,'K'],
   [()=>en('h5')+0.15,()=>99999,'F'],
 ];
-const where=(s:number)=>{for(const [a,b,w] of SEGS)if(s>=a()&&s<b())return w;return 'L';};
+const where=(s:number):'L'|'F'|'K'|'X'=>{const w2=where2(s);if(w2)return w2;for(const [a,b,w] of SEGS)if(s>=a()&&s<b())return w;return 'L';};
 
 // 鍵の位置（カメラより先に決める）
 const KEY_A=[-0.9,-0.45,0,0.45,0.9];
@@ -101,10 +103,10 @@ const KEYS:K[]=[
   [en('h17'),fl(-0.4,1.35,0.7),fl(0,0.6,-1.3),36],
   // まだ1日もたっていない：引いて全体
   [st('h18'),fl(0.3,3.0,3.4),fl(0,0,-0.4),42],
-  [en('h18')+3,fl(0,7.0,6.8),fl(0,0,-0.2),40],
+  [en('h18')+0.9,V(...END_POSE[0]),V(...END_POSE[1]),END_POSE[2]],
 ];
 KEYS.sort((a,b)=>a[0]-b[0]);
-const pose=(s:number)=>{let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];
+const pose=(s:number)=>{if(s>=X0())return pose2(s);let i=0;while(i<KEYS.length-2&&s>=KEYS[i+1][0])i++;const [t0,p0,l0,f0]=KEYS[i],[t1,p1,l1,f1]=KEYS[i+1];
   const far=p0.distanceTo(p1)>8;const u=far?(s<t1-0.05?0:1):ease((s-t0)/Math.max(0.01,t1-t0));
   const w=V(Math.sin(s*0.6)*0.006,Math.sin(s*0.8+1)*0.005,0);
   return {pos:p0.clone().lerp(p1,u).add(w),look:l0.clone().lerp(l1,u),fov:f0+(f1-f0)*u};};
@@ -125,7 +127,8 @@ const Keyring:React.FC<{s:number}>=({s})=><group>
   {/* 輪 */}
   <mesh position={RING.toArray()}><torusGeometry args={[RING_R,0.0035,10,48]}/><meshStandardMaterial color={'#b9bdc4'} metalness={0.85} roughness={0.28}/></mesh>
   {KEY_A.map((a,i)=>{const k=keyOn(i,s);const top=RING.clone().add(V(Math.sin(a)*RING_R,-Math.cos(a)*RING_R,0.004));
-    return <group key={i} position={top.toArray()} rotation={[0,0,a]}><group rotation={[0,(Math.PI/2)*k,0]}><Key on={k}/></group></group>;})}
+    const kf=s>st('p18')-1&&s<st('e1')-1.3?1-ease((s-at('p19','鍵束')-i*0.25)/1.2):1;if(kf<=0.01)return null;
+    return <group key={i} position={top.toArray()} rotation={[0,0,a]} scale={kf}><group rotation={[0,(Math.PI/2)*k,0]}><Key on={k}/></group></group>;})}
 </group>;
 // 鍵掛けの台：台座＋柱＋手前に出たフック（輪は先端にかかる）
 const KeyStand:React.FC=()=><group>
@@ -159,8 +162,8 @@ const skyTex=(night:boolean)=>{const c=document.createElement('canvas');c.width=
 let SKY:{[k:string]:THREE.Texture}={};const sky=(n:boolean)=>SKY[n?'n':'d']||(SKY[n?'n':'d']=skyTex(n));
 
 // ================= ロビー =================
-const Lobby:React.FC<{s:number,night:boolean}>=({s,night})=>{const drop=ease((s-at('o3','80')+0.25)/0.45);const showP=s>at('o3','80')-0.3&&s<prevEn('h1');
-  const boxIn=ease((s-st('o3')-0.4)/0.6);const showBox=s>st('o3')+0.2&&s<st('o10')-0.2;const memo=0;
+const Lobby:React.FC<{s:number,night:boolean}>=({s,night})=>{const drop=ease((s-at('o3','80')+0.25)/0.45);const late=s>=X0();const inK=(a:string,b:string)=>s>st(a)-1.3&&s<st(b)-0.3;const showP=(s>at('o3','80')-0.3&&s<prevEn('h1'))||inK('a12','b1')||inK('p26','r1')||inK('e1','e3');const grow=inK('p26','r1')?ease((s-st('p26'))/7):0;
+  const boxIn=ease((s-st('o3')-0.4)/0.6);const showBox=(s>st('o3')+0.2&&s<st('o10')-0.2)||inK('a12','b1')||inK('p20','r1')||s>st('e5')-1.3;const memo=0;
   return <group>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,30]}/><meshStandardMaterial color={night?'#2a2d35':'#e4dccf'} roughness={1}/></mesh>
     <mesh position={[0,2.5,-2.0]}><boxGeometry args={[30,5,0.05]}/><meshStandardMaterial color={night?'#262a33':'#efe8dc'} roughness={1}/></mesh>
@@ -176,13 +179,18 @@ const Lobby:React.FC<{s:number,night:boolean}>=({s,night})=>{const drop=ease((s-
     {/* 80ページの報告書 */}
     {showP&&<group><Shade at={[PAPER.x,CTOP,PAPER.z]} w={0.36*drop+0.01} d={0.28*drop+0.01} o={0.35*drop}/>
       <group position={[0,(1-drop)*0.6,0]} rotation={[0,0.08*(1-drop),0]}>
-        <RBox w={0.3} h={0.055} d={0.22} r={0.004} at={[PAPER.x,CTOP,PAPER.z]} color={'#f4f1ea'}/>
-        <RBox w={0.3} h={0.004} d={0.22} r={0.002} at={[PAPER.x,CTOP+0.055,PAPER.z]} color={'#d9423b'}/>
+        <RBox w={0.3} h={0.055*(1+4*grow)} d={0.22} r={0.004} at={[PAPER.x,CTOP,PAPER.z]} color={'#f4f1ea'}/>
+        <RBox w={0.3} h={0.004} d={0.22} r={0.002} at={[PAPER.x,CTOP+0.055*(1+4*grow),PAPER.z]} color={'#d9423b'}/>
       </group></group>}
     {/* AIの箱と、人が置いたメモ1枚 */}
     {showBox&&<group><Shade at={[LBOX.x,CTOP,LBOX.z]} w={0.48*boxIn+0.01} d={0.42*boxIn+0.01} o={0.4*boxIn}/>
       <group position={[0,(1-boxIn)*0.5,0]}><AIBox p={LBOX} s={s}/></group>
 </group>}
+    {/* 予想：守り手としてやってくる超知能と、会社の人。マスターキーを渡す */}
+    {late&&inK('p20','r1')&&(()=>{const mk=ease((s-st('p23'))/2.0);const a=V(0.55,CTOP+0.12,-0.45),b=LBOX.clone().add(V(0.02,0.06,0.16));const q=a.clone().lerp(b,mk);q.y+=Math.sin(mk*Math.PI)*0.22;
+      return <group><Shade at={[0.8,0,0.3]} w={0.7} d={0.7} o={0.3}/><Peg at={[0.8,0,0.3]} s={2.6} color={'#3b4a69'}/>
+        <RBox w={0.2} h={0.004} d={0.28} r={0.002} at={[-0.25,CTOP,-0.42]} color={'#fffdf5'}/>
+        {s>st('p23')-0.3&&<group userData={{float:true}} position={q.toArray()} scale={2.2} rotation={[0,0,-0.6]}><Key on={1} gold/></group>}</group>;})()}
     {/* 植木（昼の部屋らしさ） */}
     <Shade at={[-1.9,0,-1.6]} w={0.62} d={0.62} o={0.3}/>
     <RBox w={0.36} h={0.38} d={0.36} r={0.06} at={[-1.9,0,-1.6]} color={'#b5745a'}/>
@@ -216,7 +224,8 @@ const Floor:React.FC<{s:number}>=({s})=>{
   const ent=fo(s,st('h6'),en('h7')+0.2,0.4,0.6);
   const scout=s>st('h7')-0.1&&s<st('h9')+0.2;const su=ease((s-at('h7','偵察'))/(dur('h7')*0.75));
   const sp=(i:number)=>ease((s-at('h9','送り出し')-MINIS[i][1]*0.35)/2.2);
-  const notes=Math.max(0,Math.min(6,Math.floor((s-at('h11','付箋'))/0.45)+1));
+  const notes=s>st('e3')-2?1:Math.max(0,Math.min(6,Math.floor((s-at('h11','付箋'))/0.45)+1));
+  const stopped=s>at('a4','裏口')&&s<st('a6');const belt=(()=>{const t0=at('a4','裏口');return s<t0?s:s<st('a6')?t0:s-(st('a6')-t0);})();const coLit=ease((s-at('a6','使い始め')+1.2)/1.2);
   const drawer=ease((s-at('h14','保管庫'))/0.8);const papers=ease((s-st('h15')-0.2)/0.9);
   const door=ease((s-at('h16','入り'))/1.0);const mk=ease((s-at('h17','管理者'))/1.0);
   const wl=(w:W)=>new THREE.Color('#5d6575').lerp(new THREE.Color('#8fb3d9'),wallLit(s,w));
@@ -245,6 +254,14 @@ const Floor:React.FC<{s:number}>=({s})=>{
     {/* 工場（サーバーの列） */}
     {[1.4,1.8,2.2,2.6].map((x,i)=><group key={x}><Shade at={[x,0.02,-1.6]} w={0.36} d={0.4} o={0.4}/><RBox w={0.28} h={0.7} d={0.32} r={0.01} at={[x,0.02,-1.6]} color={'#1f242d'}/>
       {[0,1,2,3].map(j=><mesh key={j} position={[x-0.08,0.2+j*0.13,-1.435]}><planeGeometry args={[0.03,0.012]}/><meshBasicMaterial color={rnd(i*4+j+Math.floor(s*2))>0.5?'#36d27a':'#1b5e3a'} toneMapped={false}/></mesh>)}</group>)}
+    {/* 工場のライン（箱が流れる。守りの仕組みが止めた時だけ赤いランプ） */}
+    <Shade at={[2.0,0.02,-1.0]} w={1.9} d={0.4} o={0.4}/><RBox w={1.7} h={0.1} d={0.22} r={0.01} at={[2.0,0.02,-1.0]} color={'#3d434d'}/>
+    {[0,1,2,3].map(j=>{const u=((belt*0.16+j*0.25)%1);return <group key={j} userData={{float:true}}><RBox w={0.11} h={0.09} d={0.11} r={0.01} at={[1.25+u*1.5,0.12,-1.0]} color={'#c9a878'}/></group>;})}
+    <RBox w={0.03} h={0.2} d={0.03} r={0.005} at={[2.92,0.02,-1.0]} color={'#6b7280'}/>
+    <mesh userData={{allowSink:true}} position={[2.92,0.25,-1.0]}><sphereGeometry args={[0.035,14,10]}/><meshStandardMaterial color={stopped?'#ff3b30':'#3a404c'} emissive={stopped?'#ff3b30':'#000000'} emissiveIntensity={stopped?1.6:0}/></mesh>
+    {/* その会社が持っていたAI（台の上。乗っ取られると黄色く灯る） */}
+    <Shade at={[1.25,0.02,1.55]} w={0.4} d={0.4} o={0.4}/><RBox w={0.26} h={0.2} d={0.26} r={0.02} at={[1.25,0.02,1.55]} color={'#d9d6ce'}/>
+    <group userData={{float:true}} position={[1.25,0.22+0.17,1.55]}><AiNet f={s*30*(0.2+coLit)} p={[0,0,0]} s={0.1} n={60} power={0.4+coLit} dead={0.85*(1-coLit)} col={'#f2c230'}/></group>
     {/* 金庫 */}
     <Shade at={[0,0.02,-1.45]} w={0.62} d={0.56} o={0.45}/>
     <RBox w={0.5} h={0.55} d={0.44} r={0.02} at={[0,0.02,-1.5]} color={'#3d434d'}/>
@@ -264,7 +281,7 @@ const Floor:React.FC<{s:number}>=({s})=>{
   </group>;};
 
 // ================= 3Dの世界 =================
-const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const w=where(s);const night=w!=='L'||nightLobby(s);const showL=w==='L'||w==='K';
+const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const w=where(s);if(w==='X')return <>{LINT&&<SceneLint s={s} tag={'3D'}/>}<Rig p={p}/><World2 s={s}/></>;const night=w!=='L'||nightLobby(s);const showL=w==='L'||w==='K';
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
@@ -290,9 +307,9 @@ const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,0.1,en('o1')+0.1,0.25,0.3);
     <div style={{...band(44,'rgba(255,255,255,.94)',INK),opacity:k2,marginTop:16}}>人間のチームなら <span style={{color:RED}}>2週間</span></div></div>;};
 // 右上：2本の時計（冒頭は10時間を一気に、1章は段階ごと）
 const fmtH=(h:number)=>{const m=Math.floor(h*60+1e-6);return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;};
-const Clocks:React.FC<{s:number}>=({s})=>{const o1=fo(s,0.3,en('o1')+0.2,0.3,0.4);const o2=fo(s,st('h5')-0.2,en('h18')+2.6,0.4,0.6);const o=Math.max(o1,o2);if(o<=0)return null;
+const Clocks:React.FC<{s:number}>=({s})=>{const o1=fo(s,0.3,en('o1')+0.2,0.3,0.4);const o2=fo(s,st('h5')-0.2,en('a11')+0.4,0.4,0.6);const big=fo(s,st('a9')-0.2,en('a11')+0.4,0.6,0.4);const o=Math.max(o1,o2);if(o<=0)return null;
   const h=o1>0?9.98*ease((s-at('o1','AIは'))/(en('o1')-at('o1','AIは')-0.2)):aiHours(s);const days=h/10*14;
-  return <div style={{position:'absolute',right:52,top:44,opacity:o,width:460,background:'rgba(16,19,26,.86)',padding:'14px 22px 16px',fontFamily:SANS,color:'#fff',boxShadow:'0 8px 24px rgba(0,0,0,.3)'}}>
+  return <div style={{position:'absolute',right:52,top:44,opacity:o,width:460,transform:`scale(${1+0.45*big})`,transformOrigin:'right top',background:'rgba(16,19,26,.86)',padding:'14px 22px 16px',fontFamily:SANS,color:'#fff',boxShadow:'0 8px 24px rgba(0,0,0,.3)'}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}><span style={{fontSize:30,fontWeight:800,color:YEL}}>AIの時計</span><span style={{fontFamily:'monospace',fontSize:52,fontWeight:700,color:YEL}}>{fmtH(h)}</span></div>
     <div style={{marginTop:8,fontSize:27,fontWeight:700,color:'#cfd5df',...nw}}>人間のチームなら　<span style={{color:'#fff',fontSize:32}}>{Math.min(14,Math.round(days*10)/10).toFixed(1)}</span>日目 / 約14日</div>
     <div style={{marginTop:6,height:12,background:'#3a404c'}}><div style={{width:`${cl(days/14)*100}%`,height:'100%',background:'#e9eef5'}}/></div>
@@ -344,12 +361,12 @@ const ChDoor:React.FC<{s:number}>=({s})=>{const a=prevEn('h1')+1.6,b=st('h1')+0.
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:80,color:'#f2f1ec',letterSpacing:3*kk,marginTop:10,...nw}}>10時間で、何が起きたのか</div>
     <div style={{width:420*kk,height:4,background:YEL,marginTop:26}}/></AbsoluteFill>;};
 // 左上：章の札と鍵の札（5本、開いたら黄）
-const KeyHud:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h1','ユニット')+0.1,en('h18')+2.6,0.5,0.6);if(o<=0)return null;
+const KeyHud:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h1','ユニット')+0.1,st('b1')-2.7,0.5,0.4);if(o<=0)return null;
   return <div style={{position:'absolute',left:20,top:18,opacity:o,transform:'scale(0.85)',transformOrigin:'left top',background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
     <div style={{fontSize:28,fontWeight:800,color:'#cfd5df',...nw}}>問1　10時間で、何が起きたのか</div>
     <div style={{display:'flex',gap:10,marginTop:10}}>{KEY_NAMES.map((n,i)=>{const k=keyOn(i,s);return <div key={i} style={{textAlign:'center',width:96,padding:'6px 0',background:k>0.5?YEL:'#2e3440',color:k>0.5?INK:'#9aa3b2',fontWeight:900,fontSize:28,transform:`scale(${1+0.12*Math.sin(Math.PI*cl((s-KEY_T[i]())/0.6))})`}}>
       <div style={{fontSize:30,lineHeight:1}}>{k>0.5?'●':'○'}</div><div style={{...nw}}>{n}</div></div>;})}</div></div>;};
-const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:20,top:165,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
+const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,st('a12')-0.6,0.4,0.2):0;if(o<=0)return null;return <div style={{position:'absolute',left:20,top:165,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
 const Agent:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h3','AIエージェント')-0.2,en('h4')+0.3,0.3,0.3);if(o<=0)return null;const k=cl((s-st('h4'))/0.3);
   return <Card o={o} top={300} w={1100} c={BLUE}><div style={{fontFamily:SANS,fontWeight:900,fontSize:56,...nw}}>AIエージェント<span style={{fontSize:30,color:'#6b7280',marginLeft:16}}>AI agent</span></div>
     <div style={{fontFamily:SANS,fontSize:34,marginTop:10,fontWeight:700}}>話すだけでなく、自分で道具を使い、作業を続けるAI</div>
@@ -364,6 +381,11 @@ const FloorTags:React.FC<{s:number}>=({s})=><>
   <Lbl s={s} a={at('h14','保管庫')} b={en('h14')+0.2} p={V(-1.7,0.5,-1.5)} t={'プログラムの保管庫'} dy={-130}/>
   <Lbl s={s} a={st('h15')+0.3} b={en('h15')+0.2} p={V(-1.7,0.55,-1.3)} t={'消し忘れた合言葉 ●●●●'} dy={-150} c={RED}/>
   <Lbl s={s} a={at('h16','秘密')} b={en('h16')+0.2} p={V(0,0.6,-1.5)} t={'秘密の保管庫'} dy={-130}/>
+  <Lbl s={s} a={st('a2')+0.3} b={en('a2')+0.2} p={V(2.0,0.2,-1.0)} t={'プログラムを組み立てて届けるライン'} dy={-150}/>
+  <Lbl s={s} a={at('a3','クラウド')} b={en('a3')+0.2} p={V(2.0,0.2,-1.0)} t={'クラウドの鍵を入手'} dy={-150} c={RED}/>
+  <Lbl s={s} a={at('a4','裏口')+0.5} b={en('a5')+0.2} p={V(2.92,0.3,-1.0)} t={'会社の守りが止めた（1回）'} dy={-130} c={GREEN}/>
+  <Lbl s={s} a={at('a6','その会社')} b={en('a6')+0.2} p={V(1.25,0.55,1.55)} t={'その会社が持っていたAI'} dy={-130}/>
+  <Lbl s={s} a={st('a8')+0.1} b={en('a8')+0.3} p={V(1.25,0.55,1.55)} t={'電気代は、会社もち'} dy={-130} c={RED}/>
   <Lbl s={s} a={at('h17','管理者')+0.3} b={en('h17')+0.4} p={V(0,1.0,-1.2)} t={'全部の部屋を開ける鍵'} dy={-150} c={RED}/>
 </>;
 const Many:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h9','別々')-0.2,en('h9')+0.3,0.3,0.3);if(o<=0)return null;
@@ -375,8 +397,17 @@ const NoSleep:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h12')-0.05,en('h12')
 const MemoFact:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h13')-0.05,en('h13')+0.3,0.3,0.3);if(o<=0)return null;
   return <Card o={o} top={300} w={1150} c={GREEN}><div style={{fontFamily:SANS,fontWeight:900,fontSize:44}}>AIどうしは、短いメモのファイルで情報を受け渡した</div>
     <div style={{fontFamily:'monospace',fontSize:28,color:'#374151',marginTop:12}}>state.md　→　次のAIが読んで、続きから</div><Sr t={'Palo Alto Networks Unit 42（2026年9月2日）'}/></Card>;};
-const NotYet:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h18')-0.05,en('h18')+2.6,0.3,0.6);if(o<=0)return null;
+const NotYet:React.FC<{s:number}>=({s})=>{const o=fo(s,st('h18')-0.05,en('h18')+0.6,0.3,0.4);if(o<=0)return null;
   return <div style={{position:'absolute',left:'50%',top:440,transform:'translateX(-50%)',opacity:o,...band(80,'rgba(20,24,32,.88)')}}>まだ<span style={{color:YEL}}>1日</span>もたっていない</div>;};
+// 1章の後半の札（左上の角）
+const Late1:React.FC<{s:number}>=({s})=>{const o1=fo(s,st('a10')-0.1,en('a11')+0.3,0.3,0.3);const o2=fo(s,st('a13')-0.1,en('a16')+0.3,0.3,0.3);const o3=fo(s,st('a17')-0.1,en('a17')+0.3,0.3,0.3);const row=(k:number,l:string,v:string,c=INK)=><div style={{fontFamily:SANS,opacity:cl(k),display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:20,marginTop:8,borderBottom:'2px solid #e5e7eb',paddingBottom:4}}><span style={{fontSize:30,fontWeight:700,color:'#4b5563',...nw}}>{l}</span><span style={{fontSize:44,fontWeight:900,color:c,...nw}}>{v}</span></div>;
+  const stp=ease((s-st('a16')-0.3)/0.35);const [px,py]=where(s)==='L'?scr(s,PAPER.clone().add(V(0,0.08,0))):[0,0];
+  return <>
+    <Card o={o1} w={760}><div style={{fontFamily:SANS,fontWeight:900,fontSize:38}}>この侵入に必要だったもの</div>{row((s-st('a10'))/0.3,'使われた攻撃の技','50種類以上')}{row((s-at('a10','未知'))/0.3,'未知の弱点','不要',RED)}{row((s-at('a10','超一流'))/0.3,'超一流の腕','不要',RED)}<Sr t={'Palo Alto Networks Unit 42（2026年9月2日）'}/></Card>
+    <Card o={o2} w={760}><div style={{fontFamily:SANS,fontWeight:900,fontSize:38}}>80ページの正体</div>{row((s-st('a13'))/0.3,'書いたのは','犯人に指示されたAI')}{row((s-at('a13','悪用'))/0.3,'中身','悪用した弱点 何十件')}{row((s-st('a14'))/0.3,'目的','身代金の交渉',RED)}<Sr t={'Palo Alto Networks Unit 42（2026年9月2日）'}/></Card>
+    {stp>0&&where(s)==='L'&&<div style={{position:'absolute',left:px+120,top:py-150,opacity:fo(s,st('a16')+0.3,en('a16')+0.3,0.1,0.3),transform:`rotate(-8deg) scale(${1.5-0.5*stp})`,border:`7px solid ${RED}`,color:RED,background:'rgba(255,255,255,.95)',fontFamily:SANS,fontWeight:900,fontSize:54,padding:'6px 26px',borderRadius:12}}><span style={{...nw}}>防犯診断　無料</span></div>}
+    <Card o={o3} w={860}><div style={{fontFamily:SANS,fontWeight:900,fontSize:36}}>1つ正直に</div>{row((s-st('a17'))/0.3,'最初の報道','データを暗号化する攻撃')}{row((s-at('a17','ユニット'))/0.3,'ユニット42の追記','暗号化ではなく「侵入」',RED)}<Sr t={'Palo Alto Networks Unit 42（2026年9月3日の追記）'}/></Card>
+  </>;};
 const Mode:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o3'),en('o4')+0.2,0.3,0.3);if(o<=0)return null;return <div style={{position:'absolute',left:20,top:18,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:20,color:'#fff',background:'rgba(20,24,32,.7)',padding:'4px 12px',letterSpacing:1}}>イメージ（報告書の内容をもとに）</div>;};
 const Fin:React.FC<{s:number,E:number}>=({s,E})=>{const o=fo(s,E-1.6,E+1,0.9,0.1);if(o<=0)return null;return <AbsoluteFill style={{opacity:o,background:'#0b0d12'}}/>;};
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
@@ -400,7 +431,7 @@ const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
 
 export const CineH:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=CH_DUR/FPS;
-  const bgm=hasFile('zH/bgm.mp3');const hasVoice=hasFile('zH/001.wav');const dark=where(s)!=='L'||nightLobby(s);
+  const bgm=hasFile('zH/bgm.mp3');const hasVoice=hasFile('zH/001.wav');const dark=where(s)==='X'?night2(s):(where(s)!=='L'||nightLobby(s));
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
     <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.2) 100%)'}}/>
@@ -409,7 +440,7 @@ export const CineH:React.FC=()=>{const f=useCurrentFrame();const {width,height}=
     <Clips s={s}/>
     <Hook s={s}/><Stack80 s={s}/><WeakList s={s}/><Roles s={s}/><Mode s={s}/>
     <Fact s={s}/><YouTag s={s}/><KeyTags s={s}/><NoHow s={s}/><Questions s={s}/>
-    <Recon s={s}/><Agent s={s}/><Stage s={s}/><FloorTags s={s}/><Many s={s}/><Notes s={s}/><NoSleep s={s}/><MemoFact s={s}/><NotYet s={s}/>
+    <Recon s={s}/><Agent s={s}/><Stage s={s}/><FloorTags s={s}/><Many s={s}/><Notes s={s}/><NoSleep s={s}/><MemoFact s={s}/><NotYet s={s}/><Late1 s={s}/><Ov2 s={s}/>
     <KeyHud s={s}/><Clocks s={s}/>
     <Title s={s}/><ChDoor s={s}/>
     <Fin s={s} E={END}/>
