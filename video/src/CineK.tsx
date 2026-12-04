@@ -3,7 +3,7 @@
 // 色の決まり：緑の札＝事実、黄の札＝予測
 import React from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,getInputProps,OffthreadVideo} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,getStaticFiles,getInputProps,OffthreadVideo,Img} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {SceneLint,HtmlLint} from './SceneLint';
@@ -131,14 +131,14 @@ const Quote:React.FC<{s:number}>=({s})=>{const a=st('k5')-0.05,b=en('k6')+0.3;co
     <div style={{position:'absolute',left:70,top:50,fontFamily:SANS,fontWeight:900,fontSize:54,color:'#fff',background:RED,padding:'6px 30px',transform:`rotate(-3deg) scale(${1.2-0.2*k})`,whiteSpace:'nowrap'}}>大げさではない</div>
     <div style={{width:1640,marginTop:-60,background:'#fff',boxShadow:'0 18px 50px rgba(0,0,0,.18)',padding:'44px 70px',color:INK,border:'1px solid #e5e1d8',opacity:nm,transform:`translateY(${(1-nm)*40}px)`}}>
       <div style={{display:'flex',alignItems:'center',gap:28}}>
-        <div style={{width:120,height:120,borderRadius:60,background:'#e7e3d8',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:54,color:'#8a8474'}}>S</div>
+        {hasFile('zk/altman.jpg')?<Img src={staticFile('zk/altman.jpg')} style={{width:230,height:230,borderRadius:16,objectFit:'cover',objectPosition:'50% 20%',boxShadow:'0 8px 22px rgba(0,0,0,.22)',flexShrink:0}}/>:<div style={{width:120,height:120,borderRadius:60,background:'#e7e3d8',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:54,color:'#8a8474'}}>S</div>}
         <div><div style={{fontFamily:SANS,fontWeight:900,fontSize:68,whiteSpace:'nowrap'}}>サム・アルトマン</div><div style={{opacity:who,fontFamily:SANS,fontWeight:700,fontSize:38,color:'#374151',whiteSpace:'nowrap'}}>ChatGPTを作った会社 OpenAI の社長（CEO）</div></div>
         <div style={{marginLeft:'auto',opacity:who,fontFamily:SANS,fontWeight:800,fontSize:30,color:'#fff',background:GREEN,padding:'6px 20px',borderRadius:8,whiteSpace:'nowrap'}}>2025年1月・ポッドキャストでの発言</div></div>
       <div style={{height:2,background:'#e5e1d8',margin:'26px 0'}}/>
       <div style={{position:'relative'}}><div style={{position:'absolute',left:0,right:0,top:60,opacity:pre,textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:84,color:INK,whiteSpace:'nowrap',transform:`translateY(${(1-ease((s-at('k5','わが子')+0.1)/0.35))*24}px)`}}>生まれたばかりの<span style={{color:RED}}>わが子</span>について</div></div>
       <div style={{opacity:q,fontFamily:SERIF,fontWeight:700,fontSize:96,lineHeight:1.3,textAlign:'center'}}><div style={{whiteSpace:'nowrap'}}>「私の子は、<span style={{color:RED}}>AIより賢く</span></div><div style={{whiteSpace:'nowrap'}}><span style={{color:RED}}>育つことは、決してない</span>」</div></div>
       <div style={{opacity:e,fontFamily:'"Times New Roman",serif',fontStyle:'italic',fontSize:46,color:'#374151',textAlign:'center',marginTop:18,whiteSpace:'nowrap'}}>“My kid is never gonna grow up being smarter than AI.”</div>
-      <div style={{opacity:e,fontFamily:SANS,fontSize:24,color:'#6b7280',textAlign:'right',marginTop:16,whiteSpace:'nowrap'}}>出典：Fortune（2025年1月18日）／ポッドキャスト「Re:Thinking」</div></div>
+      <div style={{opacity:e,fontFamily:SANS,fontSize:24,color:'#6b7280',textAlign:'right',marginTop:16,whiteSpace:'nowrap'}}>出典：Fortune（2025年1月18日）／ポッドキャスト「Re:Thinking」{hasFile('zk/altman.jpg')?'　写真：TechCrunch（CC BY 2.0）':''}</div></div>
     <div style={{position:'absolute',right:60,bottom:170,fontFamily:SANS,fontWeight:700,fontSize:24,color:'#fff',background:'rgba(47,122,79,.94)',padding:'6px 18px',letterSpacing:2}}>事実（本人の発言）</div></AbsoluteFill>;};
 // あなたの子ども・孫・甥や姪
 const You:React.FC<{s:number}>=({s})=>{const o=fo(s,st('k7')-0.05,en('k7')+0.15,0.2,0.2);if(o<=0)return null;const L=['子ども','孫','甥・姪'];const ts=[at('k7','子ども'),at('k7','孫'),at('k7','甥')];
