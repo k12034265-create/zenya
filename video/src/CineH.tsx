@@ -334,7 +334,7 @@ const QS=['10時間で、何が起きたのか','いまのAIのハッキング�
 const Questions:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o12'),en('o16')+0.2,0.3,0.4);if(o<=0)return null;const L=[st('o13'),st('o14'),st('o15')];const hot=cl((s-st('o16'))/0.35);
   return <div style={{position:'absolute',left:'50%',top:140,transform:'translateX(-50%)',opacity:o,display:'flex',flexDirection:'column',gap:18,width:1300}}>{QS.map((q,i)=>{const k=ease((s-L[i]+0.1)/0.35);const h=i===2?hot:0;
     return <div key={i} style={{opacity:k,transform:`translateX(${(1-k)*-40}px) scale(${1+0.04*h})`,transformOrigin:'left center',width:'100%',boxSizing:'border-box',position:'relative',display:'flex',alignItems:'center',gap:24,background:h>0.5?RED:'rgba(255,255,255,.96)',padding:'16px 30px',boxShadow:'0 10px 26px rgba(0,0,0,.2)',borderLeft:`10px solid ${i===2?RED:YEL}`}}>
-      <span style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:h>0.5?'#fff':'#6b7280',...nw}}>問い{i+1}</span><span style={{fontFamily:SANS,fontWeight:900,fontSize:46,color:h>0.5?'#fff':INK,...nw}}>{q}</span>
+      <span style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:h>0.5?'#fff':'#6b7280',...nw}}>問{i+1}</span><span style={{fontFamily:SANS,fontWeight:900,fontSize:46,color:h>0.5?'#fff':INK,...nw}}>{q}</span>
       {i===2&&<span style={{position:'absolute',right:-20,top:-34,opacity:h,transform:`rotate(6deg) scale(${1.3-0.3*h})`,border:`5px solid ${RED}`,background:'#fff',color:RED,borderRadius:10,padding:'2px 16px',fontFamily:SANS,fontWeight:900,fontSize:34,...nw}}>一番やっかい</span>}</div>;})}</div>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=en('o16')+0.25,b=prevEn('h1')+1.5;const o=fo(s,a,b,0.4,0.4);if(o<=0)return null;const k=ease((s-a)/1.2);
   return <AbsoluteFill style={{opacity:o,background:'rgba(14,16,22,.94)',alignItems:'center',justifyContent:'center'}}>
@@ -343,13 +343,13 @@ const Title:React.FC<{s:number}>=({s})=>{const a=en('o16')+0.25,b=prevEn('h1')+1
     <div style={{width:620*k,height:5,background:YEL,marginTop:30}}/></AbsoluteFill>;};
 const ChDoor:React.FC<{s:number}>=({s})=>{const a=prevEn('h1')+1.6,b=st('h1')+0.2;const o=fo(s,a,b,0.35,0.35);if(o<=0)return null;const kk=ease((s-a)/1.0);
   return <AbsoluteFill style={{opacity:o,background:'rgba(14,16,22,.95)',alignItems:'center',justifyContent:'center'}}>
-    <div style={{fontFamily:SANS,fontSize:30,color:YEL,fontWeight:800,letterSpacing:6}}>1</div>
+    <div style={{fontFamily:SANS,fontSize:30,color:YEL,fontWeight:800,letterSpacing:6}}>問1</div>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:80,color:'#f2f1ec',letterSpacing:3*kk,marginTop:10,...nw}}>10時間で、何が起きたのか</div>
     <div style={{width:420*kk,height:4,background:YEL,marginTop:26}}/></AbsoluteFill>;};
 // 左上：章の札と鍵の札（5本、開いたら黄）
 const KeyHud:React.FC<{s:number}>=({s})=>{const o=fo(s,at('h1','ユニット')+0.1,en('h18')+2.6,0.5,0.6);if(o<=0)return null;
   return <div style={{position:'absolute',left:52,top:44,opacity:o,background:'rgba(16,19,26,.86)',padding:'12px 18px',fontFamily:SANS,color:'#fff'}}>
-    <div style={{fontSize:28,fontWeight:800,color:'#cfd5df',...nw}}>1　10時間で、何が起きたのか</div>
+    <div style={{fontSize:28,fontWeight:800,color:'#cfd5df',...nw}}>問1　10時間で、何が起きたのか</div>
     <div style={{display:'flex',gap:10,marginTop:10}}>{KEY_NAMES.map((n,i)=>{const k=keyOn(i,s);return <div key={i} style={{textAlign:'center',width:96,padding:'6px 0',background:k>0.5?YEL:'#2e3440',color:k>0.5?INK:'#9aa3b2',fontWeight:900,fontSize:28,transform:`scale(${1+0.12*Math.sin(Math.PI*cl((s-KEY_T[i]())/0.6))})`}}>
       <div style={{fontSize:30,lineHeight:1}}>{k>0.5?'●':'○'}</div><div style={{...nw}}>{n}</div></div>;})}</div></div>;};
 const Recon:React.FC<{s:number}>=({s})=>{const o=where(s)==='F'?fo(s,at('h1','ユニット')+0.1,99999,0.4,0.4):0;if(o<=0)return null;return <div style={{position:'absolute',left:60,bottom:170,opacity:o,fontFamily:SANS,fontWeight:700,fontSize:26,color:'#fff',background:'rgba(20,24,32,.7)',padding:'6px 16px',letterSpacing:2}}>再現イメージ（報告書の5つの段階をもとに）</div>;};
