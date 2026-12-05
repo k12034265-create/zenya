@@ -111,7 +111,14 @@ export const StoryClose:React.FC<{i:number}>=({i})=>{const c=CLOSE[i];
     </ThreeCanvas>
     <TextRoot><div style={{position:'absolute',left:'3.5%',top:'4%',padding:'6px 16px',borderRadius:6,background:'rgba(255,255,255,0.9)',fontFamily:SANS,fontWeight:700,fontSize:30,color:SOFT.INK,whiteSpace:'nowrap'}}>{c[0]}</div></TextRoot>
   </AbsoluteFill>;};
+export const LockTest:React.FC<{}>=()=>
+  <AbsoluteFill style={{background:SOFT.SKY}}>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:40,position:[0,2,8],near:0.02,far:120}}>
+      <SoftCam pos={[0.25,0.5,1.5]} look={[0,0.17,0]} fov={30}/><SoftStage>{[0,0.25,0.5,0.75,1].map((o,i)=><Padlock key={i} at={[-0.72+i*0.36,0,0]} open={o}/>)}</SoftStage>
+    </ThreeCanvas>
+  </AbsoluteFill>;
 export const RootStory=()=>(<>
   {CLOSE.map((_,i)=><Composition key={'c'+i} id={`StoryClose${i}`} component={StoryClose} defaultProps={{i}} durationInFrames={1} fps={30} width={1920} height={1080}/>)}
+  <Composition id="LockTest" component={LockTest} durationInFrames={1} fps={30} width={1920} height={1080}/>
   <Composition id="StoryDemo" component={StoryDemo} durationInFrames={STORY_DUR} fps={30} width={1920} height={1080}/>
 </>);

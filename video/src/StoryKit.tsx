@@ -142,15 +142,19 @@ export const Shield:React.FC<{at?:number[],rotY?:number,s?:number,color?:string}
       <mesh position={[0,0.06,0.05]}><circleGeometry args={[0.04,24]}/><M c={STORY.GOLD} r={0.35} m={0.5}/></mesh>
     </group>
   </group>;};
-// 錠前：金の本体・銀のつる（open で片側が外れて上がる）・鍵穴
+// 錠前：金の本体・銀のつる（open 0〜1。長い足は刺さったまま、短い足だけ抜けて回る）・鍵穴
 export const Padlock:React.FC<{at?:number[],rotY?:number,s?:number,open?:number,color?:string}>=({at=[0,0,0],rotY=0,s=1,open=0,color=STORY.GOLD})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.3} d={0.14} at={[0,0,0]} h={0.3} o={0.3}/>
     <RBox w={0.28} h={0.22} d={0.1} r={0.03} at={[0,0,0]} color={color} rough={0.35} shadow={false}/>
-    <group position={[-0.075,0.2+open*0.06,0]} rotation={[0,-open*1.2,0]}>
+    {/* つる：長い足（左）は本体に刺さったまま。前半で 5cm 上がって短い足が抜け、後半で長い足を軸に回る */}
+    <group position={[-0.075,0.2+Math.min(1,open*2)*0.05,0]} rotation={[0,-Math.max(0,open*2-1)*1.0,0]}>
       <mesh position={[0.075,0.08,0]} {...SK}><torusGeometry args={[0.075,0.02,12,24,Math.PI]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
-      {[0,0.15].map(x=><mesh key={x} position={[x,0.03,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.1,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>)}
+      <mesh position={[0,-0.02,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.2,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
+      <mesh position={[0.15,0.035,0]} {...SK}><cylinderGeometry args={[0.02,0.02,0.09,12]}/><M c={STORY.STEEL} r={0.3} m={0.6}/></mesh>
     </group>
+    {/* 短い足の入る穴（上面から3mm） */}
+    <mesh position={[0.075,0.223,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.024,16]}/><M c={STORY.BLACK}/></mesh>
     <mesh position={[0,0.125,0.053]}><circleGeometry args={[0.024,20]}/><M c={STORY.BLACK}/></mesh>
     <mesh position={[0,0.085,0.053]}><planeGeometry args={[0.02,0.06]}/><M c={STORY.BLACK}/></mesh>
   </group>;
@@ -298,7 +302,8 @@ export const Ship:React.FC<{at?:number[],rotY?:number,s?:number,bob?:number}>=({
   const C=['#d9584a','#4f86c6','#f2c14e','#6aa07a','#ecebe6'];
   return <group position={[at[0],at[1]+Math.sin(bob)*0.015,at[2]]} rotation={[Math.sin(bob*0.7)*0.015,rotY,0]} scale={s}>
     <mesh geometry={hull} position={[0,-0.08,0]} {...SK}><M c="#3f5a7a" r={0.6}/></mesh>
-    <mesh position={[0.05,0.23,0]} {...SK}><boxGeometry args={[2.3,0.02,0.44]}/><M c="#b9826a"/></mesh>
+    {/* 甲板は船体の上面（0.24）より 1.5cm 上に出す。同じ高さにするとちらつく */}
+    <mesh position={[0.05,0.245,0]} {...SK}><boxGeometry args={[2.3,0.02,0.44]}/><M c="#b9826a"/></mesh>
     {Array.from({length:10},(_,i)=>{const col=i%5,row=Math.floor(i/5);return <RBox key={i} w={0.28} h={0.13} d={0.36} r={0.008} at={[-0.25+col*0.3,0.24+row*0.13,0]} color={C[(i*3+row)%5]} shadow={false} sink/>;})}
     <RBox w={0.3} h={0.42} d={0.4} r={0.02} at={[-0.9,0.24,0]} color={STORY.WHITE} shadow={false} sink/>
     <mesh position={[-0.747,0.56,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.34,0.07]}/><M c="#4a6680" r={0.2}/></mesh>
@@ -321,16 +326,17 @@ const RBoxSea:React.FC<{at:number[],w:number,d:number,tex:THREE.Texture}>=({at,w
 // ロケット：胴体・先・羽根3枚・窓・噴射口。fire 0〜1 で炎（不透明）。lift で持ち上がる（宙に浮く印）
 export const Rocket:React.FC<{at?:number[],s?:number,fire?:number,lift?:number,t?:number}>=({at=[0,0,0],s=1,fire=0,lift=0,t=0})=>{
   const body=useMemo(()=>lathe([[0,0.12],[0.1,0.12],[0.16,0.22],[0.18,0.6],[0.18,1.1],[0.15,1.35],[0.08,1.55],[0,1.65]],32),[]);
+  const nose=useMemo(()=>lathe([[0.166,1.28],[0.155,1.35],[0.085,1.55],[0.03,1.64],[0,1.655]],32),[]);
   const fin=useMemo(()=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0.2,-0.12);sh.lineTo(0.2,0.1);sh.lineTo(0,0.42);sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:true,bevelSize:0.006,bevelThickness:0.006,bevelSegments:2});g.translate(0,0,-0.015);return g;},[]);
   const fl=0.9+0.1*Math.sin(t*40);
   return <group position={[at[0],at[1]+lift,at[2]]} scale={s} userData={lift>0?{float:1}:{}}>
     {lift<=0&&<Shade w={0.6} d={0.6} at={[0,0,0]} h={1.0} round o={0.3}/>}
     <mesh geometry={body} {...SK}><M c={STORY.WHITE} r={0.4}/></mesh>
-    <mesh position={[0,1.5,0]} {...SK}><coneGeometry args={[0.105,0.32,32]}/><M c={STORY.RED} r={0.4}/></mesh>
+    <mesh geometry={nose} {...SK}><M c={STORY.RED} r={0.4}/></mesh>
     <mesh position={[0,0.06,0]}><cylinderGeometry args={[0.07,0.11,0.12,20]}/><M c={STORY.DARK}/></mesh>
     {[0,1,2].map(i=><group key={i} rotation={[0,i*Math.PI*2/3,0]}><mesh geometry={fin} position={[0.16,0.12,0]} {...SK}><M c={STORY.RED} r={0.4}/></mesh></group>)}
-    <mesh position={[0,1.0,0.175]} {...SK}><cylinderGeometry args={[0.055,0.055,0.03,20]} /><M c={STORY.STEEL} r={0.3} m={0.5}/></mesh>
-    <mesh position={[0,1.0,0.183]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.04,0.04,0.02,20]}/><M c="#4a6680" r={0.2}/></mesh>
+    <mesh position={[0,1.0,0.172]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.058,0.058,0.02,24]} /><M c={STORY.STEEL} r={0.3} m={0.5}/></mesh>
+    <mesh position={[0,1.0,0.178]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.042,0.042,0.014,24]}/><M c="#4a6680" r={0.2}/></mesh>
     {fire>0.02&&<group position={[0,0,0]} userData={{float:1}}>
       <mesh position={[0,-0.3*fire*fl,0]} rotation={[Math.PI,0,0]} userData={{lintSkip:true}}><coneGeometry args={[0.1,0.6*fire*fl,16]}/><meshBasicMaterial color="#f6a23a" toneMapped={false}/></mesh>
       <mesh position={[0,-0.17*fire*fl,0]} rotation={[Math.PI,0,0]} userData={{lintSkip:true}}><coneGeometry args={[0.055,0.34*fire*fl,12]}/><meshBasicMaterial color="#fde9a8" toneMapped={false}/></mesh>
