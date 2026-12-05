@@ -38,19 +38,24 @@ const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g
 // =====================================================================
 // 1) 人のコマ（顔なしの丸い人形。ロボットではない）と群衆
 // =====================================================================
-// 顔：頭の前（+z）の面に小さな部品をのせる。個性として4種を混ぜて使う（2026-12-06 KOH）
-// none＝顔なし / dot＝点の目 / smile＝点の目と口 / happy＝目を閉じた笑顔と口。ほっぺは付けない
-export type FaceKind='none'|'dot'|'smile'|'happy';
-export const FACES:FaceKind[]=['none','dot','smile','happy'];
+// 顔：頭の前（+z）の面に小さな部品をのせる。個性として混ぜて使う（2026-12-06 KOH。ほっぺ・点の目だけの顔は使わない）
+// none＝顔なし / smile＝目と口 / happy＝目を閉じた笑顔 / open＝口をあけて笑う / flat＝まじめ（横一文字の口） / wink＝ウインク
+export type FaceKind='none'|'smile'|'happy'|'open'|'flat'|'wink';
+export const FACES:FaceKind[]=['none','smile','happy','open','flat','wink'];
 const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
 export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
   if(kind==='none')return null;
   const SK={userData:{allowSink:true}};const ink='#2a2420';const ex=0.36,ey=-0.01;
-  const arc=(q:number,up:boolean,y:number,w:number)=><FM key={'a'+q+y} a={q*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*0.035,6,16,Math.PI*0.6]}/><meshStandardMaterial color={ink} roughness={0.5}/></mesh></FM>;
+  const mat=<meshStandardMaterial color={ink} roughness={0.5}/>;
+  const arc=(q:number,up:boolean,y:number,w:number)=><FM key={'a'+q+y} a={q*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*0.035,6,16,Math.PI*0.6]}/>{mat}</mesh></FM>;
+  const dot=(q:number)=><FM key={'e'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,1,0.45]} {...SK}><sphereGeometry args={[H*0.13,14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh></FM>;
   const out:any[]=[];
   if(kind==='happy')out.push(arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13));
-  else [-1,1].forEach(q=>out.push(<FM key={'e'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,1,0.45]} {...SK}><sphereGeometry args={[H*(kind==='dot'?0.1:0.13),14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh></FM>));
-  if(kind!=='dot')out.push(arc(0,false,-0.3,0.18));
+  else if(kind==='wink')out.push(dot(-1),arc(1,true,ey-0.05,0.13));
+  else out.push(dot(-1),dot(1));
+  if(kind==='smile'||kind==='happy'||kind==='wink')out.push(arc(0,false,-0.3,0.18));
+  if(kind==='open')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI]} scale={[1,0.9,0.4]} {...SK}><sphereGeometry args={[H*0.21,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#a83c3a" roughness={0.6}/></mesh></FM>);
+  if(kind==='flat')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.035,H*0.24,4,8]}/>{mat}</mesh></FM>);
   return <>{out}</>;};
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
