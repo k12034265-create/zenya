@@ -134,7 +134,7 @@ export const ServerRack:React.FC<{at?:number[],rotY?:number,t?:number,seed?:numb
     {/* ランプ：前面の模様から3mm手前 */}
     {leds.map((l,i)=>{const red=l.kind>1-alert*0.6;const on=Math.sin(t*l.rate+l.ph)>(red?-0.2:0.1);
       const c=red?INFRA.LED_R:l.kind<0.55?INFRA.LED_G:l.kind<0.85?INFRA.LED_B:INFRA.LED_A;
-      return <Led key={i} p={[l.x,l.y,fz+0.006]} c={c} on={on}/>;})}
+      return <Led key={i} p={[l.x,l.y,fz+0.008]} c={c} on={on}/>;})}
     {/* 上の電線の入口（黒いブラシの口）：上面から3mm上 */}
     <mesh position={[0,H+0.003,-D*0.25]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[W*0.5,0.12]}/><meshStandardMaterial color="#15181d"/></mesh>
   </group>;};
