@@ -148,7 +148,7 @@ const G2:React.FC<{s:number}>=({s})=>{const z=G2Z;const B=(i:number,x:number,y:n
     {/* 6 寝室：寝ている間に */}
     {near(5)&&(()=>{const m=ease((s-at('b37','朝'))/1.4);const done=s>at('b37','朝')+0.6;return <group><Plinth p={B(5,0,0,-0.2)} w={3.8} d={2.2} c={'#c9b79c'}/>
       <RBox w={1.9} h={0.25} d={0.95} r={0.02} at={B(5,-0.6,PT,-0.4)} color={'#8a6f55'}/><RBox w={1.85} h={0.14} d={0.9} r={0.03} at={B(5,-0.6,PT+0.25,-0.4)} color={'#f4f1ea'}/>
-      <RBox w={0.4} h={0.08} d={0.6} r={0.03} at={B(5,-1.3,PT+0.39,-0.4)} color={'#ffffff'}/><RBox w={1.25} h={0.1} d={0.92} r={0.04} at={B(5,-0.3,PT+0.39,-0.4)} color={'#6c8fb8'}/>
+      <RBox w={0.4} h={0.08} d={0.6} r={0.03} at={B(5,-1.3,PT+0.39,-0.4)} color={'#ffffff'}/><RBox w={0.3} h={0.15} d={0.42} r={0.07} at={B(5,-1.03,PT+0.39,-0.4)} color={'#8ab07a'}/><RBox w={1.25} h={0.1} d={0.92} r={0.04} at={B(5,-0.3,PT+0.39,-0.4)} color={'#6c8fb8'}/><RBox w={1.15} h={0.1} d={0.46} r={0.05} at={B(5,-0.35,PT+0.39+0.06,-0.4)} color={'#6c8fb8'}/>
       <group userData={AS}><mesh position={B(5,-1.27,PT+0.47+0.08,-0.4)}><sphereGeometry args={[0.11,24,16]}/><meshStandardMaterial color={'#f3d2b3'} roughness={0.7}/></mesh><mesh position={B(5,-1.31,PT+0.47+0.1,-0.4)} scale={[1.05,0.95,1.05]}><sphereGeometry args={[0.11,24,16,0,Math.PI*2,0,Math.PI*0.5]}/><meshStandardMaterial color={'#2a2018'} roughness={0.9}/></mesh></group>
       <Shade at={B(5,1.15,PT,-0.3)} w={0.9} d={0.6} o={0.3}/><RBox w={0.7} h={0.45} d={0.45} r={0.02} at={B(5,1.15,PT,-0.3)} color={'#b98a5a'}/>
       <RBox w={0.32} h={0.015} d={0.22} r={0.004} at={B(5,1.15,PT+0.45,-0.25)} color={'#9aa0a8'}/>
