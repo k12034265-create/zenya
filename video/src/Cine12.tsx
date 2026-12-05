@@ -77,7 +77,7 @@ const Proof:React.FC<{s:number}>=({s})=>{const a=st('o6')-0.15,b=st('o7')-0.2;co
     <Tag k={'実際'} t={'METR＝AIを外から評価する非営利の研究団体（訳はこのチャンネル）'} style={{position:'absolute',left:80,bottom:176}}/>
   </Panel>;};
 // 予告：春夏秋冬の付箋（カレンダーの横に重ねる文字）
-const CalTxt:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='O')return null;const pg=calPage(s);const fl=calFlip(s);
+export const CalTxt:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='O')return null;const pg=calPage(s);const fl=calFlip(s);
   const c=scr(p,[CAL_X,CAL_Y+CAL_H/2-0.1,CAL_Z+0.01]);const l=scr(p,[CAL_X-CAL_W/2,CAL_Y,CAL_Z]),r=scr(p,[CAL_X+CAL_W/2,CAL_Y,CAL_Z]);const wpx=r[0]-l[0];
   const mid=s>=at('b1','2027年')-0.75&&fl<0.5;const txt=pg===1&&!mid?['2027年','3月']:['2026年','12月'];
   const show=c[0]>100&&c[0]<1820&&c[1]>60&&c[1]<1000&&!(mid&&fl>0.15);
@@ -85,7 +85,7 @@ const CalTxt:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='O')return null
       <span style={{fontSize:wpx*0.09,marginRight:wpx*0.03}}>{txt[0]}</span><span style={{fontSize:wpx*0.17}}>{txt[1]}</span></div>}
     {NOTE.map((n,i)=>{const k=s<noteAp(i)?0:ease((s-noteAp(i))/0.3);if(k<=0)return null;const [x,y]=noteXY(i);const q=scr(p,[x,y,WZ+0.01]);const q2=scr(p,[x+0.15,y,WZ+0.01]);const w=(q2[0]-q[0])*2;if(q[0]<80||q[0]>1840||q[1]<60||q[1]>1000)return null;
       return <div key={n} style={{position:'absolute',left:q[0],top:q[1],transform:'translate(-50%,-50%)',opacity:k,fontFamily:SANS,fontWeight:900,fontSize:w*0.5,color:i===3&&s>=st('o9')-0.1&&s<en('o9')+0.3?'#fff':INK,lineHeight:1,whiteSpace:'nowrap'}}>{n}</div>;})}</>;};
-const O89:React.FC<{s:number}>=({s})=>{const o8=fo(s,st('o8')-0.05,st('o9')-0.15,0.25,0.15);const o9=fo(s,st('o9')-0.05,en('o9')+0.25,0.2,0.2);
+export const O89:React.FC<{s:number}>=({s})=>{const o8=fo(s,st('o8')-0.05,st('o9')-0.15,0.25,0.15);const o9=fo(s,st('o9')-0.05,en('o9')+0.25,0.2,0.2);
   return <><Band o={o8} top={70} size={56} a={<>来年の<span style={{color:'#ffb27a'}}>春・夏・秋・冬</span>に、何が起きると予想されているか</>}/>
     <Band o={o9} top={760} a={<>最後の<span style={{color:'#ff9a90'}}>冬</span>が、一番やっかい</>}/></>;};
 const Title:React.FC<{s:number}>=({s})=>{const a=en('o9')+0.3,b=st('a1')-0.4;const o=fo(s,a,b,0.35,0.35);if(o<=0)return null;const k=ease((s-a)/1.2);
@@ -201,7 +201,7 @@ const Hud:React.FC<{s:number}>=({s})=>{const full=['-'].includes(place(s));const
       <div style={{fontFamily:SANS,fontWeight:700,fontSize:18,color:'#cfd5de',whiteSpace:'nowrap'}}>予測の中央値から</div></div>}
     {oc>0&&sp&&<Speed v={'1.9x'} size={0.42} style={{position:'absolute',right:52,top:186}}/>}
     {oc>0&&<div style={{position:'absolute',left:50,top:44,fontFamily:SANS,fontWeight:900,fontSize:32,color:'#fff',background:'rgba(20,24,32,.84)',padding:'8px 24px',whiteSpace:'nowrap'}}>{ch}</div>}</>;};
-const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
+export const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
   const stroke='-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 3px 0 #000,0 -3px 0 #000,3px 0 0 #000,-3px 0 0 #000,0 4px 14px rgba(0,0,0,.8)';
   return <div style={{position:'absolute',left:0,right:0,bottom:80,textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:46,color:'#ffffff',letterSpacing:2,textShadow:stroke}}>{show}</div>;};
@@ -222,7 +222,7 @@ const Clips:React.FC<{s:number}>=({s})=><>{CLIPS.map(([src,fa,fb,cap],i)=>{if(!h
   </AbsoluteFill></Sequence>;})}</>;
 const ClipTxt:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o7')-0.05,st('o8')-0.25,0.2,0.15);return <Band o={o} top={150} a={<>あなたの、<span style={{color:'#ffb27a'}}>来年の手帳</span></>} b={'その、どこかのページの日付'} kb={ease((s-at('o7','その')+0.1)/0.4)}/>;};
 const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='480' height='480' filter='url(#n)'/></svg>`)}")`;
-const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.04;
+export const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.04;
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
 
 export const Cine12:React.FC=()=>{const [fh]=React.useState(()=>delayRender('fonts12'));React.useEffect(()=>{zfontsReady().then(()=>continueRender(fh));},[fh]);const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C12_DUR/FPS;const p=pose(s);

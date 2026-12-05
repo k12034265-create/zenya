@@ -81,7 +81,7 @@ const calTex=(k:number)=>{const key='cal'+k;if(texCache[key])return texCache[key
   for(let q=0;q<=7;q++){g.beginPath();g.moveTo(24+q*61.7,190);g.lineTo(24+q*61.7,570);g.stroke();}
   g.fillStyle='#e9e2d4';g.fillRect(24,160,432,26);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;texCache[key]=t;return t;};
-const Calendar:React.FC<{s:number}>=({s})=>{const pg=calPage(s);const fl=calFlip(s);const now=s>=at('b1','2027年')-0.75&&fl<1;
+export const Calendar:React.FC<{s:number}>=({s})=>{const pg=calPage(s);const fl=calFlip(s);const now=s>=at('b1','2027年')-0.75&&fl<1;
   return <group position={[CAL_X,0,CAL_Z]}>
     {/* 台紙と、壁に付く釘 */}
     <RBox w={CAL_W+0.06} h={CAL_H+0.06} d={0.012} r={0.004} at={[0,CAL_Y-CAL_H/2-0.03,-0.024]} color={'#e4ddd1'} shadow={false}/>
@@ -94,7 +94,7 @@ const Calendar:React.FC<{s:number}>=({s})=>{const pg=calPage(s);const fl=calFlip
   </group>;};
 // 付箋（春夏秋冬）：壁に貼る薄い紙。文字は画面に重ねる
 const NOTE_C=['#f7b7c8','#9fd8a8','#f5c27a','#a9c9ef'];
-const Notes:React.FC<{s:number}>=({s})=><>{[0,1,2,3].map(i=>{const k=s<noteAp(i)?0:ease((s-noteAp(i))/0.3);if(k<=0)return null;const [x,y]=noteXY(i);const win=i===3&&s>=st('o9')-0.1&&s<en('o9')+0.3;const hot=(i===0&&s>=st('b1')-0.4);
+export const Notes:React.FC<{s:number}>=({s})=><>{[0,1,2,3].map(i=>{const k=s<noteAp(i)?0:ease((s-noteAp(i))/0.3);if(k<=0)return null;const [x,y]=noteXY(i);const win=i===3&&s>=st('o9')-0.1&&s<en('o9')+0.3;const hot=(i===0&&s>=st('b1')-0.4);
   return <group key={i} position={[x,y,WZ+0.004+i*0.0005]} rotation={[0,0,(rnd(i)-0.5)*0.12]} scale={[k,k,1]}>
     <mesh><planeGeometry args={[0.3,0.28]}/><meshStandardMaterial color={win?'#e8574f':hot?'#f29ab2':NOTE_C[i]} roughness={0.85} side={THREE.DoubleSide}/></mesh></group>;})}</>;
 // オフィス：窓と机と人。カレンダーは奥の壁
