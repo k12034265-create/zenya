@@ -2,7 +2,8 @@
 // 札：「予測」（実在の人・団体の予想）／「実際にあったこと」／「このチャンネルの試算」／「イメージ」
 import React from 'react';
 import * as THREE from 'three';
-import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,OffthreadVideo,getInputProps,getStaticFiles} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,useVideoConfig,Audio,staticFile,Sequence,OffthreadVideo,getInputProps,getStaticFiles,delayRender,continueRender} from 'remotion';
+import {zfontsReady} from './zfonts';
 import {ThreeCanvas} from '@remotion/three';
 import {HtmlLint} from './SceneLint';
 import {TextRoot} from './TextFit';
@@ -224,7 +225,7 @@ const grainSvg=(seed:number)=>`url("data:image/svg+xml;utf8,${encodeURIComponent
 const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),ph=(f%P)/P;const a=grainSvg(k%7),b=grainSvg((k+1)%7);const O=0.04;
   return <><AbsoluteFill style={{backgroundImage:a,opacity:O*(1-ph),mixBlendMode:'screen',pointerEvents:'none'}}/><AbsoluteFill style={{backgroundImage:b,opacity:O*ph,mixBlendMode:'screen',pointerEvents:'none'}}/></>;};
 
-export const Cine12:React.FC=()=>{const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C12_DUR/FPS;const p=pose(s);
+export const Cine12:React.FC=()=>{const [fh]=React.useState(()=>delayRender('fonts12'));React.useEffect(()=>{zfontsReady().then(()=>continueRender(fh));},[fh]);const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=C12_DUR/FPS;const p=pose(s);
   const bgm=hasFile('z12/bgm.mp3');const hasVoice=hasFile('z12/001.wav');const dark=isNight(s);
   // 一瞬の無音：「将来のモデルの予測」の後、次の声までBGMを切る
   const sil0=en('a19')+0.1,sil1=st('a20')+0.2;
