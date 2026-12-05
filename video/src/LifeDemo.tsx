@@ -125,7 +125,15 @@ export const LifeClose:React.FC<{i:number}>=({i})=>{const c=CLOSE[i];
     </ThreeCanvas>
     <TextRoot><div style={{position:'absolute',left:'3.5%',top:'4%',padding:'6px 16px',borderRadius:6,background:'rgba(255,255,255,0.9)',fontFamily:SANS,fontWeight:700,fontSize:30,color:SOFT.INK,whiteSpace:'nowrap'}}>{c[0]}</div></TextRoot>
   </AbsoluteFill>;};
+const SitTest:React.FC<{v:number}>=({v})=>
+  <AbsoluteFill style={{background:SOFT.SKY}}>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:40,position:[0,2,8],near:0.02,far:120}}>
+      <SoftCam pos={v?[-3.4,0.7,0.5]:[1.3,1.0,2.4]} look={v?[-0.9,0.5,0.2]:[0,0.55,0.15]} fov={34}/><SoftStage><Sofa at={[-0.9,0,0]}/><Sitter at={[-1.23,SOFA_SEAT,0.12]} cloth={TOWN.CLOTH[0]}/><Sitter at={[-0.57,SOFA_SEAT,0.12]} kid cloth={TOWN.CLOTH[5]}/>
+        <Chair at={[0.9,0,0]}/><Sitter at={[0.9,CHAIR_SEAT,0.02]} cloth={TOWN.CLOTH[3]}/></SoftStage>
+    </ThreeCanvas>
+  </AbsoluteFill>;
 export const RootLife=()=>(<>
   {CLOSE.map((_,i)=><Composition key={'c'+i} id={`LifeClose${i}`} component={LifeClose} defaultProps={{i}} durationInFrames={1} fps={30} width={1920} height={1080}/>)}
+  {[0,1].map(v=><Composition key={'s'+v} id={`SitTest${v}`} component={SitTest} defaultProps={{v}} durationInFrames={1} fps={30} width={1920} height={1080}/>)}
   <Composition id="LifeDemo" component={LifeDemo} durationInFrames={LIFE_DUR} fps={30} width={1920} height={1080}/>
 </>);
