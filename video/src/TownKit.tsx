@@ -38,9 +38,28 @@ const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g
 // =====================================================================
 // 1) 人のコマ（顔なしの丸い人形。ロボットではない）と群衆
 // =====================================================================
+// 顔：頭の前（+z）の面に小さな部品をのせる。個性として混ぜて使う（2026-12-06 KOH。ほっぺ・点の目だけの顔は使わない）
+// none＝顔なし / smile＝目と口 / happy＝目を閉じた笑顔 / open＝口をあけて笑う / flat＝まじめ（横一文字の口） / wink＝ウインク
+export type FaceKind='none'|'smile'|'happy'|'open'|'flat'|'wink';
+export const FACES:FaceKind[]=['none','smile','happy','open','flat','wink'];
+const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
+export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
+  if(kind==='none')return null;
+  const SK={userData:{allowSink:true}};const ink='#2a2420';const ex=0.36,ey=-0.01;
+  const mat=<meshStandardMaterial color={ink} roughness={0.5}/>;
+  const arc=(q:number,up:boolean,y:number,w:number)=><FM key={'a'+q+y} a={q*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*0.035,6,16,Math.PI*0.6]}/>{mat}</mesh></FM>;
+  const dot=(q:number)=><FM key={'e'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,1,0.45]} {...SK}><sphereGeometry args={[H*0.13,14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh></FM>;
+  const out:any[]=[];
+  if(kind==='happy')out.push(arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13));
+  else if(kind==='wink')out.push(dot(-1),arc(1,true,ey-0.05,0.13));
+  else out.push(dot(-1),dot(1));
+  if(kind==='smile'||kind==='happy'||kind==='wink')out.push(arc(0,false,-0.3,0.18));
+  if(kind==='open')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI]} scale={[1,0.9,0.4]} {...SK}><sphereGeometry args={[H*0.21,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#a83c3a" roughness={0.6}/></mesh></FM>);
+  if(kind==='flat')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.035,H*0.24,4,8]}/>{mat}</mesh></FM>);
+  return <>{out}</>;};
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='none'})=>{
   const k=kid?0.72:1;const sw=Math.sin(walk)*0.45;const LEG=0.24*k,BODY=0.22*k,HEAD=0.085*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
@@ -58,15 +77,15 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     </group>;})}
     {/* 首・頭・髪（髪は頭の上半分をおおう帽子の形） */}
     <mesh position={[0,LEG+BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><meshStandardMaterial color={skin}/></mesh>
-    <mesh position={[0,LEG+BODY+0.03+HEAD,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+    <mesh position={[0,LEG+BODY+0.03+HEAD,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/><Face kind={face} H={HEAD}/></mesh>
     <mesh position={[0,LEG+BODY+0.03+HEAD+0.008,-0.006]} rotation={[-0.25,0,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD*1.06,24,14,0,Math.PI*2,0,Math.PI*0.52]}/><meshStandardMaterial color={hair} roughness={0.85}/></mesh>
     {bag&&<RBox w={0.1*k} h={0.12*k} d={0.04*k} r={0.012} at={[-0.12*k,LEG+0.02,0]} color="#8a5a35" shadow={false} sink/>}
   </group>;};
 // 群衆：n 人を列と行に（少しずつずらす）。色・肌・髪はばらばら。walk に時間を入れると足踏み
 export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1})=>{
   const P=useMemo(()=>Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;return {x:(c-(cols-1)/2)*gap+(rnd(seed+i)-0.5)*gap*0.35+(r%2)*gap*0.3,z:-r*gap*0.9+(rnd(seed*3+i)-0.5)*gap*0.3,
-    cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.88};}),[n,cols,gap,seed]);
-  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} s={s}/>)}</group>;};
+    cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.88,face:FACES[Math.floor(rnd(seed*29+i)*FACES.length)]};}),[n,cols,gap,seed]);
+  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} s={s} face={p.face}/>)}</group>;};
 
 // =====================================================================
 // 2) 建物
