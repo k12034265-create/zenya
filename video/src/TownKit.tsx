@@ -38,9 +38,26 @@ const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g
 // =====================================================================
 // 1) 人のコマ（顔なしの丸い人形。ロボットではない）と群衆
 // =====================================================================
+// 顔：頭の前（+z）の面に小さな部品をのせる。'none' は今までどおり顔なし
+export type FaceKind='none'|'dot'|'smile'|'cheek'|'anime'|'happy'|'nose';
+const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
+export const Face:React.FC<{kind:FaceKind,H:number,skin:string}>=({kind,H,skin})=>{
+  if(kind==='none')return null;
+  const SK={userData:{allowSink:true}};const ink='#2a2420';const ex=0.36,ey=-0.01;
+  const eye=(q:number,r=0.13)=><FM key={'e'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,kind==='anime'?1.35:1,0.45]} {...SK}><sphereGeometry args={[H*r,14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh>
+    {kind==='anime'&&<mesh position={[H*0.04,H*0.06,H*0.05]} {...SK}><sphereGeometry args={[H*0.04,8,6]}/><meshBasicMaterial color="#ffffff"/></mesh>}</FM>;
+  const arc=(q:number|null,up:boolean,y:number,w:number)=><FM key={'a'+q+y} a={(q??0)*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*0.035,6,16,Math.PI*0.6]}/><meshStandardMaterial color={ink} roughness={0.5}/></mesh></FM>;
+  const out:any[]=[];
+  if(kind==='happy'){out.push(arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13));}
+  else{out.push(eye(-1,kind==='dot'?0.1:0.13),eye(1,kind==='dot'?0.1:0.13));}
+  if(kind==='smile'||kind==='cheek'||kind==='happy'||kind==='anime')out.push(arc(null,false,-0.3,kind==='anime'?0.12:0.18));
+  if(kind==='cheek'||kind==='happy')[-1,1].forEach(q=>out.push(<FM key={'c'+q} a={q*0.55} b={-0.22} H={H}><mesh scale={[1.3,1,0.3]} {...SK}><sphereGeometry args={[H*0.13,12,8]}/><meshStandardMaterial color="#f0a0a0" roughness={0.8}/></mesh></FM>));
+  if(kind==='anime')[-1,1].forEach(q=>out.push(<FM key={'b'+q} a={q*ex} b={0.2} H={H}><mesh rotation={[0,0,Math.PI/2+q*0.15]} {...SK}><capsuleGeometry args={[H*0.03,H*0.14,4,8]}/><meshStandardMaterial color={ink} roughness={0.6}/></mesh></FM>));
+  if(kind==='nose')out.push(<FM key="n" a={0} b={-0.15} H={H}><mesh scale={[1,1.1,0.8]} {...SK}><sphereGeometry args={[H*0.11,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh></FM>);
+  return <>{out}</>;};
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='none'})=>{
   const k=kid?0.72:1;const sw=Math.sin(walk)*0.45;const LEG=0.24*k,BODY=0.22*k,HEAD=0.085*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
@@ -58,7 +75,7 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     </group>;})}
     {/* 首・頭・髪（髪は頭の上半分をおおう帽子の形） */}
     <mesh position={[0,LEG+BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><meshStandardMaterial color={skin}/></mesh>
-    <mesh position={[0,LEG+BODY+0.03+HEAD,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+    <mesh position={[0,LEG+BODY+0.03+HEAD,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/><Face kind={face} H={HEAD} skin={skin}/></mesh>
     <mesh position={[0,LEG+BODY+0.03+HEAD+0.008,-0.006]} rotation={[-0.25,0,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD*1.06,24,14,0,Math.PI*2,0,Math.PI*0.52]}/><meshStandardMaterial color={hair} roughness={0.85}/></mesh>
     {bag&&<RBox w={0.1*k} h={0.12*k} d={0.04*k} r={0.012} at={[-0.12*k,LEG+0.02,0]} color="#8a5a35" shadow={false} sink/>}
   </group>;};
