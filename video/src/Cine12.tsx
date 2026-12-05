@@ -151,7 +151,7 @@ const QuoteCard:React.FC<{o:number,head:string,who:string,date:string,jp:any,en:
     <div style={{fontFamily:TIMES,fontStyle:'italic',fontSize:34,lineHeight:1.35,color:'#4b5563',marginTop:24,opacity:k}}>{en}</div></div>
   <Tag k={'実際'} t={tag} style={{position:'absolute',left:80,bottom:176}}/></Panel>;
 const Q11:React.FC<{s:number}>=({s})=><QuoteCard o={fo(s,st('a11')-0.1,st('a12')-0.2,0.2,0.2)} head={'報告書の文'} who={'METR'} date={'2026年11月5日'} jp={<>「加速は、学習に使う計算の量を<br/><span style={{color:RED}}>増やしたせいではない</span>と、確信している」</>} en={'“We are confident that the acceleration was not due to an acceleration in the scaling of training compute.”'} k={ease((s-st('a11')+0.1)/0.5)} tag={'METRの報告書より（訳はこのチャンネル）'}/>;
-const Q15:React.FC<{s:number}>=({s})=><QuoteCard o={fo(s,at('a15','短く')-0.2,st('a16')-0.25,0.2,0.2)} head={'報告書を読んだ、外の研究者の投稿'} who={'ライアン・グリーンブラット（AIの安全の研究者）'} date={'2026年11月'} jp={<>「私は、<span style={{color:RED}}>大きく間違っていた</span>」</>} en={'“I was seriously wrong.”'} k={ease((s-at('a15','「私は')+0.1)/0.4)} tag={'X（旧ツイッター）の投稿／Defense One 2026-11-19 より'}/>;
+const Q15:React.FC<{s:number}>=({s})=><QuoteCard o={fo(s,st('a15')-0.2,st('a16')-0.25,0.2,0.2)} head={'報告書を読んだ、外の研究者の投稿'} who={'ライアン・グリーンブラット（AIの安全の研究者）'} date={'2026年11月'} jp={<>「私は、<span style={{color:RED}}>大きく間違っていた</span>」</>} en={'“I was seriously wrong.”'} k={ease((s-at('a15','「私は')+0.1)/0.4)} tag={'X（旧ツイッター）の投稿／Defense One 2026-11-19 より'}/>;
 // 12倍（実写の上）
 const Twelve:React.FC<{s:number}>=({s})=>{const a=at('a12','一番強い')-0.3,b=st('a13')-0.15;const o=fo(s,st('a12')-0.05,b,0.25,0.2);if(o<=0)return null;const k=ease((s-a)/0.4);const n=Math.round(1+11*ease((s-a)/0.9));
   return <><Band o={o*(1-k)} top={140} a={<>社員に聞くと、<span style={{color:'#ffb27a'}}>もっとすごい数字</span></>}/>
