@@ -29,7 +29,7 @@ def rbox(loc, size, m, bevel=0.03, rot=(0, 0, 0)):
     o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
 
 # ---------- 水彩の紙（numpyで描く。種を固定してどのコマも同じ） ----------
-PW, PH = 22.0, 10.0          # 紙の大きさ（机の単位）
+PW, PH = 22.0, 12.0          # 紙の大きさ（机の単位）
 TW, TH = TEXRES, int(TEXRES*PH/PW)
 rng = np.random.default_rng(5)
 yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32)
@@ -64,8 +64,10 @@ img *= (1 - 0.015*rng.normal(0, 1, (TH, TW)).astype(np.float32))[..., None]
 # 鉛筆の点線の道（カメラが進む道）
 for px, py in zip(path_x, path_y):
     if int((px+11)*5) % 2: continue
-    m = ((U-px)**2 + (V-py)**2) < 0.024**2
-    img[m] *= 0.62
+    cx_ = (px + PW/2)/PW*TW; cy_ = TH-1-(py + PH/2)/PH*TH; rr = int(0.03/PW*TW) + 2   # 点の周りだけ見る（速い）
+    x0, x1 = max(0, int(cx_)-rr), min(TW, int(cx_)+rr+1); y0, y1 = max(0, int(cy_)-rr), min(TH, int(cy_)+rr+1)
+    sub = ((U[y0:y1, x0:x1]-px)**2 + (V[y0:y1, x0:x1]-py)**2) < 0.024**2
+    img[y0:y1, x0:x1][sub] *= 0.62
 img = np.clip(img, 0, 1)
 im = bpy.data.images.new("paper", TW, TH, alpha=True, float_buffer=True)
 rgba = np.concatenate([img[::-1], np.ones((TH, TW, 1), np.float32)], axis=2)
@@ -96,9 +98,10 @@ for fp in FONT_CANDS:
     if fp and os.path.exists(fp):
         try: FONT = bpy.data.fonts.load(fp); break
         except Exception: pass
+FS = float(arg("--fontscale", "1.0"))   # 字の幅は字体で違うので合わせる
 INK = mat("ink", "#27325a", 0.9); RED = mat("red", "#c0443a", 0.9); GREY = mat("grey", "#5d6478", 0.9)
 def label(txt, loc, size, m=INK, rotz=0.0, align='CENTER'):
-    cu = bpy.data.curves.new("t", "FONT"); cu.body = txt; cu.size = size; cu.align_x = align; cu.align_y = 'CENTER'
+    cu = bpy.data.curves.new("t", "FONT"); cu.body = txt; cu.size = size*FS; cu.align_x = align; cu.align_y = 'CENTER'
     cu.extrude = 0.0015
     if FONT: cu.font = FONT
     o = bpy.data.objects.new("t", cu); bpy.context.collection.objects.link(o)
