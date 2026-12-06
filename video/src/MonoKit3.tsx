@@ -48,7 +48,7 @@ export const MonoMug:React.FC<{at?:number[],rotY?:number,s?:number,t?:number,ste
     <mesh position={[0,MUG_H/2,0]} {...SK}><cylinderGeometry args={[0.07,0.065,MUG_H,28,1,true]}/><meshStandardMaterial color={body} roughness={0.55} side={THREE.DoubleSide}/></mesh>
     <mesh position={[0,0.004,0]} {...SK}><cylinderGeometry args={[0.065,0.065,0.008,28]}/><M c={body} r={0.55}/></mesh>
     <mesh position={[0,MUG_H-0.02,0]} {...SK}><cylinderGeometry args={[0.066,0.066,0.006,28]}/><M c={coffee} r={0.4}/></mesh>
-    <mesh position={[0.075,MUG_H*0.52,0]} rotation={[0,0,0]} {...SK}><torusGeometry args={[0.045,0.011,10,20,Math.PI]}/><M c={body} r={0.55}/></mesh>
+    <mesh position={[0.066,MUG_H*0.5,0]} rotation={[0,0,-Math.PI/2]} {...SK}><torusGeometry args={[0.042,0.0105,10,24,Math.PI]}/><M c={body} r={0.55}/></mesh>
     {steam>0&&<group position={[0,MUG_H,0]} userData={{float:1,allowSink:true}}>
       {ribbons.map((r,i)=>{const h=0.24;const k=(t*0.35+i*0.33)%1;
         // 立ちのぼる帯：下は細く、上は薄れて消える。形は毎コマ同じ（うねりだけ位相で動く）
