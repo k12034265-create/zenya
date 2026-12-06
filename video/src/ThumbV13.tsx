@@ -18,11 +18,11 @@ export const ThumbV13:React.FC<{v:number}>=({v})=>{const [h]=React.useState(()=>
   const S=SET[v-1];const s=S.s();
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.15}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s} cam={S.c()} aiCol={v===3?'#ff4a3e':undefined}/></ThreeCanvas>
-    <AbsoluteFill style={{background:'linear-gradient(to right, rgba(2,3,8,.88) 0%, rgba(2,3,8,.6) 38%, rgba(2,3,8,0) 62%)'}}/>
+    <AbsoluteFill style={{background:'linear-gradient(to right, rgba(2,3,8,.9) 0%, rgba(2,3,8,.7) 50%, rgba(2,3,8,0) 78%)'}}/>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 60% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.5) 100%)'}}/>
-    <div style={{position:'absolute',left:80,top:250}}>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:118,color:'#fff',lineHeight:1.12,whiteSpace:'nowrap',textShadow:'0 6px 24px rgba(0,0,0,.9)'}}>{S.a}</div>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:168,color:'#fff',lineHeight:1.12,whiteSpace:'nowrap',textShadow:'0 6px 24px rgba(0,0,0,.9)'}}><span style={{color:'#ff3b30'}}>{S.b}</span>{S.b2}</div>
-      <div style={{display:'inline-block',marginTop:34,fontFamily:SANS,fontWeight:900,fontSize:50,color:'#1d2330',background:'#ffd23f',padding:'10px 30px',whiteSpace:'nowrap'}}>{S.band}</div>
+    <div style={{position:'absolute',left:70,top:190}}>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:150,color:'#fff',lineHeight:1.12,whiteSpace:'nowrap',textShadow:'0 6px 24px rgba(0,0,0,.9)'}}>{S.a}</div>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:250,color:'#fff',lineHeight:1.12,whiteSpace:'nowrap',textShadow:'0 6px 24px rgba(0,0,0,.9)'}}><span style={{color:'#ff3b30'}}>{S.b}</span>{S.b2}</div>
+      <div style={{display:'inline-block',marginTop:40,fontFamily:SANS,fontWeight:900,fontSize:72,color:'#1d2330',background:'#ffd23f',padding:'12px 40px',whiteSpace:'nowrap'}}>{S.band}</div>
     </div>
   </AbsoluteFill>;};
