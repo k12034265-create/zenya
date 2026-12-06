@@ -38,6 +38,18 @@ export const Women:React.FC<{v:string}>=({v})=>{const cam=v==='near'?{pos:[0,1.3
     {W.map((w,i)=>v==='sit'?<group key={i} position={[(i-2)*0.75,0,0]}><Chair at={[0,0,-0.05]}/><Sitter at={[0,CHAIR_SEAT,0]} face={w.f} cloth={w.c} skin={w.skin} hair={w.hc} hairStyle={w.h} skirt={w.sk} pants={w.sk?w.skin:'#3b4252'}/></group>
       :<Person key={i} at={v==='side'?[0,0,(i-2)*0.75]:[(i-2)*0.7,0,0]} rotY={v==='side'?Math.PI/2:0} s={PERSON_S} face={w.f} cloth={w.c} skin={w.skin} hair={w.hc} hairStyle={w.h} skirt={w.sk} pants={w.sk?w.skin:'#3b4252'}/>)}
   </SoftStage></ThreeCanvas></AbsoluteFill>;};
+const AG:any[]=[
+  {kid:true,hairStyle:'twin',skirt:'#e88ab0',cloth:'#f6d77a',face:'open',hair:TOWN.HAIR[0]},
+  {kid:true,cloth:'#6fb3d2',face:'happy',hair:TOWN.HAIR[1]},
+  {kid:true,hairStyle:'bob',cloth:'#7cc47f',face:'smile',hair:TOWN.HAIR[0]},
+  {old:true,hairStyle:'bald',cloth:'#9a8a70',face:'smile'},
+  {old:true,hairStyle:'bun',cloth:'#b79be0',skirt:'#5a5f78',face:'happy'},
+  {old:true,cloth:'#6f86a0',face:'flat',cane:false},
+];
+export const Ages:React.FC<{v:string}>=({v})=>{const cam=v==='near'?{pos:[0,1.15,3.6],look:[0,0.95,0]}:v==='side'?{pos:[3.6,1.1,0.2],look:[0,0.8,0]}:{pos:[1.6,1.8,4.8],look:[0,0.7,0]};
+  return <AbsoluteFill style={{background:SOFT.SKY}}><ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping}} camera={{fov:40,position:[0,2,8],near:0.02,far:120}}><SoftCam pos={cam.pos} look={cam.look} fov={40}/><SoftStage>
+    {AG.map((a,i)=><Person key={i} at={v==='side'?[0,0,(i-2.5)*0.65]:[(i-2.5)*0.65,0,0]} rotY={0} s={PERSON_S} skin={TOWN.SKIN[i%2]} pants={a.skirt?TOWN.SKIN[i%2]:'#3b4252'} {...a}/>)}
+  </SoftStage></ThreeCanvas></AbsoluteFill>;};
 export const RootFace=()=>(<>
   <Composition id="FaceNear" component={FaceDemo} defaultProps={{v:'near'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
   <Composition id="FaceFar" component={FaceDemo} defaultProps={{v:'far'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
@@ -47,4 +59,7 @@ export const RootFace=()=>(<>
   <Composition id="Women-side" component={Women} defaultProps={{v:'side'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
   <Composition id="Women-back" component={Women} defaultProps={{v:'back'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
   <Composition id="Women-sit" component={Women} defaultProps={{v:'sit'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
+  <Composition id="Ages-near" component={Ages} defaultProps={{v:'near'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
+  <Composition id="Ages-side" component={Ages} defaultProps={{v:'side'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
+  <Composition id="Ages-far" component={Ages} defaultProps={{v:'far'}} durationInFrames={1} fps={30} width={1920} height={1080}/>
 </>);
