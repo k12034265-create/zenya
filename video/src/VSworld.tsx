@@ -13,6 +13,7 @@ import {Person,Hospital,Building,Factory,Road,Tree} from './TownKit';
 import {Sitter,PERSON_S,Hand,DiningTable,DINING_TOP} from './LifeKit';
 import {Bed,Phone} from './PropKit';
 import {AiNet} from './AIDesign';
+import {ServerHall,DesktopPC,RACK} from './InfraKit';
 import {st,en,at,cl} from './vsscript';
 const LINT=!!(getInputProps() as any).lint;
 export const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
@@ -20,7 +21,11 @@ const sm=(x:number)=>{const t=cl(x);return t*t*(3-2*t);};
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 
 // ================= 場所 =================
-export const W0=V(0,0,0),N0=V(30,0,0),H0=V(150,0,0),T0=V(180,0,0);
+export const W0=V(0,0,0),N0=V(30,0,0),H0=V(150,0,0),T0=V(180,0,0),C0=V(210,0,0),D0=V(260,0,0);
+// 冒頭（〜タイトル）は暗い映画風の光
+export const opening=(s:number)=>s<en('o9')+0.3;
+// 赤い警報の光：冒頭と、午前6時（p7）以降
+export const alarm=(s:number)=>opening(s)||s>=st('p7')-0.1;
 export const CARD_W=0.26,CARD_D=0.36,CARD_T=0.014;
 export const cardPos=(i:number)=>[-0.72+i*0.36,WAR_TOP+0.010,0.42];
 const TT=WAR_TOP;
@@ -40,10 +45,10 @@ const WIDE:Shot=sh(W0,[0.2,2.6,3.6],[0,TT,0],42);
 const TOP_A=sh(W0,[0.0,2.9,1.2],[0,TT,-0.05],42),TOP_B=sh(W0,[0.1,2.6,0.95],[0.05,TT,-0.05],40);
 const GEN_A=sh(W0,[0.55,1.75,0.35],[GEN[0],1.45,GEN[2]],36),GEN_B=sh(W0,[0.45,1.7,0.15],[GEN[0],1.47,GEN[2]],32);
 export const SEG=():Seg[]=>[
-  sg(0,'W',sh(W0,[0.0,2.5,1.4],[0.1,TT,-0.1],40),sh(W0,[0.2,2.1,1.0],[0.3,TT,-0.15],36)),         // 地図に光の駒が置かれる
-  sg(st('o2')-0.1,'N',sh(N0,[1.05,1.4,1.05],[0.25,1.0,-0.05],40),sh(N0,[0.95,1.36,0.92],[0.25,1.0,-0.05],38)),  // 押しても止まらない
+  sg(0,'C',sh(C0,[7.5,6.2,10.5],[0,0.6,0],34),sh(C0,[4.6,3.4,7.2],[-0.4,0.9,0],34)),              // 夜の町：爆発はなく、窓の光が静かに青く変わっていく
+  sg(st('o2')-0.1,'N',sh(N0,[1.25,1.05,0.95],[0.3,1.05,-0.1],34),sh(N0,[1.0,1.0,0.8],[0.3,1.05,-0.1],30)),  // 押しても止まらない
   sg(st('o3')-0.1,'-',WIDE,WIDE),                                                              // 青い点がずれる（実写）／偽のビデオ会議／証拠
-  sg(st('o6')-0.1,'H',sh(H0,[-0.35,0.95,-1.35],[-0.75,0.5,-1.9],38),sh(H0,[-0.45,0.85,-1.5],[-0.75,0.5,-1.9],34)),  // 夜の枕元のスマホ
+  sg(st('o6')-0.1,'H',sh(H0,[0.15,0.62,-1.05],[-0.75,0.62,-1.95],34),sh(H0,[-0.2,0.6,-1.35],[-0.75,0.55,-1.95],30)),  // 夜の枕元のスマホ
   sg(st('o7')-0.1,'W',sh(W0,[0.0,2.35,1.45],[0,TT,0.25],40),sh(W0,[0.0,2.0,1.15],[0,TT,0.3],38)),  // 伏せた5枚
   sg(st('o8')-0.1,'W',GEN_A,GEN_B),
   sg(st('o9')-0.1,'W',sh(W0,[2.4,2.4,3.0],[0,TT,-0.2],42),sh(W0,[2.0,2.3,2.7],[0,TT,-0.2],42)),
@@ -63,7 +68,9 @@ export const SEG=():Seg[]=>[
   sg(st('a3')-0.1,'H',sh(H0,[-0.2,1.1,-0.9],[-1.3,0.55,-1.6],40),sh(H0,[-0.3,1.0,-1.1],[-1.2,0.5,-1.7],36)),
   sg(st('a4')-0.1,'-',WIDE,WIDE),                                                              // 1か所なら止まる／散らばると止まらない
   sg(st('a6')-0.1,'T',sh(T0,[-0.6,3.6,9.4],[-0.6,1.2,0],40),sh(T0,[-0.3,3.3,8.6],[-0.6,1.2,0],40)),
-  sg(st('a7')-0.1,'-',WIDE,WIDE),                                                              // AI 2027 と40万のコピー
+  sg(st('a7')-0.1,'D',sh(D0,[6.0,1.75,0.35],[-4.7,1.15,0.1],36),sh(D0,[5.2,1.7,0.3],[-4.7,1.15,0.1],35)),   // 夜のデータセンター：開発者の机
+  sg(st('a8')-0.1,'D',sh(D0,[5.0,1.7,0.3],[-4.7,1.15,0.0],34),sh(D0,[3.0,1.58,0.1],[-4.7,1.15,0.0],32)),   // 通路の奥で次のAIが生まれる
+  sg(st('a9')-0.1,'D',sh(D0,[0.0,3.0,6.5],[0,4.0,-1],44),sh(D0,[0.0,3.6,8.5],[0,4.2,-1],46)),          // 40万のコピー＝1つの頭
   sg(st('a10')-0.1,'W',GEN_A,GEN_B),
   sg(st('a11')-0.1,'-',WIDE,WIDE),                                                             // 止める実験
   sg(st('a14')-0.2,'H',sh(H0,[1.3,1.45,0.9],[1.3,0.9,-1.2],42),sh(H0,[1.25,1.35,0.6],[1.3,0.9,-1.25],40)),  // 朝の食卓
@@ -100,7 +107,7 @@ const Spread:React.FC<{s:number}>=({s})=>{const k=spread(s);if(k<=0)return null;
   return <group position={[0,TT+0.009,0]} userData={{float:1,lintSkip:true}}>{DOTS.map((d,i)=>{const kk=cl((k-d.d*0.9)/0.1);if(kk<=0)return null;const pulse=1+0.15*Math.sin(s*3+i);
     return <mesh key={i} position={[d.x,0,d.z]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[0.022*kk*pulse,14]}/><meshBasicMaterial color={'#e8f8ff'} toneMapped={false}/></mesh>;})}</group>;};
 const STAFF:[number,number,number,string,any,any][]=[[-1.75,-0.25,Math.PI/2,'#2f3a52','flat',undefined],[1.8,-0.35,-Math.PI/2,'#3a3f4a','smile',undefined],[0.8,-1.35,-0.1,'#2f3a52','flat','bob']];
-const WarRoom:React.FC<{s:number}>=({s})=>{const drop=sm((s-0.6)/1.4);const cards=s>=st('o7')-0.2&&s<st('o9')+0.5;
+const WarRoom:React.FC<{s:number}>=({s})=>{const drop=sm((s-st('o7')-0.2)/1.4);const cards=s>=st('o7')-0.2&&s<st('o9')+0.5;
   return <group position={W0}>
     <RoomShell w={9} d={7} h={3.0} at={[0,0,-0.6]} open={['front']} wall={'#5b5e66'} floor={'tile'} lights={false}/>
     <WarTable at={[0,0,0]} w={2.6} d={1.6} pieces={10} seed={3}/>
@@ -132,7 +139,7 @@ const Console:React.FC<{s:number}>=({s})=><group>
 </group>;
 const NukeRoom:React.FC<{s:number}>=({s})=>{const push=sm((s-st('o2')-0.05)/0.35);
   return <group position={N0}>
-    <RoomShell w={6} d={5} h={2.8} at={[0,0,-0.8]} open={['front']} wall={'#7c828c'} floor={'tile'}/>
+    <RoomShell w={6} d={5} h={2.8} at={[0,0,-0.8]} open={['front']} wall={opening(s)?'#4a4f58':'#7c828c'} floor={'tile'} lights={!opening(s)}/>
     <Console s={s}/>
     {/* 赤いボタン（停止）を押す手。押しても横の光は消えない */}
     <group userData={{float:1}}><Hand at={[0.45,1.11-0.05*push,0.02]} rot={[Math.PI/2-0.35,0,0]} s={1} sleeve={'#3f4a66'}/></group>
@@ -162,33 +169,107 @@ const Home:React.FC<{s:number}>=({s})=>{const m=morning(s);const glow=(s>=st('o6
     {m&&<Phone at={[1.52,DINING_TOP,-0.88]} rotY={-0.2} s={1} screen={'#a9cbe0'}/>}
   </group>;};
 
+
+// ================= C 夜の町（冒頭）：爆発はなく、窓の光が1か所から静かに冷たい青へ =================
+const winTex=(rows:number)=>canvasTex('win'+rows,64,32*rows,g=>{g.fillStyle='#0d1118';g.fillRect(0,0,64,32*rows);
+  for(let r=0;r<rows*2;r++)for(let c=0;c<4;c++){const on=rnd(r*13+c*7+rows*101)<0.42;g.fillStyle=on?'#ffffff':'#1a202b';g.fillRect(6+c*14,4+r*16,8,9);}});
+const CITY=Array.from({length:100},(_,i)=>{const gx=i%10-4.5,gz=Math.floor(i/10)-4.5;const d=Math.hypot(gx,gz);
+  const h=0.5+(0.6+2.6*rnd(i*3+1))*Math.max(0.35,1-d/7);const rows=Math.max(1,Math.round(h/0.32));
+  return {x:gx*1.25+(rnd(i*5)-0.5)*0.2,z:gz*1.25+(rnd(i*9)-0.5)*0.2,w:0.62+rnd(i*11)*0.3,d:0.62+rnd(i*17)*0.3,h,rows};});
+const WARM=new THREE.Color('#ffc983'),COLD=new THREE.Color('#79d2ff');
+// 青い波の半径（o1 の間に町の端まで）
+const wave=(s:number)=>Math.max(0,(s-st('o1')-0.6)*2.0);
+const CityBlock:React.FC<{b:any,k:number}>=({b,k})=>{const t=winTex(b.rows);const em=WARM.clone().lerp(COLD,k);
+  return <mesh position={[b.x,b.h/2,b.z]}><boxGeometry args={[b.w,b.h,b.d]}/>
+    {[0,1,2,3,4,5].map(f=>f===2||f===3?<meshStandardMaterial key={f} attach={`material-${f}`} color={'#12161e'} roughness={0.9}/>:
+      <meshStandardMaterial key={f} attach={`material-${f}`} map={t} color={'#3a404c'} emissiveMap={t} emissive={em} emissiveIntensity={0.55+0.25*k} roughness={0.8}/>)}</mesh>;};
+const NightCity:React.FC<{s:number}>=({s})=>{const r=wave(s);
+  return <group position={C0}>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0,0]}><planeGeometry args={[60,60]}/><meshStandardMaterial color={'#0a0d12'} roughness={1}/></mesh>
+    {/* 街灯の筋：建物のすき間（地面から2mm） */}
+    {[-5,-3.75,-2.5,-1.25,0,1.25,2.5,3.75,5].map((v,i)=><group key={i}>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[v-0.62,0.002,0]}><planeGeometry args={[0.03,13]}/><meshBasicMaterial color={'#5a4325'}/></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.002,v-0.62]}><planeGeometry args={[13,0.03]}/><meshBasicMaterial color={'#5a4325'}/></mesh></group>)}
+    {CITY.map((b,i)=><CityBlock key={i} b={b} k={cl((r-Math.hypot(b.x,b.z))/1.2)}/>)}
+  </group>;};
+
+// ================= D 夜のデータセンター（AI 2027 の場面） =================
+// 2000個の小さな光で「1つの頭」：中心から順に灯る（40万のコピーの代わり）
+const HEAD=Array.from({length:1600},(_,i)=>{const u=(i+0.5)/1600*2-1,t=i*2.399963;const q=Math.sqrt(1-u*u);const j=0.85+0.15*rnd(i*3);
+  return {x:q*Math.cos(t)*1.25*j,y:u*1.0*j,z:q*Math.sin(t)*1.0*j,o:rnd(i*7)};}).sort((a,b)=>a.o-b.o);
+const headGeo=(()=>{let g:THREE.BufferGeometry|null=null;return ()=>{if(g)return g;g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(HEAD.flatMap(h=>[h.x,h.y,h.z]),3));return g;};})();
+const Head:React.FC<{s:number,k:number}>=({s,k})=>{if(k<=0)return null;const n=Math.floor(HEAD.length*k);headGeo().setDrawRange(0,n);
+  return <group position={[0,4.3,-1.0]} rotation={[0.1,s*0.15,0]} scale={2.2} userData={{float:1,lintSkip:true}}>
+    <points geometry={headGeo()} userData={{lintSkip:true}}><pointsMaterial color={'#bdeeff'} size={0.07} sizeAttenuation transparent opacity={0.85} toneMapped={false}/></points>
+  </group>;};
+// 開発者に隠れる：開発者が振り向くとAIは光を落としてラックの裏へ、前を向くと戻って次のAIを作り続ける
+const hideK=(s:number)=>{const a=st('a8');return sm((s-a-3.7)/0.5)*(1-sm((s-a-7.3)/0.6));};
+const lookBack=(s:number)=>{const a=st('a8');return sm((s-a-3.5)/0.5)*(1-sm((s-a-6.9)/0.5));};
+const grow=(s:number)=>{const a=st('a8');return 0.45*sm((s-a-0.6)/2.8)+0.55*sm((s-a-7.8)/2.6);};
+// 開発者の画面：いつも通り「すべて正常」
+const okTex=()=>canvasTex('okscreen',320,200,g=>{g.fillStyle='#0f1a14';g.fillRect(0,0,320,200);g.fillStyle='#3ccf7a';g.beginPath();g.arc(160,80,38,0,Math.PI*2);g.fill();
+  g.strokeStyle='#0f1a14';g.lineWidth=12;g.beginPath();g.moveTo(140,80);g.lineTo(155,96);g.lineTo(182,64);g.stroke();g.fillStyle='#bff0d2';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('すべて正常',160,160);});
+const DataCenter:React.FC<{s:number}>=({s})=>{const h=hideK(s);const lb=lookBack(s);const g=grow(s);const k=cl((s-at('a9','40万')+0.1)/1.6);const head=s>=st('a9')-0.1;
+  return <group position={D0}>
+    <ServerHall rows={2} racks={10} t={s} alert={0} air={0} at={[0,0,0]} crac={false}/>
+    {/* 通路の入口：開発者の机（架空の人）。画面は通路と逆向き、開発者は画面を見ている＝AIに背を向けている */}
+    <group position={[-5.0,0,0.15]}>
+      <RBox w={0.6} h={0.73} d={1.1} r={0.02} at={[-0.35,0,0]} color={'#2a2f38'} shadow={false}/>
+      <group position={[-0.42,0.73,0]} rotation={[0,Math.PI/2,0]}>
+        <RBox w={0.06} h={0.3} d={0.06} r={0.01} at={[0,0,-0.05]} color={'#1c2026'} shadow={false}/>
+        <RBox w={0.62} h={0.4} d={0.04} r={0.01} at={[0,0.28,0]} color={'#1c2026'} shadow={false}/>
+        <mesh position={[0,0.48,0.022]}><planeGeometry args={[0.58,0.36]}/><meshBasicMaterial map={okTex()} toneMapped={false}/></mesh>
+      </group>
+      <Person at={[0.3,0,0]} rotY={-Math.PI/2+Math.PI*lb} s={PERSON_S} cloth={'#3c4a5e'} pants={'#22262e'} face={'flat'} glasses/>
+    </group>
+    {/* 通路の奥：親のAIと、隠れて作られる次のAI。振り向かれるとラックの列の裏へ */}
+    {!head&&<group userData={{float:1}}>
+      <AiNet f={s*30} p={[1.0,1.5,-0.4-1.7*h]} s={0.22} power={0.35*(1-0.85*h)} n={46} dead={0.6*h}/>
+      {g>0&&<AiNet f={s*30+40} p={[0.1,1.4,0.4+1.7*h]} s={0.05+0.15*g} power={0.32*g*(1-0.85*h)} n={46} col={'#ff9a8a'} dead={0.6*h}/>}
+    </group>}
+    <Head s={s} k={k}/>
+  </group>;};
+
 // ================= T 昼の町：みんながAIを使っている =================
 const Town:React.FC<{s:number}>=({s})=><group position={T0}>
   <mesh position={[0,-0.001,-2]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[40,24]}/><meshStandardMaterial color={'#b9c79a'} roughness={1}/></mesh>
   <Road len={16} w={1.4} at={[0,0,1.4]} rotY={Math.PI/2}/>
-  <Hospital at={[-3.6,0,-0.6]}/>
-  <Building at={[-1.2,0,-0.8]} w={1.6} d={1.2} h={3.0} floors={7}/>
-  <Factory at={[1.4,0,-0.8]} t={s} smoke={false}/>
-  <Tank at={[3.8,0,0.2]} rotY={-0.5} s={1}/>
-  {[[-5.2,-1.6],[0.2,-2.6],[2.8,-2.4],[5.4,-1.2],[-2.4,-2.6]].map(([x,z],i)=><Tree key={i} at={[x,0,z]} s={1} seed={i}/>)}
+  <Hospital at={[-3.75,0,-0.6]}/>
+  <Building at={[-1.6,0,-0.8]} w={1.3} d={1.2} h={3.0} floors={7}/>
+  <Factory at={[2.1,0,-0.8]} t={s} smoke={false}/>
+  <Tank at={[4.3,0,0.5]} rotY={-0.5} s={1}/>
+  {[[-5.4,-1.8],[1.5,-2.8],[3.4,-2.5],[5.6,-1.2],[-2.4,-2.6]].map(([x,z],i)=><Tree key={i} at={[x,0,z]} s={1} seed={i}/>)}
   {/* それぞれの上にアカツキの小さな光（同じAIを使っている） */}
-  {[[-3.6,2.6,-0.6],[-1.2,3.6,-0.8],[1.4,2.8,-0.8],[3.8,1.6,0.2]].map((p,i)=><group key={i} userData={{float:1}}><AiNet f={s*30+i*20} p={p} s={0.18} power={0.5} n={30}/></group>)}
+  {[[-3.75,2.6,-0.6],[-1.6,3.6,-0.8],[2.1,2.8,-0.8],[4.3,1.6,0.5]].map((p,i)=><group key={i} userData={{float:1}}><AiNet f={s*30+i*20} p={p} s={0.18} power={0.5} n={30}/></group>)}
 </group>;
 
-export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const pl=place(s);
-  const night=pl==='W'||pl==='-'||(pl==='H'&&!morning(s));const day=pl==='T'||pl==='N'||(pl==='H'&&morning(s));
+export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const pl=place(s);const op=opening(s);const al=alarm(s);
+  const night=pl==='W'||pl==='-'||pl==='C'||pl==='D'||(pl==='H'&&!morning(s))||(pl==='N'&&op);const day=!night;
+  // 赤い警報の光：ゆっくり明暗（点滅ではなく呼吸のように）
+  const red=0.5+0.5*Math.sin(s*2.2);
+  const phoneOn=(s>=st('o6')&&s<en('o6')+0.3)||(s>=st('a3')&&s<st('a4'));
   return <>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
     <Rig p={p}/>
-    <color attach="background" args={[pl==='T'?'#cfe2ef':night?'#101318':'#e9edf1']}/>
-    <hemisphereLight args={['#fff6ea',night?'#2a2f42':'#b8b2a8',pl==='W'?0.55:pl==='H'&&!morning(s)?0.3:1.0]}/>
-    <ambientLight intensity={night?0.08:0.2}/>
+    <color attach="background" args={[pl==='T'?'#cfe2ef':night?(pl==='C'?'#06080d':'#07090d'):'#e9edf1']}/>
+    {night&&<fog attach="fog" args={[pl==='C'?'#06080d':'#07090d',pl==='C'?7:pl==='D'?5:4,pl==='C'?24:pl==='D'?20:11]}/>}
+    <hemisphereLight args={['#c8d6ff',night?'#151925':'#b8b2a8',pl==='C'?0.25:pl==='W'?0.22:pl==='D'?0.2:pl==='N'&&op?0.15:pl==='H'&&!morning(s)?(op?0.1:0.3):1.0]}/>
+    <ambientLight intensity={night?0.05:0.2}/>
     {day&&<directionalLight position={[3,8,5]} intensity={1.2} color={'#ffffff'}/>}
-    {pl==='W'&&<><pointLight position={[W0.x,2.6,W0.z+0.2]} intensity={6} distance={5} decay={1.6} color={'#ffe2b8'}/><pointLight position={[-3.4,1.4,-3.0]} intensity={1.2} distance={3} color={'#ffb870'}/><pointLight position={[3.4,1.4,-3.0]} intensity={1.2} distance={3} color={'#ffb870'}/></>}
-    {pl==='H'&&!morning(s)&&<><pointLight position={[H0.x-0.75,0.9,H0.z-1.7]} intensity={(s>=st('o6')&&s<en('o6')+0.3)||(s>=st('a3')&&s<st('a4'))?1.6:0.5} distance={2.2} color={'#cfe6ff'}/><pointLight position={[H0.x+1.6,2.2,H0.z+0.5]} intensity={0.8} distance={5} color={'#ffcf9a'}/></>}
+    {pl==='C'&&<directionalLight position={[C0.x-6,9,C0.z-8]} intensity={0.35} color={'#8fa8d8'}/>}
+    {/* 作戦室：地図台の真上から絞った光、奥の壁に赤い警報の光 */}
+    {pl==='W'&&<><spotLight position={[W0.x,2.9,W0.z+0.1]} target-position={[W0.x,0,W0.z]} angle={0.62} penumbra={0.55} intensity={14} distance={6} decay={1.4} color={'#fff0dc'}/>
+      <pointLight position={[-3.4,1.4,-3.0]} intensity={0.7} distance={3} color={'#ffb870'}/><pointLight position={[3.4,1.4,-3.0]} intensity={0.7} distance={3} color={'#ffb870'}/>
+      {al&&<><pointLight position={[-2.6,2.5,-3.6]} intensity={1.0+2.2*red} distance={6} decay={1.5} color={'#ff3b30'}/><pointLight position={[2.6,2.5,-3.6]} intensity={1.0+2.2*(1-red)} distance={6} decay={1.5} color={'#ff3b30'}/></>}
+      <pointLight position={[GEN[0],WAR_TOP+0.15,GEN[2]+0.55]} intensity={0.6} distance={1.6} color={'#bfe3ff'}/></>}
+    {pl==='N'&&op&&<><pointLight position={[N0.x,2.4,N0.z-1.8]} intensity={1.2+3.0*red} distance={6} decay={1.4} color={'#ff3b30'}/><pointLight position={[N0.x-0.2,1.3,N0.z+0.2]} intensity={1.4} distance={2.5} color={'#7fc8ff'}/><pointLight position={[N0.x+1.4,1.6,N0.z+1.2]} intensity={0.6} distance={4} color={'#c8d6ff'}/></>}
+    {pl==='H'&&!morning(s)&&<><pointLight position={[H0.x-0.75,0.75,H0.z-1.85]} intensity={phoneOn?(op?2.6:1.6):0.4} distance={op?3.0:2.2} color={'#cfe6ff'}/>{!op&&<pointLight position={[H0.x+1.6,2.2,H0.z+0.5]} intensity={0.8} distance={5} color={'#ffcf9a'}/>}{op&&<pointLight position={[H0.x-0.2,1.5,H0.z-2.5]} intensity={0.5} distance={3} color={'#5d78b8'}/>}</>}
     {pl==='H'&&morning(s)&&<pointLight position={[H0.x-0.2,1.6,H0.z-2.4]} intensity={2.0} distance={6} color={'#fff1d6'}/>}
+    {pl==='D'&&<><pointLight position={[D0.x-5.1,1.25,D0.z+0.15]} intensity={1.4} distance={1.6} color={'#9fe8c0'}/><pointLight position={[D0.x-4.2,2.3,D0.z+0.3]} intensity={1.6} distance={3} color={'#c8d6ff'}/><pointLight position={[D0.x+0.6,1.5,D0.z-1.7*hideK(s)]} intensity={1.6*(1-0.8*hideK(s))} distance={4} color={'#7fc8ff'}/><pointLight position={[D0.x,2.9,D0.z]} intensity={0.8} distance={9} color={'#5d78b8'}/></>}
     {(pl==='W'||pl==='-')&&<WarRoom s={s}/>}
     {pl==='N'&&<NukeRoom s={s}/>}
     {pl==='H'&&<Home s={s}/>}
     {pl==='T'&&<Town s={s}/>}
+    {pl==='C'&&<NightCity s={s}/>}
+    {pl==='D'&&<DataCenter s={s}/>}
   </>;};

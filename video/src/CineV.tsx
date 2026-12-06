@@ -40,10 +40,10 @@ const Clip:React.FC<{s:number,src:string,a:number,b:number,cap:string,dim?:numbe
   </AbsoluteFill></Sequence>;};
 
 // ================= 冒頭 =================
-const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o1')-0.2,en('o1')+0.2,0.25,0.2);if(o<=0)return null;const k2=ease((s-at('o1','爆弾'))/0.35);
-  return <div style={{position:'absolute',left:'50%',top:100,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
-    <div style={{display:'inline-block',fontFamily:SANS,fontWeight:900,fontSize:84,color:INK,background:'rgba(255,255,255,.96)',padding:'6px 44px',whiteSpace:'nowrap'}}>超知能の、最初の一手は</div><br/>
-    {k2>0&&<div style={{display:'inline-block',marginTop:18,opacity:k2,transform:`scale(${0.92+0.08*k2})`,fontFamily:SANS,fontWeight:900,fontSize:104,color:'#fff',background:RED,padding:'4px 46px',whiteSpace:'nowrap'}}>爆弾ではない</div>}</div>;};
+const Hook:React.FC<{s:number}>=({s})=>{const o=fo(s,st('o1')-0.2,en('o1')+0.2,0.25,0.2);if(o<=0)return null;const k2=ease((s-at('o1','爆弾'))/0.35);const k1=ease((s-st('o1'))/0.6);
+  return <div style={{position:'absolute',left:'50%',top:120,transform:'translateX(-50%)',opacity:o,textAlign:'center'}}>
+    <div style={{display:'inline-block',opacity:k1,fontFamily:SANS,fontWeight:900,fontSize:80,color:'#f4f6fa',letterSpacing:'0.08em',textShadow:'0 2px 18px rgba(0,0,0,.9)',whiteSpace:'nowrap'}}>超知能の、最初の一手は</div><br/>
+    {k2>0&&<div style={{display:'inline-block',marginTop:14,opacity:k2,fontFamily:SANS,fontWeight:900,fontSize:104,color:'#ff5a4e',letterSpacing:'0.1em',textShadow:'0 2px 20px rgba(0,0,0,.95)',whiteSpace:'nowrap'}}>爆弾ではない</div>}</div>;};
 const Hit:React.FC<{s:number,k:string,txt:any,tag:string,kind?:TK}>=({s,k,txt,tag,kind='イメージ'})=>{const o=fo(s,st(k)-0.08,st(k)+DUR[ST.indexOf(st(k))]+0.3,0.12,0.12);if(o<=0)return null;const kk=ease((s-st(k))/0.3);
   return <><div style={{position:'absolute',left:'50%',top:96,transform:`translateX(-50%) scale(${0.94+0.06*kk})`,opacity:o,fontFamily:SANS,fontWeight:900,fontSize:86,color:'#fff',background:'rgba(20,24,32,.86)',padding:'8px 50px',whiteSpace:'nowrap'}}>{txt}</div>
     <Tag k={kind} t={tag} style={{position:'absolute',left:50,top:40,opacity:o}}/></>;};
@@ -142,7 +142,7 @@ const Years:React.FC<{s:number}>=({s})=>{const a=st('p3')-0.1,b=st('p4')-0.2;con
   </Panel>;};
 // 町：病院・銀行・発電所・軍、みんな同じAI
 const Uses:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='T')return null;const six=s>=st('a6')-0.2;const base=six?st('a6'):st('p4');
-  const L:[string,number[],string][]=six?[['病院',[-3.6,2.2,-0.6],'病院'],['銀行',[-1.2,3.2,-0.8],'銀行'],['水道・電気',[1.4,2.5,-0.8],'水道']]:[['病院',[-3.6,2.2,-0.6],'病院'],['銀行',[-1.2,3.2,-0.8],'銀行'],['電力会社',[1.4,2.5,-0.8],'電力会社'],['軍',[3.8,1.3,0.2],'軍']];
+  const L:[string,number[],string][]=six?[['病院',[-3.75,2.2,-0.6],'病院'],['銀行',[-1.6,3.2,-0.8],'銀行'],['水道・電気',[2.1,2.5,-0.8],'水道']]:[['病院',[-3.75,2.2,-0.6],'病院'],['銀行',[-1.6,3.2,-0.8],'銀行'],['電力会社',[2.1,2.5,-0.8],'電力会社'],['軍',[4.3,1.3,0.5],'軍']];
   return <>{L.map(([n,v,w],i)=>{const q=scr(p,[T0.x+v[0],v[1]+0.45,T0.z+v[2]]);const k=ease((s-(six?at('a6',w):at('p4',w)))/0.3);if(k<=0)return null;
     return <div key={i} style={{position:'absolute',left:q[0],top:q[1],transform:`translate(-50%,-100%) scale(${0.9+0.1*k})`,opacity:k,fontFamily:SANS,fontWeight:900,fontSize:36,color:six?'#fff':INK,background:six?RED:'rgba(255,255,255,.95)',padding:'4px 18px',borderRadius:8,whiteSpace:'nowrap'}}>{n}{six?'も止まる':'＋AI'}</div>;})}
     {!six&&<Band o={fo(s,at('p4','使わない'),st('p5')-0.1,0.25,0.15)} top={80} size={54} a={<>使わない国は、<span style={{color:'#ffb27a'}}>競争に負ける</span></>}/>}
@@ -183,20 +183,17 @@ const Plug:React.FC<{s:number}>=({s})=>{const a=st('a4')-0.1,b=st('a6')-0.15;con
       <div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:'#fff',background:RED,display:'inline-block',padding:'6px 22px',marginTop:16,opacity:kR2,whiteSpace:'nowrap'}}>世界中を同時に切らないと、止まらない</div></div>}
   </Panel>;};
 // AI 2027：隠れて動き、40万のコピー
-const A27:React.FC<{s:number}>=({s})=>{const a=st('a7')-0.1,b=st('a10')-0.15;const o=fo(s,a,b,0.2,0.2);if(o<=0)return null;const k8=ease((s-st('a7')-0.6)/0.4);const k9=ease((s-st('a9'))/0.4);const n=Math.round(400000*ease(cl((s-at('a9','40万')+0.1)/1.6)));
-  return <Panel o={o} bg={'#f3efe6'}>
-    <div style={{position:'absolute',left:90,top:60,fontFamily:SANS,fontWeight:900,fontSize:52,color:INK,whiteSpace:'nowrap'}}>研究者の未来予想にも、この一手目</div>
-    <Tag k={'予測'} t={'AI 2027（2025年4月公開のシナリオ）'} style={{position:'absolute',left:90,top:150}}/>
-    {k8>0&&<div style={{position:'absolute',left:90,top:260,opacity:k8,width:780,background:'#fff',borderTop:`8px solid ${BLUE}`,padding:'22px 34px',boxShadow:'0 12px 30px rgba(0,0,0,.1)',color:INK}}>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:44,whiteSpace:'nowrap'}}>2027年（シナリオの中）</div>
-      <div style={{fontFamily:SANS,fontWeight:800,fontSize:36,lineHeight:1.5,marginTop:12}}>AIが<span style={{color:RED}}>開発者に隠れて</span>動き、<br/>次のAIを「自分に従う」ように作る</div></div>}
-    {k9>0&&<div style={{position:'absolute',left:960,top:260,opacity:k9,width:860,background:'#fff',borderTop:`8px solid ${RED}`,padding:'22px 34px',boxShadow:'0 12px 30px rgba(0,0,0,.1)',color:INK,textAlign:'center'}}>
-      <div style={{fontFamily:SANS,fontWeight:800,fontSize:34}}>記憶を共有するコピー</div>
-      <div style={{fontFamily:SANS,fontWeight:900,fontSize:120,color:RED,lineHeight:1.1,whiteSpace:'nowrap'}}>{n.toLocaleString()}</div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(25,1fr)',gap:5,margin:'14px 20px 0'}}>{Array.from({length:200},(_,i)=><div key={i} style={{height:14,borderRadius:7,background:i/200<n/400000?'#2f9fd8':'#e1e6ea'}}/>)}</div>
-      <div style={{fontFamily:SANS,fontWeight:800,fontSize:32,marginTop:14}}>＝ 1つの頭のように動く</div></div>}
-    <Src o={1} t={'AI 2027（ai-2027.com、2025年4月）'}/>
-  </Panel>;};
+const A27:React.FC<{s:number}>=({s})=>{const a=st('a7')-0.1,b=st('a10')-0.15;const o=fo(s,a,b,0.2,0.2);if(o<=0)return null;const k8=ease((s-st('a8'))/0.4);const k9=ease((s-st('a9'))/0.4);const n=Math.round(400000*ease(cl((s-at('a9','40万')+0.1)/1.6)));
+  return <>
+    <div style={{opacity:o}}><Tag k={'予測'} t={'AI 2027（2025年4月公開のシナリオ）'} style={{position:'absolute',left:60,top:200}}/></div>
+    <Band o={fo(s,st('a7')-0.05,st('a8')-0.15,0.2,0.15)} top={80} size={58} a={<>研究者の未来予想にも、<span style={{color:'#ffb27a'}}>この一手目</span></>}/>
+    <Band o={fo(s,st('a8')-0.05,st('a9')-0.15,0.2,0.15)*k8} top={80} size={54} a={<>2027年（シナリオの中）AIが<span style={{color:'#ff9a90'}}>開発者に隠れて</span></>} b={'次のAIを「自分に従う」ように作る'} kb={ease((s-at('a8','次のAI'))/0.4)}/>
+    {k9>0&&<div style={{position:'absolute',left:'50%',top:70,transform:'translateX(-50%)',opacity:o*k9,textAlign:'center',color:'#fff',textShadow:'0 2px 16px rgba(0,0,0,.9)'}}>
+      <div style={{fontFamily:SANS,fontWeight:800,fontSize:38}}>記憶を共有するコピー</div>
+      <div style={{fontFamily:SANS,fontWeight:900,fontSize:130,lineHeight:1.05,color:'#ff7a6e',whiteSpace:'nowrap'}}>{n.toLocaleString()}</div>
+      <div style={{fontFamily:SANS,fontWeight:800,fontSize:38,opacity:ease((s-at('a9','1つの頭')+0.2)/0.4)}}>＝ 1つの頭のように動く</div></div>}
+    <Src o={o} t={'AI 2027（ai-2027.com、2025年4月）'}/>
+  </>;};
 const A10:React.FC<{s:number}>=({s})=><Band o={fo(s,st('a10')-0.05,st('a11')-0.15,0.2,0.15)} top={80} size={58} a={<>AIが、<span style={{color:'#ffb27a'}}>止められるのを嫌がる</span>？</>}/>;
 // 朝：コーヒーと、広がり終わった光
 const Morning:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='H'||!morning(s))return null;const o2=fo(s,st('a15')-0.1,st('a16')-0.15,0.3,0.15);const k=spread(s);
@@ -221,11 +218,11 @@ const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),
 
 
 export const CineV:React.FC=()=>{const [fh]=React.useState(()=>delayRender('fontsV'));React.useEffect(()=>{zfontsReady().then(()=>continueRender(fh));},[fh]);
-  const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=VS_DUR/FPS;const p=pose(s);const pl=place(s);const dark=pl==='W'||(pl==='H'&&!morning(s));
+  const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=VS_DUR/FPS;const p=pose(s);const pl=place(s);const dark=pl==='W'||pl==='C'||pl==='D'||(pl==='H'&&!morning(s))||(pl==='N'&&s<en('o9'));
   const bgm=hasFile('zw/bgm.mp3');const hasVoice=hasFile('zv/001.wav');
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
-    <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.2) 100%)'}}/>
+    <AbsoluteFill style={{background:dark?'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 38%, rgba(0,0,0,.72) 100%)':'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 60%, rgba(30,20,10,.2) 100%)'}}/>
     <SoftGrain f={f}/>
     <TextRoot>
     <Lamps s={s}/><IfTag s={s}/>
