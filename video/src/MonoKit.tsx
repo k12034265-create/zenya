@@ -35,7 +35,7 @@ const mix=(a:string,b:string,k:number)=>'#'+new THREE.Color(a).lerp(new THREE.Co
 
 // ---------- 3D：舞台 ----------
 // 暗い床と格子。光は弱いキーライト1つ＋全体の明かり。眩しくしない
-export const MonoStage:React.FC<{size?:number,fogNear?:number,fogFar?:number,children?:any}>=({size=60,fogNear=12,fogFar=42,children})=>{
+export const MonoStage:React.FC<{size?:number,fogNear?:number,fogFar?:number,grid?:boolean,children?:any}>=({size=60,fogNear=12,fogFar=42,grid=true,children})=>{
   return <group>
     <color attach="background" args={[MONO.BG]}/>
     <fog attach="fog" args={[MONO.BG,fogNear,fogFar]}/>
@@ -43,7 +43,7 @@ export const MonoStage:React.FC<{size?:number,fogNear?:number,fogFar?:number,chi
     <directionalLight position={[4,9,5]} intensity={1.3}/>
     <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[size,size]}/><meshStandardMaterial color={MONO.FLOOR} roughness={1}/></mesh>
     {/* 格子は床から3mm上（同じ面に重ねない） */}
-    <gridHelper args={[size,size,MONO.GRID,MONO.GRID]} position={[0,0.003,0]}/>
+    {grid&&<gridHelper args={[size,size,MONO.GRID,MONO.GRID]} position={[0,0.003,0]}/>}
     {children}
   </group>;};
 
