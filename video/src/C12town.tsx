@@ -94,7 +94,7 @@ export const SEG=():[number,Shot,Shot][]=>[
 let _seg:any=null;const segs=()=>_seg??(_seg=SEG());
 export const pose=(s:number):Pose=>{const S=segs();let i=0;while(i<S.length-1&&s>=S[i+1][0])i++;const a=S[i][0],b=i<S.length-1?S[i+1][0]:a+6;const u=sm((s-a)/(b-a));const [A,B]=[S[i][1],S[i][2]];
   const L=(x:number[],y:number[])=>V(x[0]+(y[0]-x[0])*u,x[1]+(y[1]-x[1])*u,x[2]+(y[2]-x[2])*u);return {pos:L(A[0],B[0]),look:L(A[1],B[1]),fov:A[2]+(B[2]-A[2])*u};};
-export const scr=(p:Pose,v:number[],W2=1920,H2=1080)=>{const c=new THREE.PerspectiveCamera(p.fov,W2/H2,0.1,300);c.position.copy(p.pos);c.lookAt(p.look);c.updateMatrixWorld();c.updateProjectionMatrix();const q=new THREE.Vector3(v[0],v[1],v[2]).project(c);return [(q.x+1)/2*W2,(1-q.y)/2*H2,q.z];};
+export const scr=(p:Pose,v:number[],W2=1920,H2=1080)=>{const c=new THREE.PerspectiveCamera(p.fov,W2/H2,0.1,300);c.position.copy(p.pos);c.lookAt(p.look);c.updateMatrixWorld();c.updateProjectionMatrix();const q=new THREE.Vector3(v[0],v[1],v[2]).project(c);const sn=(x:number)=>Math.round(x/3)*3;return [sn((q.x+1)/2*W2),sn((1-q.y)/2*H2),q.z];};
 const Cam:React.FC<{p:Pose}>=({p})=>{const {camera}=useThree();const c=camera as THREE.PerspectiveCamera;c.position.copy(p.pos);c.lookAt(p.look);if(c.fov!==p.fov){c.fov=p.fov;c.updateProjectionMatrix();}return null;};
 export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const se=seasonOf(monthAt(s));const sky=monthAt(s)===0?'#cfe6f2':['#f6dce6','#bfe3f5','#f3d9b8','#dfe6ee'][se];
   return <><Cam p={p}/><color attach="background" args={[sky]}/><fog attach="fog" args={[sky,18,40]}/>
