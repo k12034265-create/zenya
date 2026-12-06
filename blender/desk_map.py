@@ -57,6 +57,8 @@ for k in range(26):
     img = img * (1 - a[..., None]*(1 - col))
 gran = rng.normal(0, 1, (TH//4+1, TW//4+1)).astype(np.float32)
 gran = np.kron(gran, np.ones((4, 4), np.float32))[:TH, :TW]
+for _ in range(2):                                         # 四角い模様にならないようにならす
+    gran = (gran + np.roll(gran, 2, 0) + np.roll(gran, -2, 0) + np.roll(gran, 2, 1) + np.roll(gran, -2, 1))/5
 img *= (1 - 0.025*gran)[..., None]
 img *= (1 - 0.015*rng.normal(0, 1, (TH, TW)).astype(np.float32))[..., None]
 # 鉛筆の点線の道（カメラが進む道）
@@ -106,8 +108,9 @@ def py(x): return 0.9*math.sin(x*0.42) - 0.2
 # ---------- 小物 ----------
 ST = [(-7.6, "これから起きる 3つのこと", None), (-3.6, "① 世界の仕事", "AIが働きはじめる"),
       (0.6, "② あなたの家", "AIが暮らしに入る"), (4.8, "③ 超知能の誕生", "人間より賢いAI")]
-label(ST[0][1], (ST[0][0], py(ST[0][0]) - 0.15), 0.5, INK, math.radians(4))
-rbox((ST[0][0], py(ST[0][0]) - 0.6, 0.002), (3.3, 0.035, 0.003), RED, 0.01)
+TA = math.atan(0.9*0.42*math.cos(ST[0][0]*0.42))      # 道の傾きに合わせて、道の下に置く
+label(ST[0][1], (ST[0][0], py(ST[0][0]) - 0.6), 0.5, INK, TA)
+rbox((ST[0][0] + 0.15*math.sin(TA), py(ST[0][0]) - 1.0, 0.002), (3.3, 0.035, 0.003), RED, 0.01, rot=(0, 0, TA))
 # ① 地球儀
 gx = ST[1][0]; gy = py(gx) + 0.6
 gm = bpy.data.materials.new("globe"); gm.use_nodes = True; nt = gm.node_tree; b = nt.nodes["Principled BSDF"]
