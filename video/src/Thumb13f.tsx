@@ -17,7 +17,7 @@ const Grad:React.FC<any>=({children,size,from,to,glow,style})=>(<div style={{pos
   <div style={{position:'absolute',inset:0,color:'transparent',textShadow:`0 0 ${size*0.08}px ${glow}, 0 0 ${size*0.24}px ${glow}, 0 ${size*0.05}px ${size*0.12}px rgba(0,0,0,.9)`}}>{children}</div>
   <div style={{position:'relative',background:`linear-gradient(180deg, ${from} 15%, ${to} 95%)`,WebkitBackgroundClip:'text',backgroundClip:'text',color:'transparent'}}>{children}</div></div>);
 const Shade:React.FC=()=><AbsoluteFill style={{background:'linear-gradient(to right, rgba(3,2,8,.9) 0%, rgba(3,2,8,.55) 34%, transparent 56%)'}}/>;
-const Band:React.FC<{children:any}>=({children})=><div style={{position:'absolute',left:90,top:868,background:'#ffd84a',color:'#1a0a0a',fontFamily:SANS,fontWeight:900,fontSize:64,padding:'10px 32px',borderRadius:10,boxShadow:'0 12px 30px rgba(0,0,0,.7)',whiteSpace:'nowrap'}}>{children}</div>;
+const Band:React.FC<{children:any;size?:number;left?:number}>=({children,size=64,left=90})=><div style={{position:'absolute',left,top:868,background:'#ffd84a',color:'#1a0a0a',fontFamily:SANS,fontWeight:900,fontSize:size,padding:'10px 28px',borderRadius:10,boxShadow:'0 12px 30px rgba(0,0,0,.7)',whiteSpace:'nowrap'}}>{children}</div>;
 
 const U=1080/(2*14*Math.tan(20*Math.PI/180));
 type O={cx:number;cy:number;r:number;col?:string;n?:number};
@@ -46,7 +46,8 @@ const Cage:React.FC<{cx:number;top:number;bot:number;R:number;col?:string;open?:
 // 鍵（落ちている）
 const Key:React.FC<{x:number;y:number;rot:number;s?:number}>=({x,y,rot,s=1})=><svg width={1920} height={1080} style={{position:'absolute'}}><g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} fill="none" stroke="#ffd36a" strokeWidth={9} strokeLinecap="round"><circle cx={0} cy={0} r={26}/><path d="M 26 0 L 120 0 M 92 0 L 92 22 M 110 0 L 110 18"/></g></svg>;
 
-export const Thumb13f:React.FC<{v:number}>=({v})=>{
+const BANDS=['AIは、3回に1回、外へ手を伸ばした','穴を見つけたAIが、外へ手を伸ばした','2026年11月、檻の外へ出ようとしたAI'];
+export const Thumb13f:React.FC<{v:number}>=({v:vv})=>{const v=vv>10?1:vv;const bi=vv>10?vv-11:0;
   const cx=1420,top=170,bot=880,R=330;
   const bg=<><Sky/><AbsoluteFill style={{background:'rgba(4,2,10,.35)'}}/></>;
   // A：檻の中のAIと、外れた錠前
@@ -57,7 +58,7 @@ export const Thumb13f:React.FC<{v:number}>=({v})=>{
       <G size={96} glow="rgba(255,190,90,.7)" color="#ffe9c8" w={800}>超知能は</G>
       <G size={210} style={{marginTop:26}} glow="rgba(255,190,90,.6)">檻に</G>
       <Grad size={150} from="#ffffff" to="#ff5a3a" glow="rgba(255,90,50,.8)" style={{marginTop:22}}>入れておけない</Grad></div>
-    <Band>AIの会社が、自分で試した</Band></AbsoluteFill>;
+    <Band size={bi===2?50:64} left={bi===2?40:90}>{BANDS[bi]}</Band></AbsoluteFill>;
   // B：檻の中でAIが分かれて内緒話
   if(v===2){const L:O[]=[{cx:1330,cy:560,r:95},{cx:1520,cy:520,r:85},{cx:1400,cy:730,r:90},{cx:1590,cy:700,r:70},{cx:1250,cy:740,r:60}];
     return <AbsoluteFill style={{background:'#04030c'}}>{bg}<Nebula a="rgba(120,90,255,.35)" b="rgba(255,150,60,.25)"/>
@@ -81,5 +82,5 @@ export const Thumb13f:React.FC<{v:number}>=({v})=>{
     <Band>看守を、囚人から選ぶ日</Band></AbsoluteFill>;
 };
 
-const RootT=()=>(<>{[1,2,3].map(v=><Composition key={v} id={`Thumb13v${v}`} component={()=><Thumb13f v={v}/>} durationInFrames={1} fps={30} width={1920} height={1080}/>)}</>);
+const RootT=()=>(<>{[1,2,3,11,12,13].map(v=><Composition key={v} id={`Thumb13v${v}`} component={()=><Thumb13f v={v}/>} durationInFrames={1} fps={30} width={1920} height={1080}/>)}</>);
 registerRoot(RootT);
