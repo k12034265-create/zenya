@@ -328,7 +328,7 @@ const Town:React.FC<{s:number}>=({s})=><group position={T0}>
   {[[-3.75,2.6,-0.6],[-1.6,3.6,-0.8],[2.1,2.8,-0.8],[4.3,1.6,0.5]].map((p,i)=><group key={i} userData={{float:1}}><AiNet f={s*30+i*20} p={p} s={0.18} power={0.5} n={30}/></group>)}
 </group>;
 
-export const World:React.FC<{s:number}>=({s})=>{const p=pose(s);const pl=place(s);const op=opening(s);const al=alarm(s);
+export const World:React.FC<{s:number,cam?:Pose}>=({s,cam})=>{const p=cam??pose(s);const pl=place(s);const op=opening(s);const al=alarm(s);
   const nd=nDark(s);const two=bg2(pl)!==undefined;const night=two||pl==='W'||pl==='-'||pl==='C'||pl==='D'||(pl==='H'&&!morning(s))||(pl==='N'&&nd);const day=!night;
   // 赤い警報の光：ゆっくり明暗（点滅ではなく呼吸のように）
   const red=0.5+0.5*Math.sin(s*2.2);
