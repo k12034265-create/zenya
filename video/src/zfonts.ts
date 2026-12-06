@@ -35,15 +35,21 @@ if (typeof document !== 'undefined' && !g[KEY]) {
   el.id = 'zenya-fonts';
   el.textContent = css;
   document.head.appendChild(el);
-  const h = delayRender('zenya fonts', {timeoutInMilliseconds: 120000});
+  // 読み込み時（モジュールの一番上）の delayRender は、長い書き出しで「消されないまま」扱いになり
+  // 約2分で止まった（クラウド, 2026-12-05）。見張りの時間を長くし、各動画の部品でも zfontsReady を待つ。
+  const h = delayRender('zenya fonts', {timeoutInMilliseconds: 24 * 3600 * 1000});
   const loads: Promise<unknown>[] = [];
   for (const n of SANS_NAMES) for (const w of [400, 900]) loads.push(document.fonts.load(`${w} 40px "${n}"`, 'あ漢A1'));
   for (const n of SERIF_NAMES) for (const w of [400, 900]) loads.push(document.fonts.load(`${w} 40px "${n}"`, 'あ漢A1'));
   for (const n of MONO_NAMES) for (const w of [400, 700]) loads.push(document.fonts.load(`${w} 40px "${n}"`, 'A1'));
-  Promise.all(loads)
+  // 1つでも返事が来ない名前があっても止まらないように、20秒で先へ進む（クラウドの長い書き出しで止まった, 2026-12-05）
+  g.__zenyaFontsReady = Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 20000))]);
+  g.__zenyaFontsReady
     .then(() => continueRender(h))
     .catch((e) => {
       console.error('zenya fonts failed', e);
       continueRender(h);
     });
 }
+
+export const zfontsReady = (): Promise<unknown> => (globalThis as any).__zenyaFontsReady ?? Promise.resolve();
