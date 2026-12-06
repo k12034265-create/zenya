@@ -304,7 +304,7 @@ export const RecordDisc:React.FC<{at?:number[],rotY?:number,r?:number,spin?:numb
     <RBox w={r*1.5} h={0.05} d={r*0.7} r={0.015} at={[0,0,0]} color={MARKET.WOOD2} shadow={false}/>
     <RBox w={r*1.2} h={0.04} d={0.05} r={0.01} at={[0,0.05,0.04]} color={MARKET.WOOD} shadow={false} sink/>
     <group position={[0,0.05+r*0.97,-0.04]} rotation={[-0.2,0,0]}>{disc}</group>
-    <Strut a={[0,0.05,-0.18]} b={[0,0.05+r*1.2,-0.1]} r={0.01} color={MARKET.WOOD2}/>
+    <Strut a={[0,0.05,-r*0.3]} b={[0,0.05+r*1.1,-0.1]} r={0.01} color={MARKET.WOOD2}/>
   </group>;};
 // クジラ（マッコウクジラ）：四角い大きな頭・細い下あご・胸びれ・尾びれ。swim で尾が上下する。宙（水中）に浮く印つき
 // at は体の中心。len は全長（m）。実寸の16mだと画面に入らないので、他の物と並べるときは len を小さくしてよい
