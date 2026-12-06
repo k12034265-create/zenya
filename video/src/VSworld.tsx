@@ -144,9 +144,13 @@ export const morning=(s:number)=>s>=st('a14')-0.2;
 const Home:React.FC<{s:number}>=({s})=>{const m=morning(s);const glow=(s>=st('o6')&&s<en('o6')+0.3)||(s>=st('a3')&&s<st('a4'));
   return <group position={H0}>
     <RoomShell w={6} d={5} h={2.6} at={[0,0,-0.4]} open={['front']} wall={m?'#e9e2d6':'#3a4256'} floor={'wood'} lights={false}/>
-    <Window at={[-0.2,0,-2.9]} w={1.3} h={1.1} sill={0.9}/>
-    {/* 冬の夜：窓の外は濃い青、朝は明るい空 */}
-    <mesh position={[-0.2,1.45,-2.918]}><planeGeometry args={[1.26,1.06]}/><meshBasicMaterial color={m?'#cfe4f2':'#1b2742'} toneMapped={false}/></mesh>
+    {/* 窓：朝はふつうの窓。冬の夜は、壁から1cm手前の濃い青の板と白い枠（窓の中の板どうしが近すぎてちらつくのを避ける） */}
+    {m?<Window at={[-0.2,0,-2.9]} w={1.3} h={1.1} sill={0.9}/>:<group>
+      <mesh position={[-0.2,1.45,-2.89]}><planeGeometry args={[1.3,1.1]}/><meshBasicMaterial color={'#1b2742'} toneMapped={false}/></mesh>
+      <RBox w={1.42} h={0.06} d={0.06} r={0.01} at={[-0.2,0.84,-2.87]} color={'#e8e6e0'} shadow={false}/>
+      <RBox w={1.42} h={0.06} d={0.06} r={0.01} at={[-0.2,2.0,-2.87]} color={'#e8e6e0'} shadow={false}/>
+      {[-0.88,0.48,-0.2].map((x,i)=><RBox key={i} w={i<2?0.06:0.035} h={1.1} d={0.06} r={0.01} at={[x,0.9,-2.87]} color={'#e8e6e0'} shadow={false}/>)}
+    </group>}
     <Bed at={[-1.6,0,-1.2]} color={'#8aa6c8'}/>
     {/* 枕元の小さな台と充電中のスマホ */}
     <RBox w={0.4} h={0.5} d={0.4} r={0.03} at={[-0.75,0,-1.9]} color={'#a8743f'} shadow={false}/>
