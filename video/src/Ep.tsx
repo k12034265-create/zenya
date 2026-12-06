@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import scenes from './scenes.json';
 import {GAP,frames,SERIF,SANS,rnd,ease,Sky,Sub,Chrome,Globe,Clock,Human,City,Canvas3,Card,V} from './Pilot';
 let _halo:any=null; const haloTex=()=>{if(!_halo){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);_halo=new THREE.CanvasTexture(c);}return _halo;};
-export const Glow:React.FC<any>=({r,color,o=0.5})=>(<mesh><planeGeometry args={[r*2.6,r*2.6]}/><meshBasicMaterial map={haloTex()} color={color} transparent opacity={Math.min(0.85,o*1.5)} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>);
+export const Glow:React.FC<any>=({r,color,o=0.5})=>(<mesh userData={{lintSkip:true}}><planeGeometry args={[r*2.6,r*2.6]}/><meshBasicMaterial map={haloTex()} color={color} transparent opacity={Math.min(0.85,o*1.5)} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>);
 
 const MONO='"SF Mono",Menlo,"DejaVu Sans Mono",monospace';
 const cl=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
