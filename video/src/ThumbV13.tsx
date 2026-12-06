@@ -17,7 +17,7 @@ const SET=[
 export const ThumbV13:React.FC<{v:number}>=({v})=>{const [h]=React.useState(()=>delayRender('font'));React.useEffect(()=>{zfontsReady().then(()=>continueRender(h));},[h]);
   const S=SET[v-1];const s=S.s();
   return <AbsoluteFill style={{background:'#000'}}>
-    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.15}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s} cam={S.c()}/></ThreeCanvas>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.15}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s} cam={S.c()} aiCol={v===3?'#ff4a3e':undefined}/></ThreeCanvas>
     <AbsoluteFill style={{background:'linear-gradient(to right, rgba(2,3,8,.88) 0%, rgba(2,3,8,.6) 38%, rgba(2,3,8,0) 62%)'}}/>
     <AbsoluteFill style={{background:'radial-gradient(ellipse at 60% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.5) 100%)'}}/>
     <div style={{position:'absolute',left:80,top:250}}>
