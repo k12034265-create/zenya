@@ -61,14 +61,16 @@ export const AiNet2:React.FC<any>=({f=0,p=[0,0,0],s=1,power=1,n=46,dead=0,col='#
     <group scale={0.5}><Glow r={0.8} color={mix(GOLD)} o={0.09*power*(1-dead)}/></group>
     {/* 細い金属リング2本＋ごく薄い外輪。小さな光の点が1つ回る */}
     {rings&&<>
-      <group rotation={[1.25+0.04*Math.sin(f*0.02),0.1,-0.32]}>
-        <mesh><torusGeometry args={[1.42,0.006,8,160]}/><meshStandardMaterial color={mix(GOLD)} metalness={0.9} roughness={0.25} emissive={mix(GOLD)} emissiveIntensity={0.25}/></mesh>
-        <mesh position={[1.42*Math.cos(f*0.03),1.42*Math.sin(f*0.03),0]}><sphereGeometry args={[0.022,12,12]}/><meshBasicMaterial color="#fff6e2"/></mesh>
+      <group rotation={[0,f*0.05,0]}>
+        <group rotation={[1.25+0.05*Math.sin(f*0.05),0.1,-0.32]}>
+          <mesh><torusGeometry args={[1.42,0.006,8,160]}/><meshStandardMaterial color={mix(GOLD)} metalness={0.9} roughness={0.25} emissive={mix(GOLD)} emissiveIntensity={0.25}/></mesh>
+          <mesh position={[1.42*Math.cos(f*0.09),1.42*Math.sin(f*0.09),0]}><sphereGeometry args={[0.022,12,12]}/><meshBasicMaterial color="#fff6e2"/></mesh>
+        </group>
       </group>
-      <group rotation={[0.55,-t*0.6,1.15]}>
-        <mesh><torusGeometry args={[1.22,0.004,8,140]}/><meshBasicMaterial color={mix(ICE)} transparent opacity={0.5}/></mesh>
+      <group rotation={[0.3*Math.sin(f*0.02),-f*0.07,0]}>
+        <group rotation={[0.55,0,1.15]}><mesh><torusGeometry args={[1.22,0.004,8,140]}/><meshBasicMaterial color={mix(ICE)} transparent opacity={0.5}/></mesh></group>
       </group>
-      <group rotation={[1.5,0,0]}><mesh><torusGeometry args={[1.85,0.0025,6,160]}/><meshBasicMaterial color={mix(BLUE)} transparent opacity={0.18}/></mesh></group>
+      <group rotation={[1.5+0.2*Math.sin(f*0.015),f*0.03,0]}><mesh><torusGeometry args={[1.85,0.0025,6,160]}/><meshBasicMaterial color={mix(BLUE)} transparent opacity={0.18}/></mesh></group>
     </>}
   </group>;
 };
