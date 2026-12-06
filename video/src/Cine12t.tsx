@@ -43,12 +43,12 @@ const Speed2x:React.FC<{s:number}>=({s})=>{const t=at('t5','2倍速')-0.1;const 
 const CalTxt:React.FC<{s:number,p:Pose}>=({s,p})=>{const m=monthAt(s);const c=scr(p,[CT.x,PAGE_Y+CT.H/2-CT.H*0.13,CT.z-0.015]);const l=scr(p,[CT.x-CT.W/2,PAGE_Y,CT.z]),r=scr(p,[CT.x+CT.W/2,PAGE_Y,CT.z]);const w=r[0]-l[0];
   if(c[2]>1||c[0]<80||c[0]>1840||c[1]<40||c[1]>1040||w<60)return null;const y=m===0?'2026年':'2027年';const mm=m===0?12:m;
   return <div style={{position:'absolute',left:c[0],top:c[1],transform:'translate(-50%,-50%)',fontFamily:SANS,fontWeight:900,color:'#fff',whiteSpace:'nowrap',lineHeight:1}}><span style={{fontSize:w*0.1,marginRight:w*0.03}}>{y}</span><span style={{fontSize:w*0.2}}>{mm}月</span></div>;};
-const Seasons:React.FC<{s:number}>=({s})=>{const o=fo(s,st('t6')-0.05,st('t7')-0.05,0.25,0.25);if(o<=0)return null;const m=monthAt(s);const cur=m===0?-1:seasonOf(m);
-  return <div style={{position:'absolute',left:'50%',top:110,transform:'translateX(-50%)',opacity:o,display:'flex',alignItems:'center',gap:18}}>
-    <div style={{fontFamily:SANS,fontWeight:900,fontSize:56,color:'#fff',background:'rgba(29,35,48,.88)',padding:'8px 30px',borderRadius:18,whiteSpace:'nowrap'}}>来年の<span style={{color:'#ffd27a'}}>4つ</span>の季節</div>
-    {['春','夏','秋','冬'].map((n,i)=>{const seen=(cur>=i&&i<3&&cur!==3)||(cur===3&&m>=12)||(i<3&&m>=9&&i<=2)||(cur>i&&cur!==3);const on=cur===i;const k=on?1.15:1;
-      return <div key={n} style={{width:96,height:96,borderRadius:22,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:58,color:'#fff',background:on||seen?SEASON_C[i]:'rgba(29,35,48,.55)',transform:`scale(${k})`,boxShadow:on?`0 0 0 6px #fff`:'none',whiteSpace:'nowrap'}}>{n}</div>;})}</div>;};
-const S7:React.FC<{s:number}>=({s})=>{const o=fo(s,st('t7')-0.05,en('t7')+1.0,0.2,0.4);return <Band o={o} top={120} size={58} k={pop((s-st('t7'))/0.5)}>最後の<span style={{color:'#9cc3ff'}}>冬</span>に、<span style={{color:'#ffd27a'}}>この広場</span>へ戻ってくる</Band>;};
+const Seasons:React.FC<{s:number}>=({s})=>{const o=fo(s,st('t6')-0.05,st('t7')-0.05,0.25,0.25);if(o<=0)return null;const m=monthAt(s);
+  return <><div style={{position:'absolute',left:'50%',top:96,transform:'translateX(-50%)',opacity:o}}>
+    <div style={{fontFamily:SANS,fontWeight:900,fontSize:56,color:'#fff',background:'rgba(29,35,48,.88)',padding:'8px 30px',borderRadius:18,whiteSpace:'nowrap'}}>1か月ずつ、<span style={{color:'#ffd27a'}}>12枚</span>めくる</div></div>
+    <div style={{position:'absolute',left:'50%',bottom:150,transform:'translateX(-50%)',opacity:o,display:'flex',gap:8}}>{Array.from({length:12},(_,i)=>{const on=m===i+1;const seen=m>i+1;const c=SEASON_C[seasonOf(i+1)];
+      return <div key={i} style={{width:76,height:62,borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontWeight:900,fontSize:30,color:'#fff',background:on||seen?c:'rgba(29,35,48,.55)',transform:`scale(${on?1.18:1})`,boxShadow:on?'0 0 0 5px #fff':'none',whiteSpace:'nowrap'}}>{i+1}月</div>;})}</div></>;};
+const S7:React.FC<{s:number}>=({s})=>{const o=fo(s,st('t7')-0.05,en('t7')+1.0,0.2,0.4);return <Band o={o} top={120} size={58} k={pop((s-st('t7'))/0.5)}>最後の<span style={{color:'#ff9a90'}}>12月</span>に、<span style={{color:'#ffd27a'}}>この広場</span>へ戻ってくる</Band>;};
 // ===== 左上：あと12か月の時計の札（回のテーマの数字）。右上：再生速度 =====
 const Hud:React.FC<{s:number}>=({s})=>{const o=fo(s,st('t2')-0.1,9999,0.3,1);if(o<=0)return null;const sp=s>=at('t5','2倍速')-0.1;const kp=pop((s-(at('t5','2倍速')-0.1))/0.5);
   return <><div style={{position:'absolute',left:44,top:36,opacity:o,display:'flex',alignItems:'center',gap:14,background:'#fff',borderRadius:24,padding:'10px 22px 10px 12px',boxShadow:'0 8px 0 rgba(0,0,0,.12)'}}>
@@ -71,7 +71,7 @@ export const Cine12t:React.FC=()=>{const [fh]=React.useState(()=>delayRender('fo
     <TextRoot><CalTxt s={s} p={p}/><Hook s={s}/><S2 s={s}/><Cards s={s}/><Speed2x s={s}/><Seasons s={s}/><S7 s={s}/><Hud s={s}/><ImgTag s={s}/><Sub s={s}/></TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {DUR.map((d,i)=><Sequence key={i} from={fr(ST[i])} layout="none"><Audio src={staticFile(`z12t/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
-    {sfx.map(([n,t,v],i)=><Sequence key={'x'+i} from={fr(t)} layout="none"><Audio src={staticFile(`z12t/${n}.wav`)} volume={v}/></Sequence>)}
+    {/* 効果音は入れない（2026-12-06 KOH） */}
     <Audio src={staticFile('z12t/bgm.mp3')} volume={(g:number)=>{const t=g/FPS;return 0.16*Math.min(1,t/0.5)*Math.min(1,Math.max(0,(END-t)/1.2));}}/>
     <AbsoluteFill style={{background:'#000',opacity:Math.max(cl(1-s/0.2),cl((s-(END-0.5))/0.5))}}/>
   </AbsoluteFill>;};

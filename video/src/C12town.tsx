@@ -25,7 +25,7 @@ const pageTex=(m:number,hot:boolean)=>{const key=`p${m}${hot}`;if(texCache[key])
   g.fillStyle='#fbf8f1';g.fillRect(0,0,600,720);const hc=m===0||hot?'#d9423b':SEASON_C[seasonOf(m)];g.fillStyle=hc;g.fillRect(0,0,600,190);
   g.strokeStyle='#d5cdbd';g.lineWidth=4;for(let r=0;r<=5;r++){g.beginPath();g.moveTo(30,230+r*90);g.lineTo(570,230+r*90);g.stroke();}for(let q=0;q<=7;q++){g.beginPath();g.moveTo(30+q*77.1,230);g.lineTo(30+q*77.1,680);g.stroke();}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;texCache[key]=t;return t;};
-const CalTower:React.FC<{s:number}>=({s})=>{const m=monthAt(s);const fk=flipK(s);const hot=s>=at('t7','冬')-0.1;const prev=Math.max(0,m-1);
+const CalTower:React.FC<{s:number}>=({s})=>{const m=monthAt(s);const fk=flipK(s);const hot=s>=at('t7','12月')-0.1;const prev=Math.max(0,m-1);
   return <group position={[CT.x,0,CT.z]}>
     <Shade w={2.0} d={0.8} at={[0,0,0]} h={2.6} o={0.3}/>
     {/* 台座と2本の柱 */}
