@@ -29,7 +29,7 @@ def rbox(loc, size, m, bevel=0.03, rot=(0, 0, 0)):
     o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
 
 # ---------- 水彩の紙（numpyで描く。種を固定してどのコマも同じ） ----------
-PW, PH = 18.0, 10.0          # 紙の大きさ（机の単位）
+PW, PH = 22.0, 10.0          # 紙の大きさ（机の単位）
 TW, TH = TEXRES, int(TEXRES*PH/PW)
 rng = np.random.default_rng(5)
 yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32)
@@ -44,7 +44,7 @@ def smooth_noise(scale, octaves=4, seed=0):
             n += np.sin((U*math.cos(a) + V*math.sin(a))*f*6.28 + ph) / (2**o)
     return n / (octaves*1.7)
 PASTEL = ["#9fc7e8", "#b9dba0", "#f3d27e", "#e8a7c4", "#c3b1e3", "#a6e0d4", "#f2b994"]
-path_x = np.linspace(-9, 9, 400); path_y = 0.9*np.sin(path_x*0.42) - 0.2
+path_x = np.linspace(-11, 11, 4000); path_y = 0.9*np.sin(path_x*0.42) - 0.2
 for k in range(26):
     cx = rng.uniform(-PW/2, PW/2); cy = rng.uniform(-PH/2, PH/2); r = rng.uniform(0.9, 2.6)
     col = np.array(lin(PASTEL[k % len(PASTEL)]), np.float32)
@@ -61,9 +61,9 @@ img *= (1 - 0.025*gran)[..., None]
 img *= (1 - 0.015*rng.normal(0, 1, (TH, TW)).astype(np.float32))[..., None]
 # 鉛筆の点線の道（カメラが進む道）
 for px, py in zip(path_x, path_y):
-    if int((px+9)*5) % 2: continue
-    m = ((U-px)**2 + (V-py)**2) < 0.04**2
-    img[m] *= 0.55
+    if int((px+11)*5) % 2: continue
+    m = ((U-px)**2 + (V-py)**2) < 0.024**2
+    img[m] *= 0.62
 img = np.clip(img, 0, 1)
 im = bpy.data.images.new("paper", TW, TH, alpha=True, float_buffer=True)
 rgba = np.concatenate([img[::-1], np.ones((TH, TW, 1), np.float32)], axis=2)
@@ -176,7 +176,7 @@ rbox((2.6, 2.4, 0.06), (0.4, 0.22, 0.12), mat("eraser", "#f0a3a8", 0.85), 0.03, 
 w = bpy.data.worlds.new("w"); w.use_nodes = True; sc.world = w
 bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*lin("#dfe8f2"), 1); bg.inputs[1].default_value = 0.45
 bpy.ops.object.light_add(type='SUN', rotation=(math.radians(48), math.radians(8), math.radians(-40)))
-s = bpy.context.object.data; s.energy = 2.0; s.color = lin("#fff1dc"); s.angle = math.radians(6)
+s = bpy.context.object.data; s.energy = 2.4; s.color = lin("#fff1dc"); s.angle = math.radians(6)
 bpy.ops.object.light_add(type='AREA', location=(-2, -6, 5)); a = bpy.context.object.data; a.energy = 120; a.size = 6
 bpy.context.object.rotation_euler = (math.radians(50), 0, 0)
 
@@ -187,13 +187,13 @@ tgt = bpy.data.objects.new("tgt", None); bpy.context.collection.objects.link(tgt
 c = cam.constraints.new("TRACK_TO"); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
 cd.dof.use_dof = True; cd.dof.focus_object = tgt; cd.dof.aperture_fstop = 3.2
 def ease(t): return t*t*(3-2*t)
-X0, X1 = ST[0][0] - 0.4, ST[3][0] - 0.45
+X0, X1 = ST[0][0] - 0.2, ST[3][0] - 0.45
 for f in range(1, 242, 4):
     t = (f-1)/240.0
     u = min(1.0, 0.8*t + 0.2*ease(t))             # ほぼ一定の速さで進み、最後だけゆるむ
     x = X0 + (X1 - X0)*u
-    cam.location = (x - 0.35, py(x) - 3.2, 3.3 + 0.3*ease(max(0, (t-0.85)/0.15))); cam.keyframe_insert("location", frame=f)
-    tgt.location = (x + 0.45, py(x + 0.45) - 0.1, 0.4 + 0.3*ease(max(0, (t-0.75)/0.25))); tgt.keyframe_insert("location", frame=f)
+    e2 = ease(max(0, (t-0.8)/0.2)); cam.location = (x - 0.35, py(x) - 3.2 - 0.5*e2, 3.3 + 0.45*e2); cam.keyframe_insert("location", frame=f)
+    tgt.location = (x + 0.45, py(x + 0.45) - 0.1, 0.4 + 0.12*ease(max(0, (t-0.75)/0.25))); tgt.keyframe_insert("location", frame=f)
 cd.lens = 35
 if ENGINE == "eevee":
     for name in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
