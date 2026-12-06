@@ -29,10 +29,10 @@ export const Humanoid:React.FC<{at?:number[],rotY?:number,s?:number,walk?:number
       <mesh position={[0,-0.08,0]} {...SK}><capsuleGeometry args={[0.024,0.1,6,10]}/><M c={ROBO.WHITE}/></mesh>
       <mesh position={[0,-0.17,0]} {...SK}><sphereGeometry args={[0.027,12,10]}/><M c={ROBO.GREY} m={0.3}/></mesh>
     </group>;})}
-    <mesh position={[0,LEG+BODY+0.015,0]} {...SK}><cylinderGeometry args={[0.025,0.03,0.04,12]}/><M c={ROBO.JOINT} m={0.4}/></mesh>
+    <mesh position={[0,LEG+BODY+0.0175,0]} {...SK}><cylinderGeometry args={[0.025,0.03,0.045,12]}/><M c={ROBO.JOINT} m={0.4}/></mesh>
     <RBox w={0.16} h={0.13} d={0.14} r={0.05} at={[0,HY,0]} color={ROBO.WHITE} rough={0.4} shadow={false} sink/>
     <RBox w={0.13} h={0.06} d={0.02} r={0.02} at={[0,HY+0.035,0.062]} color={ROBO.VISOR} rough={0.2} shadow={false} sink/>
-    {[-1,1].map(q=><Eye key={q} at={[q*0.03,HY+0.065,0.0835]} w={0.022} h={0.012} on={eye}/>)}
+    {[-1,1].map(q=><Eye key={q} at={[q*0.03,HY+0.065,0.0735]} w={0.022} h={0.012} on={eye}/>)}
     {[-1,1].map(q=><mesh key={'e'+q} position={[q*0.083,HY+0.065,0]} rotation={[0,0,Math.PI/2]} {...SK}><cylinderGeometry args={[0.025,0.025,0.012,16]}/><M c={ROBO.GREY} m={0.3}/></mesh>)}
   </group>;};
 

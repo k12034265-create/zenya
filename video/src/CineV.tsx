@@ -9,6 +9,7 @@ import {TextRoot} from './TextFit';
 import {zfontsReady} from './zfonts';
 import {World,pose,scr,Pose,place,W0,H0,T0,cardPos,AI_P,GEN,spread,morning} from './VSworld';
 import {DINING_TOP} from './LifeKit';
+import {Overlays2} from './CV2';
 import {T,DUR,ST,VS_DUR,st,en,at,cl,ease,fo,FPS} from './vsscript';
 export {VS_DUR};
 const LINT=!!(getInputProps() as any).lint;
@@ -103,13 +104,13 @@ const Title:React.FC<{s:number}>=({s})=>{const a=en('o9')+0.3,b=st('p1')-0.4;con
 
 // ================= 左上：5つのランプ（人類が自由に使えるもの）／右上：もしもの札と時刻 =================
 const LAMPS=['ネット','電気','軍','お金','仲間'];
-const Lamps:React.FC<{s:number}>=({s})=>{const pl=place(s);if(pl==='-'||s<st('o9')-0.1)return null;const k=ease((s-st('o9')+0.1)/0.5);const off0=at('a16','ネット');
+const Lamps:React.FC<{s:number}>=({s})=>{const pl=place(s);if(pl==='-'||s<st('o9')-0.1||(s>=st('f5')-0.1&&s<st('f10')-0.1)||s>=st('f14')-0.5)return null;const k=ease((s-st('o9')+0.1)/0.5);const OFF=[at('a16','ネット'),at('b15','電気'),at('c30','軍'),at('c30','お金'),at('d21','仲間')];
   return <div style={{position:'absolute',left:46,top:34,opacity:k,background:'rgba(20,24,32,.82)',padding:'10px 18px 12px',borderRadius:6}}>
     <div style={{fontFamily:SANS,fontWeight:700,fontSize:20,color:'#cfd5de',letterSpacing:2,whiteSpace:'nowrap'}}>人類が自由に使えるもの</div>
-    <div style={{display:'flex',gap:14,marginTop:8}}>{LAMPS.map((n,i)=>{const off=i===0&&s>=off0;const fl=i===0?cl((s-off0)/0.6):0;const on=off?0:1;
+    <div style={{display:'flex',gap:14,marginTop:8}}>{LAMPS.map((n,i)=>{const t0=OFF[i]??1e9;const off=s>=t0;const fl=cl((s-t0)/0.6);const on=off?0:1;
       return <div key={i} style={{textAlign:'center'}}><div style={{width:34,height:34,borderRadius:17,margin:'0 auto',background:on?'#ffd27a':'#3a3f4a',border:'3px solid '+(on?'#fff2c8':'#5a606c'),transform:`scale(${1+0.25*Math.sin(Math.PI*fl)})`}}/>
         <div style={{fontFamily:SANS,fontWeight:800,fontSize:22,color:on?'#fff':'#7d8590',marginTop:4,whiteSpace:'nowrap'}}>{n}</div></div>;})}</div></div>;};
-const IfTag:React.FC<{s:number}>=({s})=>{const pl=place(s);if(pl==='-'||s<st('p1')-0.4)return null;const clock=s>=st('a14')-0.2?'午前7:00':s>=st('p7')?'午前6:00':'';
+const IfTag:React.FC<{s:number}>=({s})=>{const pl=place(s);if(pl==='-'||s<st('p1')-0.4||s>=st('f5')-0.1)return null;const clock=s>=st('e1')?'夕方':s>=st('d3')?'正午':s>=st('c29')?'午前11:00':s>=st('c20')?'午前10:30':s>=st('c4')?'午前10:00':s>=st('b15')?'午前9:00':s>=st('b2')?'午前8:00':s>=st('a14')-0.2?'午前7:00':s>=st('p7')?'午前6:00':'';
   return <div style={{position:'absolute',right:46,top:40,display:'flex',fontFamily:SANS,whiteSpace:'nowrap'}}>
     <div style={{background:ORANGE,color:'#fff',fontWeight:900,fontSize:28,padding:'8px 18px'}}>もしも</div>
     <div style={{background:'rgba(255,255,255,.94)',color:INK,fontWeight:800,fontSize:28,padding:'8px 18px'}}>2032年の冬{clock?'　'+clock:''}</div></div>;};
@@ -206,7 +207,7 @@ const Morning:React.FC<{s:number,p:Pose}>=({s,p})=>{if(place(s)!=='H'||!morning(
 const A1618:React.FC<{s:number}>=({s})=><>
   <Band o={fo(s,at('a16','ネット')-0.1,st('a17')-0.1,0.2,0.15)} top={110} size={60} a={<>ランプが1つ消えた：<span style={{color:'#ffb27a'}}>ネット</span></>}/>
   <Band o={fo(s,st('a17')-0.05,st('a18')-0.15,0.2,0.15)} top={80} size={54} a={<>ネットの中にいるのは、<span style={{color:'#ff9a90'}}>もう人類だけではない</span></>}/>
-  <Band o={fo(s,st('a18')-0.05,VS_DUR/FPS-0.6,0.2,0.3)} top={80} size={56} a={<>将軍は、まだ<span style={{color:'#ffb27a'}}>戦車</span>を探している</>}/></>;
+  <Band o={fo(s,st('a18')-0.05,en('a18')+0.6,0.2,0.3)} top={80} size={56} a={<>将軍は、まだ<span style={{color:'#ffb27a'}}>戦車</span>を探している</>}/></>;
 // ================= 字幕・粒子 =================
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;const tx=T[i];
   const parts=tx.split(/(?<=[。、」])/).reduce((a:string[],x)=>{if(a.length&&(a[a.length-1]+x).length<=26)a[a.length-1]+=x;else a.push(x);return a;},[]);const tot=parts.reduce((a,x)=>a+x.length,0);let acc=0,show=parts[parts.length-1];for(const x of parts){acc+=x.length;if(s-ST[i]<acc/tot*DUR[i]){show=x;break;}}
@@ -218,7 +219,7 @@ const SoftGrain:React.FC<{f:number}>=({f})=>{const P=36;const k=Math.floor(f/P),
 
 
 export const CineV:React.FC=()=>{const [fh]=React.useState(()=>delayRender('fontsV'));React.useEffect(()=>{zfontsReady().then(()=>continueRender(fh));},[fh]);
-  const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=VS_DUR/FPS;const p=pose(s);const pl=place(s);const dark=pl==='W'||pl==='C'||pl==='D'||(pl==='H'&&!morning(s))||(pl==='N'&&s<en('o9'));
+  const f=useCurrentFrame();const {width,height}=useVideoConfig();const s=f/FPS;const END=VS_DUR/FPS;const p=pose(s);const pl=place(s);const dark=pl==='W'||pl==='C'||pl==='D'||'SORGPKVXBQE'.includes(pl)&&pl!=='-'||(pl==='H'&&!morning(s))||pl==='N';
   const bgm=hasFile('zw/bgm.mp3');const hasVoice=hasFile('zv/001.wav');
   return <AbsoluteFill style={{background:'#000'}}>
     <ThreeCanvas width={width} height={height} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:40,position:[0,1.6,6],near:0.02,far:200}}><World s={s}/></ThreeCanvas>
@@ -236,12 +237,13 @@ export const CineV:React.FC=()=>{const [fh]=React.useState(()=>delayRender('font
     <A1 s={s}/><Chain s={s}/><A3 s={s} p={p}/><Plug s={s}/><A27 s={s}/><A10 s={s}/>
     <Proof s={s} a={st('a11')-0.1} b={st('a14')-0.25} big/>
     <Morning s={s} p={p}/><A1618 s={s}/>
+    <Overlays2 s={s} p={p} pl={pl}/>
     <Title s={s}/>
     <AbsoluteFill style={{background:'#0b0d12',opacity:cl((s-(END-0.6))/0.5)}}/>
     <Sub s={s}/>
     </TextRoot>
     {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     {hasVoice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`zv/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
-    {bgm&&Array.from({length:Math.ceil(VS_DUR/BGM_F)},(_,k)=><Sequence key={'b'+k} from={k*BGM_F} durationInFrames={BGM_F} layout="none"><Audio src={staticFile('zw/bgm.mp3')} volume={(fr:number)=>{const t=(fr+k*BGM_F)/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;const fade=Math.min(1,Math.max(0,(END-t)/1.5));return base*Math.min(1,t/1.0)*fade;}}/></Sequence>)}
+    {bgm&&Array.from({length:Math.ceil(VS_DUR/BGM_F)},(_,k)=><Sequence key={'b'+k} from={k*BGM_F} durationInFrames={BGM_F} layout="none"><Audio src={staticFile('zw/bgm.mp3')} volume={(fr:number)=>{const t=(fr+k*BGM_F)/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;const sil=(a:number,b:number)=>t>a&&t<b?Math.max(0,Math.min(1,Math.min((t-a)/0.15,(b-t)/0.6))):0;const mute=Math.max(sil(st('c8')-0.4,en('c9')),sil(st('c24')-0.3,en('c24')+0.3),sil(en('d18')+0.1,st('d19')+1.0),sil(st('f15')-0.5,END));const fade=Math.min(1,Math.max(0,(END-t)/1.5));return base*(1-mute)*Math.min(1,t/1.0)*fade;}}/></Sequence>)}
     <AbsoluteFill style={{background:'#000',opacity:cl(1-s/0.25)}}/>
   </AbsoluteFill>;};
