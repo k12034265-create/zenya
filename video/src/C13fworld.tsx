@@ -69,7 +69,7 @@ const Rings:React.FC<{s:number}>=({s})=>{if(!inR(s,221,233))return null;const k=
 // 行ごとに向きを変えて格子まで近づき、押して、少し戻る。
 const PROBE:{[i:number]:number}={18:0.5,20:-0.6,22:0.9,23:0.2,29:-0.9,31:0.8,37:-0.3,174:0.6,176:-0.9,179:0.9,185:-0.4,187:0.9,194:-0.8,203:0.3,206:-0.7,235:1.0,243:-0.2,256:0.0};
 const aiOff=(s:number)=>{const i=lineAt(s);const a=PROBE[i];if(a===undefined)return {x:0,z:0,p:0};const u=cl((s-st(i))/Math.max(0.5,DUR[i]));
-  const go=sm(u/0.35),push=sm((u-0.35)/0.2)*(1-sm((u-0.6)/0.15)),back=sm((u-0.75)/0.25);const d=0.5*go+0.07*push-0.5*back;
+  const go=sm(u/0.35),push=sm((u-0.35)/0.2)*(1-sm((u-0.6)/0.15)),back=sm((u-0.75)/0.25);const d=0.74*go+0.04*push-0.74*back;
   return {x:Math.sin(a)*d,z:Math.cos(a)*d,p:Math.max(push,go*(1-back))};};
 // ===== 島 =====
 const Island:React.FC<{s:number}>=({s})=>{const sw=Math.max(fo2(s,st(2)+0.4,st(3)+0.6),fo2(s,st(42)+0.5,st(44)));const shown=s<st(2)-0.2?0:s<st(3)?Math.round(2+16*cl((s-st(2)-0.3)/3.2)):18;
@@ -78,8 +78,13 @@ const Island:React.FC<{s:number}>=({s})=>{const sw=Math.max(fo2(s,st(2)+0.4,st(3
     <mesh position={[0,ISL.h/2,0]}><cylinderGeometry args={[ISL.r,ISL.r+0.12,ISL.h,64]}/><meshStandardMaterial color={'#d9c49a'} roughness={0.9}/></mesh>
     <mesh position={[0,ISL.h+0.003,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[ISL.r-0.06,64]}/><meshStandardMaterial color={'#8cc56f'} roughness={0.95}/></mesh>
     <Cage s={s}/><Rings s={s}/>
-    <group userData={{float:true,allowSink:true,lintSkip:true}}><AiNet f={s*30} p={[aiOff(s).x,AI_Y,aiOff(s).z]} s={0.36*(1-0.5*sw)*(watch?1.15:1)*(1+0.35*aiOff(s).p)} power={0.55+1.1*aiOff(s).p} n={46}/></group>
-    {aiOff(s).p>0.01&&<group userData={{float:true,allowSink:true,lintSkip:true}} position={[aiOff(s).x,AI_Y,aiOff(s).z]}><mesh scale={0.7+0.5*aiOff(s).p}><sphereGeometry args={[0.17,32,20]}/><meshStandardMaterial color={'#ff9a2a'} emissive={'#ff6a10'} emissiveIntensity={1.6} transparent opacity={Math.min(1,aiOff(s).p*1.3)}/></mesh><mesh scale={0.6+0.4*aiOff(s).p}><sphereGeometry args={[0.3,32,20]}/><meshBasicMaterial color={'#ffb050'} transparent opacity={0.3*aiOff(s).p} depthWrite={false}/></mesh></group>}
+    <group userData={{float:true,allowSink:true,lintSkip:true}}><AiNet f={s*30} p={[aiOff(s).x,AI_Y,aiOff(s).z]} s={0.36*(1-0.5*sw)*(watch?1.15:1)*(1+0.6*aiOff(s).p)} power={0.55+1.1*aiOff(s).p} n={46}/></group>
+    {aiOff(s).p>0.01&&(()=>{const o=aiOff(s);const L=Math.hypot(o.x,o.z)||1;const dx=o.x/L,dz=o.z/L;const ext=Math.max(0,o.p-0.55)/0.45;const n=12;
+      return <group userData={{float:true,allowSink:true,lintSkip:true}}>
+        <mesh position={[o.x,AI_Y,o.z]} scale={0.8+0.5*o.p}><sphereGeometry args={[0.17,32,20]}/><meshStandardMaterial color={'#ffb347'} emissive={'#ff7a10'} emissiveIntensity={1.8} transparent opacity={Math.min(1,o.p*1.3)}/></mesh>
+        <mesh position={[o.x,AI_Y,o.z]} scale={1+o.p}><sphereGeometry args={[0.3,32,20]}/><meshBasicMaterial color={'#ffc070'} transparent opacity={0.3*o.p} depthWrite={false}/></mesh>
+        {Array.from({length:n},(_,k)=>{const t=k/(n-1);const dist=0.18+t*(0.34+0.5*ext);return <mesh key={k} position={[o.x+dx*dist,AI_Y+0.02*Math.sin(k+3*o.p),o.z+dz*dist]}><sphereGeometry args={[0.035-0.012*t,12,8]}/><meshStandardMaterial color={'#ffe0a0'} emissive={'#ffa030'} emissiveIntensity={2.2} transparent opacity={Math.min(1,o.p*1.5)}/></mesh>;})}
+      </group>;})()}
     {sw>0&&<group userData={{float:true,allowSink:true,lintSkip:true}}><Swarm at={[0,AI_Y,0]} s={0.55*sw} t={s} power={0.5}/></group>}
     <NoticeBoard at={[0,CG_Y,-0.62]} w={0.95} h={0.62} n={18} strings={6} shown={shown} seed={3}/>
     <Prize/><Reach s={s}/><Notice s={s}/>
@@ -156,13 +161,12 @@ const SC:[number,string,string[]][]=[
   [172,'I',['locks']],[173,'I',['door','in','low','in','door']],[178,'I',['wide','locks','side','front','back','in','wide']],[185,'I',['front','in','low','door','side','front']],
   [191,'I',['phone','crowd','phone']],[194,'I',['door','low','crowd']],[197,'I',['wide','front','side']],[200,'I',['air','wide']],[202,'I',['side','in','front','back','in','side','low','in','front','wide']],
   [212,'I',['locks','door']],[214,'I',['wide']],[215,'I',['town','crowd','town']],[218,'I',['town','wide','town']],[221,'I',['air','side','wide']],[223,'I',['desk']],[224,'I',['wide']],[227,'I',['desk']],[229,'I',['wide']],[231,'I',['desk']],
-  [233,'I',['front']],[234,'I',['front','gap','side','in','wide']],[239,'I',['wide','air','side','front']],[243,'I',['low','side','gap','front']],
-  [247,'I',['air']],[248,'I',['front']],[249,'I',['phone']],[250,'I',['twr']],[252,'I',['wide']],[255,'I',['in']],
+  [233,'I',['front']],[234,'I',['front']],[247,'I',['front']],[249,'I',['phone']],[250,'I',['twr']],[252,'I',['front']],
 ];
 // カメラの決まり（KOH 12/6「短時間で同じ場所をアップしたり戻したりするな」「同じ場所ばかりアップする意味がわからない」）：
 // 島の寄り（gap/in/locks/door/low）は見せ場の場面だけ。ほかの行の寄りは正面の中くらいの距離に置きかえる。
 const CLOSE=new Set(['gap','in','locks','door','low']);
-const CLOSE_OK=new Set([1,7,9,40,89,92,120,124,171,172,212,255]);
+const CLOSE_OK=new Set([1,7,9,40,89,92,120,124,171,172,212]);
 export const placeShot=(s:number)=>{const i=lineAt(s);let k=0;while(k<SC.length-1&&i>=SC[k+1][0])k++;const [i0,pl,shots]=SC[k];let j=Math.min(i-i0,shots.length-1);
   // 6.5秒をこえる行は真ん中で次のショットへ切る
   const half=DUR[i]>6.5&&s>st(i)+DUR[i]/2;let nm=shots[(j+(half?1:0))%shots.length];const a=half?st(i)+DUR[i]/2:st(i)-0.15;
@@ -171,8 +175,9 @@ export const placeShot=(s:number)=>{const i=lineAt(s);let k=0;while(k<SC.length-
   return {pl,nm,a,b,i,i0};};
 export const pose=(s:number):Pose=>{const {pl,nm,a,b,i0}=placeShot(s);const sh=(pl==='I'?I[nm]:S[pl][nm])||I.front;const o=pl==='I'?[0,0,0]:ORG[pl];const u=sm((s-a)/Math.max(1,b-a));
   const P=V(sh[0][0]+o[0],sh[0][1],sh[0][2]+o[2]);const L=V(sh[1][0]+o[0],sh[1][1],sh[1][2]+o[2]);const dir=L.clone().sub(P);
-  if(pl==='I'&&i0===255){const w=sm((s-st(255))/Math.max(1,en(256)-st(255)));return {pos:P.clone().add(dir.multiplyScalar(0.18*w)),look:L,fov:sh[2]};}
-  const air=pl==='I'&&nm==='air';const P2=air?V(2.8,2.6,5.6):P.clone().add(dir.multiplyScalar(0.1));
+    if(pl==='I'&&nm!=='air'){const th=0.32*Math.sin(s*0.045);const rx=P.x-L.x,rz=P.z-L.z;return {pos:V(L.x+rx*Math.cos(th)-rz*Math.sin(th),P.y+0.15*Math.sin(s*0.03),L.z+rx*Math.sin(th)+rz*Math.cos(th)),look:L,fov:sh[2]};}
+  const air=pl==='I'&&nm==='air';if(!air){const th=0.22*Math.sin(s*0.05);const rx=P.x-L.x,rz=P.z-L.z;return {pos:V(L.x+rx*Math.cos(th)-rz*Math.sin(th),P.y,L.z+rx*Math.sin(th)+rz*Math.cos(th)),look:L,fov:sh[2]};}
+  const P2=V(2.8,2.6,5.6);
   return {pos:P.clone().lerp(P2,u),look:L,fov:sh[2]};};
 export const scr=(p:Pose,v:number[],W2=1920,H2=1080)=>{const c=new THREE.PerspectiveCamera(p.fov,W2/H2,0.1,300);c.position.copy(p.pos);c.lookAt(p.look);c.updateMatrixWorld();c.updateProjectionMatrix();const q=new THREE.Vector3(v[0],v[1],v[2]).project(c);return [(q.x+1)/2*W2,(1-q.y)/2*H2,q.z];};
 const Cam:React.FC<{p:Pose}>=({p})=>{const {camera}=useThree();const c=camera as THREE.PerspectiveCamera;c.position.copy(p.pos);c.lookAt(p.look);if(c.fov!==p.fov){c.fov=p.fov;c.updateProjectionMatrix();}return null;};
