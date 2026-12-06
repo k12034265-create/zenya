@@ -38,10 +38,10 @@ const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g
 // =====================================================================
 // 1) 人のコマ（顔なしの丸い人形。ロボットではない）と群衆
 // =====================================================================
-// 顔：頭の前（+z）の面に小さな部品をのせる。個性として混ぜて使う（2026-12-06 KOH。ほっぺ・点の目だけの顔は使わない）
-// none＝顔なし / smile＝目と口 / happy＝目を閉じた笑顔 / open＝口をあけて笑う / flat＝まじめ（横一文字の口） / wink＝ウインク
+// 顔：頭の前（+z）の面に小さな部品をのせる。個性として混ぜて使う（2026-12-06 KOH。顔なし・ほっぺ・点の目だけの顔は使わない）
+// none＝顔なし（使わない。後ろ姿の影絵だけ） / smile＝目と口 / happy＝目を閉じた笑顔 / open＝口をあけて笑う / flat＝まじめ（横一文字の口） / wink＝ウインク
 export type FaceKind='none'|'smile'|'happy'|'open'|'flat'|'wink';
-export const FACES:FaceKind[]=['none','smile','happy','open','flat','wink'];
+export const FACES:FaceKind[]=['smile','happy','open','flat','wink'];
 const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
 export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
   if(kind==='none')return null;
@@ -59,7 +59,7 @@ export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
   return <>{out}</>;};
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='none'})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='smile'})=>{
   const k=kid?0.72:1;const sw=Math.sin(walk)*0.45;const LEG=0.24*k,BODY=0.22*k,HEAD=0.085*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>

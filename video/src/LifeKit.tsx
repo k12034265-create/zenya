@@ -30,7 +30,7 @@ const SK={userData:{allowSink:true}};
 // 座る人：at は「座面の中心」（いすの座面の高さに置く）。顔なしの丸い人形（TownKit の Person と同じ姿）
 // 作りの決まり：ももと胴の底は座面（y=0）より下に出さない。ひざは座面の前のへりより前に出す（すねが座面に刺さらない）
 // arm：0 ひざの上、1 前（机の上）に手を出す。大きさは s（家具に合わせるなら PERSON_S）
-export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='none'})=>{
+export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='smile'})=>{
   const k=kid?0.72:1;const TH=0.15*k,SH=0.12*k,BODY=0.22*k,HEAD=0.085*k,R=0.03*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     {[-1,1].map(q=><group key={q} position={[q*legGap*k,R,0]}>

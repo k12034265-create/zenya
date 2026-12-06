@@ -18,7 +18,7 @@ const SERIF='"Hiragino Mincho ProN","Noto Serif CJK JP",serif';
 const P=_P;
 const mix=(a:number[],b:number[],k:number)=>a.map((v,i)=>v+(b[i]-v)*k);
 // 人の後ろ姿（暗い色だけの人形）
-const Sil:React.FC<{at:number[],rotY?:number,walk?:number,kid?:boolean,c?:string}>=({at,rotY=Math.PI,walk=0,kid=false,c='#0e1322'})=><Person at={at} rotY={rotY} s={P} cloth={c} pants={c} skin={c} hair={c} walk={walk} kid={kid}/>;
+const Sil:React.FC<{at:number[],rotY?:number,walk?:number,kid?:boolean,c?:string}>=({at,rotY=Math.PI,walk=0,kid=false,c='#0e1322'})=><Person at={at} rotY={rotY} s={P} cloth={c} pants={c} skin={c} hair={c} walk={walk} kid={kid} face="none"/>;
 const SKY=[
   'linear-gradient(180deg,#0b1430 0%,#2a2f5a 28%,#a8604e 44%,#f2b070 51%,#f2b070 53%,#141a2e 54%,#0a0f1e 100%)',
   'linear-gradient(180deg,#05070d 0%,#141a2c 55%,#3a3046 72%,#0a0c14 100%)',
