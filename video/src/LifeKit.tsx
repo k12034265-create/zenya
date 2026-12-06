@@ -9,7 +9,7 @@ import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {RBox,Shade} from './SoftKit';
 import {Strut} from './InfraKit';
-import {TOWN,Face,FaceKind} from './TownKit';
+import {TOWN,Face,FaceKind,Hair,HairStyle} from './TownKit';
 
 export const LIFE={WOOD:'#c99560',WOOD2:'#8f5f38',DARK:'#3b3f4a',STEEL:'#b9bfc7',IRON:'#6b727c',WHITE:'#f7f5f0',RED:'#d9483d',BLUE:'#4f86c6',YELLOW:'#f2c14e',GREEN:'#5fb36f',SOFA:'#7fa3b8',BEAR:'#b98a5a'};
 export const PERSON_S=2.6;
@@ -30,7 +30,7 @@ const SK={userData:{allowSink:true}};
 // 座る人：at は「座面の中心」（いすの座面の高さに置く）。顔なしの丸い人形（TownKit の Person と同じ姿）
 // 作りの決まり：ももと胴の底は座面（y=0）より下に出さない。ひざは座面の前のへりより前に出す（すねが座面に刺さらない）
 // arm：0 ひざの上、1 前（机の上）に手を出す。大きさは s（家具に合わせるなら PERSON_S）
-export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='smile'})=>{
+export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='smile',hairStyle='short',skirt})=>{
   const k=kid?0.72:1;const TH=0.15*k,SH=0.12*k,BODY=0.22*k,HEAD=0.085*k,R=0.03*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     {[-1,1].map(q=><group key={q} position={[q*legGap*k,R,0]}>
@@ -44,9 +44,10 @@ export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
       <mesh position={[0,-0.075*k,0]} {...SK}><capsuleGeometry args={[0.024*k,0.11*k,6,10]}/><M c={cloth} r={0.75}/></mesh>
       <mesh position={[0,-0.15*k,0]} {...SK}><sphereGeometry args={[0.026*k,12,10]}/><M c={skin} r={0.7}/></mesh>
     </group>)}
+    {skirt&&<RBox w={0.155*k} h={2*R+0.012} d={TH*0.75} r={0.02*k} at={[0,-0.006,TH*0.3]} color={skirt} shadow={false} sink/>}
     <mesh position={[0,R+BODY+0.01,-0.01]} {...SK}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><M c={skin}/></mesh>
     <mesh position={[0,R+BODY+0.02+HEAD,-0.01]} {...SK}><sphereGeometry args={[HEAD,24,18]}/><M c={skin} r={0.7}/><Face kind={face} H={HEAD}/></mesh>
-    <mesh position={[0,R+BODY+0.02+HEAD+0.008,-0.016]} rotation={[-0.25,0,0]} {...SK}><sphereGeometry args={[HEAD*1.06,24,14,0,Math.PI*2,0,Math.PI*0.52]}/><M c={hair} r={0.85}/></mesh>
+    <group position={[0,R+BODY+0.02+HEAD,-0.01]}><Hair style={hairStyle} H={HEAD} color={hair}/></group>
   </group>;};
 // いす（食卓・学校・会議で使う木のいす）。座面の高さ CHAIR_SEAT
 export const CHAIR_SEAT=0.45;

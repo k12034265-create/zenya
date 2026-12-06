@@ -57,9 +57,24 @@ export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
   if(kind==='open')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI]} scale={[1,0.9,0.4]} {...SK}><sphereGeometry args={[H*0.21,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#a83c3a" roughness={0.6}/></mesh></FM>);
   if(kind==='flat')out.push(<FM key="m" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.035,H*0.24,4,8]}/>{mat}</mesh></FM>);
   return <>{out}</>;};
+// 髪型：short＝今までの短い髪 / bob＝あごまでのボブ / long＝肩の下までのロング / pony＝ポニーテール / bun＝おだんご。頭の中心を原点に置く
+export type HairStyle='short'|'bob'|'long'|'pony'|'bun';
+export const Hair:React.FC<{style:HairStyle,H:number,color:string}>=({style,H,color})=>{
+  const SK={userData:{allowSink:true}};const m=<meshStandardMaterial color={color} roughness={0.85} side={THREE.DoubleSide}/>;
+  const FRONT=0.95; // 顔の前を空ける角度（片側）
+  return <group>
+    <mesh position={[0,0.008,-0.006]} rotation={[-0.25,0,0]} {...SK}><sphereGeometry args={[H*1.06,24,14,0,Math.PI*2,0,Math.PI*0.52]}/>{m}</mesh>
+    {(style==='bob'||style==='long')&&<mesh position={[0,0,-0.004]} {...SK}><sphereGeometry args={[H*1.1,24,16,Math.PI/2+FRONT,Math.PI*2-FRONT*2,Math.PI*0.3,style==='bob'?Math.PI*0.42:Math.PI*0.5]}/>{m}</mesh>}
+    {style==='long'&&<mesh position={[0,-H*1.0,-0.004]} {...SK}><cylinderGeometry args={[H*1.1,H*1.18,H*2.0,24,1,true,FRONT,Math.PI*2-FRONT*2]}/>{m}</mesh>}
+    {style==='long'&&<mesh position={[0,-H*2.0,-0.004]} rotation={[Math.PI/2,0,0]} {...SK}><ringGeometry args={[H*1.0,H*1.18,24,1,Math.PI/2+FRONT,Math.PI*2-FRONT*2]}/>{m}</mesh>}
+    {style==='pony'&&<group position={[0,H*0.35,-H*0.95]} rotation={[-0.5,0,0]}>
+      <mesh {...SK}><sphereGeometry args={[H*0.22,14,10]}/>{m}</mesh>
+      <mesh position={[0,-H*0.75,-H*0.2]} rotation={[0.3,0,0]} {...SK}><capsuleGeometry args={[H*0.26,H*1.1,6,12]}/>{m}</mesh></group>}
+    {style==='bun'&&<mesh position={[0,H*1.0,-H*0.35]} {...SK}><sphereGeometry args={[H*0.42,16,12]}/>{m}</mesh>}
+  </group>;};
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='smile'})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],walk=0,wave=0,kid=false,bag=false,face='smile',hairStyle='short',skirt})=>{
   const k=kid?0.72:1;const sw=Math.sin(walk)*0.45;const LEG=0.24*k,BODY=0.22*k,HEAD=0.085*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
@@ -78,14 +93,15 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     {/* 首・頭・髪（髪は頭の上半分をおおう帽子の形） */}
     <mesh position={[0,LEG+BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><meshStandardMaterial color={skin}/></mesh>
     <mesh position={[0,LEG+BODY+0.03+HEAD,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/><Face kind={face} H={HEAD}/></mesh>
-    <mesh position={[0,LEG+BODY+0.03+HEAD+0.008,-0.006]} rotation={[-0.25,0,0]} userData={{allowSink:true}}><sphereGeometry args={[HEAD*1.06,24,14,0,Math.PI*2,0,Math.PI*0.52]}/><meshStandardMaterial color={hair} roughness={0.85}/></mesh>
+    <group position={[0,LEG+BODY+0.03+HEAD,0]}><Hair style={hairStyle} H={HEAD} color={hair}/></group>
+    {skirt&&<mesh position={[0,LEG-0.03*k,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.068*k,0.105*k,0.11*k,24]}/><meshStandardMaterial color={skirt} roughness={0.75}/></mesh>}
     {bag&&<RBox w={0.1*k} h={0.12*k} d={0.04*k} r={0.012} at={[-0.12*k,LEG+0.02,0]} color="#8a5a35" shadow={false} sink/>}
   </group>;};
 // 群衆：n 人を列と行に（少しずつずらす）。色・肌・髪はばらばら。walk に時間を入れると足踏み
 export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1})=>{
   const P=useMemo(()=>Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;return {x:(c-(cols-1)/2)*gap+(rnd(seed+i)-0.5)*gap*0.35+(r%2)*gap*0.3,z:-r*gap*0.9+(rnd(seed*3+i)-0.5)*gap*0.3,
-    cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.88,face:FACES[Math.floor(rnd(seed*29+i)*FACES.length)]};}),[n,cols,gap,seed]);
-  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} s={s} face={p.face}/>)}</group>;};
+    cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.88,face:FACES[Math.floor(rnd(seed*29+i)*FACES.length)],fem:rnd(seed*31+i)>0.5,hs:(['bob','long','pony','bun'] as HairStyle[])[Math.floor(rnd(seed*37+i)*4)],sk:rnd(seed*41+i)>0.4};}),[n,cols,gap,seed]);
+  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} s={s} face={p.face} hairStyle={p.fem?p.hs:'short'} skirt={p.fem&&p.sk?TOWN.CLOTH[(Math.floor(rnd(seed*43+i)*TOWN.CLOTH.length))]:undefined} pants={p.fem&&p.sk?p.skin:undefined}/>)}</group>;};
 
 // =====================================================================
 // 2) 建物
