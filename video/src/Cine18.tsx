@@ -10,7 +10,7 @@ import {TextRoot} from './TextFit';
 import {Grain} from './LS';
 import {FLAG} from './LSF';
 import {SceneLint,HtmlLint} from './SceneLint';
-import {NightEarth,ForkRail,WallClock,proj,branchPt} from './RaceKit';
+import {Trolley,SwitchLever,DayEarth,Sky,Clouds,DayGround,ForkRail,WallClock,proj,branchPt} from './RaceKit';
 import {C18_LINES as LN,C18_TOTAL} from './c18script';
 
 const FPS=30;export const C18_DUR=Math.ceil(C18_TOTAL*FPS);
@@ -29,29 +29,29 @@ const SHOTS:Shot[]=[
   {id:'card',from:S(2)-0.05,to:S(3)-0.05,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
   {id:'clock',from:S(3)-0.05,to:S(4)-0.1,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
   {id:'rails',from:S(4)-0.1,to:S(5)-0.1,cam:C([0,5.4,9.5],[0,3.2,3.2],[0,0,-4],[0,0,-5])},
-  {id:'switch',from:S(5)-0.1,to:S(6)-0.1,cam:C([0,1.0,2.8],[0,1.0,1.6],[-0.8,0.3,-6],[-0.8,0.3,-6])},
-  {id:'title',from:S(6)-0.1,to:C18_TOTAL,cam:C([0,1.0,1.6],[0,1.0,0.2],[0,0.3,-6],[0,0.3,-6])},
+  {id:'switch',from:S(5)-0.1,to:S(6)-0.1,cam:C([0.6,1.6,5.2],[0.5,1.5,4.3],[0,0.5,-3],[0,0.5,-3])},
+  {id:'title',from:S(6)-0.1,to:C18_TOTAL,cam:C([0.5,1.5,4.3],[0.3,1.4,3.2],[0,0.5,-3],[0,0.5,-3])},
 ];
-const camOf=(sh:Shot,L:number,dur:number)=>{const k=ramp(L,0,dur);
-  if(sh.id==='clock'){const a=-0.55+1.1*k;return {pos:[Math.sin(a)*5.0,1.5,Math.cos(a)*5.0] as [number,number,number],look:[0,1.4,0] as [number,number,number],fov:36};}
+const tz=(id:string,s:number)=>id==='fork'?12-0.8*(s-10.5):id==='rails'?Math.max(1.15,5.2-1.5*(s-46.3)):1.15;
+const camOf=(sh:Shot,L:number,dur:number,s:number)=>{const k=ramp(L,0,dur);
+  if(sh.id==='fork'){const z=tz('fork',s);return {pos:[0.5,1.7,z+4.6] as [number,number,number],look:[0,0.5,z-4] as [number,number,number],fov:36};}
+  if(sh.id==='clock'){const a=-0.55+1.1*k;return {pos:[Math.sin(a)*5.0,2.0,Math.cos(a)*5.0] as [number,number,number],look:[0,1.9,0] as [number,number,number],fov:36};}
   return {pos:mix3(sh.cam.a,sh.cam.b,k),look:mix3(sh.cam.la,sh.cam.lb,k),fov:sh.cam.fov||36};};
 
 const Night:React.FC<{children?:any}>=({children})=><group>
-  <color attach="background" args={['#070a12']}/>
-  <fog attach="fog" args={['#070a12',8,20]}/>
-  <hemisphereLight args={['#8d9bbd','#101420',0.7]}/>
-  <directionalLight position={[3,4,5]} intensity={0.9} color="#cfdcff"/>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.01,0]}><planeGeometry args={[80,80]}/><meshBasicMaterial color="#070a12" toneMapped={false} fog={false}/></mesh>
+  <Sky/><Clouds/><fog attach="fog" args={['#d6efff',26,90]}/>
+  <hemisphereLight args={['#ffffff','#9bd47f',1.1]}/>
+  <directionalLight position={[6,10,6]} intensity={1.9} color="#fff6e0"/>
+  <DayGround/>
   {children}
 </group>;
 
 const World:React.FC<{id:string,L:number,s:number,f:number}>=({id,L,s,f})=>{
+  const tilt=Math.sin(s*1.6)*0.6;
   switch(id){
-  case 'globe': return <group><color attach="background" args={['#070a12']}/>
-    <hemisphereLight args={['#9fb0d8','#0a0e18',0.55]}/><directionalLight position={[4,3,5]} intensity={0.8} color="#cfdcff"/>
-    <NightEarth p={[0,0,0]} s={1.3} spin={0.4+s*0.12}/></group>;
-  case 'fork': case 'switch': case 'title': case 'rails': return <Night><ForkRail/></Night>;
-  case 'clock': return <Night><WallClock p={[0,1.4,0]} s={1.1} t={(s%6)/6}/><mesh position={[0,0.1275,-0.05]}><boxGeometry args={[0.16,0.225,0.1]}/><meshStandardMaterial color="#1a2030"/></mesh><mesh position={[0,0.03,-0.05]}><boxGeometry args={[0.9,0.06,0.5]}/><meshStandardMaterial color="#1a2030"/></mesh><AiNet2 f={f} p={[0,1.4,0.35]} s={0.36} n={46}/></Night>;
+  case 'globe': return <group><Sky/><Clouds/><hemisphereLight args={['#ffffff','#9bb0d8',1.1]}/><directionalLight position={[4,5,6]} intensity={1.8} color="#fff6e0"/><DayEarth p={[0,0,0]} s={1.3} spin={0.4+s*0.12}/></group>;
+  case 'fork': case 'switch': case 'title': case 'rails': return <Night><ForkRail/><Trolley z={tz(id,s)} t={s}/><SwitchLever tilt={id==='fork'?0:tilt}/></Night>;
+  case 'clock': return <Night><WallClock p={[0,1.9,0]} s={1.1} t={(s%6)/6}/><mesh position={[0,0.3725,-0.05]}><boxGeometry args={[0.16,0.745,0.1]}/><meshStandardMaterial color="#3a4a6a"/></mesh><mesh position={[0,0.03,-0.05]}><boxGeometry args={[0.9,0.06,0.5]}/><meshStandardMaterial color="#3a4a6a"/></mesh><AiNet2 f={f} p={[0,1.9,0.35]} s={0.36} n={46}/></Night>;
   default: return null;}
 };
 
@@ -75,7 +75,7 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number,cam:any}>=({id,L,
     <div style={{...BIG,top:400,fontSize:84,opacity:ramp(L,7.3,7.7)}}>どちらも、想像を超える</div></>;
   case 'card': {const o=ramp(L,0,0.35);const flash=Math.max(0,1-(L-12.0)/0.5)*(L>=12.0?1:0);const dark=L>=12.0;
     const n=Math.round(44*Math.min(1,Math.max(0,(L-13.6)/1.2)));
-    return <AbsoluteFill style={{background:dark?'#0b1018':'#eef1f5',opacity:o}}>
+    return <AbsoluteFill style={{background:dark?'#2d5a9e':'#eef1f5',opacity:o}}>
       {!dark&&<>
         {TAG('#2e7d4f','実際にあったこと（事実）　2026年9月',ramp(L,0.3,0.7),560,50)}
         <div style={{position:'absolute',left:110,top:230,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,3.0,3.4)}}>
@@ -92,7 +92,7 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number,cam:any}>=({id,L,
         <div style={{...BIG,top:380,fontSize:300,opacity:ramp(L,13.4,13.7)}}>{n}<span style={{fontSize:120}}> 日ごと</span></div>
         <div style={{...BIG,top:760,fontSize:56,color:'#ffe08a',opacity:ramp(L,16.0,16.4)}}>かつては、125日ごとでした</div></>}
     </AbsoluteFill>;}
-  case 'clock': {const c=proj([0,1.4,0],cam.pos,cam.look,cam.fov);
+  case 'clock': {const c=proj([0,1.9,0],cam.pos,cam.look,cam.fov);
     const rx=520,ry=290,names=NAMES.map((nm,i)=>{const v=[1.1,2.3,3.2,4.2,5.2][i];const o=ramp(L,v,v+0.3);const a=i/5*Math.PI*2-Math.PI/2+s*0.35;
       return <Pin key={i} x={c[0]+Math.cos(a)*rx} y={c[1]+Math.sin(a)*ry} o={o} color={i%2?BLUE:'#ffe08a'} size={54}>{nm}</Pin>;});
     return <>{names}
@@ -128,9 +128,9 @@ const Sub:React.FC<{text:string}>=({text})=><div style={{position:'absolute',lef
 export const Cine18:React.FC<{only?:number}>=({only})=>{
   const f=useCurrentFrame();const s=only!==undefined?only:f/FPS;
   const sh=SHOTS.find(x=>s>=x.from&&s<x.to)||SHOTS[SHOTS.length-1];
-  const L=s-sh.from,dur=sh.to-sh.from;const cam=camOf(sh,L,dur);
+  const L=s-sh.from,dur=sh.to-sh.from;const cam=camOf(sh,L,dur,s);
   const flat=sh.id==='card';
-  return <AbsoluteFill style={{background:'#070a12'}}>
+  return <AbsoluteFill style={{background:'#7cc2f5'}}>
     {LN.map((l,i)=><Sequence key={i} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+4}><Audio src={staticFile(`z18/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {!flat&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>
       <SoftCam pos={cam.pos} look={cam.look} fov={cam.fov}/>
@@ -138,7 +138,7 @@ export const Cine18:React.FC<{only?:number}>=({only})=>{
       {LINT&&<SceneLint s={s} tag={'3D'}/>}
     </ThreeCanvas>}
     <TextRoot>
-      {sh.id==='title'&&<div style={{position:'absolute',inset:0,background:'rgba(7,10,18,0.55)'}}/>}
+      {sh.id==='title'&&<div style={{position:'absolute',inset:0,background:'rgba(34,52,90,0.35)'}}/>}
       <Overlay id={sh.id} L={L} s={s} dur={dur} cam={cam}/>
       {sh.id!=='globe'&&<ClockHud s={s}/>}
       {s>=S(2)-0.05&&s<S(3)-0.05&&null}
