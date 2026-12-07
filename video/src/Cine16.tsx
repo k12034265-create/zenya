@@ -5,12 +5,14 @@ import {AbsoluteFill,useCurrentFrame,getInputProps,Sequence,Audio,staticFile,Com
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SoftCam,RBox,Shade,ramp,SOFT} from './SoftKit';
-import {Person} from './TownKit';
+import {Person,Road,Crowd} from './TownKit';
+import {OfficeRow} from './WorkKit';
+import {Barricade} from './LifeKit';
 import {AiNet2} from './AiNet2';
 import {TextRoot} from './TextFit';
 import {Grain} from './LS';
 import {SceneLint,HtmlLint} from './SceneLint';
-import {Desk,DESK_TOP,Hanko,InkPad,INK_TOP,Report,SHEET_T,FiveThings,BackLight,Travelator,BELT_TOP,WK,fiveAt} from './WalkKit';
+import {Desk,DESK_TOP,Hanko,InkPad,INK_TOP,Report,SHEET_T,FiveThings,BackLight,Travelator,BELT_TOP,WK,fiveAt,Diet,StreetCam,PenRing} from './WalkKit';
 import {C16_LINES as LN,C16_TOTAL} from './c16script';
 
 const FPS=30;export const C16_DUR=Math.ceil(C16_TOTAL*FPS);
@@ -29,8 +31,12 @@ const T_START=S(6)-0.15;
 const SHOTS:Shot[]=[
   // 1 ハンコが押される：机の上へ、ゆっくり寄る
   {id:'open',from:0,to:S(1)-0.1,cam:C([0.9,1.15,1.7],[0.3,0.95,0.95],[0.05,0.74,0.08],[0.12,0.74,0.1],34)},
-  // 2 5つの物を左から右へ、机に沿って進む
-  {id:'five',from:S(1)-0.1,to:S(2)-0.05,cam:C([-1.7,1.05,1.5],[1.7,1.05,1.5],[-0.7,0.78,0],[0.7,0.78,0],36)},
+  // 2 5つの異変を、1つずつ別の場面で（仕事・禁止・法律・見張り・飼育）。各カットは1方向の動きだけ
+  {id:'w1',from:S(1)-0.1,to:S(1)+1.7,cam:C([1.6,1.35,5.3],[0.9,1.25,4.6],[0,0.6,0],[0,0.6,0],36)},
+  {id:'w2',from:S(1)+1.7,to:S(1)+4.0,cam:C([-1.6,0.8,2.5],[-0.6,0.75,1.9],[0.7,0.3,0],[0.9,0.3,0],36)},
+  {id:'w3',from:S(1)+4.0,to:S(1)+5.7,cam:C([-2.8,1.5,5.4],[-1.8,1.5,4.6],[0,1.1,0],[0,1.15,0],36)},
+  {id:'w4',from:S(1)+5.7,to:S(1)+7.2,cam:C([-2.4,0.95,3.0],[1.4,0.95,3.0],[-0.5,0.8,0],[0.9,0.8,0],36)},
+  {id:'w5',from:S(1)+7.2,to:S(2)-0.05,cam:C([2.3,1.1,3.0],[0.8,2.4,4.6],[0,0.3,0],[0,0.2,0],36)},
   // 3 論文カード（2D）
   {id:'card',from:S(2)-0.05,to:S(3)-0.05,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
   // 4 ハヤトの後ろ姿：肩の後ろから上へ
@@ -38,7 +44,7 @@ const SHOTS:Shot[]=[
   // 5 5つの物が奥の光へ：右から左へ回り込んで引く
   {id:'slide',from:S(4)-0.1,to:S(5)-0.1,cam:C([1.6,1.1,1.5],[-0.3,1.3,2.3],[0.3,0.78,-0.1],[0,0.8,-0.15],36)},
   // 6 ハヤトの手がハンコを押す：手元へ寄る
-  {id:'hand',from:S(5)-0.1,to:T_START,cam:C([1.55,1.1,0.7],[1.15,1.0,0.55],[0.15,0.85,0.15],[0.15,0.84,0.14],36)},
+  {id:'hand',from:S(5)-0.1,to:T_START,cam:C([1.55,1.1,0.7],[1.15,1.0,0.55],[0.1,0.85,0.2],[0.1,0.84,0.2],36)},
   // 7 動く歩道：歩道と同じ速さで前へ進む
   {id:'walk',from:T_START,to:C16_TOTAL,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
 ];
@@ -72,27 +78,38 @@ const HandHold:React.FC<{hand:number[]}>=({hand})=>{
 
 // ---------- 場面ごとの3D ----------
 const HAYATO_S=1.7;
+const STAMP=[0.085,0.139]; // 日報の「確認」の枠の中心（日報の中心からの位置）
 const Hayato:React.FC<{at:number[],rotY?:number}>=({at,rotY=Math.PI})=><Person at={at} rotY={rotY} s={HAYATO_S} cloth="#6f9fe0" pants="#3f5a94" hair="#2a2018"/>;
 const ORB_AT=[0,1.06,-0.6];
 const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s,dur,f})=>{
   switch(id){
   case 'open': {const press=ramp(L,1.7,2.1)-ramp(L,2.4,3.0);const lift=1-Math.min(1,Math.max(0,press));
-    const hy=DESK_TOP+SHEET_T+INK_TOP*0;const imp=ramp(L,2.05,2.1)*1;
-    return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={6} imprint={imp} imprintAt={[0.17,0.1]}/>
+    const hy=DESK_TOP+SHEET_T;const imp=ramp(L,2.05,2.1)*1;
+    return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={6} imprint={imp} imprintAt={STAMP}/>
       <InkPad at={[-0.45,DESK_TOP,0.1]}/>
-      <Hanko at={[0.15,hy+0.002,0.13]} lift={lift*0.9+0.1*lift}/></Night>;}
-  case 'five': {const times=[0.22,0.40,0.56,0.73,0.88];
-    return <Night><Desk w={3.6}/><FiveThings/>
-      {times.map((t,i)=>{const p=fiveAt(i,0);return <XMark key={i} at={p} o={ramp(L,t*dur,t*dur+0.25)}/>;})}
-      <AiNet2 f={f} p={ORB_AT} s={0.15} n={46}/></Night>;}
+      <Hanko at={[STAMP[0],hy+0.002,0.05+STAMP[1]]} lift={lift}/></Night>;}
+  case 'w1': {const emp=L<0.4?[]:L<0.8?[0]:L<1.2?[0,1]:[0,1,2];
+    return <Night wall={false}><OfficeRow n={3} gap={1.3} empty={emp} seed={2}/></Night>;}
+  case 'w2': {const x=-1.4+ramp(L,0,1.3)*1.7;const bar=ramp(L,0.5,1.0);
+    return <Night wall={false}><Road len={9} w={1.5} at={[0,0,0]}/>
+      <Person at={[x,0.05,0.1]} rotY={Math.PI/2} s={1.1} cloth="#6f9fe0" pants="#3f5a94" hair="#2a2018" walk={L<1.3?L*7:0}/>
+      <group scale={[bar,bar,bar]}><Barricade at={[1.1,0.05,0.1]} rotY={Math.PI/2} w={1.5} blink={false}/></group>
+      <group scale={[bar,bar,bar]}><Barricade at={[1.1,0.05,-0.75]} rotY={Math.PI/2} w={0.8} blink={false}/></group></Night>;}
+  case 'w3': return <Night wall={false}><Diet at={[0,0,0]}/>
+      <AiNet2 f={f} p={[0,2.25,0.2]} s={0.24} n={46}/>
+      <Person at={[-1.7,0,1.3]} rotY={0.5} s={1.1} cloth="#c97a5a" hair="#2a2018"/><Person at={[1.7,0,1.3]} rotY={-0.5} s={1.1} cloth="#7aa86c" hair="#4a3a28"/></Night>;
+  case 'w4': return <Night wall={false}><Road len={12} w={1.5} at={[0,0,0]}/>
+      {[-3.2,-1.6,0,1.6,3.2].map((x,i)=><StreetCam key={i} at={[x,0,-1.05]} rotY={Math.PI} look={Math.sin(s*1.2+i)*0.35}/>)}
+      <Crowd n={6} cols={3} gap={0.45} at={[-0.6+(s%6)*0.0,0,0.5]} rotY={Math.PI/2} t={s} seed={4}/></Night>;
+  case 'w5': return <Night wall={false}><PenRing r={1.15}><Crowd n={9} cols={3} gap={0.4} at={[0,0,0.5]} t={0} seed={9}/></PenRing></Night>;
   case 'sim': return <Night><Desk w={3.6}/><FiveThings/><AiNet2 f={f} p={ORB_AT} s={0.15} n={46}/><Hayato at={[0,0,0.95]}/></Night>;
   case 'slide': {const ks=[0,1,2,3,4].map(i=>ramp(L,0.5+i*1.05,1.9+i*1.05));ks[4]=ramp(L,dur+1,dur+2);
     return <Night><Desk w={3.6}/><BackLight/><FiveThings k={ks}/><AiNet2 f={f} p={ORB_AT} s={0.15} n={46}/><Hayato at={[0,0,0.95]}/></Night>;}
   case 'hand': {const phase=(L%3.6)/3.6; // 押す→持ち上げる→戻す。ゆっくり繰り返さず、1回押して持ち上げて止まる
     const press=ramp(L,0.8,1.2)-ramp(L,1.9,2.6);const lift=1-Math.min(1,Math.max(0,press));
-    const hx=0.15,hz=0.13,hy=DESK_TOP+SHEET_T+0.002+lift*0.12;
+    const hx=STAMP[0],hz=0.05+STAMP[1],hy=DESK_TOP+SHEET_T+0.002+lift*0.12;
     const imp=ramp(L,1.2,1.25);
-    return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={7} imprint={imp} imprintAt={[0.17,0.1]}/><InkPad at={[-0.45,DESK_TOP,0.1]}/>
+    return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={7} imprint={imp} imprintAt={STAMP}/><InkPad at={[-0.45,DESK_TOP,0.1]}/>
       <Hanko at={[hx,hy,hz]}/><HandHold hand={[hx,hy+0.05,hz]}/></Night>;}
   case 'walk': {const z=WALK_Z0-WALK_V*L;
     return <Night wall={false} fogNear={5} fogFar={17}>
@@ -112,9 +129,9 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number}>=({id,L,s,dur})=
     <div style={{...BIG,left:'40%',top:56,fontSize:64,opacity:ramp(L,0.9,1.3)}}>超知能に支配されるまで</div>
     <div style={{...BIG,left:'40%',top:150,fontSize:170,opacity:ramp(L,1.1,1.5)}}>45年</div>
     <div style={{...BIG,left:'40%',top:360,fontSize:96,opacity:ramp(L,3.4,3.8)}}>命令<span style={{color:RED}}>　0回</span></div></>;
-  case 'five': {const times=[0.22,0.40,0.56,0.73,0.88];
+  case 'w1': case 'w2': case 'w3': case 'w4': case 'w5': {const cuts=[0.55,1.9,4.1,5.8,7.3];
     return <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',gap:16}}>
-      {CHIPS.map((c,i)=><div key={i} style={{padding:'10px 22px',borderRadius:8,background:'rgba(18,20,26,0.88)',border:`3px solid ${RED}`,fontFamily:SANS,fontWeight:800,fontSize:40,color:'#fff',whiteSpace:'nowrap',opacity:ramp(L,times[i]*dur-0.1,times[i]*dur+0.25)}}>{c}</div>)}</div>;}
+      {CHIPS.map((c,i)=><div key={i} style={{padding:'10px 22px',borderRadius:8,background:'rgba(18,20,26,0.88)',border:`3px solid ${RED}`,fontFamily:SANS,fontWeight:800,fontSize:40,color:'#fff',whiteSpace:'nowrap',opacity:ramp(s,S(1)+cuts[i],S(1)+cuts[i]+0.25)}}>{c}</div>)}</div>;}
   case 'card': {const o=ramp(L,0,0.35);
     return <AbsoluteFill style={{background:'#eef1f5',opacity:o,transform:`scale(${1+0.03*clamp01(L/dur)})`}}>
       <div style={{position:'absolute',left:110,top:84,padding:'8px 22px',borderRadius:8,background:'#2e7d4f',color:'#fff',fontFamily:SANS,fontWeight:800,fontSize:40,whiteSpace:'nowrap',opacity:ramp(L,0.3,0.7)}}>実際にある論文（事実）　2025年1月</div>

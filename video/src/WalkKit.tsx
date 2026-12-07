@@ -51,7 +51,7 @@ export const Report:React.FC<{at?:number[],rotY?:number,s?:number,lines?:number,
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <RBox w={W} h={SHEET_T} d={D} r={0.004} at={[0,0,0]} color={WK.PAPER} rough={0.95}/>
     <mesh position={[0,SHEET_T+0.003,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[W-0.01,D-0.01]}/><meshStandardMaterial map={tex} roughness={0.95}/></mesh>
-    {imprint>0&&<mesh position={[-W/2+imprintAt[0]/1.2+0.12,SHEET_T+0.006,D/2-0.06-imprintAt[1]*0.3]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.036,32]}/><meshStandardMaterial color={WK.INK} roughness={0.9} opacity={1} transparent={false}/></mesh>}
+    {imprint>0&&<mesh position={[imprintAt[0],SHEET_T+0.006,imprintAt[1]]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.036,32]}/><meshStandardMaterial color={WK.INK} roughness={0.9} opacity={1} transparent={false}/></mesh>}
   </group>;};
 
 // ---------- 地図（紙の地図カード）：灰色のエリアが広がる ----------
@@ -145,4 +145,46 @@ export const Travelator:React.FC<{at?:number[],len?:number,t?:number,speed?:numb
       <RBox w={0.12} h={0.44} d={len} r={0.02} at={[q*(BELT_W/2+0.1),0,0]} color="#aeb6c2" rough={0.35} shadow={false} sink/>
       {Array.from({length:n+1},(_,i)=><RBox key={i} w={0.1} h={0.5} d={0.05} r={0.01} at={[q*(BELT_W/2+0.1),0,-len/2+i*2.4]} color={WK.STEEL} shadow={false} sink/>)}
     </group>)}
+  </group>;};
+
+// ---------- 議事堂（やわらかい色・文字なし）：階段・柱6本・三角屋根・小さなドーム。幅約3 高さ約1.7 ----------
+export const Diet:React.FC<{at?:number[],rotY?:number,s?:number}>=({at=[0,0,0],rotY=0,s=1})=>{
+  const STONE='#d9d3c6',STONE2='#c4bcaa';
+  const tri=useMemo(()=>{const sh=new THREE.Shape();sh.moveTo(-1.35,0);sh.lineTo(1.35,0);sh.lineTo(0,0.42);sh.closePath();return new THREE.ExtrudeGeometry(sh,{depth:0.8,bevelEnabled:false});},[]);
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={3.4} d={2.0} at={[0,0,0.1]} h={1.4} o={0.4}/>
+    <RBox w={3.2} h={0.1} d={1.9} r={0.02} at={[0,0,0.1]} color={STONE2} shadow={false}/>
+    <RBox w={2.9} h={0.1} d={1.6} r={0.02} at={[0,0.1,0.1]} color={STONE} shadow={false}/>
+    <RBox w={2.4} h={1.15} d={0.9} r={0.03} at={[0,0.2,-0.35]} color={STONE} shadow={false}/>
+    {Array.from({length:6},(_,i)=><mesh key={i} position={[-1.1+i*0.44,0.2+0.5,0.5]} userData={{allowSink:true}}><cylinderGeometry args={[0.07,0.075,1.0,18]}/><M c="#ece7da" r={0.6}/></mesh>)}
+    <RBox w={2.7} h={0.14} d={0.85} r={0.02} at={[0,1.2,0.5]} color={STONE2} shadow={false}/>
+    <mesh geometry={tri} position={[0,1.34,0.1]} userData={{allowSink:true}}><M c={STONE} r={0.7}/></mesh>
+    <mesh position={[0,1.36,-0.35]} userData={{allowSink:true}}><sphereGeometry args={[0.38,28,16,0,Math.PI*2,0,Math.PI/2]}/><M c="#6f8f8b" r={0.5}/></mesh>
+    <RBox w={0.5} h={0.08} d={0.5} r={0.02} at={[0,1.34,-0.35]} color={STONE2} shadow={false}/>
+  </group>;};
+
+// ---------- 町の監視カメラ（ポール＋見守りカメラの頭。青い輪が下を向く） ----------
+export const StreetCam:React.FC<{at?:number[],rotY?:number,s?:number,look?:number}>=({at=[0,0,0],rotY=0,s=1,look=0})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={0.14} d={0.14} at={[0,0,0]} h={0.5} round o={0.4}/>
+    <mesh position={[0,0.65,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.022,0.03,1.3,14]}/><M c="#6f7780" r={0.5} m={0.3}/></mesh>
+    <group position={[0,1.3,0.02]} rotation={[0.5,look,0]}>
+      <mesh position={[0,0,0.08]} userData={{allowSink:true}}><capsuleGeometry args={[0.055,0.16,6,14]} /><M c="#f1efe9" r={0.35}/></mesh>
+      <mesh position={[0,0,0.19]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><torusGeometry args={[0.032,0.009,10,24]}/><M c={WK.BLUE} r={0.4}/></mesh>
+      <mesh position={[0,0,0.192]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><circleGeometry args={[0.026,20]}/><M c="#10131a" r={0.3}/></mesh>
+    </group>
+  </group>;
+
+// ---------- 柵の囲い（丸い囲い。すき間なし・低い柵）。children は囲いの中に置く ----------
+export const PenRing:React.FC<{at?:number[],r?:number,n?:number,h?:number,children?:any,grass?:string}>=({at=[0,0,0],r=1.1,n=22,h=0.34,children,grass='#4f6b45'})=>{
+  const seg=2*r*Math.sin(Math.PI/n);
+  return <group position={at as any}>
+    <mesh position={[0,0.004,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[r,48]}/><M c={grass} r={1}/></mesh>
+    {Array.from({length:n},(_,i)=>{const a=(i+0.5)/n*Math.PI*2;const x=Math.cos(a)*r,z=Math.sin(a)*r;
+      return <group key={i} position={[x,0,z]} rotation={[0,-a+Math.PI/2,0]}>
+        <RBox w={seg*1.02} h={0.03} d={0.03} r={0.008} at={[0,h*0.85,0]} color="#efe9dc" shadow={false}/>
+        <RBox w={seg*1.02} h={0.03} d={0.03} r={0.008} at={[0,h*0.5,0]} color="#efe9dc" shadow={false}/>
+        <RBox w={0.035} h={h+0.04} d={0.035} r={0.01} at={[0,0,0]} color="#d8cfbd" shadow={false}/>
+      </group>;})}
+    {children}
   </group>;};
