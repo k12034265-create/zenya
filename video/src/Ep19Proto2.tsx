@@ -267,5 +267,6 @@ export const Ep19Proto2:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;co
       <World s={s}/>
     </ThreeCanvas>
     <TextRoot><Tally/><Year s={s}/><Quote s={s} i={13} text="「戦う気持ちを失った」" at="カスパロフ（1997）"/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
+    {hasFile('ep19/bgm.mp3')&&Array.from({length:Math.ceil(END/134.4)}).map((_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.4*FPS)} durationInFrames={Math.round(134.4*FPS)} layout="none"><Audio src={staticFile('ep19/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS+k*134.4;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/></Sequence>)}
     {voice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`ep19/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
   </AbsoluteFill>;};
