@@ -1,0 +1,257 @@
+// ep19A 試作v2：場面ごとに背景も動きも変わる版（約5〜8秒ごとに別の場所・別の動き）
+import React from 'react';
+import {AbsoluteFill,useCurrentFrame,getInputProps,Audio,Sequence,staticFile,getStaticFiles} from 'remotion';
+import {ThreeCanvas} from '@remotion/three';
+import * as THREE from 'three';
+import {SOFT,SoftCam,ramp,Shade,RBox,useImg} from './SoftKit';
+import {useThree} from '@react-three/fiber';
+import {Arena,ScoreFrame,MatchTable,WinCoin,CardStack,TrophyStand,BlackCabinet,SoftChessBoard,SoftPiece,SoftGo,Person,AiBall,sq,TABLE_POS,TABLE_H,AR,COIN_R} from './ArenaKit';
+import {TextRoot} from './TextFit';
+import {SceneLint,HtmlLint} from './SceneLint';
+import {DUR_RAW,LINES} from './ep19Dur';
+
+const FPS=30;const LINT=!!(getInputProps() as any).lint;
+const SANS='"Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif';
+const mix=(a:number[],b:number[],k:number)=>a.map((v,i)=>v+(b[i]-v)*k);
+const LEAD=0.5,GAP=0.45,PRE:{[i:number]:number}={9:1.0};
+const DUR=DUR_RAW.map(d=>Math.round(d*FPS)/FPS);
+const ST:number[]=[];{let t=LEAD;DUR.forEach((d,i)=>{t+=PRE[i+1]||0;ST.push(t);t+=d+GAP;});}
+const st=(i:number)=>ST[i-1];const en=(i:number)=>ST[i-1]+DUR[i-1];
+const TF=(i:number,k:number)=>st(i)+DUR[i-1]*k;
+export const P2_DUR=Math.round((en(DUR.length)+1.5)*FPS);
+const END=P2_DUR/FPS;
+
+const BG:React.FC<{bg:string}>=({bg})=>{const {scene}=useThree();React.useLayoutEffect(()=>{scene.background=new THREE.Color(bg);});return null;};
+// 画像を大きく出す板（見本の絵を壁に）
+const Pic:React.FC<{img:string,at:number[],w:number,h:number}>=({img,at,w,h})=>{const t=useImg(img);
+  return <group position={at as any}><mesh position={[0,0,-0.03]}><boxGeometry args={[w+0.3,h+0.3,0.05]}/><meshStandardMaterial color={'#f4efe6'} roughness={0.6}/></mesh>
+    <mesh><planeGeometry args={[w,h]}/>{t?<meshBasicMaterial map={t} toneMapped={false}/>:<meshBasicMaterial color={'#ddd'}/>}</mesh></group>;};
+// ---- 舞台（背景色・霧・床）----
+const Stage:React.FC<{bg:string,floor:string,fogN?:number,fogF?:number,children?:any}>=({bg,floor,fogN=12,fogF=34,children})=>
+  <group>
+    <BG bg={bg}/><fog attach="fog" args={[bg,fogN,fogF]}/>
+    <hemisphereLight args={['#fff6ea','#b89c7c',1.3]}/><directionalLight position={[5,9,6]} intensity={1.5}/>
+    <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[60,60]}/><meshStandardMaterial color={floor} roughness={1}/></mesh>
+    {children}
+  </group>;
+const BackWall:React.FC<{z?:number,w?:number,h?:number,color:string}>=({z=-6,w=40,h=10,color})=><mesh position={[0,h/2,z-0.1]}><boxGeometry args={[w,h,0.2]}/><meshStandardMaterial color={color} roughness={1}/></mesh>;
+const Cam:React.FC<{a:number[],b:number[],la:number[],lb:number[],p:number,fov?:number}>=({a,b,la,lb,p,fov=38})=><SoftCam pos={mix(a,b,ramp(p,0,1))} look={mix(la,lb,ramp(p,0,1))} fov={fov}/>;
+const FL:React.FC<{children:any}>=({children})=><group userData={{float:true}}>{children}</group>; // 落下中・舞う物
+const bounceY=(p:number,h:number)=>{const q=Math.min(1,Math.max(0,p));return q<1?h*(1-q)*(1-q):0;};
+
+// ---- 各ショット。s=秒, p=ショット内の進み 0〜1 ----
+type SP={s:number,p:number,f:number,a:number,b:number};
+const ICON_X=[-5.6,-4.0,-2.4,-0.8,0.8,2.4,4.0,5.6];
+const Pedestal:React.FC<{x:number,c:string,children?:any}>=({x,c,children})=><group position={[x,0,0]}>
+  <Shade w={1.3} d={1.3} at={[0,0,0]} h={0.6} round o={0.34}/>
+  <mesh position={[0,0.3,0]}><cylinderGeometry args={[0.55,0.6,0.6,40]}/><meshStandardMaterial color={c} roughness={0.7}/></mesh>{children}</group>;
+const Icon:React.FC<{k:number}>=({k})=>{const y=0.6;const c=['#f6efe0','#e8bf78','#e8c04a','#f3efe6','#9aa3b5','#c97b6b','#8fb5a0','#7a9ad0'][k];
+  if(k===0)return <SoftPiece at={[0,y,0]} kind="king" s={1.1}/>;
+  if(k===1)return <SoftGo at={[0,y,0]} stones={[[3,3,1],[5,4,0],[4,5,1]]} drop={1}/>;
+  if(k===2)return <group><mesh position={[0,y+0.32,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.28,0.28,0.06,32]}/><meshStandardMaterial color={c} roughness={0.4}/></mesh><RBox w={0.12} h={0.34} d={0.05} r={0.02} at={[0,y,0]} color={'#c43d3d'} shadow={false}/></group>;
+  if(k===3)return <CardStack at={[0,y,0]} h={0.5} w={0.4}/>;
+  return <RBox w={0.5} h={0.4+((k*3)%3)*0.1} d={0.5} r={0.08} at={[0,y,0]} color={c} shadow={false}/>;};
+
+const Shots:{[k:string]:React.FC<SP>}={
+  // 1) 体育館（入口）：8卓とスコア枠。前へ進む
+  gym:({s,p,f})=><>
+    <Cam a={[0,1.5,12]} b={[0,1.7,8.6]} la={[0,2.7,-8]} lb={[0,2.7,-8]} p={p} fov={40}/>
+    <Stage bg={SOFT.SKY} floor={AR.FLOOR} fogN={14} fogF={38}>
+      <Arena/><ScoreFrame coins={['h','h','h','h','a','a','a','a']}/>
+      {TABLE_POS.map((q,i)=><MatchTable key={i} at={q} f={f+i*37}/>)}
+    </Stage></>,
+  // 2) 年の札：最後の黄色いコインが2027の札から落ちる
+  cal:({s,p})=>{const fall=ramp(p,0.55,0.95);
+    return <>
+    <Cam a={[0.5,1.4,5.5]} b={[2.2,1.1,3.6]} la={[1,0.5,0]} lb={[2.4,0.5,0]} p={p}/>
+    <Stage bg={'#ffe3ea'} floor={'#f2c8d4'}>
+      <BackWall color={'#ffeef2'} z={-3}/>
+      {[0,1,2,3,4,5].map(i=>{const x=-2.5+i*1.0;const last=i===5;return <RBox key={i} w={0.86} h={last?0.5:0.3} d={0.7} r={0.07} at={[x,0,0]} color={last?AR.YEL:'#f3e9d6'}/>;})}
+      {/* 札の上のコイン：右へすべって、床へ落ちる */}
+      <FL><WinCoin faceUp at={[2.5+fall*0.6,0.5+0.045-(fall>0.3?(fall-0.3)*1.8:0),0+fall*0.0]} who="h"/></FL>
+    </Stage></>;},
+  // 3) 8つの勝負：8つの台に小物、コインが順に落ち、最後の4つが紺に変わる
+  eight:({s,p})=><>
+    <Cam a={[-6,1.8,5]} b={[6,1.8,5]} la={[-4,0.7,0]} lb={[8,0.7,0]} p={p}/>
+    <Stage bg={'#dfeaf2'} floor={'#cfd9e0'}><BackWall color={'#e9f0f5'} z={-3}/><Pic img="ep19/img/03.jpg" at={[0,3.6,-2.95]} w={9.6} h={5.4}/>
+      {ICON_X.map((x,i)=>{const t0=0.08+i*0.07;const d=bounceY((p-t0)/0.16,1.6);const flip=i>=4&&p>0.75?1:0;
+        return <Pedestal key={i} x={x} c={i<4?'#c9b79a':'#b8c3d6'}><Icon k={i}/>
+          <FL>{p>t0&&<WinCoin faceUp at={[0.0,0.6+0.9+d,0.35]} who={flip?'a':'h'} r={0.26}/>}</FL></Pedestal>;})}
+    </Stage></>,
+  // 4) 消えた4つ：4つの小物の上に紺のコインが順に押される
+  gone:({s,p})=><>
+    <Cam a={[-3.6,2.2,4.2]} b={[-0.6,1.5,3.6]} la={[0,0.8,0]} lb={[0,0.8,0]} p={p}/>
+    <Stage bg={'#cfe3e0'} floor={'#b7cfcb'}><BackWall color={'#dcebe8'} z={-3}/>
+      {[0,1,2,3].map(i=>{const t0=0.1+i*0.2;const d=bounceY((p-t0)/0.14,1.8);
+        return <Pedestal key={i} x={-2.4+i*1.6} c={'#b9c8c4'}><Icon k={i}/>
+          <FL>{p>t0&&<WinCoin faceUp at={[0,0.6+0.55+d,0.3]} who="a" r={0.3}/>}</FL></Pedestal>;})}
+    </Stage></>,
+  // 5) 残る4つ：暗い部屋で、4つの丸いスポットが順に点く
+  remain:({s,p})=><>
+    <Cam a={[0,2.4,9]} b={[0,1.6,4.5]} la={[0,0.6,0]} lb={[0,0.6,0]} p={p}/>
+    <Stage bg={'#26304a'} floor={'#39425e'} fogN={8} fogF={22}>
+      {[0,1,2,3].map(i=>{const x=-3.6+i*2.4;const on=ramp(p,0.1+i*0.18,0.25+i*0.18);return <group key={i}>
+        <mesh position={[x,0.006,0]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[1.1,40]}/><meshBasicMaterial color={'#fff3c4'} transparent opacity={0.8*on} depthWrite={false}/></mesh>
+        <group visible={on>0.05}><Pedestal x={x} c={'#e9dfc8'}><Icon k={4+i}/></Pedestal></group>
+      </group>;})}
+    </Stage></>,
+  // 6) 東京の夜景：ビルの窓が点き、机へパン
+  tokyo:({s,p})=>{const bl=[[-7,3.2],[-5,5],[-3.2,2.4],[-1.4,4.2],[0.6,3.0],[2.4,5.5],[4.4,2.8],[6.4,4.6],[8.2,3.4],[-9,4.2]];
+    return <>
+    <Cam a={[-5,2.4,6]} b={[1.6,1.5,4.2]} la={[-3,2.6,-4]} lb={[1.2,0.9,0]} p={p} fov={40}/>
+    <Stage bg={'#2a3358'} floor={'#4a4f6e'} fogN={10} fogF={40}>
+      {bl.map(([x,h],i)=><group key={i}><RBox w={1.5} h={h} d={1.3} r={0.06} at={[x,0,-6+((i*5)%3)*0.5]} color={['#59658f','#6a74a0','#7882ad'][i%3]} shadow={false}/>
+        {Array.from({length:Math.floor(h*1.2)}).map((_,j)=><mesh key={j} position={[x+((j%2)?0.35:-0.35),0.5+Math.floor(j/2)*0.7,-6+((i*5)%3)*0.5+0.66]}><planeGeometry args={[0.3,0.3]}/><meshBasicMaterial color={(i+j)%3===0?'#ffe9a0':'#7e86a8'}/></mesh>)}</group>)}
+      <RBox w={3} h={0.7} d={1.4} r={0.06} at={[1.2,0,0]} color={AR.WOOD}/>
+      <Person at={[0.2,0.7,0.1]} s={1.3} rotY={0.3}/>
+      <AiBall f={s*30} p={[2.1,1.6,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+    </Stage></>;},
+  // 7) 札の山と塔：7倍に積み上がる
+  tower:({s,p})=>{const k=ramp(p,0.15,0.55);
+    return <>
+    <Cam a={[2.2,1.4,4.2]} b={[0.8,1.3,2.8]} la={[0.2,1.0,0]} lb={[0.2,1.0,0]} p={p}/>
+    <Stage bg={'#d9ecd2'} floor={'#b5d3a8'}><BackWall color={'#e4f2dc'} z={-2.5}/><Pic img="ep19/img/06.jpg" at={[0,3.0,-2.45]} w={6.4} h={3.6}/>
+      <RBox w={3.6} h={0.7} d={1.4} r={0.06} at={[0,0,0]} color={AR.WOOD}/>
+      <CardStack at={[-1.0,0.7,0]} h={0.15} w={0.4}/>
+      <CardStack at={[1.0,0.7,0]} h={1.05} w={0.4} k={k}/>
+      <Person at={[-1.6,0.7,0.5]} s={1.2} rotY={0.6}/>
+      <AiBall f={s*30} p={[1.0,2.45,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+    </Stage></>;},
+  // 8) あなた：遠くから人が歩いてきて、座席札の椅子に座る
+  you:({s,p,f})=>{const w=ramp(p,0,0.7),sit=ramp(p,0.7,0.9);
+    return <>
+    <Cam a={[-3.2,1.1,9]} b={[-5.0,1.0,5.6]} la={[-6,0.8,0]} lb={[-6.6,0.5,3]} p={p} fov={40}/>
+    <Stage bg={SOFT.SKY} floor={AR.FLOOR} fogN={14} fogF={38}><Arena/>
+      {TABLE_POS.slice(0,4).map((q,i)=><MatchTable key={i} at={q} f={f+i*37} seatCard={i===0?1:0}/>)}
+      <Person at={mix([-3.6,0,9],[-7.35,0.52,3],w).map((v,i)=>i===1?0.0+0.52*sit:v)} s={1.6} rotY={Math.PI/2+0.2*(1-w)} color={'#e86a6a'}/>
+    </Stage></>;},
+  // 9) 去年は人間の勝ち：舞台で人が万歳、紙ふぶき
+  win:({s,p})=>{const conf=Array.from({length:26});
+    return <>
+    <Cam a={[0,1.2,6.5]} b={[1.2,1.8,5]} la={[0,1.1,0]} lb={[0,1.4,0]} p={p}/>
+    <Stage bg={'#7b1f2a'} floor={'#8a5a3b'} fogN={10} fogF={30}>
+      <mesh position={[0,3,-3]}><boxGeometry args={[14,6,0.3]}/><meshStandardMaterial color={'#a32a35'} roughness={1}/></mesh>
+      <RBox w={2.2} h={0.5} d={1.6} r={0.06} at={[0,0,0]} color={'#f1e7d3'}/>
+      <Person at={[0,0.5,0.1]} s={1.8} arms={ramp(p,0.2,0.4)} color={'#6fb3d2'}/>
+      <mesh position={[0.35,1.62,0.1]} userData={{float:true}}><cylinderGeometry args={[0.1,0.06,0.2,16]}/><meshStandardMaterial color={'#e8c04a'} roughness={0.4}/></mesh>
+      <FL>{conf.map((_,i)=>{const y=((3.2-((p*2.2+i*0.37)%1)*3.2));return <mesh key={i} position={[-2+((i*37)%40)/10,y,-0.5+((i*13)%10)/10]} rotation={[y,i,0]}><boxGeometry args={[0.1,0.02,0.14]}/><meshStandardMaterial color={['#f2b93b','#6fb3d2','#e86a6a','#7cc47f'][i%4]} roughness={0.6}/></mesh>;})}</FL>
+    </Stage></>;},
+  // 10) 賞は空：暗い舞台に空の台、人は去っていく
+  empty:({s,p})=><>
+    <Cam a={[0,1.0,6.5]} b={[0,0.8,4.2]} la={[0,0.7,0]} lb={[0,0.7,0]} p={p}/>
+    <Stage bg={'#1d1f2b'} floor={'#2c2d3c'} fogN={6} fogF={18}><BackWall color={'#242636'} z={-3}/><Pic img="ep19/img/07.jpg" at={[0,2.6,-2.95]} w={6.4} h={3.6}/>
+      <TrophyStand at={[0,0,0]} spot={1}/>
+      <Person at={mix([1.6,0,-0.5],[5.5,0,-3.5],ramp(p,0.05,1))} s={1.5} rotY={1.3} color={'#8aa2d0'}/>
+    </Stage></>,
+  // 11) 予告：廊下の4つの扉が順に開く
+  doors:({s,p})=>{const open=(i:number)=>ramp(p,0.12+i*0.2,0.3+i*0.2);const cols=['#7fb5a8','#d9a35a','#8a9bd0','#d97b7b'];
+    return <>
+    <Cam a={[-5,1.5,4.5]} b={[5.5,1.5,4.5]} la={[-3,1.4,0]} lb={[8,1.4,0]} p={p} fov={40}/>
+    <Stage bg={'#d6ecf5'} floor={'#9fc3d6'}><BackWall color={'#e5f3fa'} z={0.05}/>
+      {cols.map((c,i)=>{const x=-3+i*3.2;return <group key={i} position={[x,0,0]}>
+        <mesh position={[0,1.1,-0.2]}><boxGeometry args={[1.5,2.2,0.1]}/><meshBasicMaterial color={c}/></mesh>
+        <mesh position={[-0.75,1.1,0.02]} rotation={[0,-open(i)*1.4,0]}><boxGeometry args={[1.5,2.2,0.08]}/><meshStandardMaterial color={['#3f8f86','#d98c2f','#5a63c9','#d65a5a'][i]} roughness={0.8}/></mesh>
+      </group>;})}
+    </Stage></>;},
+  // 12) 最後の1つ：黒い扉、すき間から細い光が広がる。小さな人影
+  last:({s,p})=><>
+    <Cam a={[0,1.3,7]} b={[0,1.3,4.3]} la={[0,1.2,0]} lb={[0,1.2,0]} p={p}/>
+    <Stage bg={'#14151d'} floor={'#22232f'} fogN={6} fogF={18}><BackWall color={'#1c1d28'} z={0.05}/>
+      <mesh position={[0,1.2,-0.05]}><boxGeometry args={[0.1+0.5*ramp(p,0.3,1),2.4,0.08]}/><meshBasicMaterial color={'#fff2c9'}/></mesh>
+      <mesh position={[-0.9+0.55*ramp(p,0.3,1)*0,1.2,0.03]}><boxGeometry args={[1.8,2.4,0.1]}/><meshStandardMaterial color={'#0e0f14'} roughness={0.6}/></mesh>
+      <Person at={[0,0,2.2]} s={1.4} rotY={Math.PI} color={'#c8d0e8'}/>
+    </Stage></>,
+  // 13) チェスの部屋：木の壁の部屋にゆっくり入る
+  parlor:({s,p})=><>
+    <Cam a={[-1,1.2,6]} b={[0.4,1.3,3.6]} la={[0,0.9,0]} lb={[0,0.9,0]} p={p}/>
+    <Stage bg={'#27304f'} floor={'#3b4a74'}><BackWall color={'#2f4a6b'} z={-3}/><Pic img="ep19/img/04.jpg" at={[0,2.7,-2.95]} w={5.2} h={2.9}/>
+      <mesh position={[0,0.004,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[2.6,48]}/><meshStandardMaterial color={'#8e2f36'} roughness={1}/></mesh>
+      <MatchTable at={[0,0,0]} aiOn={false}><SoftChessBoard at={[0,TABLE_H,0]}>{[[0,3],[1,2],[1,3],[1,4]].map(([i,j],k)=><SoftPiece key={k} at={sq(i,j)} kind={k===0?'king':'pawn'} s={0.62}/>)}{[[7,4],[6,3],[6,4],[6,5]].map(([i,j],k)=><SoftPiece key={k} at={sq(i,j)} kind={k===0?'king':'pawn'} dark s={0.62}/>)}</SoftChessBoard></MatchTable>
+      <BlackCabinet at={[1.6,0,0]} rotY={-Math.PI/2} lamps={0.25}/>
+    </Stage></>,
+  // 14) 1997：駒が動き人の駒が減る。人が頭を抱える
+  game:({s,p})=>{const gone=Math.min(3,Math.floor(p*4));const adv=Math.min(3,Math.floor(p*4));
+    return <>
+    <Cam a={[-2.2,1.5,2.8]} b={[-1.0,2.2,1.4]} la={[0,0.9,0]} lb={[0,0.8,0]} p={p}/>
+    <Stage bg={'#27304f'} floor={'#3b4a74'}><BackWall color={'#33406b'} z={-3}/>
+      <MatchTable at={[0,0,0]} aiOn={false}><SoftChessBoard at={[0,TABLE_H,0]}>
+        {[[0,3],[1,2],[1,3],[1,4]].map(([i,j],k)=>k>=1&&k-1<gone?null:<SoftPiece key={k} at={sq(i,j)} kind={k===0?'king':'pawn'} s={0.62}/>)}
+        {[[7,4],[6,3],[6,4],[6,5]].map(([i,j],k)=><SoftPiece key={k} at={sq(k>=1&&k-1<adv?i-1:i,j)} kind={k===0?'king':'pawn'} dark s={0.62}/>)}
+      </SoftChessBoard></MatchTable>
+      <Person at={[-1.35,0.52,0]} s={1.5} rotY={Math.PI/2} lean={0.2+0.4*ramp(p,0.5,0.9)} color={'#e8a65a'}/>
+      <BlackCabinet at={[1.6,0,0]} rotY={-Math.PI/2} lamps={ramp(p,0,1)}/>
+    </Stage></>;},
+  // 15) 19手で投了：王が倒れ、人が立ち上がって離れる
+  resign:({s,p})=>{const fall=ramp(p,0.2,0.4);const up=ramp(p,0.45,0.6),walk=ramp(p,0.6,1);
+    return <>
+    <Cam a={[-1.0,1.7,3.4]} b={[-0.6,1.6,2.6]} la={[0,0.9,0]} lb={[-0.8,0.9,0]} p={p}/>
+    <Stage bg={'#27304f'} floor={'#3b4a74'}><BackWall color={'#33406b'} z={-3}/>
+      <MatchTable at={[0,0,0]} aiOn={false}><SoftChessBoard at={[0,TABLE_H,0]}>
+        <SoftPiece at={sq(0,3)} kind="king" fall={fall} s={0.62}/><SoftPiece at={sq(7,4)} kind="king" dark s={0.62}/><SoftPiece at={sq(6,4)} dark s={0.62}/></SoftChessBoard></MatchTable>
+      <Person at={[-1.35-walk*2.2,0.52*(1-up)+0,walk*1.2]} s={1.5} rotY={Math.PI/2+walk*0.9} arms={0} lean={0.5*(1-up)} color={'#e8a65a'}/>
+      <BlackCabinet at={[1.6,0,0]} rotY={-Math.PI/2} lamps={1}/>
+    </Stage></>;},
+  // 16) クイズ：コインが3つの門（5年・19年・40年）を転がって通り過ぎる
+  quiz:({s,p})=>{const x=-5+9*ramp(p,0.05,0.95);
+    return <>
+    <Cam a={[-5,1.6,7]} b={[2,1.6,7]} la={[-4,0.8,0]} lb={[3,0.8,0]} p={p} fov={40}/>
+    <Stage bg={'#e6d9f0'} floor={'#d8c9e6'}><BackWall color={'#efe6f6'} z={-3}/>
+      {[0,1,2].map(i=>{const gx=-2.2+i*3.2;const c=['#e8a65a','#7cc47f','#6fb3d2'][i];return <group key={i} position={[gx,0,0]}>
+        <RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[-0.9,0,0]} color={c}/><RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[0.9,0,0]} color={c}/><RBox w={2.05} h={0.3} d={0.3} r={0.06} at={[0,2.2,0]} color={c}/></group>;})}
+      <RBox w={11} h={0.03} d={0.5} r={0.01} at={[-0.5,0,0]} color={'#c9b79a'} shadow={false}/>
+      <WinCoin at={[x,COIN_R+0.03,0]} who="h" spin={-x/COIN_R}/>
+    </Stage></>;},
+  // 17) 正解は19年：畳と障子の囲碁の部屋。石が置かれる
+  goroom:({s,p})=>{const d=ramp(p,0.45,0.6);
+    return <>
+    <Cam a={[0.5,1.9,3.2]} b={[0.2,1.45,1.9]} la={[0,0.4,0]} lb={[0,0.3,0]} p={p}/>
+    <Stage bg={'#efe6cf'} floor={'#9fb06b'}><BackWall color={'#f6efd9'} z={-3}/><Pic img="ep19/img/05.jpg" at={[2.2,2.4,-2.95]} w={3.6} h={2.0}/>
+      {[-3,-1.5,0,1.5,3].map(x=><mesh key={x} position={[x,1.4,-2.97]}><boxGeometry args={[1.4,2.4,0.05]}/><meshBasicMaterial color={'#fffaf0'}/></mesh>)}
+      <RBox w={1.5} h={0.04} d={1.5} r={0.01} at={[0,0,0]} color={'#8aa05a'} shadow={false}/>
+      <SoftGo at={[0,0.0,0]} stones={[[2,2,1],[6,2,0],[2,6,0],[6,6,1],[4,4,1],[3,5,0],[5,3,1]]} drop={d}/>
+      <Person at={[-1.4,0,0]} s={1.3} rotY={Math.PI/2} lean={0.1} color={'#7cc47f'}/>
+      <AiBall f={s*30} p={[1.3,0.7,0]} s={0.4} power={0.3} col="#4f86d8" rings={false}/>
+    </Stage></>;},
+  // 18) 引退：人が窓の光のほうへ歩き去る。AIの球は残る
+  retire:({s,p})=>{const w=ramp(p,0.2,1);
+    return <>
+    <Cam a={[-2.5,1.3,5]} b={[-1.2,1.2,3.2]} la={[0,1.1,-2]} lb={[0,1.1,-2.5]} p={p}/>
+    <Stage bg={'#d8e4f2'} floor={'#c9bfae'}><BackWall color={'#e7edf6'} z={-3}/>
+      <Pic img="ep19/img/19.jpg" at={[0.6,2.2,-2.95]} w={5.4} h={3.0}/>
+      <Person at={[-0.6+w*0.8,0,0.5-w*2.2]} s={1.5} rotY={Math.PI} color={'#7cc47f'}/>
+      <RBox w={1.6} h={0.6} d={1.0} r={0.06} at={[-2.2,0,0]} color={AR.WOOD}/><AiBall f={s*30} p={[-2.2,1.3,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+    </Stage></>;},
+};
+
+// ---- ショートの並び（どの行のどこで切り替えるか）----
+const SHOTS:[string,number][]=[
+  ['gym',0],['cal',TF(1,0.5)],['eight',st(2)],['gone',st(3)],['remain',st(4)],['tokyo',st(5)],['tower',TF(5,0.5)],
+  ['you',st(6)],['win',st(7)],['empty',st(8)],['doors',st(9)],['last',st(10)],['parlor',st(11)],['game',st(12)],['resign',st(13)],
+  ['quiz',st(14)],['goroom',st(15)],['retire',st(16)]];
+const shotAt=(s:number)=>{let k=0;for(let i=0;i<SHOTS.length;i++)if(s>=SHOTS[i][1]-(i?0:0))k=i;const a=SHOTS[k][1],b=k+1<SHOTS.length?SHOTS[k+1][1]:END;return {k,id:SHOTS[k][0],a,b,p:Math.min(1,Math.max(0,(s-a)/(b-a)))};};
+const World:React.FC<{s:number}>=({s})=>{const h=shotAt(s);const C=Shots[h.id];
+  return <><C s={s} p={h.p} f={Math.round(s*FPS)} a={h.a} b={h.b}/>{LINT&&<SceneLint s={s} tag={'3D'}/>}</>;};
+
+// ---- 2Dの板 ----
+const plate:React.CSSProperties={position:'absolute',padding:'6px 18px',borderRadius:8,background:'rgba(255,255,255,0.92)',fontFamily:SANS,fontWeight:800,color:SOFT.INK,whiteSpace:'nowrap'};
+const Tally:React.FC=()=><div style={{...plate,left:'3.5%',top:'4%',fontSize:34}}>人の勝ち星　<span style={{color:'#c98a00'}}>4</span> / 8</div>;
+const Quote:React.FC<{s:number,i:number,text:string,at:string}>=({s,i,text,at})=>{if(s<st(i)||s>en(i)+0.6)return null;
+  return <div style={{...plate,right:'4%',top:'4%',fontSize:30,fontWeight:700,opacity:ramp(s,st(i),st(i)+0.3)}}><span style={{fontSize:20,display:'block',opacity:0.7}}>{at}</span>{text}</div>;};
+const Quiz:React.FC<{s:number}>=({s})=>{const a=st(14),b=st(15);if(s<a||s>b+0.5)return null;
+  return <div style={{position:'absolute',left:'50%',top:'16%',transform:'translateX(-50%)',display:'flex',gap:28,opacity:ramp(s,a+1.2,a+1.8)}}>
+    {['5年','19年','40年'].map((t,i)=><div key={i} style={{...plate,position:'relative',fontSize:56,padding:'18px 40px'}}>{t}</div>)}</div>;};
+const Ans:React.FC<{s:number}>=({s})=>{const a=st(15);if(s<a||s>en(15)+0.4)return null;
+  return <div style={{...plate,left:'50%',top:'16%',transform:'translateX(-50%)',fontSize:64,padding:'18px 44px'}}>19年</div>;};
+const Year:React.FC<{s:number}>=({s})=>{const a=TF(1,0.5),b=st(2);if(s<a||s>b)return null;
+  return <div style={{...plate,left:'50%',top:'14%',transform:'translateX(-50%)',fontSize:72,padding:'10px 40px',background:'rgba(242,185,59,0.95)'}}>2027</div>;};
+const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;
+  return <div style={{position:'absolute',left:'8%',right:'8%',bottom:'6%',textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:i===0?58:46,color:'#fff',WebkitTextStroke:'8px #000',paintOrder:'stroke fill' as any}} lang="ja">{LINES[i]}</div>;};
+const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
+export const Ep19Proto2:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const voice=hasFile('ep19/001.wav');
+  return <AbsoluteFill style={{background:SOFT.SKY}}>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:38,position:[0,1.5,11],near:0.05,far:120}}>
+      <World s={s}/>
+    </ThreeCanvas>
+    <TextRoot><Tally/><Year s={s}/><Quote s={s} i={13} text="「戦う気持ちを失った」" at="カスパロフ（1997）"/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
+    {voice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`ep19/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
+  </AbsoluteFill>;};
