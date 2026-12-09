@@ -82,8 +82,8 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       <RBox w={w*0.62} h={0.78} d={0.05} r={0.01} at={[-w*0.14,0.14,0.0]} color={kind==='bakery'?STREET.WOOD2:STREET.IRON} shadow={false} sink/>
       <mesh position={[-w*0.14,0.53,0.027]}><planeGeometry args={[w*0.62-0.06,0.72]}/><meshStandardMaterial color={new THREE.Color(TOWN.GLASS).lerp(new THREE.Color('#f7e3b8'),lit).getStyle()} roughness={0.15} metalness={0.1}/></mesh>
       {/* 窓の中の棚（品物の影） */}
-      {[0.32,0.6].map((y,i)=><mesh key={i} position={[-w*0.14,y,0.03]}><planeGeometry args={[w*0.6-0.1,0.03]}/><M c="#8a9aa6"/></mesh>)}
-      {Array.from({length:6},(_,i)=><mesh key={'g'+i} position={[-w*0.14-w*0.26+i*w*0.1,0.38+(i%2)*0.28,0.032]}><circleGeometry args={[0.035,12]}/><M c={kind==='flower'?STREET.FLOWER[i%5]:kind==='bakery'?'#d9a066':'#cdd3d8'}/></mesh>)}
+      {[0.32,0.6].map((y,i)=><mesh key={i} position={[-w*0.14,y,0.033]}><planeGeometry args={[w*0.6-0.1,0.03]}/><M c="#8a9aa6"/></mesh>)}
+      {Array.from({length:6},(_,i)=><mesh key={'g'+i} position={[-w*0.14-w*0.26+i*w*0.1,0.38+(i%2)*0.28,0.038]}><circleGeometry args={[0.035,12]}/><M c={kind==='flower'?STREET.FLOWER[i%5]:kind==='bakery'?'#d9a066':'#cdd3d8'}/></mesh>)}
       <RBox w={0.36} h={0.86} d={0.05} r={0.01} at={[w*0.32,0,0.0]} color={STREET.WOOD2} shadow={false} sink/>
       <mesh position={[w*0.32,0.55,0.027]}><planeGeometry args={[0.24,0.4]}/><M c={TOWN.GLASS} r={0.2}/></mesh>
       <mesh position={[w*0.32+0.12,0.42,0.04]} {...SK}><sphereGeometry args={[0.018,10,8]}/><M c="#c9a24a" r={0.3} m={0.6}/></mesh>
@@ -91,7 +91,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       <group position={[0,1.0,0]} rotation={[0.5,0,0]}>
         <mesh position={[0,0,0.24]} rotation={[-Math.PI/2,0,0]} {...SK}><planeGeometry args={[w*0.92,0.5]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide} roughness={0.85}/></mesh>
       </group>
-      <mesh position={[0,0.89,0.48]} {...SK}><planeGeometry args={[w*0.92,0.08]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide}/></mesh>
+      <mesh position={[0,0.73,0.425]} userData={{allowSink:true,float:1}}><planeGeometry args={[w*0.92,0.08]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide}/></mesh>
       {/* 無地の看板（ひさしの上） */}
       <RBox w={w*0.5} h={0.14} d={0.03} r={0.01} at={[0,1.04,0.0]} color="#fbf7ef" shadow={false} sink/>
     </group>
@@ -100,8 +100,8 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       {Array.from({length:nwin},(_,i)=>{const x=(i-(nwin-1)/2)*w/nwin;const on=rnd(seed*31+f*7+i)<lit;return <group key={i} position={[x,y,0]}>
         <RBox w={0.42} h={0.6} d={0.04} r={0.01} at={[0,0,0]} color={STREET.TRIM} shadow={false} sink/>
         <mesh position={[0,0.3,0.022]}><planeGeometry args={[0.34,0.52]}/><meshStandardMaterial color={on?'#f3e2b8':TOWN.GLASS} roughness={0.15}/></mesh>
-        <mesh position={[0,0.3,0.024]}><planeGeometry args={[0.02,0.52]}/><M c={STREET.TRIM}/></mesh>
-        {rnd(seed*13+f*3+i)>0.5&&<mesh position={[-0.1,0.3,0.025]}><planeGeometry args={[0.12,0.5]}/><M c="#ede6da"/></mesh>}
+        <mesh position={[0,0.3,0.027]}><planeGeometry args={[0.02,0.52]}/><M c={STREET.TRIM}/></mesh>
+        {rnd(seed*13+f*3+i)>0.5&&<mesh position={[-0.1,0.3,0.032]}><planeGeometry args={[0.12,0.5]}/><M c="#ede6da"/></mesh>}
         {/* 窓の下のプランター */}
         {!(balcony&&f===0)&&rnd(seed*17+f+i*5)>0.3&&<WindowBox at={[0,-0.08,0.08]} w={0.42} seed={seed*9+f*3+i}/>}
       </group>;})}
@@ -111,8 +111,8 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
         <mesh position={[0,0.32,0.31]} {...SK}><boxGeometry args={[w*0.9,0.02,0.025]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>
         {Array.from({length:Math.round(w/0.5)},(_,i)=><group key={'p'+i}>
           {/* 手すりの内側の鉢植え */}
-          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.1,0.18]} {...SK}><cylinderGeometry args={[0.05,0.04,0.1,12]}/><M c="#c47a52" r={0.9}/></mesh>
-          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.2,0.18]} {...SK}><icosahedronGeometry args={[0.08,1]}/><meshStandardMaterial color={STREET.LEAF[i%3]} roughness={0.85} flatShading/></mesh>
+          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.09,0.18]} {...SK}><cylinderGeometry args={[0.05,0.04,0.1,12]}/><M c="#c47a52" r={0.9}/></mesh>
+          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.19,0.18]} {...SK}><icosahedronGeometry args={[0.08,1]}/><meshStandardMaterial color={STREET.LEAF[i%3]} roughness={0.85} flatShading/></mesh>
         </group>)}
         {/* つる植物が手すりから垂れる */}
         {Array.from({length:4},(_,i)=><mesh key={'v'+i} position={[-w*0.35+i*w*0.23,0.05,0.33]} scale={[1,1.8,0.6]} {...SK}><icosahedronGeometry args={[0.06,1]}/><meshStandardMaterial color={STREET.LEAF[(i+1)%3]} roughness={0.85} flatShading/></mesh>)}
@@ -127,7 +127,7 @@ export const FlowerStand:React.FC<{at?:number[],rotY?:number,w?:number,seed?:num
     <Shade w={w*1.1} d={0.6} at={[0,0,0.2]} h={0.3} o={0.28}/>
     {LV.map(([h,z],i)=><group key={i}>
       <RBox w={w} h={h} d={0.14} r={0.01} at={[0,0,z]} color={i%2?STREET.WOOD:STREET.WOOD2} shadow={false}/>
-      {Array.from({length:Math.round(w/0.15)},(_,j)=><FlowerPot key={j} at={[-w/2+0.08+(w-0.16)*j/Math.max(1,Math.round(w/0.15)-1),h,z]} s={0.55} color={STREET.FLOWER[(i*3+j+seed)%5]}/>)}
+      {Array.from({length:Math.round(w/0.15)},(_,j)=><FlowerPot key={j} at={[-w/2+0.08+(w-0.16)*j/Math.max(1,Math.round(w/0.15)-1),h,z]} s={0.32} color={STREET.FLOWER[(i*3+j+seed)%5]}/>)}
     </group>)}
     {/* バケツの花（背の高い花束） */}
     {[-1,0,1].map((q,i)=><group key={'b'+i} position={[q*w*0.32,0,0.68]}>
@@ -161,3 +161,47 @@ export const Umbrella:React.FC<{at?:number[],color?:string,r?:number,h?:number,t
     <mesh position={[0,h-0.06,0]} {...SK}><coneGeometry args={[r,0.12,8,1,true]}/><meshStandardMaterial color={color} side={THREE.DoubleSide} roughness={0.6} flatShading/></mesh>
     <mesh position={[0,h+0.015,0]} {...SK}><sphereGeometry args={[0.01,8,6]}/><M c="#3b3f4a"/></mesh>
   </group>;
+
+// =====================================================================
+// 駅の改札（TownKit の人と同じ大きさ）
+// =====================================================================
+// 改札機の列：n 台。前後は z 方向（人は z 方向に通る）。at は列の中央の床。開いたフラップ open 0〜1
+export const TicketGates:React.FC<{at?:number[],n?:number,gap?:number,open?:number}>=({at=[0,0,0],n=5,gap=0.3,open=1})=>
+  <group position={at as any}>
+    {Array.from({length:n+1},(_,i)=>{const x=(i-n/2)*gap;return <group key={i} position={[x,0,0]}>
+      <Shade w={0.1} d={0.52} at={[0,0,0]} h={0.36} o={0.26}/>
+      <RBox w={0.08} h={0.34} d={0.5} r={0.02} at={[0,0,0]} color="#e9ecef" shadow={false}/>
+      <RBox w={0.085} h={0.04} d={0.5} r={0.015} at={[0,0.34,0]} color="#9aa3ab" shadow={false} sink/>
+      {/* 読み取り部（青い板）とランプ */}
+      <mesh position={[0,0.385,0.14]} rotation={[-Math.PI/2+0.3,0,0]} {...SK}><planeGeometry args={[0.07,0.09]}/><M c="#4f86c6" r={0.3}/></mesh>
+      <mesh position={[0,0.36,-0.2]} {...SK}><sphereGeometry args={[0.012,10,8]}/><M c={i%2?'#7cc47f':'#7cc47f'} r={0.3}/></mesh>
+      {/* フラップ（左右に開く） */}
+      {i<n&&<mesh position={[0.04+0.05*(1-open)*0.6,0.22,0]} {...SK}><boxGeometry args={[0.1*(1-open)+0.004,0.08,0.02]}/><M c="#d9584a"/></mesh>}
+    </group>;})}
+  </group>;
+// 駅のコンコース：床（白いタイル）、奥の壁、柱、壁の大時計、上の案内板（無地）。奥の壁は z=-D/2
+export const Concourse:React.FC<{w?:number,d?:number,h?:number,hour?:number}>=({w=7,d=6,h=2.2,hour=7})=>{
+  const ha=-(hour%12)/12*Math.PI*2,ma=-(hour%1)*Math.PI*2;
+  return <group>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.002,0]}><planeGeometry args={[w,d]}/><meshStandardMaterial map={tileTex([w/0.4,d/0.4])} roughness={0.6}/></mesh>
+    <mesh position={[0,h/2,-d/2]}><boxGeometry args={[w,h,0.1]}/><meshStandardMaterial map={plasterTex('#eef1f3')} color="#ffffff" roughness={0.9}/></mesh>
+    {/* 天井の梁と照明の帯 */}
+    {[-2,-1,0,1].map(i=><mesh key={i} position={[0,h,-d/2+0.8+i*1.4+1.2]} userData={{allowSink:true,float:1}}><boxGeometry args={[w,0.08,0.12]}/><M c="#cfd4d9"/></mesh>)}
+    {/* 柱 */}
+    {[-1,1].map(q=><RBox key={q} w={0.22} h={h} d={0.22} r={0.03} at={[q*w*0.32,0,-d/2+0.6]} color="#e6e9ec"/>)}
+    {/* 大時計（奥の壁の中央）：文字盤・12の目盛・針 */}
+    <group position={[0,1.45,-d/2+0.055]}>
+      <mesh rotation={[Math.PI/2,0,0]} position={[0,0,0.02]}><cylinderGeometry args={[0.36,0.36,0.05,48]}/><M c="#3b3f4a" r={0.4}/></mesh>
+      <mesh position={[0,0,0.047]}><circleGeometry args={[0.32,48]}/><M c="#fbf7ef" r={0.6}/></mesh>
+      {Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return <mesh key={i} position={[Math.sin(a)*0.27,Math.cos(a)*0.27,0.052]} rotation={[0,0,-a]}><planeGeometry args={[0.018,i%3?0.04:0.07]}/><M c="#3b3f4a"/></mesh>;})}
+      <group rotation={[0,0,ha]}><mesh position={[0,0.08,0.057]}><planeGeometry args={[0.03,0.17]}/><M c="#3b3f4a"/></mesh></group>
+      <group rotation={[0,0,ma]}><mesh position={[0,0.12,0.061]}><planeGeometry args={[0.018,0.25]}/><M c="#3b3f4a"/></mesh></group>
+      <mesh position={[0,0,0.066]}><circleGeometry args={[0.02,16]}/><M c="#d9423b"/></mesh>
+    </group>
+    {/* 案内板（無地。字は画面に重ねる） */}
+    {[-1,1].map(q=><group key={'s'+q} position={[q*1.8,1.75,-d/2+0.07]}>
+      <RBox w={1.2} h={0.3} d={0.04} r={0.02} at={[0,0,0]} color="#2f3a4a" shadow={false} sink/>
+      <mesh position={[-0.42,0.15,0.022]}><circleGeometry args={[0.08,20]}/><M c={q<0?'#7cc47f':'#f2a65a'}/></mesh>
+      <mesh position={[0.12,0.15,0.022]}><planeGeometry args={[0.7,0.05]}/><M c="#e9ecef"/></mesh>
+    </group>)}
+  </group>;};

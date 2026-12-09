@@ -38,6 +38,13 @@ const World:React.FC<{s:number}>=({s})=>{
   const pos=mix([-1.5,2.3,4.6],[-1.4,2.2,3.2],k),look=mix([2.3,0.55,-2.4],[2.3,0.5,-3.8],k);
   return <>
     <SoftCam pos={pos} look={look} fov={44}/>
+    <StreetScene/>
+    {LINT&&<SceneLint s={s} tag={'3D'}/>}
+  </>;};
+
+export const StreetScene:React.FC<{walkT?:number}>=({walkT})=>{
+  const wk=(i:number)=>walkT===undefined?1.25:walkT*3+i;
+  return <>
     <color attach="background" args={['#dfe7ee']}/>
     <fog attach="fog" args={['#f1eadf',16,36]}/>
     <hemisphereLight args={['#f6f2ea','#a89a86',1.25]}/>
@@ -65,11 +72,10 @@ const World:React.FC<{s:number}>=({s})=>{
     <Car at={[-0.5,0,-9.0]} rotY={Math.PI/2} color={TOWN.CAR[3]}/>
     {/* 人：全員、片足を上げた歩きの途中で止まっている */}
     {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=><Person key={'p'+i} at={[x,SIDEWALK_Y,z]} rotY={ry+(rnd(i)-0.5)*0.2} cloth={TOWN.CLOTH[c]} skin={TOWN.SKIN[i%4]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%3]}
-      walk={1.25} kid={kid} old={old} bag={i%3===0} face={(['smile','happy','open','flat','wink'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?TOWN.CLOTH[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%4]:undefined}/>)}
+      walk={wk(i)} kid={kid} old={old} bag={i%3===0} face={(['smile','happy','open','flat','wink'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?TOWN.CLOTH[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%4]:undefined}/>)}
     {/* 赤い傘の人（手前の右の歩道） */}
     <Person at={[1.42,SIDEWALK_Y,0.3]} rotY={0.3} cloth="#e9e4da" pants="#5d6b7a" hair={TOWN.HAIR[1]} hairStyle="long" walk={1.25} face="smile"/>
     <Umbrella at={[1.51,SIDEWALK_Y+0.4,0.35]} r={0.27} h={0.4} tilt={0.12}/>
-    {LINT&&<SceneLint s={s} tag={'3D'}/>}
   </>;};
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;
