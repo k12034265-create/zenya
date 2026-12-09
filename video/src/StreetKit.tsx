@@ -82,7 +82,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       <RBox w={w*0.62} h={0.78} d={0.05} r={0.01} at={[-w*0.14,0.14,0.0]} color={kind==='bakery'?STREET.WOOD2:STREET.IRON} shadow={false} sink/>
       <mesh position={[-w*0.14,0.53,0.027]}><planeGeometry args={[w*0.62-0.06,0.72]}/><meshStandardMaterial color={new THREE.Color(TOWN.GLASS).lerp(new THREE.Color('#f7e3b8'),lit).getStyle()} roughness={0.15} metalness={0.1}/></mesh>
       {/* 窓の中の棚（品物の影） */}
-      {[0.32,0.6].map((y,i)=><mesh key={i} position={[-w*0.14,y,0.03]}><planeGeometry args={[w*0.6-0.1,0.03]}/><M c="#8a9aa6"/></mesh>)}
+      {[0.32,0.6].map((y,i)=><mesh key={i} position={[-w*0.14,y,0.034]}><planeGeometry args={[w*0.6-0.1,0.03]}/><M c="#8a9aa6"/></mesh>)}
       {Array.from({length:6},(_,i)=><mesh key={'g'+i} position={[-w*0.14-w*0.26+i*w*0.1,0.38+(i%2)*0.28,0.032]}><circleGeometry args={[0.035,12]}/><M c={kind==='flower'?STREET.FLOWER[i%5]:kind==='bakery'?'#d9a066':'#cdd3d8'}/></mesh>)}
       <RBox w={0.36} h={0.86} d={0.05} r={0.01} at={[w*0.32,0,0.0]} color={STREET.WOOD2} shadow={false} sink/>
       <mesh position={[w*0.32,0.55,0.027]}><planeGeometry args={[0.24,0.4]}/><M c={TOWN.GLASS} r={0.2}/></mesh>
@@ -91,7 +91,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       <group position={[0,1.0,0]} rotation={[0.5,0,0]}>
         <mesh position={[0,0,0.24]} rotation={[-Math.PI/2,0,0]} {...SK}><planeGeometry args={[w*0.92,0.5]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide} roughness={0.85}/></mesh>
       </group>
-      <mesh position={[0,0.89,0.48]} {...SK}><planeGeometry args={[w*0.92,0.08]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide}/></mesh>
+      <mesh position={[0,0.89,0.48]} userData={{float:1,allowSink:true}}><planeGeometry args={[w*0.92,0.08]}/><meshStandardMaterial map={awnTex(awn)} side={THREE.DoubleSide}/></mesh>
       {/* 無地の看板（ひさしの上） */}
       <RBox w={w*0.5} h={0.14} d={0.03} r={0.01} at={[0,1.04,0.0]} color="#fbf7ef" shadow={false} sink/>
     </group>
@@ -100,7 +100,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       {Array.from({length:nwin},(_,i)=>{const x=(i-(nwin-1)/2)*w/nwin;const on=rnd(seed*31+f*7+i)<lit;return <group key={i} position={[x,y,0]}>
         <RBox w={0.42} h={0.6} d={0.04} r={0.01} at={[0,0,0]} color={STREET.TRIM} shadow={false} sink/>
         <mesh position={[0,0.3,0.022]}><planeGeometry args={[0.34,0.52]}/><meshStandardMaterial color={on?'#f3e2b8':TOWN.GLASS} roughness={0.15}/></mesh>
-        <mesh position={[0,0.3,0.024]}><planeGeometry args={[0.02,0.52]}/><M c={STREET.TRIM}/></mesh>
+        <mesh position={[0,0.3,0.027]}><planeGeometry args={[0.02,0.52]}/><M c={STREET.TRIM}/></mesh>
         {rnd(seed*13+f*3+i)>0.5&&<mesh position={[-0.1,0.3,0.025]}><planeGeometry args={[0.12,0.5]}/><M c="#ede6da"/></mesh>}
         {/* 窓の下のプランター */}
         {!(balcony&&f===0)&&rnd(seed*17+f+i*5)>0.3&&<WindowBox at={[0,-0.08,0.08]} w={0.42} seed={seed*9+f*3+i}/>}
@@ -111,7 +111,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
         <mesh position={[0,0.32,0.31]} {...SK}><boxGeometry args={[w*0.9,0.02,0.025]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>
         {Array.from({length:Math.round(w/0.5)},(_,i)=><group key={'p'+i}>
           {/* 手すりの内側の鉢植え */}
-          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.1,0.18]} {...SK}><cylinderGeometry args={[0.05,0.04,0.1,12]}/><M c="#c47a52" r={0.9}/></mesh>
+          <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.09,0.18]} {...SK}><cylinderGeometry args={[0.05,0.04,0.1,12]}/><M c="#c47a52" r={0.9}/></mesh>
           <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.2,0.18]} {...SK}><icosahedronGeometry args={[0.08,1]}/><meshStandardMaterial color={STREET.LEAF[i%3]} roughness={0.85} flatShading/></mesh>
         </group>)}
         {/* つる植物が手すりから垂れる */}

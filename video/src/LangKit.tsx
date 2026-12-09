@@ -98,7 +98,7 @@ const codeTex=(seed:number)=>canvasTex('code'+seed,256,360,g=>{g.fillStyle=LANG.
 export const CodeSheets:React.FC<{at?:number[],rotY?:number,n?:number,spread?:number,s?:number}>=({at=[0,0,0],rotY=0,n=10,spread=3,s=1})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <RBox w={0.21} h={0.003*n} d={0.297} r={0.002} at={[0,0,0]} color={LANG.PAPER}/>
-    {Array.from({length:spread},(_,i)=><group key={i} position={[0.05*(i+1)*(i%2?1:-1)*0.6,0.003*n+0.002*(i+1),0.02*(i+1)]} rotation={[0,(rnd(i+3)-0.5)*0.6,0]}>
+    {Array.from({length:spread},(_,i)=><group key={i} position={[0.05*(i+1)*(i%2?1:-1)*0.6,0.003*n+0.004*(i+1),0.02*(i+1)]} rotation={[0,(rnd(i+3)-0.5)*0.6,0]}>
       <mesh rotation={[-Math.PI/2,0,0]} {...SK}><planeGeometry args={[0.21,0.297]}/><meshStandardMaterial map={codeTex(i+1)} roughness={0.9}/></mesh>
     </group>)}
   </group>;
@@ -135,14 +135,14 @@ export const GantryCrane:React.FC<{at?:number[],rotY?:number,s?:number,lift?:num
     {/* ブーム（海へ）と後ろの張り出し */}
     <RBox w={B+1.2} h={0.12} d={0.16} r={0.02} at={[B/2-0.6-0.6+0.6,H+0.09,0]} color={color} rough={0.5} shadow={false}/>
     {/* 運転室・塔・吊りワイヤー */}
-    <RBox w={0.22} h={0.16} d={0.2} r={0.02} at={[0.15,H-0.1,0.18]} color="#f2efe8" shadow={false} sink/>
+    <RBox w={0.22} h={0.16} d={0.2} r={0.02} at={[0.15,H-0.1,D/2-0.08]} color="#f2efe8" shadow={false} sink/>
     <RBox w={0.08} h={0.7} d={0.08} r={0.01} at={[0,H+0.21,0]} color={color} rough={0.5} shadow={false} sink/>
     {[[-0.6,0.3],[1.9,0.3]].map(([x],i)=>{const a=new THREE.Vector3(0,H+0.9,0),b=new THREE.Vector3(x,H+0.2,0);const d=b.clone().sub(a);
       return <mesh key={i} position={a.clone().add(b).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())} {...SK}><cylinderGeometry args={[0.012,0.012,d.length(),6]}/><M c="#e7e2d8" r={0.5}/></mesh>;})}
     {/* トロリーと吊った箱 */}
     <RBox w={0.2} h={0.08} d={0.2} r={0.01} at={[tx,H+0.02,0]} color="#f2efe8" shadow={false} sink/>
     <mesh position={[tx,H-(0.2+lift*0.9)/2,0]} {...SK}><cylinderGeometry args={[0.006,0.006,0.2+lift*0.9,6]}/><M c="#3b3f4a"/></mesh>
-    <Container at={[tx,H-0.2-lift*0.9-0.2,0]} rotY={Math.PI/2} color={LANG.BOX[2]}/>
+    <group userData={{float:1}}><Container at={[tx,H-0.2-lift*0.9-0.2,0]} rotY={Math.PI/2} color={LANG.BOX[2]}/></group>
   </group>;};
 // 岸壁：コンクリートの板（上面の高さ h）＋海側の縁＋係船柱。海は -z 側ではなく +x 側（端 at[0]+w/2）
 const concTex=()=>canvasTex('conc',256,256,g=>{g.fillStyle=LANG.CONC;g.fillRect(0,0,256,256);for(let i=0;i<500;i++){g.fillStyle=`rgba(0,0,0,${0.02+rnd(i)*0.04})`;g.fillRect(rnd(i*3)*256,rnd(i*5)*256,2+rnd(i*7)*4,2+rnd(i*9)*4);}
@@ -161,7 +161,7 @@ export const Warehouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h
     <RBox w={w} h={h} d={d} r={0.02} at={[0,0,0]} color={wall}/>
     <mesh geometry={geo} position={[0,h,0]} {...SK}><M c={roof} r={0.6} m={0.2}/></mesh>
     {[-1,0,1].map(q=><group key={q}><mesh position={[q*w*0.3,h*0.38,d/2+0.003]}><planeGeometry args={[w*0.2,h*0.7]}/><M c="#a9b0b6" r={0.6}/></mesh>
-      {Array.from({length:6},(_,i)=><mesh key={i} position={[q*w*0.3,0.06+i*h*0.1,d/2+0.005]}><planeGeometry args={[w*0.2,0.01]}/><M c="#8a9198"/></mesh>)}</group>)}
+      {Array.from({length:6},(_,i)=><mesh key={i} position={[q*w*0.3,0.06+i*h*0.1,d/2+0.008]}><planeGeometry args={[w*0.2,0.01]}/><M c="#8a9198"/></mesh>)}</group>)}
   </group>;};
 
 // =====================================================================
@@ -219,4 +219,104 @@ export const GlassLibrary:React.FC<{at?:number[],rotY?:number,w?:number,d?:numbe
       <RBox w={0.6} h={0.04} d={0.16} r={0.01} at={[0,0.17,0]} color={LANG.RED}/>
       {[-1,1].map(q=><RBox key={q} w={0.04} h={0.17} d={0.12} r={0.005} at={[q*0.25,0,0]} color={LANG.DARK} shadow={false}/>)}
     </group>
+  </group>;};
+
+// =====================================================================
+// 5) v2で追加：パン屋の店先・音の輪・仮想の町・草の多い丘
+// =====================================================================
+// ・ShowCase：パンのガラスケース（木の台＋斜めのガラス＋2段にかごのパン）。TownKit の大きさ（高さ約0.36≒95cm）。at は底の中心、前は +z
+// ・BreadBasket：かごに盛ったパン（丸・細長）。at は底の中心
+// ・WallLamp：壁の小さなランプ（腕金＋かさ＋灯り）。at は壁の取り付け位置、前は +z
+// ・Apron：人の前に着けるエプロン（Person と同じ at・rotY を渡す。s も同じ）
+// ・BeepRings：機械の「ピロピロ」の音を見せる輪（広がって消える輪と、上下する短い棒）。at は出どころ、dir の向きへ広がる
+// ・MiniTown：仮想の町の丸い台（家3軒・木・小さな人）。実験の「町」に使う。at は台の底の中心
+// ・MeadowGrass：草の葉をたくさん（InstancedMesh）＋小さな花。y(x,z) で地面の高さに合わせる
+const Loaf2:React.FC<{at:number[],s:number,kind:number,rotY?:number}>=({at,s,kind,rotY=0})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    {kind===0&&<mesh scale={[1,0.62,1]} {...SK}><sphereGeometry args={[0.07,20,14,0,Math.PI*2,0,Math.PI/2]}/><M c="#d49a58" r={0.7}/></mesh>}
+    {kind===1&&<mesh position={[0,0.028,0]} rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[0.028,0.16,8,14]}/><M c="#c98a4f" r={0.7}/></mesh>}
+    {kind===2&&<mesh scale={[1.25,0.7,0.95]} {...SK}><sphereGeometry args={[0.06,20,14,0,Math.PI*2,0,Math.PI/2]}/><M c="#b97a42" r={0.65}/></mesh>}
+    {kind===0&&[-1,0,1].map(i=><mesh key={i} position={[i*0.022,0.042,0]} rotation={[0,0.5,0]} {...SK}><boxGeometry args={[0.007,0.004,0.05]}/><M c="#9a6433"/></mesh>)}
+  </group>;
+export const BreadBasket:React.FC<{at?:number[],rotY?:number,s?:number,seed?:number}>=({at=[0,0,0],rotY=0,s=1,seed=0})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <mesh position={[0,0.025,0]} {...SK}><cylinderGeometry args={[0.13,0.1,0.05,20,1,true]}/><meshStandardMaterial color="#b98a52" roughness={0.95} side={THREE.DoubleSide}/></mesh>
+    <mesh position={[0,0.003,0]} rotation={[-Math.PI/2,0,0]} {...SK}><circleGeometry args={[0.1,20]}/><M c="#a8783f" r={1}/></mesh>
+    {[0,1,2].map(i=><mesh key={i} position={[0,0.012+i*0.016,0]} rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[0.101+i*0.0095,0.004,6,24]}/><M c="#9c7040" r={1}/></mesh>)}
+    {Array.from({length:5},(_,i)=>{const a=i/5*Math.PI*2+seed;const k=Math.floor(rnd(seed*9+i)*3);return <Loaf2 key={i} at={[Math.cos(a)*0.055,0.03+(i%2)*0.012,Math.sin(a)*0.055]} s={0.75} kind={k} rotY={a}/>;})}
+  </group>;
+export const ShowCase:React.FC<{at?:number[],rotY?:number,w?:number,seed?:number}>=({at=[0,0,0],rotY=0,w=0.9,seed=0})=>{
+  const D=0.26,B=0.2,H=0.36;const n=Math.max(2,Math.round(w/0.2));
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*1.05} d={D*1.2} at={[0,0,0]} h={H} o={0.3}/>
+    {/* 木の台：板張りの前面 */}
+    <RBox w={w} h={B} d={D} r={0.008} at={[0,0,0]} color={LANG.WOOD} shadow={false}/>
+    {Array.from({length:Math.round(w/0.06)},(_,i)=><mesh key={i} position={[-w/2+0.03+i*0.06,B/2,D/2+0.001]}><planeGeometry args={[0.004,B-0.02]}/><M c={LANG.WOOD2}/></mesh>)}
+    <RBox w={w+0.02} h={0.015} d={D+0.02} r={0.004} at={[0,B,0]} color={LANG.WOOD2} shadow={false} sink/>
+    {/* 中の段（2段）とかごのパン */}
+    <RBox w={w-0.03} h={0.008} d={D-0.06} r={0.002} at={[0,B+0.075,-0.02]} color="#f1e6d2" shadow={false} sink/>
+    {Array.from({length:n},(_,i)=><BreadBasket key={'a'+i} at={[-w/2+(i+0.5)*w/n,B+0.015,0.04]} s={0.36} seed={seed*7+i}/>)}
+    {Array.from({length:n},(_,i)=><BreadBasket key={'b'+i} at={[-w/2+(i+0.5)*w/n,B+0.083,-0.03]} s={0.33} seed={seed*5+i+3}/>)}
+    {/* ガラス（前は斜め）と木の枠 */}
+    <mesh position={[0,B+(H-B)/2+0.005,D/2-0.03]} rotation={[-0.32,0,0]}><planeGeometry args={[w-0.02,H-B+0.02]}/><meshStandardMaterial color="#e6f1f5" transparent opacity={0.22} roughness={0.05} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+    <RBox w={w} h={0.012} d={D*0.5} r={0.003} at={[0,H,-D*0.2]} color={LANG.WOOD2} shadow={false} sink/>
+    {[-1,1].map(q=><RBox key={q} w={0.014} h={H-B} d={D-0.02} r={0.003} at={[q*(w/2-0.007),B,0]} color={LANG.WOOD2} shadow={false} sink/>)}
+  </group>;};
+export const WallLamp:React.FC<{at?:number[],rotY?:number,s?:number}>=({at=[0,0,0],rotY=0,s=1})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{float:1}}>
+    <RBox w={0.03} h={0.05} d={0.012} r={0.003} at={[0,-0.025,0.006]} color={LANG.DARK} shadow={false} sink/>
+    <mesh position={[0,0.0,0.04]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.004,0.004,0.07,6]}/><M c={LANG.DARK} m={0.4}/></mesh>
+    <mesh position={[0,-0.02,0.075]} {...SK}><coneGeometry args={[0.028,0.035,12,1,true]}/><meshStandardMaterial color={LANG.DARK} side={THREE.DoubleSide} roughness={0.5}/></mesh>
+    <mesh position={[0,-0.035,0.075]} {...SK}><sphereGeometry args={[0.012,10,8]}/><meshBasicMaterial color="#ffe2a8" toneMapped={false}/></mesh>
+  </group>;
+export const Apron:React.FC<{at?:number[],rotY?:number,s?:number,color?:string}>=({at=[0,0,0],rotY=0,s=1,color=LANG.RED})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{lintSkip:true}}>
+    <RBox w={0.1} h={0.2} d={0.012} r={0.004} at={[0,0.17,0.058]} color={color} shadow={false} sink/>
+    <RBox w={0.06} h={0.07} d={0.01} r={0.003} at={[0,0.36,0.062]} color={color} shadow={false} sink/>
+    <RBox w={0.12} h={0.012} d={0.1} r={0.003} at={[0,0.355,0.0]} color={color} shadow={false} sink/>
+  </group>;
+export const BeepRings:React.FC<{at?:number[],rotY?:number,s?:number,t?:number,on?:number,color?:string}>=({at=[0,0,0],rotY=0,s=1,t=0,on=1,color=LANG.GOLD})=>{
+  const k=Math.max(0,Math.min(1,on));if(k<=0)return null;
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    {[0,1,2,3].map(i=>{const u=((t*1.6+i/4)%1);return <mesh key={i} position={[0,0,0.05+u*0.5]} scale={0.04+u*0.22} userData={{float:1,allowSink:true}}><torusGeometry args={[1,0.06,8,40]}/><meshBasicMaterial color={color} transparent opacity={(1-u)*0.9*k} toneMapped={false}/></mesh>;})}
+    {false&&Array.from({length:7},(_,i)=>{const h=0.03+Math.abs(Math.sin(t*14+i*1.7))*0.12;return <mesh key={'b'+i} position={[(i-3)*0.035,0.2+h/2,0.08]} {...SK}><boxGeometry args={[0.02,h,0.02]}/><meshBasicMaterial color={i%2?LANG.RED:color} transparent opacity={k} toneMapped={false}/></mesh>;})}
+  </group>;};
+export const MiniTown:React.FC<{at?:number[],r?:number,seed?:number,t?:number,tint?:string}>=({at=[0,0,0],r=0.9,seed=0,t=0,tint='#e9efe6'})=>{
+  const H=0.12;
+  return <group position={at as any}>
+    <Shade w={r*2.1} d={r*2.1} at={[0,0,0]} h={0.3} round o={0.25}/>
+    <mesh position={[0,H/2,0]} {...SK}><cylinderGeometry args={[r,r*1.02,H,48]}/><M c="#f7f5f0" r={0.6}/></mesh>
+    <mesh position={[0,H+0.002,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[r*0.96,48]}/><M c={tint} r={0.95}/></mesh>
+    <mesh position={[0,H+0.009,0]} rotation={[-Math.PI/2,0,0.3+seed]}><planeGeometry args={[r*1.8,0.09]}/><M c="#d8d3c8" r={1}/></mesh>
+    {children3(seed,r,H,t)}
+  </group>;};
+// 町の中身（家・木・人の点）。TownKit を使わず軽く作る（台の上の小さな模型）
+const children3=(seed:number,r:number,H:number,t:number)=>{
+  const out:React.ReactNode[]=[];const roofs=['#c4553f','#4f7fa8','#d9a33a','#6f9a7a'];
+  for(let i=0;i<4;i++){const a=seed*1.7+i*Math.PI/2+0.4;const d=r*0.55;const x=Math.cos(a)*d,z=Math.sin(a)*d;
+    out.push(<group key={'h'+i} position={[x,H,z]} rotation={[0,-a,0]}>
+      <RBox w={0.22} h={0.16} d={0.18} r={0.01} at={[0,0,0]} color="#fbf8f1" shadow={false}/>
+      <mesh position={[0,0.2,0]} rotation={[0,Math.PI/4,0]} {...SK}><coneGeometry args={[0.17,0.1,4]}/><M c={roofs[(i+seed)%4]} r={0.7}/></mesh>
+      <mesh position={[0,0.06,0.091]}><planeGeometry args={[0.05,0.08]}/><M c="#8f5f38"/></mesh></group>);}
+  for(let i=0;i<3;i++){const a=seed*2.3+i*2.1+1.2;const d=r*0.78;out.push(<group key={'t'+i} position={[Math.cos(a)*d,H,Math.sin(a)*d]}>
+    <mesh position={[0,0.04,0]} {...SK}><cylinderGeometry args={[0.012,0.015,0.08,6]}/><M c="#8a6a4f"/></mesh>
+    <mesh position={[0,0.12,0]} {...SK}><icosahedronGeometry args={[0.07,1]}/><meshStandardMaterial color={i%2?'#7fb06a':'#5f9a55'} roughness={0.85} flatShading/></mesh></group>);}
+  for(let i=0;i<5;i++){const a=t*0.4*(i%2?1:-1)+i*1.3+seed;const d=r*(0.2+0.12*(i%3));out.push(<group key={'p'+i} position={[Math.cos(a)*d,H,Math.sin(a)*d]}>
+    <mesh position={[0,0.035,0]} {...SK}><capsuleGeometry args={[0.018,0.035,4,8]}/><M c={['#4f7fa8','#c4553f','#e2c169','#6f9a7a','#8a6a9e'][i]}/></mesh>
+    <mesh position={[0,0.085,0]} {...SK}><sphereGeometry args={[0.02,10,8]}/><M c="#f1d3b5"/></mesh></group>);}
+  return out;};
+export const MeadowGrass:React.FC<{y:(x:number,z:number)=>number,r:number,n?:number,seed?:number,avoid?:number[][],flowers?:number}>=({y,r,n=5000,seed=0,avoid=[],flowers=260})=>{
+  const blades=useMemo(()=>{const g=new THREE.ConeGeometry(0.006,0.04,3);g.translate(0,0.02,0);
+    const m=new THREE.MeshStandardMaterial({roughness:0.9,flatShading:true});const im=new THREE.InstancedMesh(g,m,n);
+    const o=new THREE.Object3D();const c=new THREE.Color();const cols=['#5f8f3f','#7aa94f','#8fbc5c','#a6c96a','#4f7f36'];
+    for(let i=0;i<n;i++){const a=rnd(seed*13+i*1.3)*Math.PI*2,d=Math.sqrt(rnd(seed*7+i*3.1))*r;const x=Math.cos(a)*d,z=Math.sin(a)*d;
+      let skip=false;for(const p of avoid){if(Math.hypot(x-p[0],z-p[2])<(p[3]??0.12)){skip=true;break;}}
+      o.position.set(x,skip?-5:y(x,z)-0.005,z);o.rotation.set((rnd(i*5)-0.5)*0.6,rnd(i*7)*6,(rnd(i*11)-0.5)*0.6);const sc=0.6+rnd(i*17)*0.9;o.scale.set(sc,sc*(0.8+rnd(i*19)*0.8),sc);o.updateMatrix();im.setMatrixAt(i,o.matrix);
+      c.set(cols[Math.floor(rnd(i*23)*cols.length)]);im.setColorAt(i,c);}
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.userData={allowSink:true};return im;},[n,seed,r]);
+  return <group>
+    <primitive object={blades}/>
+    {Array.from({length:flowers},(_,i)=>{const a=rnd(seed*31+i*2.7)*Math.PI*2,d=Math.sqrt(rnd(seed*37+i*1.9))*r*0.95;const x=Math.cos(a)*d,z=Math.sin(a)*d;
+      if(avoid.some(p=>Math.hypot(x-p[0],z-p[2])<(p[3]??0.12)+0.05))return null;
+      return <mesh key={i} position={[x,y(x,z)+0.03+rnd(i)*0.015,z]} {...SK}><sphereGeometry args={[0.008,8,6]}/><M c={['#ffffff','#f3d34a','#f0a7b8','#ffffff','#c9b3e6'][i%5]} r={0.6}/></mesh>;})}
   </group>;};

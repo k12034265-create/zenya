@@ -4,14 +4,17 @@ import React from 'react';
 import {AbsoluteFill,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
-import {SoftCam,RBox} from './SoftKit';
+import {SoftCam,RBox,Shade} from './SoftKit';
 import {TOWN,Person,Crowd,Tree,Building,Truck,Car,StreetLamp,Cloud} from './TownKit';
 import {ROOM,RoomShell,Desk,OfficeChair,Plant,Mug,PaperStack,Bookshelf,DESK_TOP} from './RoomKit';
 import {LIFE,PERSON_S,Sitter,Kitchen,DiningTable,DINING_TOP,Dish} from './LifeKit';
 import {STREET,StreetGround,SIDEWALK_Y,ShopHouse} from './StreetKit';
 import {BreadShelf} from './MarketKit';
 import {Ship,Sea} from './StoryKit';
-import {LANG,DeskPhone,Handset,SignalRibbon,WallScreen,Tablet,CodeSheets,ContainerStack,GantryCrane,Quay,Warehouse,GlassLibrary,GrassHill,hillY,StoneTablet} from './LangKit';
+import {LANG,DeskPhone,Handset,SignalRibbon,WallScreen,Tablet,CodeSheets,ContainerStack,GantryCrane,Quay,Warehouse,GlassLibrary,GrassHill,hillY,StoneTablet,ShowCase,WallLamp,Apron,BeepRings,MiniTown,MeadowGrass,BreadBasket} from './LangKit';
+import {FlowerPot} from './PropKit';
+import {Laptop} from './DKit';
+import {ChatBubble3D} from './AIKit';
 import {OpenNotebook} from './RoomKit';
 import {SceneLint} from './SceneLint';
 
@@ -58,7 +61,7 @@ const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     <Bookshelf at={[-W/2+0.25,0,-2.2]} rotY={Math.PI/2} w={1.4} h={1.9} seed={3}/>
     {/* 机の島：机は画面の側（-x）に向く。人は画面へ振り向く */}
     {seats.map(([x,z,ry,c,hs,fc,fem],i)=><group key={i} position={[x,0,z]} rotation={[0,Math.atan2(-(SC[0]-x),-(SC[2]-z))*0.75+Math.PI/2*0.25,0]}>
-      <Desk at={[0,0,-0.5]} w={1.3} d={0.7}/>
+      <Desk at={[0,0,-0.5]} w={1.3} d={0.7} drawer/>
       <RBox w={0.46} h={0.3} d={0.03} r={0.01} at={[0.15,DESK_TOP+0.08,-0.7]} color={ROOM.BLACK} shadow={false}/>
       <mesh position={[0.15,DESK_TOP+0.23,-0.683]}><planeGeometry args={[0.42,0.26]}/><meshBasicMaterial color="#dfe8ee" toneMapped={false}/></mesh>
       <RBox w={0.04} h={0.08} d={0.04} r={0.005} at={[0.15,DESK_TOP,-0.72]} color={ROOM.BLACK} shadow={false}/>
@@ -73,7 +76,7 @@ const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
 // ---------------------------------------------------------------- S2 商店街のパン屋の電話
 // 通りの真ん中の低い位置からパン屋を見上げる。年配の店主が店先の台の奥で受話器を耳から離して驚く。受話器から言葉の帯が通りへ流れ出る
 const S2:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1.2;
-  const P=[FRONT-0.28,SIDEWALK_Y,-0.15];const hand=[P[0]-0.03,SIDEWALK_Y+0.5,P[2]+0.17];
+  const P=[FRONT-0.24,SIDEWALK_Y,-0.12];const hand=[P[0]-0.03,SIDEWALK_Y+0.5,P[2]+0.17];
   return <>
     <CamOr cam={cam} pos={mix([1.15,0.36,0.95],[1.2,0.36,0.85],k)} look={[FRONT-0.25,0.5,-0.45]} fov={46}/>
     <primitive attach="background" object={skyTex([[0,'#a9c8e0'],[0.6,'#dfe9f0'],[1,'#f6ead4']])}/>
@@ -90,13 +93,19 @@ const S2:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1
     <ShopHouse at={[-FRONT,SIDEWALK_Y,-2.0]} rotY={Math.PI/2} w={2.4} floors={3} kind="plain" wall={STREET.WALL[1]} awn={STREET.AWN[3]} seed={11}/>
     <ShopHouse at={[-FRONT,SIDEWALK_Y,-4.5]} rotY={Math.PI/2} w={2.4} floors={4} kind="bakery" wall={STREET.WALL[4]} awn={STREET.AWN[2]} seed={14}/>
     {/* 店先の台（パンのガラスケース）と、横の小さな台の赤い電話 */}
-    <RBox w={0.22} h={0.3} d={0.9} r={0.015} at={[FRONT-0.5,SIDEWALK_Y,-0.35]} color={STREET.WOOD} shadow={true}/>
-    <group position={[FRONT-0.08,SIDEWALK_Y,-0.95]} rotation={[0,-Math.PI/2,0]} scale={0.3}><BreadShelf at={[0,0,0]} w={1.6} full={1}/></group>
-    {[-0.6,-0.4,-0.2,0.0].map((z,i)=><mesh key={i} position={[FRONT-0.5,SIDEWALK_Y+0.32,z-0.15]} scale={[1,0.7,1.3]}><sphereGeometry args={[0.04,14,10]}/><meshStandardMaterial color={i%2?'#d9a066':'#c98a4f'} roughness={0.8}/></mesh>)}
-    <RBox w={0.18} h={0.3} d={0.22} r={0.015} at={[FRONT-0.5,SIDEWALK_Y,0.3]} color={STREET.WOOD2} shadow={true}/>
-    <DeskPhone at={[FRONT-0.5,SIDEWALK_Y+0.3,0.3]} rotY={-Math.PI/2} s={0.45} handset={false}/>
+    <ShowCase at={[FRONT-0.52,SIDEWALK_Y,-0.42]} rotY={-Math.PI/2} w={0.95} seed={2}/>
+    <group position={[FRONT-0.1,SIDEWALK_Y,-0.95]} rotation={[0,-Math.PI/2,0]} scale={0.3}><BreadShelf at={[0,0,0]} w={1.6} full={1}/></group>
+    <group position={[FRONT-0.1,SIDEWALK_Y,0.55]} rotation={[0,-Math.PI/2,0]} scale={0.3}><BreadShelf at={[0,0,0]} w={1.2} full={0.8}/></group>
+    <RBox w={0.2} h={0.36} d={0.24} r={0.01} at={[FRONT-0.52,SIDEWALK_Y,0.26]} color={LANG.WOOD} shadow={true}/>
+    <BreadBasket at={[FRONT-0.52,SIDEWALK_Y+0.36,0.32]} s={0.4} seed={9}/>
+    <DeskPhone at={[FRONT-0.52,SIDEWALK_Y+0.36,0.2]} rotY={-Math.PI/2} s={0.4} handset={false}/>
+    <WallLamp at={[FRONT-0.005,SIDEWALK_Y+0.98,0.85]} rotY={-Math.PI/2} s={1.6}/>
+    <WallLamp at={[FRONT-0.005,SIDEWALK_Y+0.98,-1.55]} rotY={-Math.PI/2} s={1.6}/>
+    <FlowerPot at={[FRONT-0.2,SIDEWALK_Y,0.95]} s={0.4} color="#e86a6a"/>
+    <FlowerPot at={[FRONT-0.75,SIDEWALK_Y,-1.05]} s={0.45} color="#f3d34a"/>
     {/* 店主（年配・めがね・驚いた口）：受話器を耳から離して持つ */}
     <Person at={P} rotY={-Math.PI/2+0.55} cloth="#f2efe8" pants="#5d6b7a" old face="open" glasses wave={0.38}/>
+    <Apron at={P} rotY={-Math.PI/2+0.55}/>
     <Handset at={hand} rot={[0.3,0,1.0]} s={0.5}/>
     <SignalRibbon pts={[hand,[hand[0]-0.25,hand[1]+0.08,hand[2]+0.15],[hand[0]-0.6,hand[1]+0.0,hand[2]+0.4],[hand[0]-1.0,hand[1]+0.14,hand[2]+0.35],[hand[0]-1.6,hand[1]+0.06,hand[2]+0.7]]} r={0.0045} t={s} n={7}/>
     <SignalRibbon pts={[hand,[hand[0]-0.2,hand[1]+0.15,hand[2]+0.08],[hand[0]-0.55,hand[1]+0.24,hand[2]+0.18],[hand[0]-1.0,hand[1]+0.32,hand[2]+0.02]]} r={0.003} t={s+1.3} n={5}/>
@@ -120,7 +129,7 @@ const S3:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     <pointLight position={[0,2.3,0]} intensity={7} distance={6} decay={1.4} color="#ffd9a0"/>
     <directionalLight position={[2,5,3]} intensity={0.5} color="#ffe2b8"/>
     <RoomShell w={4.6} d={4} h={2.6} open={['front']} floor="wood" lights={false}/>
-    <Kitchen at={[-0.4,0,-1.7]} w={2.6}/>
+    <Kitchen at={[-0.4,0,-1.66]} w={2.6}/>
     {/* 布のテーブルクロス（天板の上 3mm、少し垂れる） */}
     <DiningTable at={[0,0,0]} w={1.5} d={0.9} chairs={4}/>
     <RBox w={1.56} h={0.006} d={0.96} r={0.003} at={[0,T+0.003,0]} color="#efe3cf" shadow={false} sink/>
@@ -141,7 +150,7 @@ const S3:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
 // ---------------------------------------------------------------- S4 夕方の港（空撮）
 const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const cranes=[[3.2,-3.8],[3.2,-0.6],[3.2,2.6],[3.2,5.8]];
-  const top=(c:number[])=>[c[0]+0.7,2.35,c[1]];
+  const top=(c:number[])=>[c[0]+0.7,2.62,c[1]];
   return <>
     <CamOr cam={cam} pos={mix([-8.5,5.2,10.5],[-8.0,5.0,9.8],k)} look={[3.0,0.2,-1.0]} fov={48}/>
     <primitive attach="background" object={skyTex([[0,'#c9cfdc'],[0.35,'#f4d2a8'],[0.6,'#f7c08a'],[1,'#f3b07a']])}/>
@@ -176,7 +185,7 @@ const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
 const S5:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const R=9,HH=1.3;const y=(x:number,z:number)=>hillY(x,z,R,HH);
   const lib=[0.3,y(0.3,-1.4),-1.4];const tab=[-0.55,y(-0.55,0.9),0.9];
-  const path=Array.from({length:44},(_,i)=>{const u=i/43;return [0.6-u*0.2+Math.sin(u*4)*0.35+(rnd(i)-0.5)*0.18,0,4.6-u*3.6];});
+  const path=Array.from({length:44},(_,i)=>{const u=i/43;return [0.6-u*0.2+Math.sin(u*4)*0.35+(rnd(i)-0.5)*0.18,0,4.6-u*3.6];}).filter(p=>Math.hypot(p[0]-0.05,p[2]-1.6)>0.2&&Math.hypot(p[0]-0.32,p[2]-1.75)>0.2);
   return <>
     <CamOr cam={cam} pos={mix([1.0,y(1.0,3.0)+0.3,3.0],[0.95,y(0.95,2.85)+0.3,2.85],k)} look={[-0.05,y(0,0)+0.45,-0.3]} fov={50}/>
     <primitive attach="background" object={skyTex([[0,'#8fb8dc'],[0.6,'#c9e0f0'],[1,'#eef4f2']])}/>
@@ -184,7 +193,9 @@ const S5:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     <directionalLight position={[-6,8,6]} intensity={1.7} color="#fff3dc"/>
     <directionalLight position={[5,4,-4]} intensity={0.4}/>
     {[[-6,6,-18,2.2],[5,7,-20,2.6],[9,5.5,-16,1.8],[-11,7.5,-22,2.4]].map(([x,yy,z,sc],i)=><Cloud key={i} at={[x,yy,z]} s={sc} seed={i}/>)}
-    <GrassHill r={R} h={HH} n={340} seed={2} path={path}/>
+    <GrassHill r={R} h={HH} n={0} seed={2} path={path}/>
+    <MeadowGrass y={y} r={R*1.15} n={30000} seed={3} flowers={320} avoid={[...path.map(p=>[p[0],0,p[2],0.11]),[lib[0],0,lib[2],1.75],[tab[0],0,tab[2],0.25],[0.18,0,1.68,0.25]]}/>
+    {[[-1.6,-0.35],[2.15,-0.45],[-1.55,-1.95],[2.25,-2.4],[-1.0,0.1]].map(([x,z],i)=><group key={'bu'+i} position={[x,y(x,z),z]}>{[0,1,2].map(j=><mesh key={j} position={[(j-1)*0.13,0.08+(j%2)*0.04,(rnd(i*5+j)-0.5)*0.1]}><icosahedronGeometry args={[0.12+rnd(i*3+j)*0.05,1]}/><meshStandardMaterial color={['#5f8f3f','#6f9e4c','#4f7f36'][j]} roughness={0.85} flatShading/></mesh>)}</group>)}
     <GlassLibrary at={lib} w={2.6} d={1.7} h={1.05}/>
     <StoneTablet at={tab} rotY={0.25}/>
     {[[-2.6,-1.8,1.1],[3.0,-2.2,1.0],[-3.6,1.0,0.8],[4.2,0.4,0.9]].map(([x,z,sc],i)=><Tree key={i} at={[x,y(x,z),z]} s={sc} seed={i+5}/>)}
@@ -194,7 +205,62 @@ const S5:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     {LINT&&<SceneLint s={s} tag="S5"/>}
   </>;};
 
-export const SCENES:{[k:string]:[React.FC<SP>,number]}={S1:[S1,1.2],S2:[S2,1.15],S3:[S3,1.15],S4:[S4,1.1],S5:[S5,1.15]};
+
+// ---------------------------------------------------------------- S6 仮想の町の実験（8つの丸い台の町。町どうしを言葉の帯が結ぶ）
+const S6:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const RR=3.1;
+  const tints=['#e3eedc','#eaf0e2','#e6ecf2','#f2ece0','#e3eedc','#ece6f0','#eef2e2','#e6efe8'];
+  const P=Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2;return [Math.cos(a)*RR,0,Math.sin(a)*RR];});
+  return <>
+    <CamOr cam={cam} pos={mix([0,5.2,7.6],[1.2,4.4,6.6],k)} look={[0,0.2,0]} fov={46}/>
+    <primitive attach="background" object={skyTex([[0,'#dfe7ee'],[0.7,'#f3f1ea'],[1,'#f6f3ec']])}/>
+    <fog attach="fog" args={['#f3f1ea',14,30]}/>
+    <hemisphereLight args={['#ffffff','#c9c2b4',1.4]}/>
+    <directionalLight position={[-5,8,6]} intensity={1.5} color="#fff4e2"/>
+    <directionalLight position={[6,5,-4]} intensity={0.4}/>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0,0]}><circleGeometry args={[30,64]}/><meshStandardMaterial color="#e8e1d3" roughness={1}/></mesh>
+    {[4.6,5.0].map((r,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,0.002,0]}><ringGeometry args={[r,r+0.03,96]}/><meshStandardMaterial color="#d6d0c4" roughness={1}/></mesh>)}
+    {P.map((p,i)=><MiniTown key={i} at={p} r={0.85} seed={i} t={s} tint={tints[i]}/>)}
+    {P.map((p,i)=>{const q=P[(i+1)%8];return <SignalRibbon key={'r'+i} pts={[[p[0],0.5,p[2]],[(p[0]+q[0])*0.6,1.25,(p[2]+q[2])*0.6],[q[0],0.5,q[2]]]} r={0.018} t={s+i*0.7} n={5} color={i%2?LANG.GOLD:'#e9b5a8'}/>;})}
+    {[0,2,5].map(i=>{const q=P[(i+4)%8];const p=P[i];return <SignalRibbon key={'x'+i} pts={[[p[0],0.5,p[2]],[0,1.6+i*0.1,0],[q[0],0.5,q[2]]]} r={0.012} t={s+i} n={4}/>;})}
+    {P.map((p,i)=><ChatBubble3D key={'c'+i} at={[p[0],1.05+0.05*Math.sin(s*2+i),p[2]]} rotY={0} s={0.9} t={s+i*0.4} color={i===2?LANG.RED:'#ffffff'} side={i%2?1:-1}/>)}
+    {LINT&&<SceneLint s={s} tag="S6"/>}
+  </>;};
+
+// ---------------------------------------------------------------- S7 2つのAIの電話（机の上のノートパソコンとスマホ。言葉の吹き出し→ピロピロの音の輪へ）
+const S7:React.FC<SP & {beep?:number}>=({s,cam,beep})=>{const k=Math.min(1,s/4);const T=0.74;const b=beep??Math.max(0,Math.min(1,(s-4.6)/0.6));
+  return <>
+    <CamOr cam={cam} pos={mix([0.12,1.08,1.15],[0.05,1.0,0.95],k)} look={[0,0.82,0]} fov={40}/>
+    <color attach="background" args={['#efe6d8']}/>
+    <hemisphereLight args={['#fff7ea','#a89a86',1.25]}/>
+    <directionalLight position={[-2,4,3]} intensity={1.5} color="#fff0d8"/>
+    <directionalLight position={[3,2,-2]} intensity={0.35}/>
+    {/* 奥の壁と窓の光、机 */}
+    <mesh position={[0,1.3,-1.4]}><planeGeometry args={[8,4]}/><meshStandardMaterial color="#f1e8da" roughness={1}/></mesh>
+    {[-1.2,0.2,1.6].map((x,i)=><group key={i}><mesh position={[x,1.45,-1.39]}><planeGeometry args={[1.0,1.1]}/><meshStandardMaterial color="#f9f3e6" emissive="#fff3da" emissiveIntensity={0.45} roughness={0.5}/></mesh>
+      <mesh position={[x,1.45,-1.385]}><planeGeometry args={[0.03,1.1]}/><meshStandardMaterial color="#d9cdb8"/></mesh></group>)}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0,0]}><planeGeometry args={[10,10]}/><meshStandardMaterial color="#cdb796" roughness={1}/></mesh>
+    <RBox w={1.7} h={0.04} d={0.9} r={0.01} at={[0,T-0.04,0]} color={LANG.WOOD}/>
+    {[[-0.78,-0.38],[0.78,-0.38],[-0.78,0.38],[0.78,0.38]].map(([x,z],i)=><RBox key={i} w={0.05} h={T-0.04} d={0.05} r={0.01} at={[x,0,z]} color={LANG.WOOD2} shadow={false}/>)}
+    <Laptop p={[-0.36,T,-0.02]} rot={Math.PI/2-0.35} s={0.5}/>
+    <group position={[0.32,T,0.0]} rotation={[0,-Math.PI/2+0.35,0]} scale={1.4}>
+      <Shade w={0.1} d={0.09} at={[0,0,0]} h={0.15} o={0.3}/>
+      <RBox w={0.09} h={0.012} d={0.08} r={0.004} at={[0,0,0]} color={LANG.DARK} shadow={false}/>
+      <group position={[0,0.012,-0.01]} rotation={[-0.22,0,0]}>
+        <RBox w={0.076} h={0.156} d={0.009} r={0.004} at={[0,0,0]} color="#2b2e34" shadow={false} sink/>
+        <mesh position={[0,0.078,0.0052]}><planeGeometry args={[0.068,0.142]}/><meshStandardMaterial color="#bfe0f0" emissive="#bfe0f0" emissiveIntensity={0.3} roughness={0.3}/></mesh>
+        <mesh position={[0,0.14,0.0055]}><circleGeometry args={[0.003,12]}/><meshBasicMaterial color="#111"/></mesh>
+      </group></group>
+    <Mug at={[0.62,T,-0.25]} color={LANG.RED}/>
+    <PaperStack at={[-0.6,T,0.26]} n={4}/>
+    {/* はじめは人の言葉（吹き出し）、気づいたら音の輪へ */}
+    {b<1&&<ChatBubble3D at={[-0.4,T+0.36,0.0]} s={0.26*(1-b)+0.001} t={s} side={1}/>}
+    {b<1&&<ChatBubble3D at={[0.36,T+0.33,0.0]} s={0.26*(1-b)+0.001} t={s+0.5} side={-1}/>}
+    <BeepRings at={[-0.24,T+0.16,0]} rotY={Math.PI/2} s={0.6} t={s} on={b}/>
+    <BeepRings at={[0.26,T+0.14,0]} rotY={-Math.PI/2} s={0.6} t={s+0.3} on={b} color="#f0a7b8"/>
+    {LINT&&<SceneLint s={s} tag="S7"/>}
+  </>;};
+
+export const SCENES:{[k:string]:[React.FC<SP>,number]}={S1:[S1,1.2],S2:[S2,1.15],S3:[S3,1.15],S4:[S4,1.1],S5:[S5,1.15],S6:[S6,1.1],S7:[S7,1.1]};
 const mk=(id:string)=>{const [Sc,exp]=SCENES[id];return ()=>{const s=useCurrentFrame()/FPS;
   return <AbsoluteFill style={{background:'#eef1f3'}}>
     <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:exp}} camera={{fov:46,position:[0,2,8],near:0.05,far:200}}>
