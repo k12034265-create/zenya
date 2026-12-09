@@ -1,6 +1,6 @@
 // ep19A 試作v2：場面ごとに背景も動きも変わる版（約5〜8秒ごとに別の場所・別の動き）
 import React from 'react';
-import {AbsoluteFill,useCurrentFrame,getInputProps,Audio,Sequence,staticFile,getStaticFiles} from 'remotion';
+import {AbsoluteFill,Img,useCurrentFrame,getInputProps,Audio,Sequence,staticFile,getStaticFiles} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SOFT,SoftCam,ramp,Shade,RBox,useImg} from './SoftKit';
@@ -127,7 +127,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Cam a={[-3.2,1.1,9]} b={[-5.0,1.0,5.6]} la={[-6,0.8,0]} lb={[-6.6,0.5,3]} p={p} fov={40}/>
     <Stage bg={SOFT.SKY} floor={AR.FLOOR} fogN={14} fogF={38}><Arena/>
       {TABLE_POS.slice(0,4).map((q,i)=><MatchTable key={i} at={q} f={f+i*37} seatCard={i===0?1:0}/>)}
-      {w<1?<TPerson at={mix([-3.6,0,9],[-7.35,0,3],w)} s={2.2} rotY={Math.atan2(-3.75,-6)} walk={w*45} face="smile" hairStyle="bob" skirt="#e86a6a" cloth="#f3d36b"/>:<Sitter at={[-7.35,0.52,3]} s={2.2} rotY={Math.PI/2} face="smile" hairStyle="bob" skirt="#e86a6a" cloth="#f3d36b"/>}
+      {w<1?<TPerson at={mix([-3.6,0,9],[-8.3,0,3],w)} s={2.2} rotY={Math.atan2(-4.7,-6)} walk={w*45} face="smile" hairStyle="bob" skirt="#e86a6a" cloth="#f3d36b"/>:<Sitter at={[-7.35,0.52,3]} s={2.2} rotY={Math.PI/2} face="smile" hairStyle="bob" skirt="#e86a6a" cloth="#f3d36b"/>}
     </Stage></>;},
   // 9) 去年は人間の勝ち：舞台で人が万歳、紙ふぶき
   win:({s,p})=>{const conf=Array.from({length:26});
@@ -136,14 +136,14 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Stage bg={'#7b1f2a'} floor={'#8a5a3b'} fogN={10} fogF={30}>
       <mesh position={[0,3,-3]}><boxGeometry args={[14,6,0.3]}/><meshStandardMaterial color={'#a32a35'} roughness={1}/></mesh>
       <RBox w={2.2} h={0.5} d={1.6} r={0.06} at={[0,0,0]} color={'#f1e7d3'}/>
-      <TPerson at={[0,0.5,0.1]} s={2.2} wave={ramp(p,0.2,0.4)} face="happy" cloth="#6fb3d2"/>
-      <TPerson at={[-2.0,0,1.0]} s={2.2} rotY={0.5} wave={ramp(p,0.3,0.5)} face="open" kid cloth="#7cc47f"/>
-      <TPerson at={[2.2,0,1.0]} s={2.2} rotY={-0.5} wave={ramp(p,0.35,0.55)} face="smile" hairStyle="long" skirt="#b79be0" cloth="#ffffff"/>
+      <FL><TPerson at={[0,0.5,0.1]} s={2.2} wave={ramp(p,0.2,0.4)} face="happy" cloth="#6fb3d2"/></FL>
+      <FL><TPerson at={[-2.0,0,1.0]} s={2.2} rotY={0.5} wave={ramp(p,0.3,0.5)} face="open" kid cloth="#7cc47f"/></FL>
+      <FL><TPerson at={[2.2,0,1.0]} s={2.2} rotY={-0.5} wave={ramp(p,0.35,0.55)} face="smile" hairStyle="long" skirt="#b79be0" cloth="#ffffff"/></FL>
       <TPerson at={[3.4,0,0.4]} s={2.2} rotY={-0.7} face="smile" old glasses/>
       <RBox w={0.22} h={0.04} d={0.22} r={0.01} at={[0.8,0.5,0.1]} color={'#7a4a2b'} shadow={false}/>
       <mesh position={[0.8,0.66,0.1]}><cylinderGeometry args={[0.03,0.03,0.24,16]}/><meshStandardMaterial color={'#e8c04a'} roughness={0.4}/></mesh>
       <mesh position={[0.8,0.92,0.1]}><cylinderGeometry args={[0.16,0.06,0.28,24]}/><meshStandardMaterial color={'#e8c04a'} roughness={0.35}/></mesh>
-      <FL>{conf.map((_,i)=>{const y=((3.2-((p*2.2+i*0.37)%1)*3.2));return <mesh key={i} position={[(()=>{const x=-2+((i*37)%40)/10;return x>0.3&&x<1.3?x-1.2:x;})(),y,-0.5+((i*13)%10)/10]} rotation={[y,i,0]}><boxGeometry args={[0.1,0.02,0.14]}/><meshStandardMaterial color={['#f2b93b','#6fb3d2','#e86a6a','#7cc47f'][i%4]} roughness={0.6}/></mesh>;})}</FL>
+      <FL>{conf.map((_,i)=>{const y=((3.2-((p*2.2+i*0.37)%1)*2.5));return <mesh key={i} position={[(()=>{const x=-2+((i*37)%40)/10;return x>0.3&&x<1.3?x-1.2:x;})(),y,-0.5+((i*13)%10)/10]} rotation={[y,i,0]}><boxGeometry args={[0.1,0.02,0.14]}/><meshStandardMaterial color={['#f2b93b','#6fb3d2','#e86a6a','#7cc47f'][i%4]} roughness={0.6}/></mesh>;})}</FL>
     </Stage></>;},
   // 10) 賞は空：暗い舞台に空の台、人は去っていく
   empty:({s,p})=><>
@@ -207,7 +207,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Stage bg={'#27304f'} floor={'#3b4a74'}><BackWall color={'#33406b'} z={-3}/>
       <MatchTable at={[0,0,0]} aiOn={false}><SoftChessBoard at={[0,TABLE_H,0]}>
         <SoftPiece at={sq(0,3)} kind="king" fall={fall} s={0.62}/><SoftPiece at={sq(7,4)} kind="king" dark s={0.62}/><SoftPiece at={sq(6,4)} dark s={0.62}/></SoftChessBoard></MatchTable>
-      {up<=0?<Sitter at={[-1.35,0.52,0]} s={2.2} rotY={Math.PI/2} arm={1} face="flat" cloth="#e8a65a"/>:<TPerson at={[-1.35-walk*2.2,0,walk*1.2]} s={2.2} rotY={-1.07} walk={walk*40} face="flat" cloth="#e8a65a"/>}
+      {up<=0?<Sitter at={[-1.35,0.52,0]} s={2.2} rotY={Math.PI/2} arm={1} face="flat" cloth="#e8a65a"/>:<TPerson at={[-2.05-walk*1.5,0,walk*1.2]} s={2.2} rotY={-1.07} walk={walk*40} face="flat" cloth="#e8a65a"/>}
       <BlackCabinet at={[1.6,0,0]} rotY={-Math.PI/2} lamps={1}/>
     </Stage></>;},
   // 16) クイズ：コインが3つの門（5年・19年・40年）を転がって通り過ぎる
@@ -218,7 +218,7 @@ const Shots:{[k:string]:React.FC<SP>}={
       {[0,1,2].map(i=>{const gx=-2.2+i*3.2;const c=['#e8a65a','#7cc47f','#6fb3d2'][i];return <group key={i} position={[gx,0,0]}>
         <RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[-0.9,0,0]} color={c}/><RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[0.9,0,0]} color={c}/><RBox w={2.05} h={0.3} d={0.3} r={0.06} at={[0,2.2,0]} color={c}/></group>;})}
       <RBox w={11} h={0.03} d={0.5} r={0.01} at={[-0.5,0,0]} color={'#c9b79a'} shadow={false}/>
-      <TPerson at={[x,0,0.2]} s={2.2} rotY={Math.PI/2} walk={x*5} face="smile" cloth="#f2b93b"/>
+      <TPerson at={[x,0,0.8]} s={2.2} rotY={Math.PI/2} walk={x*5} face="smile" cloth="#f2b93b"/>
     </Stage></>;},
   // 17) 正解は19年：畳と障子の囲碁の部屋。石が置かれる
   goroom:({s,p})=>{const d=ramp(p,0.45,0.6);
@@ -263,15 +263,63 @@ const Ans:React.FC<{s:number}>=({s})=>{const a=st(15);if(s<a||s>en(15)+0.4)retur
   return <div style={{...plate,left:'50%',top:'16%',transform:'translateX(-50%)',fontSize:64,padding:'18px 44px'}}>19年</div>;};
 const Year:React.FC<{s:number}>=({s})=>{const a=TF(1,0.5),b=st(2);if(s<a||s>b)return null;
   return <div style={{...plate,left:'50%',top:'14%',transform:'translateX(-50%)',fontSize:72,padding:'10px 40px',background:'rgba(242,185,59,0.95)'}}>2027</div>;};
+
+// ---- 事実のパネル（出典つき）。tag: fact=実際にあったこと／calc=このチャンネルの試算 ----
+const TAGC:{[k:string]:[string,string]}={fact:['実際にあったこと','#2f6fd1'],calc:['このチャンネルの試算','#7a7f8a'],quote:['本人の言葉','#2f6fd1']};
+const FactCard:React.FC<{s:number,a:number,b:number,tag:'fact'|'calc'|'quote',title:string,big?:any,src:string,side?:'l'|'r',w?:number,children?:any}>=({s,a,b,tag,title,big,src,side='l',w=760,children})=>{
+  if(s<a-0.05||s>b+0.3)return null;const o=Math.min(ramp(s,a,a+0.3),1-ramp(s,b,b+0.3));const [tl,tc]=TAGC[tag];
+  return <div style={{position:'absolute',[side==='l'?'left':'right']:'3.5%',top:'11%',width:w,background:'rgba(255,255,255,0.96)',borderRadius:14,padding:'22px 28px',boxShadow:'0 6px 24px rgba(0,0,0,0.18)',fontFamily:SANS,color:SOFT.INK,opacity:o,transform:`translateY(${(1-ramp(s,a,a+0.3))*16}px)`}}>
+    <div style={{display:'inline-block',background:tc,color:'#fff',fontWeight:800,fontSize:24,padding:'3px 14px',borderRadius:6}}>{tl}</div>
+    <div style={{fontWeight:800,fontSize:34,marginTop:12,lineHeight:1.3}} lang="ja">{title}</div>
+    {big&&<div style={{fontWeight:900,fontSize:76,marginTop:6,lineHeight:1.15,color:tag==='calc'?'#c98a00':'#d9423b'}}>{big}</div>}
+    {children}
+    <div style={{fontSize:20,marginTop:12,color:'#6b6f7a'}} lang="ja">出典：{src}</div>
+  </div>;};
+const Bars:React.FC<{s:number,a:number}>=({s,a})=>{const k=ramp(s,a+0.4,a+1.6);
+  return <div style={{display:'flex',alignItems:'flex-end',gap:40,height:230,marginTop:10,paddingLeft:20}}>
+    {[['人間の最高点',1,'#f2b93b'],['AI（OpenAI）',7,'#233b7a']].map(([l,v,c]:any,i)=><div key={i} style={{textAlign:'center'}}>
+      <div style={{width:150,height:(i?200*k:200/7),background:c,borderRadius:'8px 8px 0 0'}}/><div style={{fontSize:24,fontWeight:700,marginTop:6}}>{l}{i?'（約7倍）':'（1）'}</div></div>)}
+  </div>;};
+const Who:React.FC<{name:string,role:string}>=({name,role})=><div style={{display:'flex',alignItems:'center',gap:16,marginTop:12}}>
+  <div style={{width:84,height:84,borderRadius:42,background:'#d9dde5',display:'flex',alignItems:'flex-end',justifyContent:'center',overflow:'hidden'}}><div style={{width:44,height:44,borderRadius:22,background:'#aab1bf',marginBottom:-6}}/></div>
+  <div><div style={{fontSize:30,fontWeight:800}}>{name}</div><div style={{fontSize:22,color:'#6b6f7a'}}>{role}</div></div></div>;
+const Facts:React.FC<{s:number}>=({s})=><>
+  <FactCard s={s} a={st(1)+0.3} b={en(1)} tag="calc" title="人が勝てる最後の「頭の勝負」が消える年" big="早ければ2027年" src="このチャンネルの試算（AtCoder 2025→2026の差の縮み方から）" side="r" w={720}/>
+  <FactCard s={s} a={st(3)+0.2} b={en(3)} tag="fact" title="人間がAIに負けた4つの勝負" src="HISTORY.com／TNW（2019）／VnExpress（2026-07）／officechai（2026-07）" side="r" w={700}>
+    <div style={{fontSize:30,fontWeight:700,lineHeight:1.6,marginTop:8}}>{[['1997','チェス'],['2016','囲碁'],['2026','数学オリンピック 満点（報道）'],['2026','プログラミング']].map(([y,t],i)=><div key={i} style={{opacity:ramp(s,st(3)+0.3+i*0.7,st(3)+0.6+i*0.7)}}><span style={{color:'#d9423b',marginRight:16}}>{y}</span>{t}</div>)}</div></FactCard>
+  <FactCard s={s} a={TF(5,0.5)} b={en(5)} tag="fact" title="AtCoder 世界大会 2026（東京・7月）" src="officechai（2026-07-08）" side="r" w={640}><Bars s={s} a={TF(5,0.5)}/></FactCard>
+  <FactCard s={s} a={st(7)+0.2} b={en(7)} tag="quote" title="「人類は勝った。いまのところは」" src="Tom's Hardware（2025-07）" side="r" w={720}>
+    <div style={{fontSize:24,color:'#6b6f7a',marginTop:4,fontStyle:'italic'}}>"Humanity has prevailed (for now)!"</div><Who name="プシホ（Przemysław Dębiak）" role="AtCoder世界大会2025 優勝・ポーランド"/></FactCard>
+  <FactCard s={s} a={st(8)+0.2} b={en(8)+0.8} tag="fact" title="人類勝利賞（AIに勝った人に贈る賞）2026" big="受賞者なし" src="officechai（2026-07-08）" side="l" w={700}/>
+  <FactCard s={s} a={st(12)+0.3} b={en(12)} tag="fact" title="1997年5月11日　IBM Deep Blue 対 カスパロフ（6局）" big="AI 2勝・人 1勝・3分け" src="HISTORY.com" side="l" w={860}><Who name="ガルリ・カスパロフ" role="当時のチェス世界王者"/></FactCard>
+  <FactCard s={s} a={st(13)+0.4} b={en(13)} tag="quote" title="「戦う気持ちを失った」" src="HISTORY.com" side="r" w={640}><div style={{fontSize:24,color:'#6b6f7a',marginTop:4,fontStyle:'italic'}}>"I lost my fighting spirit"</div><Who name="ガルリ・カスパロフ" role="第6局（19手で投了）のあと"/></FactCard>
+  <FactCard s={s} a={TF(15,0.35)} b={en(15)} tag="fact" title="2016年3月　AlphaGo 対 イ・セドル九段" big="AI 4勝・人 1勝" src="TNW（2019-11-27）" side="l" w={700}><Who name="イ・セドル" role="囲碁九段（韓国）"/></FactCard>
+  <FactCard s={s} a={TF(16,0.45)} b={en(16)} tag="quote" title="「どうやっても負かせない存在がいる」" src="聯合通信（TNW 2019-11-27 の引用）" side="l" w={760}><div style={{fontSize:24,color:'#6b6f7a',marginTop:4,fontStyle:'italic'}}>"there is an entity that cannot be defeated"</div><Who name="イ・セドル" role="2019年11月、引退を発表したとき"/></FactCard>
+</>;
+
+// ---- 実写の差し込み（イメージ写真。実際の大会・本人ではないことを画面に出す） ----
+const Photo:React.FC<{s:number,a:number,b:number,src:string,cap:string}>=({s,a,b,src,cap})=>{
+  if(s<a-0.05||s>b+0.3)return null;const o=Math.min(ramp(s,a,a+0.25),1-ramp(s,b,b+0.3));const k=ramp(s,a,b+0.3);
+  return <AbsoluteFill style={{opacity:o,overflow:'hidden'}}>
+    <Img src={staticFile('ep19/photo/'+src)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`scale(${1.04+0.06*k}) translateX(${(k-0.5)*-1.5}%)`}}/>
+    <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,0.45) 100%)'}}/>
+    <div style={{position:'absolute',right:'2.5%',top:'3%',background:'rgba(0,0,0,0.55)',color:'#fff',fontFamily:SANS,fontSize:22,padding:'4px 12px',borderRadius:6}} lang="ja">{cap}／写真：Pexels</div>
+  </AbsoluteFill>;};
+const Photos:React.FC<{s:number}>=({s})=>hasPhoto?<>
+  <Photo s={s} a={st(5)} b={TF(5,0.48)} src="code.jpg" cap="イメージ写真（実際の大会ではありません）"/>
+  <Photo s={s} a={st(11)} b={en(11)} src="hall.jpg" cap="イメージ写真（チェスの大会会場）"/>
+  <Photo s={s} a={st(15)} b={TF(15,0.34)} src="go.jpg" cap="イメージ写真（囲碁の盤と石）"/>
+</>:null;
 const Sub:React.FC<{s:number}>=({s})=>{let i=-1;for(let k=0;k<DUR.length;k++){if(s>=ST[k]-0.05&&s<ST[k]+DUR[k]+0.25){i=k;break;}}if(i<0)return null;
   return <div style={{position:'absolute',left:'8%',right:'8%',bottom:'6%',textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:i===0?58:46,color:'#fff',WebkitTextStroke:'8px #000',paintOrder:'stroke fill' as any}} lang="ja">{LINES[i]}</div>;};
 const hasFile=(n:string)=>{try{return getStaticFiles().some(f=>f.name===n);}catch(e){return false;}};
+const hasPhoto=hasFile('ep19/photo/code.jpg');
 export const Ep19Proto2:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const voice=hasFile('ep19/001.wav');
   return <AbsoluteFill style={{background:SOFT.SKY}}>
     <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:38,position:[0,1.5,11],near:0.05,far:120}}>
       <World s={s}/>
     </ThreeCanvas>
-    <TextRoot><Tally/><Quote s={s} i={13} text="「戦う気持ちを失った」" at="カスパロフ（1997）"/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
+    <Photos s={s}/><TextRoot><Tally/><Facts s={s}/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
     {hasFile('ep19/bgm.mp3')&&Array.from({length:Math.ceil(END/134.4)}).map((_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.4*FPS)} durationInFrames={Math.round(134.4*FPS)} layout="none"><Audio src={staticFile('ep19/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS+k*134.4;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/></Sequence>)}
     {voice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`ep19/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
   </AbsoluteFill>;};

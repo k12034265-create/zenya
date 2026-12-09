@@ -94,7 +94,7 @@ export const CardStack:React.FC<{at?:number[],h:number,w?:number,color?:string,k
   const hh=Math.max(0.01,h*k);const n=Math.max(1,Math.round(hh/0.05));
   return <group position={at as any}>
     <Shade w={w*1.4} d={w*1.1} at={[0,0,0]} h={Math.min(hh,0.5)} o={0.3}/>
-    {Array.from({length:n}).map((_,i)=><RBox key={i} w={w+((i%3)-1)*0.012} h={hh/n*0.92} d={w*0.75} r={0.012} at={[((i*7)%5-2)*0.004,i*hh/n,0]} color={i%2?'#f3efe6':color} rotY={((i*5)%7-3)*0.012} shadow={false}/>)}
+    {Array.from({length:n}).map((_,i)=><RBox key={i} w={w+((i%3)-1)*0.012} h={hh/n*1.0} d={w*0.75} r={0.012} at={[((i*7)%5-2)*0.004,i*hh/n,0]} color={i%2?'#f3efe6':color} rotY={((i*5)%7-3)*0.012} shadow={false}/>)}
   </group>;};
 
 // ---- 空のトロフィー台：円柱台（上は空）。spot=スポット光の板の濃さ ----

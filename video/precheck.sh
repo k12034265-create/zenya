@@ -1,0 +1,35 @@
+#!/bin/bash
+# 見せる前の自動チェック一括（全編・ショートの書き出し前後に必ず回す。1つでも ×（問題）があれば見せない）
+# 使い方: cd video && GL=swangle ./precheck.sh --entry src/index16f.ts --id Cine16F [--mp4 書き出し済み.mp4] [--step 0.5] [--out precheck_out]
+#   1) check_geom.mjs : 3Dの浮き・めり込み・ちらつき／人が物や人に食い込む(貫通)／人の向きと進行方向のずれ(後ろ向き歩き)  … 書き出し前でも回せる
+#   2) --mp4 を渡したとき: jitter_check.py（揺れ・ちらつき）、解像度(1080p必須)、明るさ・16コマシート
+set -u
+OUT=precheck_out;MP4="";ARGS=()
+while [ $# -gt 0 ]; do case "$1" in --mp4) MP4="$2";shift 2;; --out) OUT="$2";shift 2;; *) ARGS+=("$1");shift;; esac; done
+mkdir -p "$OUT";RC=0
+node check_geom.mjs "${ARGS[@]}" --out "$OUT/geom" > "$OUT/geom.log" 2>&1; G=$?
+[ $G -ne 0 ] && RC=1
+SUM="幾何検査: $(head -1 "$OUT/geom.txt" 2>/dev/null || echo '実行失敗(geom.log を見る)')"
+if [ -n "$MP4" ]; then
+  python3 jitter_check.py "$MP4" "$OUT/jitter" > "$OUT/jitter.log" 2>&1; J=$?
+  JN=$(grep -o '揺れの疑い [0-9]*' "$OUT/jitter/report.txt" 2>/dev/null | grep -o '[0-9]*$' || echo '?')
+  SUM="$SUM
+揺れ検査: 疑い ${JN}か所（0でなければ $OUT/jitter の画像を拡大で見て、意図した動きか本物の揺れかを分けて書く）"
+  [ $J -ne 0 ] && RC=1
+  # 解像度（投稿用は1080p必須）
+  WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$MP4" | head -1 | sed 's/x$//')
+  case "$WH" in 1920x1080|1080x1920) SUM="$SUM
+解像度: $WH OK";; *) SUM="$SUM
+解像度: $WH ×（投稿用は1080p）";RC=1;; esac
+  # 16コマシートと明るさ（基準回と並べて目で比べる。判定はしない）
+  D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MP4")
+  ffmpeg -v error -y -i "$MP4" -vf "fps=16/$D,scale=480:-1,tile=4x4" -frames:v 1 "$OUT/16コマ.jpg"
+  ffmpeg -v error -i "$MP4" -vf "fps=1/4,scale=160:-1,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=$OUT/bright.y" -f null -
+  BR=$(grep -o 'YAVG=[0-9.]*' "$OUT/bright.y" | cut -d= -f2 | awk '{s+=$1; if($1<40)k++; n++} END{if(n)printf "平均%.0f 暗いコマ%d%%", s/n, 100*k/n}')
+  SUM="$SUM
+明るさ: $BR（16コマシート $OUT/16コマ.jpg）"
+else SUM="$SUM
+揺れ検査: 未実施（--mp4 を渡す。書き出し後に必ず回す）"; fi
+echo "$SUM"|tee "$OUT/summary.txt"
+[ $RC -eq 0 ] && echo "判定: OK" || echo "判定: ×（見せない。summary.txt と geom.txt の × を直す）"
+exit $RC
