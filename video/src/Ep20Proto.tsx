@@ -41,14 +41,14 @@ const pIn=(s:number,i:number)=>Math.max(0,Math.min(1,(s-START[i])/EP20_DUR[i]));
 // 1) 商店街：俯瞰でゆっくり奥へ（行1）→手前の止まった人の寄り（行2の前半）→再び俯瞰で上へ（行2の後半）
 // 町の時間：最初の1秒はふつうに歩き、「12日」までに100分の2の速さへ落ちて、ほぼ止まって見える
 const SLOW=(s:number)=>{let t=0;const n=Math.round(s*30);for(let i=0;i<n;i++){const x=i/30;t+=(x<1.0?1:x>2.6?0.02:1-0.98*ramp(x,1.0,2.6))/30;}return t;};
-const StreetShot:React.FC<{s:number}>=({s})=>{
+export const StreetShot:React.FC<{s:number}>=({s})=>{
   let pos:number[],look:number[],fov=44;
   if(s<START[1]){const k=ramp(s,0,START[1]);pos=mix([-1.2,2.7,5.2],[-1.2,2.55,4.2],k);look=mix([1.5,0.35,-1.4],[1.5,0.33,-2.2],k);}
   else if(s<START[1]+EP20_DUR[1]*0.5){const k=ramp(s,START[1],START[1]+EP20_DUR[1]*0.5);pos=mix([0.2,0.95,2.6],[0.35,0.9,2.1],k);look=mix([1.5,0.35,0.0],[1.55,0.33,-0.4],k);fov=40;}
   else{const k=ramp(s,START[1]+EP20_DUR[1]*0.5,START[2]);pos=mix([-0.6,3.8,6.0],[-0.5,5.2,5.2],k);look=mix([0.6,0.3,-4.0],[0.6,0.2,-5.0],k);fov=46;}
   return <><SoftCam pos={pos} look={look} fov={fov}/><StreetScene simT={SLOW(s)}/></>;};
 // 2) 花屋の店先：低い位置から横へ（行3）
-const FlowerShot:React.FC<{s:number}>=({s})=>{const k=ramp(s,START[2]-0.2,START[3]);
+export const FlowerShot:React.FC<{s:number}>=({s})=>{const k=ramp(s,START[2]-0.2,START[3]);
   return <><SoftCam pos={mix([0.15,0.75,2.0],[0.15,0.72,1.1],k)} look={mix([2.4,0.4,0.9],[2.4,0.4,0.4],k)} fov={42}/><StreetScene simT={2+(s-START[2])} clearNear/></>;};
 // 3) 駅のコンコース：改札の手前の低い位置から、大時計を見上げながら前へ（行6）→横へ流す（行7、うしろに薄く）
 const StationScene:React.FC<{t:number}>=({t})=><>
@@ -65,11 +65,11 @@ const StationScene:React.FC<{t:number}>=({t})=><>
   {/* 腕時計を見て立ち止まる人（あなた） */}
   <Person at={[-1.25,0,0.9]} rotY={Math.PI*0.92} cloth={TOWN.CLOTH[6]} wave={0.35} bag face="flat"/>
 </>;
-const StationShot:React.FC<{s:number}>=({s})=>{
+export const StationShot:React.FC<{s:number}>=({s})=>{
   if(s<START[6]-GAP/2){const k=ramp(s,START[5]-0.2,START[6]);return <><SoftCam pos={mix([-1.6,0.42,2.6],[-1.0,0.5,1.7],k)} look={mix([-0.2,1.05,-2.9],[0,1.35,-2.9],k)} fov={46}/><StationScene t={s}/></>;}
   const k=ramp(s,START[6],START[7]);return <><SoftCam pos={mix([2.2,1.6,3.0],[-1.4,1.6,3.0],k)} look={mix([1.4,0.6,-1.0],[-1.8,0.6,-1.0],k)} fov={44}/><StationScene t={s}/></>;};
 // 4) 朝の台所：窓の外に緑、食卓に親子3人、テーブルにスマホと砂時計（行8〜9）
-const KitchenScene:React.FC<{s:number}>=({s})=>{const hg=pIn(s,8);
+export const KitchenScene:React.FC<{s:number}>=({s})=>{const hg=pIn(s,8);
   return <>
   <color attach="background" args={['#cfe3c8']}/>
   <hemisphereLight args={['#fff6ea','#b89c7c',1.25]}/>
@@ -89,7 +89,7 @@ const KitchenScene:React.FC<{s:number}>=({s})=>{const hg=pIn(s,8);
   <FlowerPot at={[-0.1,DINING_TOP,0.15]} s={0.8}/>
   {s>=START[8]-GAP&&<Hourglass at={[0.12,DINING_TOP,-0.1]} s={0.42} k={Math.min(1,hg*4)%1.0001}/>}
 </>;};
-const KitchenShot:React.FC<{s:number}>=({s})=>{
+export const KitchenShot:React.FC<{s:number}>=({s})=>{
   if(s<START[8]-GAP/2){const k=ramp(s,START[7]-0.2,START[8]);return <><SoftCam pos={mix([1.6,1.7,3.6],[1.0,1.5,2.6],k)} look={mix([-0.4,0.75,-0.6],[-0.4,0.75,-0.4],k)} fov={44}/><KitchenScene s={s}/></>;}
   const k=ramp(s,START[8],TOTAL);return <><SoftCam pos={mix([1.15,1.05,0.55],[0.95,1.0,0.35],k)} look={mix([0.0,0.82,-0.12],[0.05,0.8,-0.12],k)} fov={34}/><KitchenScene s={s}/></>;};
 
@@ -103,12 +103,12 @@ const World:React.FC<{s:number}>=({s})=>{const L=lineAt(s);
   </>;};
 
 // ---------------- 2Dの札・パネル ----------------
-const Tag:React.FC<{kind:'FACT'|'予測'|'試算'|'もしも',children?:any}>=({kind,children})=>{const c={FACT:'#2f8f5b','予測':'#c99a1e','試算':'#7d838c','もしも':'#ffffff'}[kind];
+export const Tag:React.FC<{kind:'FACT'|'予測'|'試算'|'もしも',children?:any}>=({kind,children})=>{const c={FACT:'#2f8f5b','予測':'#c99a1e','試算':'#7d838c','もしも':'#ffffff'}[kind];
   return <span style={{display:'inline-block',padding:'4px 12px',borderRadius:6,background:c,color:kind==='もしも'?INK:'#fff',fontWeight:800,fontSize:24,border:kind==='もしも'?'2px solid #cfd4d9':'none',marginRight:12}}>{kind}{children}</span>;};
-const Meter:React.FC<{v:string}>=({v})=><div style={{position:'absolute',left:'3%',top:'4%',padding:'10px 18px',borderRadius:8,background:'rgba(255,255,255,0.94)',fontFamily:SANS,fontWeight:800,fontSize:30,color:INK,whiteSpace:'nowrap',boxShadow:'0 2px 8px rgba(0,0,0,0.12)'}}>
+export const Meter:React.FC<{v:string}>=({v})=><div style={{position:'absolute',left:'3%',top:'4%',padding:'10px 18px',borderRadius:8,background:'rgba(255,255,255,0.94)',fontFamily:SANS,fontWeight:800,fontSize:30,color:INK,whiteSpace:'nowrap',boxShadow:'0 2px 8px rgba(0,0,0,0.12)'}}>
   あなたの1秒 ＝ AIの <span style={{color:RED}}>{v}</span></div>;
 // 行4：情報の速さの比較パネル（明るい紙色）
-const BitsPanel:React.FC<{s:number}>=({s})=>{const p=pIn(s,3);const a=interpolate(p,[0.55,0.8],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+export const BitsPanel:React.FC<{s:number}>=({s})=>{const p=pIn(s,3);const a=interpolate(p,[0.55,0.8],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
   return <AbsoluteFill style={{background:'#f6efe2',fontFamily:SANS,color:INK}}>
     <div style={{position:'absolute',left:'8%',top:'14%'}}><Tag kind="FACT"/><span style={{fontSize:26,fontWeight:700}}>Zheng & Meister「The unbearable slowness of being」『Neuron』2024年12月</span></div>
     <div style={{position:'absolute',left:'8%',top:'24%',fontSize:56,fontWeight:900}}>1秒に流れる情報の量</div>
@@ -120,14 +120,14 @@ const BitsPanel:React.FC<{s:number}>=({s})=>{const p=pIn(s,3);const a=interpolat
       <div style={{fontSize:28,fontWeight:700,marginTop:16,opacity:a,color:'#5d6470'}}>同じ1秒で、およそ80万倍の差（出典：同論文の解説記事 Caltech Magazine）</div>
     </div></AbsoluteFill>;};
 // 行5：ボストロムの一文（思考実験の札）
-const QuotePanel:React.FC<{s:number}>=({s})=><AbsoluteFill style={{background:'#f2f4f6',fontFamily:SANS,color:INK}}>
+export const QuotePanel:React.FC<{s:number}>=({s})=><AbsoluteFill style={{background:'#f2f4f6',fontFamily:SANS,color:INK}}>
   <div style={{position:'absolute',left:'8%',top:'14%'}}><Tag kind="FACT"/><Tag kind="予測">（思考実験）</Tag><span style={{fontSize:26,fontWeight:700}}>ニック・ボストロム（哲学者）『Superintelligence』2014年 p.64</span></div>
   <div style={{position:'absolute',left:'10%',right:'10%',top:'34%',fontSize:60,fontWeight:900,lineHeight:1.45,borderLeft:`10px solid ${RED}`,paddingLeft:40}}>
     脳の<span style={{color:RED}}>100万倍</span>の速さなら、<br/>千年ぶんの知的な仕事を、<br/>働く1日で終えられる</div>
   <div style={{position:'absolute',left:'10%',bottom:'24%',fontSize:26,color:'#5d6470',fontWeight:700}}>※本人の文を日本語にまとめたもの。予測ではなく「もしそうなら」の思考実験</div>
 </AbsoluteFill>;
 // 行7：予告（3つの倍率）
-const Preview:React.FC<{s:number}>=({s})=>{const p=pIn(s,6);const items=[['1000倍','17分',0.18],['1万倍','2.8時間',0.3],['100万倍','12日',0.42]] as const;
+export const Preview:React.FC<{s:number}>=({s})=>{const p=pIn(s,6);const items=[['1000倍','17分',0.18],['1万倍','2.8時間',0.3],['100万倍','12日',0.42]] as const;
   return <AbsoluteFill style={{fontFamily:SANS,color:INK,justifyContent:'center',alignItems:'center'}}>
     <div style={{display:'flex',gap:48,marginTop:-60}}>{items.map(([a,b,t],i)=>{const o=interpolate(p,[t,t+0.06],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
       return <div key={i} style={{opacity:o,transform:`translateY(${(1-o)*30}px)`,width:380,padding:'30px 0',borderRadius:16,background:'rgba(255,255,255,0.95)',textAlign:'center',boxShadow:'0 6px 20px rgba(0,0,0,0.15)',border:i===2?`5px solid ${RED}`:'5px solid transparent'}}>
@@ -137,19 +137,19 @@ const Preview:React.FC<{s:number}>=({s})=>{const p=pIn(s,6);const items=[['1000�
     <div style={{position:'absolute',top:'14%',left:'50%',transform:'translateX(-50%)'}}><Tag kind="試算"/><span style={{fontSize:26,fontWeight:700,background:'rgba(255,255,255,0.9)',padding:'4px 10px',borderRadius:6}}>このチャンネルの計算（倍率×1秒）</span></div>
   </AbsoluteFill>;};
 // 冒頭の答えの1文（行1）と、行2の数字
-const BigLine:React.FC<{s:number}>=({s})=>{const o=interpolate(s,[0.3,0.7,START[1]-0.3,START[1]],[0,1,1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+export const BigLine:React.FC<{s:number}>=({s})=>{const o=interpolate(s,[0.3,0.7,START[1]-0.3,START[1]],[0,1,1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
   return <div style={{position:'absolute',top:'16%',left:0,right:0,textAlign:'center',opacity:o,fontFamily:SANS,fontWeight:900,fontSize:76,color:'#fff',WebkitTextStroke:'3px #2b2e34',paintOrder:'stroke fill',textShadow:'0 4px 14px rgba(0,0,0,0.35)',lineHeight:1.3}}>
     あなたの「おはよう」は<br/><span style={{color:'#ffd9d6',fontSize:96}}><span style={{color:RED,WebkitTextStroke:'3px #fff'}}>12日</span>かけて</span>言われた言葉</div>;};
-const Line2Cards:React.FC<{s:number}>=({s})=>{const p=pIn(s,1);const c1=interpolate(p,[0.05,0.15],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});const c2=interpolate(p,[0.55,0.65],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+export const Line2Cards:React.FC<{s:number}>=({s})=>{const p=pIn(s,1);const c1=interpolate(p,[0.05,0.15],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});const c2=interpolate(p,[0.55,0.65],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
   const n=Math.round(interpolate(p,[0.05,0.4],[1,1000000],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}));
   return <>{p<0.5&&<div style={{position:'absolute',top:'18%',left:'50%',transform:'translateX(-50%)',opacity:c1,padding:'16px 36px',borderRadius:14,background:'rgba(255,255,255,0.95)',fontFamily:SANS,fontWeight:900,fontSize:64,color:INK,whiteSpace:'nowrap'}}>
       <Tag kind="試算"/>考える速さ <span style={{color:RED}}>{n.toLocaleString()}倍</span></div>}
     {p>=0.5&&<div style={{position:'absolute',top:'18%',left:'50%',transform:'translateX(-50%)',opacity:c2,padding:'16px 36px',borderRadius:14,background:'rgba(255,255,255,0.95)',fontFamily:SANS,fontWeight:900,fontSize:60,color:INK,whiteSpace:'nowrap'}}>
       ここまで遅く見える相手は、<span style={{color:RED}}>人類史上はじめて</span></div>}</>;};
-const Line9:React.FC<{s:number}>=({s})=>{const o=interpolate(pIn(s,8),[0.35,0.55],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+export const Line9:React.FC<{s:number}>=({s})=>{const o=interpolate(pIn(s,8),[0.35,0.55],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
   return <div style={{position:'absolute',top:'16%',right:'6%',opacity:o,padding:'18px 34px',borderRadius:14,background:'rgba(255,255,255,0.96)',fontFamily:SANS,fontWeight:900,fontSize:64,color:INK,boxShadow:'0 6px 20px rgba(0,0,0,0.15)'}}>
     <Tag kind="試算"/>1秒 ＝ <span style={{color:RED,fontSize:84}}>約17分</span><div style={{fontSize:26,fontWeight:700,color:'#5d6470',marginTop:6}}>1000倍の速さで考える頭にとって</div></div>;};
-const Line8Tag:React.FC=()=><div style={{position:'absolute',top:'15%',left:'3%'}}><Tag kind="もしも"/></div>;
+export const Line8Tag:React.FC=()=><div style={{position:'absolute',top:'15%',left:'3%'}}><Tag kind="もしも"/></div>;
 
 // 字幕：文（。）ごとに、文字数の割合で切り替える
 const Sub:React.FC<{s:number}>=({s})=>{const L=lineAt(s);const p=pIn(s,L);if(s<START[L]-0.05||s>START[L]+EP20_DUR[L]+0.15)return null;
