@@ -160,7 +160,7 @@ export const Diet:React.FC<{at?:number[],rotY?:number,s?:number}>=({at=[0,0,0],r
     <RBox w={2.7} h={0.14} d={0.85} r={0.02} at={[0,1.2,0.5]} color={STONE2} shadow={false}/>
     <mesh geometry={tri} position={[0,1.34,0.1]} userData={{allowSink:true}}><M c={STONE} r={0.7}/></mesh>
     <mesh position={[0,1.36,-0.35]} userData={{allowSink:true}}><sphereGeometry args={[0.38,28,16,0,Math.PI*2,0,Math.PI/2]}/><M c="#6f8f8b" r={0.5}/></mesh>
-    <RBox w={0.5} h={0.08} d={0.5} r={0.02} at={[0,1.34,-0.35]} color={STONE2} shadow={false}/>
+    <RBox w={0.5} h={0.08} d={0.5} r={0.02} at={[0,1.35,-0.35]} color={STONE2} shadow={false}/>
   </group>;};
 
 // ---------- 町の監視カメラ（ポール＋見守りカメラの頭。青い輪が下を向く） ----------

@@ -41,37 +41,37 @@ const CUTS:Cut[]=[
   K(4,'hbk',[0.9,1.6,3.6],[0.2,1.75,4.2],[0,1.0,0],[0,1.1,0]),
   K(5,'hbk2',[-1.2,1.0,3.4],[1.0,1.0,3.4],[0,1.0,0],[0,1.0,0]),
   // はじめに
-  K(6,'commute',[-4.5,0.9,2.2],[1.5,0.9,2.2],[1.0,0.5,0],[2.5,0.5,0]),
+  K(6,'commute',[-4.4,0.9,2.4],[-1.0,0.9,2.4],[-3.0,0.5,0],[0.0,0.5,0]),
   K(6,'entrance',[-3.0,1.4,5.0],[-1.6,1.4,4.0],[-1.2,0.9,0],[-1.2,0.9,0]),
   K(6,'stamp',[1.55,1.1,0.9],[1.2,1.0,0.7],[0.1,0.84,0.2],[0.1,0.84,0.2]),
   K(7,'walk0',[0,0,0],[0,0,0],[0,0,0],[0,0,0]),
   // 異変1 仕事
   K(9,'entrance',[-0.8,1.5,5.2],[-0.8,1.5,4.2],[-1.2,0.9,0],[-1.2,0.9,0]),
   K(9,'board',[0,1.6,4.0],[0,1.6,3.2],[0,1.6,0],[0,1.6,0]),
-  K(10,'hall',[0.9,1.5,4.2],[0.9,1.5,0.8],[0,1.0,-4],[0,1.0,-4]),
+  K(10,'hall',[0,1.7,4.6],[0,1.6,1.8],[0,1.0,-4],[0,1.0,-4]),
   K(11,'meet',[-1.2,1.5,2.8],[-0.4,1.4,2.2],[0,0.9,0],[0,0.9,0]),
   K(12,'emptyOff',[-4.0,1.5,4.0],[2.8,1.5,4.0],[-1.0,0.9,0],[3.0,0.9,0]),
   K(13,'lobby',[-0.8,1.3,4.4],[0.8,1.3,3.6],[0,1.0,0],[0.2,1.0,0]),
-  K(14,'street',[-4.0,0.8,2.6],[2.0,0.8,2.6],[-2,0.5,0],[3,0.5,0]),
+  K(14,'street',[-3.0,0.8,2.6],[0.6,0.8,2.6],[-2,0.5,0],[1.6,0.5,0]),
   K(14,'kitchenH',[1.4,1.6,3.2],[0.8,1.5,2.5],[0,0.9,0],[0,0.9,0]),
   K(15,'stamp',[1.55,1.1,0.9],[1.2,1.0,0.7],[0.1,0.84,0.2],[0.1,0.84,0.2]),
   K(16,'emptyOff',[0.0,1.6,5.5],[0.0,4.0,7.0],[0,0.8,0],[0,0.8,0]),
   // 異変2 禁止
-  K(17,'nightRoad',[-1.8,0.8,2.2],[0.6,0.9,2.0],[0.5,0.4,0],[1.5,0.4,0]),
+  K(17,'nightRoad',[-2.6,0.9,2.2],[1.2,0.9,2.0],[-1.6,0.4,0],[2.2,0.4,0]),
   K(18,'cross',[0,2.8,3.2],[0,3.6,2.2],[0,0,0],[0,0,0],38),
   K(19,'counterW',[-3.0,1.3,4.2],[3.0,1.3,4.2],[0,0.8,0],[0,0.8,0]),
   K(20,'quizRoom',[0,1.4,4.4],[0,1.4,3.6],[0,1.0,0],[0,1.0,0]),
   K(21,'quizRoom',[0.8,1.5,3.6],[0.8,1.5,3.1],[0,1.0,0],[0,1.0,0]),
   K(22,'fourRoads',[0,3.6,3.4],[0,4.2,1.6],[0,0,0],[0,0,0],38),
-  K(23,'footprints',[-1.5,1.2,2.4],[1.5,1.2,2.4],[0,0.1,-0.4],[0,0.1,-0.4]),
+  K(23,'footprints',[-1.8,1.2,2.4],[2.2,1.2,2.4],[-0.8,0.3,0],[3.2,0.3,0]),
   K(24,'townRing',[-3.5,2.4,4.2],[0,5.2,4.2],[0,0.2,0],[0,0.2,0],36),
-  K(25,'nightRoad2',[-1.0,0.9,2.2],[1.0,0.9,2.0],[0.6,0.4,0],[1.4,0.4,0]),
+  K(25,'nightRoad2',[-2.4,0.9,2.2],[-0.8,0.9,2.0],[-1.6,0.4,0],[0.0,0.4,0]),
   K(26,'fourRoads2',[0,3.6,3.4],[0,3.6,3.4],[0,0,0],[0,0,0],38),
   // 異変3 法律
   K(27,'dietExt',[-2.4,0.8,4.6],[1.8,1.3,4.0],[0,0.8,0],[0,0.9,0]),
   K(27,'dietIn',[0,2.2,5.5],[0,2.2,3.5],[0,0.8,0],[0,0.8,0]),
   K(28,'seatsBack',[-3.0,2.0,4.5],[3.0,2.0,4.5],[0,0.6,0],[0,0.6,0]),
-  K(28,'handBtn',[0.4,1.0,0.8],[0.15,0.95,0.45],[0,0.75,0],[0,0.75,0]),
+  K(28,'handBtn',[0.55,1.25,1.0],[0.35,1.15,0.8],[0.15,0.75,0.1],[0.15,0.75,0.1]),
   K(29,'seatsBack2',[3.0,2.0,4.5],[-3.0,2.0,4.5],[0,0.6,0],[0,0.6,0]),
   K(30,'vote',[-1.6,1.4,3.2],[0.8,1.4,2.6],[0,0.9,0],[0,0.9,0]),
   K(31,'seatsBack',[0,4.5,5.5],[0,5.5,4.5],[0,0.4,0],[0,0.4,0]),
@@ -138,10 +138,10 @@ const WALK_V=1.0,WALK_Z0=9;
 const STAMP=[0.085,0.139];
 
 // ---------- 暗い部屋 ----------
-export const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#2c3240'})=><group>
-  <color attach="background" args={['#222a3a']}/>
-  <fog attach="fog" args={['#222a3a',fogNear,fogFar]}/>
-  <hemisphereLight args={["#b4c0de","#46392e",1.3]}/>
+export const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#3c4352'})=><group>
+  <color attach="background" args={['#323b4e']}/>
+  <fog attach="fog" args={['#323b4e',fogNear,fogFar]}/>
+  <hemisphereLight args={["#c4cee8","#5a4a3c",1.7]}/>
   <spotLight position={spot as any} angle={0.6} penumbra={0.85} intensity={55} color={tone} distance={16}/>
   <directionalLight position={[-3,3,2]} intensity={0.35} color="#9fb4e8"/>
   <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[60,60]}/><meshStandardMaterial color={floor} roughness={1}/></mesh>
@@ -188,14 +188,16 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
       <Hayato at={[x,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*7}/>
       {[-3,0,3].map((hx,i)=><House key={i} at={[hx,0,-1.8]} s={1.0} lit={1}/>)}</Night>;}
   case 'entrance': return <Night wall={false}><OfficeRow n={3} gap={1.3} seed={2}/><Hayato at={[-1.2,0,1.5]} rotY={Math.PI}/></Night>;
-  case 'board': return <Night><Plate at={[-0.5,1.6,-1.5]} color="#6f9fe0"/><Plate at={[0.5,1.6,-1.5]} color="#e8e2d2"/><AiNet2 f={f} p={[0.5,2.4,-1.4]} s={0.12} n={30}/><Hayato at={[-0.5,0,0.4]}/></Night>;
-  case 'hall': {const z=1.6-L*0.9;
-    return <Night wall={false}>{[0,-2.4,-4.8].map((zz,i)=><OfficeRow key={i} n={4} gap={1.2} empty={[0,1,2,3]} at={[0,0,zz]} people={false}/>)}
-      <Hayato at={[0.4,0,z]} rotY={0} walk={L*6}/></Night>;}
+  case 'board': return <Night><mesh position={[0,2,-1.54]}><planeGeometry args={[12,6]}/><meshStandardMaterial color="#3a4252" roughness={1}/></mesh><Plate at={[-0.5,1.6,-1.5]} color="#6f9fe0"/><Plate at={[0.5,1.6,-1.5]} color="#e8e2d2"/><AiNet2 f={f} p={[0.5,2.4,-1.4]} s={0.12} n={30}/><Hayato at={[-0.5,0,0.4]}/></Night>;
+  case 'hall': {const z=1.6-L*0.9; // 通路（x=0）を歩く。机の列は左右に分けて、人が机や椅子を貫通しないようにする
+    return <Night wall={false}>
+      <OfficeRow n={4} gap={1.2} empty={[0,1,2,3]} at={[-1.9,0,-1.5]} rotY={Math.PI/2} people={false}/>
+      <OfficeRow n={4} gap={1.2} empty={[0,1,2,3]} at={[1.9,0,-1.5]} rotY={-Math.PI/2} people={false}/>
+      <Hayato at={[0,0,z]} rotY={Math.PI} walk={L*6}/></Night>;}
   case 'meet': return <Night><MeetingTable at={[0,0,0]} w={2.4} chairs={2}/>
-      <Sitter at={[0,0.45,0.7]} rotY={Math.PI} s={HAYATO_L} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR}/>
-      <Sitter at={[0,0.45,-0.7]} rotY={0} s={HAYATO_L} cloth="#8a8f99" hair="#4a3a28"/></Night>;
-  case 'emptyOff': return <Night wall={false}><OfficeRow n={6} gap={1.3} empty={[0,1,2,3,4,5]} people={false} at={[0.4,0,0]}/><Hayato at={[3.0,0,1.2]} rotY={Math.PI*1.2}/></Night>;
+      <Sitter at={[0,0.45,0.6]} rotY={Math.PI} s={HAYATO_L} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR}/>
+      <Sitter at={[0,0.45,-0.6]} rotY={0} s={HAYATO_L} cloth="#8a8f99" hair="#4a3a28"/></Night>;
+  case 'emptyOff': return <Night wall={false}><OfficeRow n={6} gap={1.3} empty={[0,1,2,3,4,5]} people={false} at={[0.4,0,0]}/><Hayato at={[3.0,0,1.2]} rotY={-0.4}/></Night>;
   case 'lobby': {const x=-1.2+ramp(L,0,dur)*1.6;
     return <Night><Door at={[1.2,0,-1.5]} open={ramp(L,0.3,1.2)}/>
       <Person at={[x,0,0]} rotY={Math.PI*0.8} s={HAYATO_L} cloth="#c97a5a" pants="#3b4252" hair="#2a2018" walk={L*5}/>
@@ -205,47 +207,47 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
     return <Night wall={false}><Road len={16} w={1.5} at={[0,0,0]}/>
       {[-4.5,-3,-1.5,0,1.5,3,4.5].map((hx,i)=><House key={i} at={[hx,0,-1.8]} s={0.9} lit={i%2?1:0}/>)}
       <Hayato at={[x+2,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*7}/></Night>;}
-  case 'kitchenH': return <Night tone="#ffd9a0"><Kitchen at={[0,0,-0.4]} w={2.2}/><Hayato at={[0.2,0,0.6]}/><Hayato at={[-3,0,-5]} s={0.01}/></Night>;
+  case 'kitchenH': return <Night tone="#ffd9a0"><Kitchen at={[0,0,-0.4]} w={2.2}/><Hayato at={[0.2,0,0.6]} rotY={0.25}/></Night>;
   case 'kitchenF': return <Night tone="#ffd9a0"><Kitchen at={[0,0,-0.4]} w={2.2}/><Hayato at={[0,0,0.6]} rotY={0}/></Night>;
   case 'kitchenF2': return <Night tone="#ffd9a0"><Kitchen at={[0,0,-0.4]} w={2.2}/><Fridge at={[-1.6,0,-0.4]}/><Hayato at={[0,0,0.6]} rotY={Math.PI*0.9}/></Night>;
   case 'fridge': return <Night tone="#ffd9a0"><Kitchen at={[0.6,0,-0.4]} w={1.6}/><Fridge at={[-0.9,0,-0.4]}/><Hayato at={[-0.9,0,0.7]} rotY={0}/></Night>;
-  case 'nightRoad': case 'nightRoad2': {const k=ramp(L,0,dur);const x=-1.8+L*0.7;
+  case 'nightRoad': case 'nightRoad2': {const k=ramp(L,0,dur);const x=-1.8+(id==='nightRoad'?3.8:1.8)*L/dur; // カメラと同じ速さで歩く
     return <Night wall={false}><Road len={12} w={1.5} at={[0,0,0]}/><Patch at={[2.2,0,0]} w={1.8*(0.4+k)} d={1.5}/>
-      <Hayato at={[x,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*7}/>
+      <Hayato at={[x,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*5}/>
       <Phone at={[x+0.18,0.52,0.1]} rotY={0} s={1.6} screen="#7fb0e0" lying={false}/></Night>;}
   case 'cross': {const g=ramp(L,0,dur);
     return <Night wall={false}><Road len={10} w={1.5} walk={0}/><Road len={10} w={1.5} rotY={Math.PI/2} walk={0} at={[0,0.006,0]}/>
       <Patch at={[-2.4,0,0]} w={2.8*g} d={1.5}/><Patch at={[0,0,-2.4]} w={1.5} d={2.8*g}/><Patch at={[0,0,2.4]} w={1.5} d={2.8*g}/>
       <Hayato at={[0,0.05,0]} rotY={Math.PI/2} s={HAYATO_T}/></Night>;}
   case 'counterW': return <Night><Counter at={[-1.6,0,-0.8]} accent="#4f9be0"/><Counter at={[1.6,0,-0.8]} accent="#e0a43a"/>
-      {[0,1].map(i=><Person key={'a'+i} at={[-1.6,0,0.2+i*0.6]} rotY={Math.PI} s={HAYATO_L} cloth="#7aa86c" hair="#4a3a28"/>)}
-      {[0,1,2,3,4,5].map(i=><Person key={'b'+i} at={[1.6,0,0.2+i*0.6]} rotY={Math.PI} s={HAYATO_L} cloth={i===5?H_CLOTH:'#c97a5a'} pants={i===5?H_PANTS:'#3b4252'} hair={i===5?H_HAIR:'#2a2018'}/>)}</Night>;
-  case 'quizRoom': return <Night><Hayato at={[0,0,0.6]}/><AiNet2 f={f} p={[0.2,1.6,-1.4]} s={0.28} n={40}/></Night>;
+      {[0,1].map(i=><Person key={'a'+i} at={[-1.6,0,0.2+i*0.9]} rotY={Math.PI} s={HAYATO_L} cloth="#7aa86c" hair="#4a3a28"/>)}
+      {[0,1,2,3,4,5].map(i=><Person key={'b'+i} at={[1.6,0,0.2+i*0.9]} rotY={Math.PI} s={HAYATO_L} cloth={i===5?H_CLOTH:'#c97a5a'} pants={i===5?H_PANTS:'#3b4252'} hair={i===5?H_HAIR:'#2a2018'}/>)}</Night>;
+  case 'quizRoom': return <Night><Hayato at={[0,0,0.6]} rotY={0}/><AiNet2 f={f} p={[0.2,1.6,-1.4]} s={0.28} n={40}/></Night>;
   case 'fourRoads': case 'fourRoads2': {const g=id==='fourRoads2'?1:ramp(L,0,dur);
     return <Night wall={false}>{[0,1,2,3].map(i=><Road key={i} len={4} w={1.1} walk={0} at={[Math.cos(i*Math.PI/2)*2,0.004*i,Math.sin(i*Math.PI/2)*2]} rotY={i%2?Math.PI/2:0}/>)}
       <Patch at={[2.6,0,0]} w={2.2*(1-0.0)} d={1.0} o={id==='fourRoads2'?1:g}/><Patch at={[-2.6,0,0]} w={2.2} d={1.0} o={g}/><Patch at={[0,0,2.6]} w={1.0} d={2.2} o={g}/>
       <Hayato at={[0,0.05,0]} rotY={Math.PI} s={HAYATO_T}/></Night>;}
-  case 'footprints': return <Night wall={false}><Road len={12} w={1.5}/><Hayato at={[0.5+L*0.2,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*6}/></Night>;
+  case 'footprints': return <Night wall={false}><Road len={12} w={1.5}/><Hayato at={[-0.8+4.0*L/dur,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*4}/></Night>;
   case 'townRing': return <Night wall={false}><PenRing r={3.4} n={64} h={0.08} grass="#2a3140">
       {[[-1.4,-1],[0,-1.2],[1.4,-0.8],[-0.8,0.8],[0.9,1.1]].map((p,i)=><House key={i} at={[p[0],0,p[1]]} s={0.7} lit={1}/>)}
       <Hayato at={[0,0.05,0.2]} rotY={0} s={HAYATO_T}/></PenRing></Night>;
-  case 'dietExt': return <Night wall={false}><Diet at={[0,0,0]} s={1.2}/><AiNet2 f={f} p={[0,2.6,0.2]} s={0.22} n={40}/><Hayato at={[0.3,0,2.4]} s={HAYATO_T} rotY={Math.PI}/></Night>;
+  case 'dietExt': return <Night wall={false}><Diet at={[0,0,0]} s={1.2}/><AiNet2 f={f} p={[0,2.6,0.2]} s={0.22} n={40}/><Hayato at={[0.6,0,1.9]} s={HAYATO_T} rotY={0.2}/></Night>;
   case 'dietNight': return <Night wall={false} tone="#9fb4e8"><Diet at={[0,0,0]} s={1.2}/><AiNet2 f={f} p={[0,2.6,0.2]} s={0.22} n={40}/></Night>;
   case 'dietIn': case 'seatsBack': case 'seatsBack2': return <Night wall={false}>
       {[0,1,2].map(r=><Crowd key={r} n={8} cols={8} gap={0.55} at={[0,0,-r*1.0]} rotY={Math.PI} t={0} seed={r+3}/>)}
       <AiNet2 f={f} p={[0,2.6,-4.6]} s={0.3} n={46}/><Hayato at={[0.8,0,-3.2]} s={HAYATO_T}/></Night>;
-  case 'handBtn': return <Night><Desk w={1.6}/><RBox w={0.22} h={0.04} d={0.14} r={0.015} at={[0,DESK_TOP,0.1]} color="#c4373d" shadow={false}/><RBox w={0.22} h={0.04} d={0.14} r={0.015} at={[0.3,DESK_TOP,0.1]} color="#6b727c" shadow={false}/><HandAt hand={[0,DESK_TOP+0.07-ramp(L,0.8,1.4)*0.03,0.1]}/></Night>;
+  case 'handBtn': return <Night><Desk w={1.6}/><RBox w={0.22} h={0.04} d={0.14} r={0.015} at={[0,DESK_TOP,0.1]} color="#c4373d" shadow={false}/><RBox w={0.22} h={0.04} d={0.14} r={0.015} at={[0.3,DESK_TOP,0.1]} color="#6b727c" shadow={false}/><group userData={{lintSkip:true}}><Seg a={[0.08,DESK_TOP+0.3-ramp(L,0.8,1.4)*0.05,0.32]} b={[0,DESK_TOP+0.08-ramp(L,0.8,1.4)*0.05,0.12]} r={0.018} color="#f0d2b4"/></group></Night>;
   case 'vote': return <Night><Booth at={[-1.2,0,-0.6]}/><Booth at={[0,0,-0.6]}/><Booth at={[1.2,0,-0.6]}/>
       <Person at={[-0.4,0,0.8]} rotY={Math.PI*0.9} s={HAYATO_L} cloth="#7aa86c" hair="#4a3a28"/>
-      <Person at={[0.5,0,0.9]} rotY={Math.PI*1.1} s={HAYATO_L} cloth="#8a8f99" hair="#2a2018"/><Hayato at={[0,0,2.2]}/></Night>;
-  case 'boothRow': return <Night wall={false}>{[-2.4,-1.2,0,1.2,2.4].map((x,i)=><Booth key={i} at={[x,0,-0.6]}/>)}<Hayato at={[-1.2,0,0.8]} rotY={Math.PI}/></Night>;
+      <Person at={[0.5,0,0.9]} rotY={Math.PI*1.1} s={HAYATO_L} cloth="#8a8f99" hair="#2a2018"/><Hayato at={[1.5,0,1.5]} rotY={Math.PI*1.15}/></Night>;
+  case 'boothRow': return <Night wall={false}>{[-2.4,-1.2,0,1.2,2.4].map((x,i)=><Booth key={i} at={[x,0,-0.6]}/>)}<Hayato at={[-1.2,0,0.8]} rotY={0.3}/></Night>;
   case 'signs': {const n=Math.floor(ramp(L,0,dur)*7);
     return <Night wall={false}><Road len={14} w={1.5}/>
       {[-3.6,-2.4,-1.2,0,1.2,2.4,3.6].map((x,i)=>i<n?<group key={i} position={[x,0,-1.05]}><RBox w={0.03} h={0.6} d={0.03} r={0.01} at={[0,0,0]} color="#9aa3ae" shadow={false}/><RBox w={0.3} h={0.2} d={0.02} r={0.01} at={[0,0.5,0]} color={['#d9423b','#4f9be0','#e0a43a'][i%3]} shadow={false}/></group>:null)}
       <Hayato at={[0.3,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T}/></Night>;}
   case 'ceilCam': return <Night wall={false} spot={[0,0.5,2.2]}><mesh position={[0,2.55,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[8,8]}/><meshStandardMaterial color="#d9d3c6" roughness={1}/></mesh>
       <group position={[0,2.5,0]} rotation={[Math.PI,0,0]}><WatchCam s={4} look={Math.sin(L*0.8)*0.4}/></group></Night>;
-  case 'living': case 'living2': return <Night tone="#ffd9a0"><Sofa at={[0,0,-0.2]} w={1.8}/><Sitter at={[0,0.42,-0.2]} rotY={Math.PI} s={HAYATO_L} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR}/>
+  case 'living': case 'living2': return <Night tone="#ffd9a0"><Sofa at={[0,0,-0.2]} w={1.8} rotY={Math.PI}/><Sitter at={[0,0.42,-0.2]} rotY={Math.PI} s={HAYATO_L} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR}/>
       <mesh position={[0,2.5,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[8,8]}/><meshStandardMaterial color="#d9d3c6" roughness={1}/></mesh>
       <group position={[0,2.5,1.2]} rotation={[Math.PI,0,0]}><WatchCam s={2.4} look={Math.sin(L*0.8)*0.4}/></group>
       <Ring at={[0,2.35,1.4]} r={id==='living2'?0.12+0.015*Math.sin(L*2.2):0.12}/></Night>;
@@ -256,9 +258,9 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
   case 'door': return <Night tone="#b9c8e8"><Door at={[0,0,-0.8]} open={0}/><Ring at={[0,2.2,-0.6]} r={0.1}/><Hayato at={[-0.1,0,0.6]} rotY={Math.PI}/></Night>;
   case 'meal1': case 'meal2': case 'meal3': {const tone=id==='meal1'?'#ffe2b8':id==='meal2'?'#fff3dc':'#8fa6d8';
     return <Night tone={tone}><DiningTable at={[0,0,0]} w={1.4} chairs={2}/><Dish at={[-0.2,0.72,0.1]}/><Sitter at={[0,0.45,0.55]} rotY={Math.PI} s={HAYATO_L} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR}/></Night>;}
-  case 'penHayato': return <Night wall={false}><PenRing r={1.15}><Hayato at={[0,0,0.3]} s={HAYATO_T}/><Crowd n={6} cols={3} gap={0.4} at={[0.2,0,-0.5]} t={0} seed={9}/></PenRing></Night>;
+  case 'penHayato': return <Night wall={false}><PenRing r={1.15}><Hayato at={[0,0,0.3]} s={HAYATO_T}/><Crowd n={4} cols={2} gap={0.4} at={[0.2,0,-0.35]} t={0} seed={9}/></PenRing></Night>;
   case 'penCrowd': return <Night wall={false}><PenRing r={1.6}><Crowd n={12} cols={4} gap={0.4} at={[0,0,0]} t={s} seed={9}/></PenRing></Night>;
-  case 'window': return <Night tone="#e8e2d2"><RBox w={1.4} h={1.3} d={0.08} r={0.02} at={[0,0.6,-1.0]} color="#e8e2d2" shadow={false}/>
+  case 'window': return <Night tone="#e8e2d2"><mesh position={[0,2,-1.045]}><planeGeometry args={[12,6]}/><meshStandardMaterial color="#3a4252" roughness={1}/></mesh><RBox w={1.4} h={1.3} d={0.08} r={0.02} at={[0,0.6,-1.0]} color="#e8e2d2" shadow={false}/>
       <mesh position={[0,1.25,-0.95]}><planeGeometry args={[1.2,1.1]}/><meshStandardMaterial color="#7fa0c8" roughness={1}/></mesh>
       <Hayato at={[0,0,0.5]}/></Night>;
   case 'phoneHand': {const y=DESK_TOP+0.16-ramp(L,0.8,1.5)*0.13;
@@ -269,7 +271,7 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
     return <Night wall={false} fogNear={5} fogFar={fogF}>
       <Travelator len={60} t={s} speed={-WALK_V}/>
       <Hayato at={[0,0,z-2.6]} s={1.5}/>
-      {id==='walkEnd'&&<group position={[0,0,z-9]}><RBox w={0.1} h={2.2} d={0.1} r={0.02} at={[-0.9,0,0]} color="#c9ced4" shadow={false}/><RBox w={0.1} h={2.2} d={0.1} r={0.02} at={[0.9,0,0]} color="#c9ced4" shadow={false}/><RBox w={2.0} h={0.5} d={0.08} r={0.02} at={[0,2.0,0]} color="#e8e2d2" shadow={false}/></group>}
+      {id==='walkEnd'&&<group position={[0,0,z-9]}><RBox w={0.1} h={2.0} d={0.1} r={0.02} at={[-0.9,0,0]} color="#c9ced4" shadow={false}/><RBox w={0.1} h={2.0} d={0.1} r={0.02} at={[0.9,0,0]} color="#c9ced4" shadow={false}/><RBox w={2.0} h={0.5} d={0.08} r={0.02} at={[0,2.0,0]} color="#e8e2d2" shadow={false}/></group>}
       {Array.from({length:22},(_,i)=>{const lz=Math.floor(z/3)*3-3*(i-3);return <mesh key={i} position={[0,2.5,lz]} userData={{lintSkip:true}}><boxGeometry args={[1.5,0.06,0.18]}/><meshStandardMaterial color="#e8dcc0" emissive="#e8dcc0" emissiveIntensity={0.55}/></mesh>;})}
       </Night>;}
   default: return null;}
@@ -366,10 +368,10 @@ export const Cine16F:React.FC<{only?:number}>=({only})=>{
   return <AbsoluteFill style={{background:'#222a3a'}}>
     {LN.map((l,i)=><Sequence key={i} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+4}><Audio src={staticFile(`z16f/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {Array.from({length:Math.ceil(C16F_TOTAL/134.46)},(_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.46*FPS)}><Audio src={staticFile('z16f/bgm.mp3')} volume={(fr:number)=>{const t=(fr+Math.round(k*134.46*FPS))/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(C16F_TOTAL-1.5-t)/2.5));}}/></Sequence>)}
-    {!bright&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>
+    {!bright&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.75}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>
       <SoftCam pos={pos} look={look} fov={sh.fov||36}/>
       <World id={sh.id} L={L} s={s} dur={dur} f={f}/>
-      {LINT&&<SceneLint s={s} tag={'3D'}/>}
+      {LINT&&<SceneLint s={s} tag={'3D '+sh.id}/>}
     </ThreeCanvas>}
     <TextRoot>
       <Overlay s={s} sh={sh}/>
