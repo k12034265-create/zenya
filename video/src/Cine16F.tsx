@@ -111,10 +111,9 @@ const CUTS:Cut[]=[
   K(61,'walkEnd',[0,0,0],[0,0,0],[0,0,0],[0,0,0]),
   // 結び
   K(62,'walk0',[0,0,0],[0,0,0],[0,0,0],[0,0,0]),
-  K(63,'walkSide',[-3.0,0.9,3.2],[3.0,0.9,3.2],[0,0.5,0],[0,0.5,0]),
-  K(64,'phoneHand',[0.3,0.5,0.7],[0.1,0.42,0.45],[0,0.13,0],[0,0.13,0]),
+  K(64,'phoneHand',[0.25,1.2,0.95],[0.08,1.05,0.7],[0,0.76,0.1],[0,0.76,0.1]),
   K(65,'hbk3',[0.9,1.6,3.6],[0.2,1.75,4.2],[0,1.0,0],[0,1.1,0]),
-  K(66,'stamp',[0.9,1.15,1.7],[0.3,0.95,0.95],[0.05,0.74,0.08],[0.12,0.74,0.1],34),
+  K(66,'endStamp',[0.9,1.15,1.7],[0.3,0.95,0.95],[0.05,0.74,0.08],[0.12,0.74,0.1],34),
 ];
 // 各カットの時間（行の区間を等分。2行目だけ手で）
 type Shot=Cut&{from:number,to:number};
@@ -166,7 +165,7 @@ const Plate:React.FC<{at:number[],color:string}>=({at,color})=><RBox w={0.9} h={
 export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s,dur,f})=>{
   const W=0; void W;
   switch(id){
-  case 'open': {const press=ramp(L,1.7,2.1)-ramp(L,2.4,3.0);const lift=1-clamp01(press);const hy=DESK_TOP+SHEET_T;
+  case 'open': case 'endStamp': {const press=ramp(L,1.7,2.1)-ramp(L,2.4,3.0);const lift=1-clamp01(press);const hy=DESK_TOP+SHEET_T;
     return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={6} imprint={ramp(L,2.05,2.1)} imprintAt={STAMP}/><InkPad at={[-0.45,DESK_TOP,0.1]}/><Hanko at={[STAMP[0],hy+0.002,0.05+STAMP[1]]} lift={lift}/></Night>;}
   case 'stamp': {const press=ramp(L,0.6,1.0)-ramp(L,1.5,2.2);const lift=1-clamp01(press);const hy=DESK_TOP+SHEET_T+0.002+lift*0.12;
     return <Night><Desk/><Report at={[0,DESK_TOP,0.05]} lines={7} imprint={ramp(L,1.0,1.05)} imprintAt={STAMP}/><InkPad at={[-0.45,DESK_TOP,0.1]}/>
@@ -262,7 +261,9 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
   case 'window': return <Night tone="#e8e2d2"><RBox w={1.4} h={1.3} d={0.08} r={0.02} at={[0,0.6,-1.0]} color="#e8e2d2" shadow={false}/>
       <mesh position={[0,1.25,-0.95]}><planeGeometry args={[1.2,1.1]}/><meshStandardMaterial color="#7fa0c8" roughness={1}/></mesh>
       <Hayato at={[0,0,0.5]}/></Night>;
-  case 'phoneHand': return <Night spot={[0,2.0,0.8]}><Desk w={1.4}/><Phone at={[0,DESK_TOP,0.1]} rotY={0} s={2.2} screen="#7fb0e0" lying/><HandAt hand={[0.06,DESK_TOP+0.12-ramp(L,0.8,1.5)*0.05,0.14]}/></Night>;
+  case 'phoneHand': {const y=DESK_TOP+0.16-ramp(L,0.8,1.5)*0.13;
+    return <Night spot={[0,2.0,0.8]}><Desk w={1.4}/><Phone at={[0,DESK_TOP,0.1]} rotY={0} s={2.2} screen="#7fb0e0" lying/>
+      <group userData={{lintSkip:true}}><Seg a={[0.1,y+0.22,0.3]} b={[0.02,y,0.12]} r={0.016} color="#f0d2b4"/></group></Night>;}
   case 'walk0': case 'walkEnd': case 'walkSide': {const z=WALK_Z0-WALK_V*L;
     const fogF=id==='walkEnd'?17+ramp(L,1,dur)*20:17;
     return <Night wall={false} fogNear={5} fogFar={fogF}>
