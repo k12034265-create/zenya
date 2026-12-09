@@ -8,7 +8,7 @@ export const SHORT18_DUR=Math.round((SHORT18_SRC+END)*30);
 export const Short18:React.FC=()=>{const f=useCurrentFrame();const te=SHORT18_SRC*30;
   const k=(a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
   return <AbsoluteFill style={{background:'linear-gradient(#2f6fb8,#7cc2f5)'}}>
-    <div style={{...ST,top:220,fontSize:104,lineHeight:1.2}}>超知能の世界は<br/><span style={{color:'#ffe08a'}}>10年後、2つに分かれる</span></div>
+    <div style={{...ST,top:220,fontSize:104,lineHeight:1.2}}>超知能の世界は<br/><span style={{color:'#ffe08a',fontSize:88}}>10年後、2つに分かれる</span></div>
     <div style={{position:'absolute',top:700,left:0,width:1080,height:608,overflow:'hidden',background:'#000'}}>
       <OffthreadVideo src={staticFile('z18f/short_src.mp4')} style={{width:1080,height:608}}/></div>
     <div style={{...ST,top:1380,fontSize:70,color:'#8fb4f0',opacity:k(150,180)}}>止まった世界</div>
