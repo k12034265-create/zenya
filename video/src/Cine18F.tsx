@@ -138,7 +138,7 @@ const SCN:Record<string,Scene>={
    <Crowd n={16} cols={8} gap={0.42} at={[0,0,1.2]} rotY={0} seed={9} t={p.s}/>
  </group>},
  desk:{env:'red',cam:CAMA([0.3,1.6,1.9],[0.6,1.45,1.0],[0,1.0,-1.6],[0,1.0,-1.6]),world:p=>{const n=40;return <group>
-   <RoomShell w={7} d={6} h={2.8}/><Bookshelf at={[-2.2,0,-2.85]} n={5}/><Window at={[1.7,0,-2.99]} w={1.6}/><Plant at={[2.9,0,-2.5]}/>
+   <RoomShell w={7} d={6} h={2.8}/><Plant at={[-2.4,0,-2.6]} s={1.4}/><Plant at={[-3.0,0,-2.4]} s={1.1} seed={2}/><Window at={[1.7,0,-2.99]} w={1.6}/><Plant at={[2.9,0,-2.5]}/>
    <Desk at={[0,0,-1.2]} w={1.8} d={0.8}/><OfficeChair at={[0,0,-1.75]}/><Sitter at={[0,0.46,-1.75]} rotY={0} cloth="#4a5878" arm={1} face="flat"/>
    {[-0.6,0.6].map((x,i)=><PaperStack key={i} at={[x,DESK_TOP,-1.15]} n={Math.min(60,n+i*3)} seed={i}/>)}
    {[-1.4,1.4,-1.9,1.9].map((x,i)=><PaperStack key={'f'+i} at={[x,0,-0.9+(i>1?0.5:0)]} n={Math.min(80,n*2+i*5)} seed={i+4}/>)}
