@@ -236,13 +236,22 @@ export const ArmBot:React.FC<{at?:number[],bend?:number}>=({at=[0,0,0],bend=0})=
       {[-0.07,0.07].map(x=><RBox key={x} w={0.035} h={0.14} d={0.07} r={0.01} at={[x,0.55,0]} color={'#555d70'} shadow={false} sink/>)}
     </group>
   </group>;
-// 日めくりカレンダー：赤い帯・リング・めくれるページ（flip 0→1 で1枚めくる）
-export const DeskCalendar:React.FC<{at?:number[],flip?:number}>=({at=[0,0,0],flip=0})=>
+// 日めくりカレンダー：赤い帯・リング・年の札。flip 0→1 で手前の「2026」の紙が上へ取れ、下の「2027」が出る
+const yearTexCache:{[k:string]:THREE.Texture}={};
+const yearTex=(t:string,fg:string)=>{if(yearTexCache[t+fg])return yearTexCache[t+fg];const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d')!;
+  g.fillStyle='#fffdf6';g.fillRect(0,0,512,320);g.fillStyle=fg;g.font='bold 190px "Noto Sans CJK JP","Hiragino Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,150);
+  g.fillStyle='#9a9a9a';g.font='bold 34px "Noto Sans CJK JP","Hiragino Sans",sans-serif';g.fillText('— —',256,282);
+  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;yearTexCache[t+fg]=x;return x;};
+export const DeskCalendar:React.FC<{at?:number[],flip?:number,a?:string,b?:string}>=({at=[0,0,0],flip=0,a='2026',b='2027'})=>
   <group position={at as any}>
     <RBox w={1.1} h={0.05} d={0.45} r={0.02} at={[0,0,0]} color={'#cdb98f'}/>
     <RBox w={1.0} h={0.7} d={0.05} r={0.02} at={[0,0.05,-0.1]} color={'#f6f1e6'} shadow={false}/>
+    <mesh position={[0,0.4,-0.0735]}><planeGeometry args={[0.96,0.6]}/><meshBasicMaterial map={yearTex(b,'#d9423b')} toneMapped={false}/></mesh>
     <RBox w={1.0} h={0.16} d={0.06} r={0.02} at={[0,0.75,-0.1]} color={'#d9423b'} shadow={false}/>
-    {[-0.3,0,0.3].map(x=><mesh key={x} position={[x,0.77,-0.06]} userData={{allowSink:true}}><torusGeometry args={[0.04,0.012,10,20]}/>{M('#8a8a92',0.4)}</mesh>)}
+    {[-0.3,0,0.3].map(x=><mesh key={x} position={[x,0.83,-0.06]} userData={{allowSink:true}}><torusGeometry args={[0.04,0.012,10,20]}/>{M('#8a8a92',0.4)}</mesh>)}
+    <group position={[0,flip*1.2,0]} visible={flip<0.98} userData={{float:true}}>
+      <mesh position={[0,0.4,-0.066]}><planeGeometry args={[0.96,0.6]}/><meshBasicMaterial map={yearTex(a,'#2b2a30')} toneMapped={false}/></mesh>
+    </group>
   </group>;
 // 台に載ったAIの球（台は載せる面の高さ y に置く）
 export const AiOnPedestal:React.FC<{at?:number[],f?:number,s?:number}>=({at=[0,0,0],f=0,s=0.5})=>

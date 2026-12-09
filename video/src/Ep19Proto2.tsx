@@ -63,7 +63,7 @@ const Shots:{[k:string]:React.FC<SP>}={
   // 2) 日めくりカレンダー：ページがめくれて、人の側の最後の黄色いコインが紺に変わる
   cal:({s,p})=>{const pg=ramp(p,0.3,0.6),fl=ramp(p,0.72,0.9);
     return <>
-    <Cam a={[0.4,1.3,5.2]} b={[0.2,1.2,3.6]} la={[0,0.9,0]} lb={[0,0.9,0]} p={p}/>
+    <Cam a={[0.6,1.3,5.6]} b={[1.0,1.3,5.0]} la={[0.8,0.9,0]} lb={[1.0,0.9,0]} p={p}/>
     <Stage bg={'#ffe3ea'} floor={'#f2c8d4'}>
       <BackWall color={'#ffeef2'} z={-3}/>
       <group scale={1.6}><DeskCalendar at={[0,0,0]} flip={pg}/></group>
@@ -266,7 +266,7 @@ export const Ep19Proto2:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;co
     <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:38,position:[0,1.5,11],near:0.05,far:120}}>
       <World s={s}/>
     </ThreeCanvas>
-    <TextRoot><Tally/><Year s={s}/><Quote s={s} i={13} text="「戦う気持ちを失った」" at="カスパロフ（1997）"/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
+    <TextRoot><Tally/><Quote s={s} i={13} text="「戦う気持ちを失った」" at="カスパロフ（1997）"/><Quiz s={s}/><Ans s={s}/><Sub s={s}/>{LINT&&<HtmlLint s={s} tag={'文字'}/>}</TextRoot>
     {hasFile('ep19/bgm.mp3')&&Array.from({length:Math.ceil(END/134.4)}).map((_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.4*FPS)} durationInFrames={Math.round(134.4*FPS)} layout="none"><Audio src={staticFile('ep19/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS+k*134.4;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));}}/></Sequence>)}
     {voice&&DUR.map((d,i)=><Sequence key={i} from={Math.round(ST[i]*FPS)} layout="none"><Audio src={staticFile(`ep19/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
   </AbsoluteFill>;};
