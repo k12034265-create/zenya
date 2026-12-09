@@ -5,7 +5,8 @@ import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SoftCam,ramp} from './SoftKit';
 import {TOWN,Person,Tree,StreetLamp,Car,Building} from './TownKit';
-import {STREET,StreetGround,SIDEWALK_Y,ShopHouse,FlowerStand,CafeSet,Umbrella,ShopKind} from './StreetKit';
+import {STREET,StreetGround,SIDEWALK_Y,ShopHouse,FlowerStand,CafeSet,Umbrella,ShopKind,LongShade,RowShade,StreetTree,ABoard,HangingPot} from './StreetKit';
+import {FlowerPot} from './PropKit';
 import {TextRoot} from './TextFit';
 import {SceneLint,HtmlLint} from './SceneLint';
 
@@ -16,7 +17,7 @@ const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.
 const mix=(a:number[],b:number[],k:number)=>a.map((v,i)=>v+(b[i]-v)*k);
 
 const skyTex=(()=>{let t:THREE.Texture|null=null;return ()=>{if(t)return t;const c=document.createElement('canvas');c.width=16;c.height=256;const g=c.getContext('2d')!;
-  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#b9cddd');gr.addColorStop(0.55,'#dfe7ee');gr.addColorStop(0.8,'#f4ead8');gr.addColorStop(1,'#f7e6c8');g.fillStyle=gr;g.fillRect(0,0,16,256);
+  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#c9d3da');gr.addColorStop(0.5,'#e6e4dc');gr.addColorStop(0.8,'#f3e4cc');gr.addColorStop(1,'#f6dfbc');g.fillStyle=gr;g.fillRect(0,0,16,256);
   t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};})();
 
 const FRONT=1.1+0.08+1.2; // 建物の前の面のx
@@ -35,47 +36,65 @@ const PEOPLE:[number,number,number,number,boolean,boolean,boolean][]=[
 const World:React.FC<{s:number}>=({s})=>{
   // カメラ：2階の高さから、通りの奥へゆっくり進む（1方向）
   const k=ramp(s,0,DUR/FPS);
-  const pos=mix([-1.5,2.3,4.6],[-1.4,2.2,3.2],k),look=mix([2.3,0.55,-2.4],[2.3,0.5,-3.8],k);
+  const pos=mix([-1.2,2.7,5.2],[-1.2,2.65,4.6],k),look=mix([1.5,0.35,-1.4],[1.5,0.35,-1.9],k);
   return <>
     <SoftCam pos={pos} look={look} fov={44}/>
     <StreetScene/>
     {LINT&&<SceneLint s={s} tag={'3D'}/>}
   </>;};
 
-export const StreetScene:React.FC<{walkT?:number}>=({walkT})=>{
-  const wk=(i:number)=>walkT===undefined?1.25:walkT*3+i;
+// くすんだ通勤の服（見本の色）。赤は傘の1点だけ
+const CL=['#3d4a5c','#4a4d52','#b8a48a','#8a8f96','#a68a64','#6d7158','#e2ddd2','#6f85a0'];
+const PANTS=['#2f3540','#3a3d42','#4b4f57','#5a5a55'];
+// simT：町の中の時間（秒）。省くと全員が歩く途中の形で止まる
+export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean}>=({walkT,simT,clearNear})=>{
+  const T=simT??walkT;
+  const wk=(i:number)=>T===undefined?1.25:T*7+i*1.3;
+  const mv=(i:number,ry:number)=>T===undefined?0:(Math.abs(ry)<1?1:-1)*(0.4+rnd(i*5)*0.08)*T;
   return <>
-    <color attach="background" args={['#dfe7ee']}/>
-    <fog attach="fog" args={['#f1eadf',16,36]}/>
-    <hemisphereLight args={['#f6f2ea','#a89a86',1.25]}/>
-    <directionalLight position={[3,6,-14]} intensity={1.7} color="#ffeccf"/>
-    <directionalLight position={[-4,5,8]} intensity={0.55} color="#eef3f8"/>
+    <color attach="background" args={['#e6e4de']}/>
+    <fog attach="fog" args={['#ece5d9',9,30]}/>
+    <hemisphereLight args={['#f1ede6','#9c9080',0.95]}/>
+    <directionalLight position={[-6,5.5,-9]} intensity={2.3} color="#ffe2bd"/>
+    <directionalLight position={[4,4,9]} intensity={0.35} color="#e6edf5"/>
     {/* 空の板（奥）と地面 */}
     <mesh position={[0,8,-36]}><planeGeometry args={[90,30]}/><meshBasicMaterial map={skyTex()} fog={false}/></mesh>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.001,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color="#cfccc5" roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.001,0]}><planeGeometry args={[80,80]}/><meshStandardMaterial color="#c9c6bf" roughness={1}/></mesh>
     <StreetGround len={44} at={[0,0,-10]}/>
-    {RIGHT.map(([z,w,f,kd,wi,ai],i)=><ShopHouse key={'r'+i} at={[FRONT,SIDEWALK_Y,z]} rotY={-Math.PI/2} w={w} floors={f} kind={kd} wall={STREET.WALL[wi]} awn={STREET.AWN[ai]} seed={i+1} lit={0.25}/>)}
-    {LEFT.map(([z,w,f,kd,wi,ai],i)=><ShopHouse key={'l'+i} at={[-FRONT,SIDEWALK_Y,z]} rotY={Math.PI/2} w={w} floors={f} kind={kd} wall={STREET.WALL[wi]} awn={STREET.AWN[ai]} seed={i+20} lit={0.25}/>)}
+    {RIGHT.map(([z,w,f,kd,wi,ai],i)=><ShopHouse key={'r'+i} at={[FRONT,SIDEWALK_Y,z]} rotY={-Math.PI/2} w={w} floors={f} kind={kd} wall={STREET.WALL[wi]} awn={STREET.AWN[ai]} seed={i+1} lit={0.35}/>)}
+    {LEFT.map(([z,w,f,kd,wi,ai],i)=><ShopHouse key={'l'+i} at={[-FRONT,SIDEWALK_Y,z]} rotY={Math.PI/2} w={w} floors={f} kind={kd} wall={STREET.WALL[wi]} awn={STREET.AWN[ai]} seed={i+20} lit={0.35}/>)}
+    {/* 左の建物が朝日をさえぎって、左の歩道と車道の半分に落とす影（建物ごとの高さで幅が変わる） */}
+    <RowShade x0={-FRONT} segs={LEFT.map(([z,w,f])=>{const H=1.2+(f-1)*1.0;return [z+w/2+H*0.45,z-w/2+H*0.45,Math.min(2.7,H*0.62)] as [number,number,number];})} o={0.24}/>
     {/* 奥の街（ビル） */}
-    {[-5,-2.5,0,2.5,5].map((x,i)=><Building key={'b'+i} at={[x,0,-19-rnd(i)*3]} h={3.2+rnd(i*3)*2.4} floors={8+i%3} wall={TOWN.WALL[i%4]} w={2.2} entrance={false}/>)}
-    {/* 花屋の店先・カフェのテラス */}
+    {[-5,-2.5,0,2.5,5].map((x,i)=><Building key={'b'+i} at={[x,0,-19-rnd(i)*3]} h={3.2+rnd(i*3)*2.4} floors={8+i%3} wall={STREET.WALL[i%5]} w={2.2} entrance={false}/>)}
+    {/* 花屋の店先・カフェのテラス・立て看板・吊り鉢 */}
     <FlowerStand at={[FRONT-0.15,SIDEWALK_Y,0.9]} rotY={-Math.PI/2} w={1.3} seed={2}/>
     <FlowerStand at={[FRONT-0.15,SIDEWALK_Y,-8.7]} rotY={-Math.PI/2} w={1.2} seed={4}/>
     <FlowerStand at={[-FRONT+0.15,SIDEWALK_Y,-4.3]} rotY={Math.PI/2} w={1.2} seed={1}/>
+    {[0.3,0.9,1.5].map((z,i)=><HangingPot key={'hp'+i} at={[FRONT-0.3,SIDEWALK_Y+0.84,z]} seed={i*3}/>)}
     <CafeSet at={[2.05,SIDEWALK_Y,-1.0]} rotY={0.3}/><CafeSet at={[2.05,SIDEWALK_Y,-2.0]} rotY={-0.2}/>
     <CafeSet at={[-2.05,SIDEWALK_Y,0.2]} rotY={0.2}/>
-    {/* 街路樹と街灯 */}
-    {[2.0,-2.0,-6.0,-10.0,-14.0].map((z,i)=><group key={'t'+i}><Tree at={[1.3,SIDEWALK_Y,z]} s={0.85} seed={i+2}/><Tree at={[-1.3,SIDEWALK_Y,z-2]} s={0.85} seed={i+9}/></group>)}
-    {[0.0,-4.0,-8.0,-12.0].map((z,i)=><group key={'s'+i}><StreetLamp at={[1.25,SIDEWALK_Y,z]} rotY={-Math.PI/2} h={1.5}/><StreetLamp at={[-1.25,SIDEWALK_Y,z-2]} rotY={Math.PI/2} h={1.5}/></group>)}
-    {/* 車（止まって見える） */}
-    <Car at={[0.5,0,-3.2]} rotY={-Math.PI/2} color={TOWN.CAR[1]}/>
-    <Car at={[-0.5,0,-9.0]} rotY={Math.PI/2} color={TOWN.CAR[3]}/>
-    {/* 人：全員、片足を上げた歩きの途中で止まっている */}
-    {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=><Person key={'p'+i} at={[x,SIDEWALK_Y,z]} rotY={ry+(rnd(i)-0.5)*0.2} cloth={TOWN.CLOTH[c]} skin={TOWN.SKIN[i%4]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%3]}
-      walk={wk(i)} kid={kid} old={old} bag={i%3===0} face={(['smile','happy','open','flat','wink'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?TOWN.CLOTH[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%4]:undefined}/>)}
+    <ABoard at={[2.1,SIDEWALK_Y,3.6]} rotY={-1.2}/><ABoard at={[2.1,SIDEWALK_Y,-0.6]} rotY={-1.4}/><ABoard at={[-2.1,SIDEWALK_Y,-1.2]} rotY={1.3}/>
+    {[[-2.15,1.6],[2.15,2.3],[-2.15,-6.2]].map(([x,z],i)=><group key={'fp'+i}><FlowerPot at={[x,SIDEWALK_Y,z]} s={0.45} color={STREET.LEAF[i%3]}/></group>)}
+    {/* 街路樹と街灯（朝日の長い影つき） */}
+    {[2.0,-2.0,-6.0,-10.0,-14.0].map((z,i)=><group key={'t'+i}>
+      {!(clearNear&&i===0)&&<StreetTree at={[1.3,SIDEWALK_Y,z]} s={0.95} seed={i+2}/>}<StreetTree at={[-1.3,SIDEWALK_Y,z-2]} s={0.95} seed={i+9}/>
+      {!(clearNear&&i===0)&&<LongShade at={[1.3,SIDEWALK_Y,z]} h={1.4} w={0.5} o={0.2}/>}</group>)}
+    {[0.0,-4.0,-8.0,-12.0].map((z,i)=><group key={'s'+i}>{!(clearNear&&i===0)&&<StreetLamp at={[1.25,SIDEWALK_Y,z]} rotY={-Math.PI/2} h={1.5}/>}<StreetLamp at={[-1.25,SIDEWALK_Y,z-2]} rotY={Math.PI/2} h={1.5}/>
+      {!(clearNear&&i===0)&&<LongShade at={[1.25,SIDEWALK_Y,z]} h={1.5} w={0.05} o={0.22}/>}</group>)}
+    {/* 車：手前へ来る車（左側通行）と奥へ行く車 */}
+    <Car at={[0.5,0,-3.2+(T??0)*1.1]} rotY={-Math.PI/2} color="#5f7488"/>
+    <LongShade at={[0.5,0.005,-3.2+(T??0)*1.1]} h={0.5} w={0.5} o={0.24}/>
+    <Car at={[-0.5,0,-9.0-(T??0)*1.1]} rotY={Math.PI/2} color="#c9c6be"/>
+    {/* 人：通勤の人たち（ゆっくり時間が流れると、片足を上げたまま止まって見える） */}
+    {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=>{const zz=z+mv(i,ry);const rr=ry+(rnd(i)-0.5)*0.12;return <group key={'p'+i}>
+      <Person at={[x,SIDEWALK_Y,zz]} rotY={rr} cloth={CL[c]} skin={TOWN.SKIN[i%3]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%2]}
+      walk={wk(i)} kid={kid} old={old} bag={!kid} face={(['smile','flat','open','smile','flat'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?CL[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%3]:PANTS[i%4]}/>
+      <LongShade at={[x,SIDEWALK_Y,zz]} h={kid?0.45:0.62} w={0.15} o={0.34} k={1.8}/></group>;})}
     {/* 赤い傘の人（手前の右の歩道） */}
-    <Person at={[1.42,SIDEWALK_Y,0.3]} rotY={0.3} cloth="#e9e4da" pants="#5d6b7a" hair={TOWN.HAIR[1]} hairStyle="long" walk={1.25} face="smile"/>
-    <Umbrella at={[1.51,SIDEWALK_Y+0.4,0.35]} r={0.27} h={0.4} tilt={0.12}/>
+    <Person at={[1.42,SIDEWALK_Y,0.3+(T??0)*0.38]} rotY={0.3} cloth="#cbbfa9" pants="#4b4f57" hair={TOWN.HAIR[1]} hairStyle="long" walk={wk(30)} face="smile" bag/>
+    <Umbrella at={[1.51,SIDEWALK_Y+0.4,0.35+(T??0)*0.38]} r={0.27} h={0.4} tilt={0.12}/>
+    <LongShade at={[1.45,SIDEWALK_Y,0.3+(T??0)*0.38]} h={0.8} w={0.3} o={0.22}/>
   </>;};
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;

@@ -39,15 +39,17 @@ const pIn=(s:number,i:number)=>Math.max(0,Math.min(1,(s-START[i])/EP20_DUR[i]));
 
 // ---------------- 場面 ----------------
 // 1) 商店街：俯瞰でゆっくり奥へ（行1）→手前の止まった人の寄り（行2の前半）→再び俯瞰で上へ（行2の後半）
+// 町の時間：最初の1秒はふつうに歩き、「12日」までに100分の2の速さへ落ちて、ほぼ止まって見える
+const SLOW=(s:number)=>{let t=0;const n=Math.round(s*30);for(let i=0;i<n;i++){const x=i/30;t+=(x<1.0?1:x>2.6?0.02:1-0.98*ramp(x,1.0,2.6))/30;}return t;};
 const StreetShot:React.FC<{s:number}>=({s})=>{
   let pos:number[],look:number[],fov=44;
-  if(s<START[1]){const k=ramp(s,0,START[1]);pos=mix([-1.5,2.3,4.6],[-1.4,2.15,3.4],k);look=mix([2.3,0.55,-2.4],[2.3,0.5,-3.6],k);}
+  if(s<START[1]){const k=ramp(s,0,START[1]);pos=mix([-1.2,2.7,5.2],[-1.2,2.55,4.2],k);look=mix([1.5,0.35,-1.4],[1.5,0.33,-2.2],k);}
   else if(s<START[1]+EP20_DUR[1]*0.5){const k=ramp(s,START[1],START[1]+EP20_DUR[1]*0.5);pos=mix([0.2,0.95,2.6],[0.35,0.9,2.1],k);look=mix([1.5,0.35,0.0],[1.55,0.33,-0.4],k);fov=40;}
   else{const k=ramp(s,START[1]+EP20_DUR[1]*0.5,START[2]);pos=mix([-0.6,3.8,6.0],[-0.5,5.2,5.2],k);look=mix([0.6,0.3,-4.0],[0.6,0.2,-5.0],k);fov=46;}
-  return <><SoftCam pos={pos} look={look} fov={fov}/><StreetScene/></>;};
+  return <><SoftCam pos={pos} look={look} fov={fov}/><StreetScene simT={SLOW(s)}/></>;};
 // 2) 花屋の店先：低い位置から横へ（行3）
 const FlowerShot:React.FC<{s:number}>=({s})=>{const k=ramp(s,START[2]-0.2,START[3]);
-  return <><SoftCam pos={mix([0.6,0.55,2.6],[0.6,0.55,0.6],k)} look={mix([2.4,0.35,1.2],[2.4,0.35,-0.8],k)} fov={40}/><StreetScene/></>;};
+  return <><SoftCam pos={mix([0.15,0.75,2.0],[0.15,0.72,1.1],k)} look={mix([2.4,0.4,0.9],[2.4,0.4,0.4],k)} fov={42}/><StreetScene simT={2+(s-START[2])} clearNear/></>;};
 // 3) 駅のコンコース：改札の手前の低い位置から、大時計を見上げながら前へ（行6）→横へ流す（行7、うしろに薄く）
 const StationScene:React.FC<{t:number}>=({t})=><>
   <color attach="background" args={['#eef1f3']}/>
