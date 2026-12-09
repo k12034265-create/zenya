@@ -23,18 +23,20 @@ const skyCache:{[k:string]:THREE.Texture}={};
 const skyTex=(stops:[number,string][])=>{const k=JSON.stringify(stops);if(skyCache[k])return skyCache[k];const c=document.createElement('canvas');c.width=16;c.height=256;const g=c.getContext('2d')!;
   const gr=g.createLinearGradient(0,0,0,256);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,16,256);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;skyCache[k]=t;return t;};
-const F=(c:string)=>(TOWN.CLOTH as string[]).indexOf(c);
+export type Cam={pos:number[],look:number[],fov?:number};
+type SP={s:number,cam?:Cam};
+const CamOr:React.FC<{cam?:Cam,pos:number[],look:number[],fov?:number}>=({cam,pos,look,fov})=>cam?<SoftCam pos={cam.pos} look={cam.look} fov={cam.fov??fov}/>:<SoftCam pos={pos} look={look} fov={fov}/>;
 
 // ---------------------------------------------------------------- S1 朝のオフィス
 // 左の壁に議事録の大きな画面。右の壁は床から天井までのガラス窓（外に街と緑）。6人が画面へ振り向く（顔がカメラに見える向き）
-const S1:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
+const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const W=9,D=6.5,H=2.9;
   const seats:[number,number,number,number,string,any,boolean][]=[ // x,z,ずれ,服,髪型,顔,女性
     [-1.4,-2.4,0.1,0,'pony','open',true],[0.6,-2.4,0.05,2,'bald','open',false],[2.6,-2.4,-0.05,4,'bob','flat',true],
     [-1.4,-0.5,-0.1,6,'short','open',false],[0.6,-0.5,0.0,1,'twin','happy',true],[2.6,-0.5,0.1,5,'short','flat',false]];
   const SC=[-W/2,1.0,2.0];
   return <>
-    <SoftCam pos={mix([2.9,1.6,5.0],[2.6,1.55,4.6],k)} look={[-1.6,1.0,-0.6]} fov={52}/>
+    <CamOr cam={cam} pos={mix([2.9,1.6,5.0],[2.6,1.55,4.6],k)} look={[-1.6,1.0,-0.6]} fov={52}/>
     <hemisphereLight args={['#fffaf0','#b8a58a',1.35]}/>
     <directionalLight position={[8,6,2]} intensity={1.6} color="#fff1d8"/>
     <directionalLight position={[-4,5,6]} intensity={0.45}/>
@@ -70,10 +72,10 @@ const S1:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
 
 // ---------------------------------------------------------------- S2 商店街のパン屋の電話
 // 通りの真ん中の低い位置からパン屋を見上げる。年配の店主が店先の台の奥で受話器を耳から離して驚く。受話器から言葉の帯が通りへ流れ出る
-const S2:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1.2;
+const S2:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1.2;
   const P=[FRONT-0.28,SIDEWALK_Y,-0.15];const hand=[P[0]-0.03,SIDEWALK_Y+0.5,P[2]+0.17];
   return <>
-    <SoftCam pos={mix([1.15,0.36,0.95],[1.2,0.36,0.85],k)} look={[FRONT-0.25,0.5,-0.45]} fov={46}/>
+    <CamOr cam={cam} pos={mix([1.15,0.36,0.95],[1.2,0.36,0.85],k)} look={[FRONT-0.25,0.5,-0.45]} fov={46}/>
     <primitive attach="background" object={skyTex([[0,'#a9c8e0'],[0.6,'#dfe9f0'],[1,'#f6ead4']])}/>
     <fog attach="fog" args={['#f1eadf',10,30]}/>
     <hemisphereLight args={['#fff6e8','#a89a86',1.3]}/>
@@ -109,10 +111,10 @@ const S2:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.
   </>;};
 
 // ---------------------------------------------------------------- S3 夜の食卓（真上）
-const S3:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
+const S3:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const T=DINING_TOP;
   return <>
-    <SoftCam pos={mix([0.05,3.4,1.5],[0.05,3.2,1.35],k)} look={[0,0.6,-0.1]} fov={50}/>
+    <CamOr cam={cam} pos={mix([0.05,3.4,1.5],[0.05,3.2,1.35],k)} look={[0,0.6,-0.1]} fov={50}/>
     <color attach="background" args={['#2b2722']}/>
     <hemisphereLight args={['#ffe8c4','#5a4a3a',0.9]}/>
     <pointLight position={[0,2.3,0]} intensity={7} distance={6} decay={1.4} color="#ffd9a0"/>
@@ -137,11 +139,11 @@ const S3:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
   </>;};
 
 // ---------------------------------------------------------------- S4 夕方の港（空撮）
-const S4:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
+const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const cranes=[[3.2,-3.8],[3.2,-0.6],[3.2,2.6],[3.2,5.8]];
   const top=(c:number[])=>[c[0]+0.7,2.35,c[1]];
   return <>
-    <SoftCam pos={mix([-8.5,5.2,10.5],[-8.0,5.0,9.8],k)} look={[3.0,0.2,-1.0]} fov={48}/>
+    <CamOr cam={cam} pos={mix([-8.5,5.2,10.5],[-8.0,5.0,9.8],k)} look={[3.0,0.2,-1.0]} fov={48}/>
     <primitive attach="background" object={skyTex([[0,'#c9cfdc'],[0.35,'#f4d2a8'],[0.6,'#f7c08a'],[1,'#f3b07a']])}/>
     <fog attach="fog" args={['#f0d2ae',18,46]}/>
     <hemisphereLight args={['#ffe4c4','#8a7a6a',1.1]}/>
@@ -171,12 +173,12 @@ const S4:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
   </>;};
 
 // ---------------------------------------------------------------- S5 丘の上のガラスの図書館（ふもとから見上げ）
-const S5:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
+const S5:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   const R=9,HH=1.3;const y=(x:number,z:number)=>hillY(x,z,R,HH);
   const lib=[0.3,y(0.3,-1.4),-1.4];const tab=[-0.55,y(-0.55,0.9),0.9];
   const path=Array.from({length:44},(_,i)=>{const u=i/43;return [0.6-u*0.2+Math.sin(u*4)*0.35+(rnd(i)-0.5)*0.18,0,4.6-u*3.6];});
   return <>
-    <SoftCam pos={mix([1.0,y(1.0,3.0)+0.3,3.0],[0.95,y(0.95,2.85)+0.3,2.85],k)} look={[-0.05,y(0,0)+0.45,-0.3]} fov={50}/>
+    <CamOr cam={cam} pos={mix([1.0,y(1.0,3.0)+0.3,3.0],[0.95,y(0.95,2.85)+0.3,2.85],k)} look={[-0.05,y(0,0)+0.45,-0.3]} fov={50}/>
     <primitive attach="background" object={skyTex([[0,'#8fb8dc'],[0.6,'#c9e0f0'],[1,'#eef4f2']])}/>
     <hemisphereLight args={['#f4f8ff','#8aa06a',1.35]}/>
     <directionalLight position={[-6,8,6]} intensity={1.7} color="#fff3dc"/>
@@ -192,11 +194,14 @@ const S5:React.FC<{s:number}>=({s})=>{const k=Math.min(1,s/4);
     {LINT&&<SceneLint s={s} tag="S5"/>}
   </>;};
 
-const SCENES:{[k:string]:[React.FC<{s:number}>,number]}={S1:[S1,1.2],S2:[S2,1.15],S3:[S3,1.15],S4:[S4,1.1],S5:[S5,1.15]};
+export const SCENES:{[k:string]:[React.FC<SP>,number]}={S1:[S1,1.2],S2:[S2,1.15],S3:[S3,1.15],S4:[S4,1.1],S5:[S5,1.15]};
 const mk=(id:string)=>{const [Sc,exp]=SCENES[id];return ()=>{const s=useCurrentFrame()/FPS;
   return <AbsoluteFill style={{background:'#eef1f3'}}>
     <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:exp}} camera={{fov:46,position:[0,2,8],near:0.05,far:200}}>
       <Sc s={s}/>
     </ThreeCanvas>
   </AbsoluteFill>;};};
+// 場面を1枚の3Dの絵として出す（冒頭の試作などから使う）。cam を渡すとカメラを差し替える
+export const Stage3D:React.FC<{id:string,s:number,cam?:Cam}>=({id,s,cam})=>{const [Sc,exp]=SCENES[id];
+  return <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:exp}} camera={{fov:46,position:[0,2,8],near:0.05,far:200}}><Sc s={s} cam={cam}/></ThreeCanvas>;};
 export const Ep17StageRoot:React.FC=()=><>{Object.keys(SCENES).map(id=><Composition key={id} id={'Ep17'+id} component={mk(id)} durationInFrames={DUR} fps={FPS} width={1920} height={1080}/>)}</>;
