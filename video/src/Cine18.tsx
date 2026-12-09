@@ -1,7 +1,7 @@
 // 18本目 試作（冒頭1分）：全員が止めたいのに、誰も止められない（Bパターン・予想シミュレーション）
 // 型：2色（青グレー＝止まった世界／赤＝止まらなかった世界）。定点＝左上の時計「次のAIが出るまで あと44日」、主役＝夜の地球儀→Y字の線路、比喩＝下り坂のトロッコ（本編で）
 import React from 'react';
-import {AbsoluteFill,useCurrentFrame,getInputProps,Sequence,Audio,staticFile,Composition} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,getInputProps,Sequence,Audio,staticFile,Composition,Img} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SoftCam,ramp} from './SoftKit';
@@ -89,13 +89,13 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number,cam:any}>=({id,L,
     return <AbsoluteFill style={{background:dark?'#2d5a9e':'#eef1f5',opacity:o}}>
       {!dark&&<>
         {TAG('#2e7d4f','実際にあったこと（事実）　2026年9月',ramp(L,0.3,0.7),560,50)}
-        <div style={{position:'absolute',left:110,top:230,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,3.0,3.4)}}>
-          <Flag k="us"/><div style={{fontFamily:SANS,fontWeight:900,fontSize:54,color:'#1d2430',whiteSpace:'nowrap'}}>アモデイ（アンソロピック）<span style={{color:'#2e5f9e'}}>　「ペースを落とそう」と書いた</span></div></div>
-        <div style={{position:'absolute',left:110,top:430,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,7.8,8.2)}}>
-          <Flag k="us"/><div style={{fontFamily:SANS,fontWeight:900,fontSize:64,color:'#1d2430',whiteSpace:'nowrap'}}>アルトマン（OpenAI）<span style={{color:'#2e5f9e'}}>　賛同した</span></div></div>
-        <div style={{position:'absolute',left:110,top:630,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,10.1,10.5)}}>
+        <div style={{position:'absolute',left:110,top:180,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,0.4,0.8)}}>
+          <PhotoS k="amodei"/><div style={{fontFamily:SANS,fontWeight:900,fontSize:54,color:'#1d2430',whiteSpace:'nowrap'}}>アモデイ（アンソロピック）<span style={{color:'#2e5f9e'}}>　「ペースを落とそう」と書いた</span></div></div>
+        <div style={{position:'absolute',left:110,top:400,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,7.8,8.2)}}>
+          <PhotoS k="altman"/><div style={{fontFamily:SANS,fontWeight:900,fontSize:64,color:'#1d2430',whiteSpace:'nowrap'}}>アルトマン（OpenAI）<span style={{color:'#2e5f9e'}}>　賛同した</span></div></div>
+        <div style={{position:'absolute',left:110,top:640,display:'flex',alignItems:'center',gap:36,opacity:ramp(L,10.1,10.5)}}>
           <Flag k="cn"/><div style={{fontFamily:SANS,fontWeight:900,fontSize:64,color:'#1d2430',whiteSpace:'nowrap'}}>中国（外務省）<span style={{color:'#c4373d'}}>　批判した</span></div></div>
-        <div style={{position:'absolute',left:110,top:760,fontFamily:SANS,fontWeight:700,fontSize:38,color:'#566174',whiteSpace:'nowrap',opacity:ramp(L,10.6,11.0)}}>発言は要約です。そのあいだも、時計は止まらず——</div></>}
+        <div style={{position:'absolute',left:110,top:850,fontFamily:SANS,fontWeight:700,fontSize:28,color:'#566174',whiteSpace:'nowrap',opacity:ramp(L,10.6,11.0)}}>発言は要約。写真：TechCrunch（CC BY 2.0）。出典：アモデイの文章、Business Today、Rest of World</div></>}
       {dark&&<>
         <div style={{position:'absolute',inset:0,background:'#fff',opacity:flash*0.85}}/>
         {TAG('#2e7d4f','事実：新しいAIが出る間隔（報道の集計・目安）',ramp(L,12.1,12.5),560,50)}
@@ -126,6 +126,7 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number,cam:any}>=({id,L,
   default: return null;}
 };
 
+const PhotoS:React.FC<{k:string}>=({k})=><div style={{width:170,height:170,borderRadius:10,overflow:'hidden',border:'5px solid #fff',boxShadow:'0 3px 10px rgba(0,0,0,.25)',flex:'0 0 auto'}}><Img src={staticFile(`z18f/ph/${k}.jpg`)} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 25%'}}/></div>;
 // 定点：左上の時計
 const ClockHud:React.FC<{s:number}>=({s})=>{const o=ramp(s,S(1)+0.2,S(1)+0.7);const sweep=(s%6)/6;const r=40,cir=2*Math.PI*r;
   return <div style={{position:'absolute',left:'3%',top:'4%',display:'flex',alignItems:'center',gap:18,padding:'10px 26px 10px 16px',borderRadius:14,background:'rgba(14,18,26,0.9)',border:'3px solid #7f8aa0',opacity:o}}>
