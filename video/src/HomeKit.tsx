@@ -327,3 +327,66 @@ export const HomeHelper:React.FC<{at?:number[],rotY?:number,s?:number,reach?:num
     <mesh position={[0,1.24,0.1125]}><planeGeometry args={[0.2,0.1]}/><M c="#2b2e34" r={0.25}/></mesh>
     {[-0.05,0.05].map((x,i)=><mesh key={i} position={[x+eye*0.01,1.24,0.115]}><circleGeometry args={[0.018,14]}/><M c="#7fd8f6" r={0.4}/></mesh>)}
   </group>;};
+
+// =====================================================================
+// 12) ベッド・洗面台・スーパーの棚・靴箱（ep15A 全編で追加）
+// =====================================================================
+// ベッド：木の台・マットレス・掛け布団・まくら・頭の板。上面の高さ BED_TOP。at は台の床の中心、頭は -z
+export const BED_TOP=0.45;
+export const Bed:React.FC<{at?:number[],rotY?:number,w?:number,blanket?:string,fold?:number}>=({at=[0,0,0],rotY=0,w=1.5,blanket='#8fa8c4',fold=0})=>{
+  const L=2.0;
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*1.08} d={L*1.05} at={[0,0,0]} h={0.5} o={0.3}/>
+    <RBox w={w+0.1} h={0.25} d={L+0.06} r={0.03} at={[0,0,0]} color={HOME.WOOD} shadow={false}/>
+    <RBox w={w} h={0.2} d={L-0.04} r={0.07} at={[0,0.25,0]} color="#f6f2e8" shadow={false} sink/>
+    <RBox w={w+0.04} h={0.06} d={(L-0.75)*(1-fold*0.45)} r={0.04} at={[0,0.43,L/2-0.02-(L-0.75)*(1-fold*0.45)/2]} color={blanket} shadow={false} sink/>
+    <RBox w={w*0.42} h={0.1} d={0.34} r={0.05} at={[-w*0.22,0.43,-L/2+0.3]} color="#fffdf6" shadow={false} sink/>
+    <RBox w={w*0.42} h={0.1} d={0.34} r={0.05} at={[w*0.22,0.43,-L/2+0.3]} color="#fffdf6" shadow={false} sink/>
+    <RBox w={w+0.16} h={0.95} d={0.08} r={0.03} at={[0,0,-L/2-0.04]} color={HOME.WOOD2} shadow={false}/>
+  </group>;};
+// 洗面台：下の棚・白い鉢・蛇口・鏡（壁に付く）。at は床の中心、壁は -z
+export const Washstand:React.FC<{at?:number[],rotY?:number,w?:number}>=({at=[0,0,0],rotY=0,w=0.8})=>{
+  const D=0.5,H=0.82;
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*1.05} d={D*1.05} at={[0,0,0]} h={0.8} o={0.3}/>
+    <RBox w={w} h={H} d={D} r={0.02} at={[0,0,0]} color="#f3efe6" shadow={false}/>
+    <mesh position={[0,0.42,D/2+0.003]}><planeGeometry args={[0.006,0.62]}/><meshStandardMaterial color="#d9d3c6"/></mesh>
+    <RBox w={w*0.62} h={0.05} d={D*0.62} r={0.06} at={[0,H,0.02]} color="#ffffff" rough={0.3} shadow={false} sink/>
+    <mesh position={[0,H+0.052,0.02]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[w*0.22,32]}/><meshStandardMaterial color="#dde6ec" roughness={0.3}/></mesh>
+    <RBox w={0.04} h={0.16} d={0.04} r={0.015} at={[0,H,-D/2+0.07]} color={HOME.STEEL} rough={0.3} shadow={false} sink/>
+    <RBox w={0.04} h={0.03} d={0.12} r={0.012} at={[0,H+0.14,-D/2+0.13]} color={HOME.STEEL} rough={0.3} shadow={false} sink/>
+    {/* 鏡：壁の面（-D/2）に付く */}
+    <RBox w={w*0.9} h={0.75} d={0.03} r={0.02} at={[0,H+0.28,-D/2+0.015]} color="#c9ced4" shadow={false}/>
+    <mesh position={[0,H+0.28+0.375,-D/2+0.032]}><planeGeometry args={[w*0.84,0.69]}/><meshStandardMaterial color="#e8eef2" roughness={0.12} metalness={0.3}/></mesh>
+  </group>;};
+// スーパーの棚：3段の白い棚に、色とりどりの箱。hi＝光る札（AIに選ばれた品）の位置（-1で無し）
+export const SuperShelf:React.FC<{at?:number[],rotY?:number,w?:number,hi?:number,seed?:number}>=({at=[0,0,0],rotY=0,w=1.8,hi=-1,seed=0})=>{
+  const D=0.45,H=1.5,rows=[0.12,0.6,1.08];const n=Math.round(w/0.2);
+  const C=['#d9584a','#f2c14e','#5fb36f','#4f86c6','#e88a3c','#9a6fc0','#f3ede0','#c4373d'];
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*1.04} d={D*1.1} at={[0,0,0]} h={1.0} o={0.3}/>
+    <RBox w={w} h={H} d={0.04} r={0.01} at={[0,0,-D/2+0.02]} color="#eceae4" shadow={false}/>
+    {[-1,1].map(q=><RBox key={q} w={0.04} h={H} d={D} r={0.01} at={[q*(w/2-0.02),0,0]} color="#dedbd3" shadow={false}/>)}
+    {rows.map((y,r)=><group key={r}>
+      <RBox w={w-0.08} h={0.03} d={D-0.04} r={0.008} at={[0,y-0.03,0.0]} color="#f4f2ec" shadow={false} sink/>
+      <mesh position={[0,y-0.045,D/2-0.018]}><planeGeometry args={[w-0.08,0.03]}/><meshStandardMaterial color="#cfcac0"/></mesh>
+      {Array.from({length:n},(_,i)=>{const k=(i*7+r*13+seed*5)%C.length;const h=0.2+((i*5+r*3+seed)%4)*0.05;const x=-w/2+0.08+(i+0.5)*(w-0.16)/n;const on=hi===r*n+i;
+        return <group key={i}><RBox w={(w-0.16)/n-0.03} h={h} d={0.24} r={0.012} at={[x,y,0.02]} color={C[k]} shadow={false} sink/>
+          {on&&<RBox w={(w-0.16)/n+0.01} h={0.05} d={0.02} r={0.01} at={[x,y-0.06,D/2-0.005]} color={HOME.AI} shadow={false} sink/>}</group>;})}
+    </group>)}
+  </group>;};
+// 靴箱：玄関の低い棚。drawer 0〜1 で上の引き出しが前に出る（中に鍵を置ける：children は引き出しの底の上 y=0）
+export const ShoeCabinet:React.FC<{at?:number[],rotY?:number,w?:number,drawer?:number,children?:any}>=({at=[0,0,0],rotY=0,w=0.9,drawer=0,children})=>{
+  const D=0.38,H=0.9,DH=0.14;
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*1.05} d={D*1.1} at={[0,0,0]} h={0.8} o={0.3}/>
+    <RBox w={w} h={H-DH-0.02} d={D} r={0.02} at={[0,0,0]} color={HOME.WOOD} shadow={false}/>
+    {[-1,1].map(q=><mesh key={q} position={[q*w/4,(H-DH)/2,D/2+0.003]}><planeGeometry args={[w/2-0.03,H-DH-0.08]}/><meshStandardMaterial color="#d6a774"/></mesh>)}
+    <RBox w={w+0.04} h={0.03} d={D+0.03} r={0.01} at={[0,H,0]} color={HOME.WOOD2} shadow={false} sink/>
+    <group position={[0,H-DH-0.01,drawer*0.3]}>
+      <RBox w={w-0.04} h={DH} d={D-0.02} r={0.015} at={[0,0,0]} color="#d6a774" shadow={false} sink/>
+      <mesh position={[0,DH+0.001,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.1,D-0.08]}/><meshStandardMaterial color="#7a5a3f"/></mesh>
+      <RBox w={0.14} h={0.025} d={0.025} r={0.008} at={[0,DH/2-0.012,D/2]} color={HOME.STEEL} shadow={false} sink/>
+      <group position={[0,DH+0.002,0]}>{children}</group>
+    </group>
+  </group>;};
