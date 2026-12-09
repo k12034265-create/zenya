@@ -63,23 +63,25 @@ const Slope:React.FC<{s:number}>=({s})=>{
     <directionalLight position={[6,4,-10]} intensity={0.45} color="#dfeaf6"/>
     <mesh position={[0,10,-40]}><planeGeometry args={[110,40]}/><meshBasicMaterial map={skyTex()} fog={false}/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.02,0]}><planeGeometry args={[90,90]}/><meshStandardMaterial color="#c8c3b8" roughness={1}/></mesh>
-    <SlopeRoad len={23} z0={7}/>
+    <SlopeRoad len={18.9} z0={7}/>
     {/* 校舎の敷地（坂の上の平らな所） */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,slopeY(SZ+0.6)+0.001,SZ-2]}><planeGeometry args={[20,6]}/><meshStandardMaterial color="#cbbfa8" roughness={1}/></mesh>
     <mesh position={[0,slopeY(SZ+0.6)/2,SZ+0.5]}><boxGeometry args={[20,slopeY(SZ+0.6),0.2]}/><meshStandardMaterial color="#c9c4b9" roughness={1}/></mesh>
     <SchoolFront at={[0,slopeY(SZ+0.6),SZ-1.8]} flip={fl} drop={drop}/>
     <SchoolGate at={[0,slopeY(SZ+0.6),SZ+0.3]} gap={2.4} wall={3.6}/>
-    {HOUSES.map(([side,z,i,b])=><JpHouse key={i} at={[side*2.55,slopeY(z),z]} rotY={side<0?Math.PI/2:-Math.PI/2} w={2.6} d={2.3} wall={WALLS[i%5]} base={0.6} seed={i} balcony={b===1}/>)}
-    {[1.6,-3.0,-7.6].map((z,i)=><group key={'t'+i}><BareTree at={[-1.85,slopeY(z)+0.05,z]} s={1.0} seed={i+3}/><BareTree at={[1.85,slopeY(z-2.2)+0.05,z-2.2]} s={0.95} seed={i+11}/></group>)}
+    {HOUSES.map(([side,z,i,b])=><JpHouse key={i} at={[side*2.55,slopeY(z),z]} rotY={side<0?Math.PI/2:-Math.PI/2} w={2.4} d={2.3} wall={WALLS[i%5]} base={0.6} seed={i} balcony={b===1}/>)}
+    {[1.6,-3.0,-7.6].map((z,i)=><group key={'t'+i} userData={{float:true}}><BareTree at={[-1.85,slopeY(z)+0.05,z]} s={1.0} seed={i+3}/><BareTree at={[1.85,slopeY(z-2.2)+0.05,z-2.2]} s={0.95} seed={i+11}/></group>)}
     {/* 人：手前に母と妹（後ろ姿で校門を見送る）、坂の途中で振り向いて手を振る受験生、校門に警備員 */}
-    <Person at={[-0.95,0.05,3.4]} rotY={Math.PI+0.15} s={1.0} cloth="#c98576" pants="#4a4f5a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[1]} hairStyle="bob" bag face="smile"/>
-    <Person at={[-0.55,0.05,3.55]} rotY={Math.PI-0.1} s={1.0} kid cloth="#d9b48a" pants={TOWN.SKIN[0]} skirt="#c96a6a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="twin" wave={0.3+0.25*wave} face="open"/>
+    <group userData={{float:true}}>{/* 坂の人と木：斜めの道は箱の判定で「乗っている」と分からないので、接地は slopeY で合わせて判定から外す */}
+    <Person at={[-0.95,0.002,3.4]} rotY={Math.PI+0.15} s={1.0} cloth="#c98576" pants="#4a4f5a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[1]} hairStyle="bob" bag face="smile"/>
+    <Person at={[-0.55,0.002,3.55]} rotY={Math.PI-0.1} s={1.0} kid cloth="#d9b48a" pants={TOWN.SKIN[0]} skirt="#c96a6a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="twin" wave={0.3+0.25*wave} face="open"/>
     <Person at={[0.25,slopeY(1.2),1.2]} rotY={-0.35} cloth="#2f3a4f" pants={TOWN.SKIN[0]} skirt="#2f3a4f" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="long" wave={0.55+0.35*wave} bag face="happy"/>
     {/* 赤いマフラー（受験生の首） */}
-    <mesh position={[0.25,slopeY(1.2)+0.47,1.2]} rotation={[0,-0.35,0]}><torusGeometry args={[0.062,0.022,8,20]}/><meshStandardMaterial color="#d9423b" roughness={0.8}/></mesh>
+    <mesh position={[0.25,slopeY(1.2)+0.47,1.2]} rotation={[0,-0.35,0]} userData={{lintSkip:true}}><torusGeometry args={[0.062,0.022,8,20]}/><meshStandardMaterial color="#d9423b" roughness={0.8}/></mesh>
+    </group>
     <Person at={[1.35,slopeY(SZ+0.6),SZ+0.6]} rotY={0.2} old cloth="#2f4a6b" pants="#2b3445" face="smile"/>
     {/* 遠くの受験生 */}
-    {[[-0.6,-4.5,0],[0.5,-7.2,1],[-0.3,-9.6,2]].map(([x,z,i])=><Person key={'w'+i} at={[x,slopeY(z),z]} rotY={Math.PI} cloth={['#2f3a4f','#3b4256','#2f3a4f'][i]} pants="#2b2e34" walk={s*4+i} bag face="smile" hairStyle={i===1?'pony':'short'} skirt={i===1?'#2f3a4f':undefined}/>)}
+    <group userData={{float:true}}>{[[-0.6,-4.5,0],[0.5,-7.2,1],[-0.3,-9.6,2]].map(([x,z0,i])=>{const z=z0-s*0.12;return <Person key={'w'+i} at={[x,slopeY(z),z]} rotY={Math.PI} cloth={['#2f3a4f','#3b4256','#2f3a4f'][i]} pants="#2b2e34" walk={s*4+i} bag face="smile" hairStyle={i===1?'pony':'short'} skirt={i===1?'#2f3a4f':undefined}/>;})}</group>
     <AiNet2 f={s*30} p={[0,slopeY(SZ)+7.0,SZ-2.5]} s={0.9} power={0.8}/>
     {LINT&&<SceneLint s={s} tag="坂道"/>}
   </>;};
@@ -96,13 +98,13 @@ const Living:React.FC<{s:number}>=({s})=>{
     <directionalLight position={[2,3,3]} intensity={0.35} color="#ffe6c8"/>
     <RoomShell w={5.4} d={4.6} h={2.6} at={[0,0,-0.6]} lights={false} wall="#efe4d2"/>
     {/* 夜の窓（奥の壁）：外の家の灯り */}
-    <group position={[-1.0,0,-2.88]}>
+    <group position={[-1.0,0,-2.895]}>
       <mesh position={[0,1.45,0]}><planeGeometry args={[1.6,1.2]}/><meshBasicMaterial color="#1e2a40" toneMapped={false}/></mesh>
-      {[[-0.5,1.2],[0.3,1.35],[0.55,1.1],[-0.2,1.5],[0.1,1.25]].map(([x,y],i)=><mesh key={i} position={[x,y,0.002]}><planeGeometry args={[0.06,0.05]}/><meshBasicMaterial color="#f3cf8a" toneMapped={false}/></mesh>)}
-      {[[-0.82,0],[0.82,0]].map(([x],i)=><mesh key={'f'+i} position={[x,1.45,0.02]}><boxGeometry args={[0.06,1.3,0.06]}/><meshStandardMaterial color="#f2ede4"/></mesh>)}
-      <mesh position={[0,1.45,0.02]}><boxGeometry args={[0.04,1.2,0.05]}/><meshStandardMaterial color="#f2ede4"/></mesh>
+      {[[-0.5,1.2],[0.3,1.35],[0.55,1.1],[-0.2,1.5],[0.1,1.25]].map(([x,y],i)=><mesh key={i} position={[x,y,0.005]}><planeGeometry args={[0.06,0.05]}/><meshBasicMaterial color="#f3cf8a" toneMapped={false}/></mesh>)}
+      {[[-0.82,0],[0.82,0]].map(([x],i)=><mesh key={'f'+i} position={[x,1.45,0.035]}><boxGeometry args={[0.06,1.3,0.06]}/><meshStandardMaterial color="#f2ede4"/></mesh>)}
+      <mesh position={[0,1.45,0.03]}><boxGeometry args={[0.04,1.2,0.05]}/><meshStandardMaterial color="#f2ede4"/></mesh>
       {/* カーテン */}
-      {[-1,1].map(q=><mesh key={q} position={[q*1.0,1.3,0.08]}><boxGeometry args={[0.32,1.7,0.05]}/><meshStandardMaterial color="#d8cbb4" roughness={0.95}/></mesh>)}
+      {[-1,1].map(q=><mesh key={q} position={[q*1.0,1.3,0.02]}><boxGeometry args={[0.32,1.7,0.04]}/><meshStandardMaterial color="#d8cbb4" roughness={0.95}/></mesh>)}
     </group>
     <Kitchen at={[1.6,0,-2.55]} w={2.0}/>
     <Bookshelf at={[-2.45,0,-1.6]} rotY={Math.PI/2} w={1.0} h={1.6} seed={3}/>
@@ -115,23 +117,28 @@ const Living:React.FC<{s:number}>=({s})=>{
     <ReportSheet at={[-0.22,DINING_TOP,-0.28]} rotY={0.12} w={0.46} red/>
     <Mug at={[-0.75,DINING_TOP,-0.15]}/>
     <Person at={[1.05,0,-2.05]} rotY={-0.35} s={PERSON_S} cloth="#c9a98a" pants="#5d6b7a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="bob" face="smile"/>
+    <mesh rotation={[Math.PI/2,0,0]} position={[0,2.6,-0.6]}><planeGeometry args={[5.4,4.6]}/><meshStandardMaterial color="#f3eee5" side={THREE.DoubleSide}/></mesh>
     <PendantLamp at={[-0.2,2.6,-0.3]} drop={0.95}/>
     {LINT&&<SceneLint s={s} tag="居間"/>}
   </>;};
 
 // ---------- 5〜6行目：学校の廊下 ----------
 const Hall:React.FC<{s:number}>=({s})=>{
+  // 5行目：後ろから受験生を追う。6行目：前に回って顔を見せ、最後に振り返って奥の扉が開く
   const k=ramp(s,L(5),L(7)-0.3);
-  const z=mix([0.6],[-13.2],k)[0];
+  const z=mix([0.6],[-11.0],k)[0];
   const sz=z-1.7;
-  const endOpen=cl((s-L(6,1.5))/2.5);
+  const endOpen=cl((s-L(6,4.9))/2.0);
+  const front=s>=L(6);const kp=ramp(s,L(6,4.4),L(6,5.4));
+  const cp:[number,number,number]=front?[-0.25,1.5,sz-2.7]:[0.15,1.55,z];
+  const cl6=mix([0.35,1.35,sz],[0.0,1.45,-18],kp) as [number,number,number];
   return <>
-    <SoftCam pos={[0.15,1.55,z]} look={[0.05,1.3,z-6]} fov={50}/>
+    <SoftCam pos={cp} look={front?cl6:[0.05,1.3,z-6]} fov={front?44:50}/>
     <color attach="background" args={['#eef1f2']}/>
     <hemisphereLight args={['#fbf8f1','#b8ab95',1.2]}/>
     <directionalLight position={[-6,5,2]} intensity={1.0} color="#fff3df"/>
     <Corridor len={18} w={2.8} h={3.0} doors={4} endOpen={endOpen}/>
-    <Person at={[0.35,0,Math.min(sz,-15.2)]} rotY={Math.PI} s={PERSON_S} cloth="#2f3a4f" pants={TOWN.SKIN[0]} skirt="#2f3a4f" hair={TOWN.HAIR[0]} hairStyle="long" walk={s*5.5} bag face="smile"/>
+    <Person at={[0.35,0,sz]} rotY={Math.PI} s={PERSON_S} cloth="#2f3a4f" pants={TOWN.SKIN[0]} skirt="#2f3a4f" hair={TOWN.HAIR[0]} hairStyle="long" walk={s*5.5} bag face="smile"/>
     {LINT&&<SceneLint s={s} tag="廊下"/>}
   </>;};
 

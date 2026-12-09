@@ -68,14 +68,14 @@ export const ScoreBoard:React.FC<{at?:number[],flip?:number[],drop?:number,hl?:n
       const d=i===4?drop:0;const tilt=Math.min(1,d/0.45);const fall=Math.max(0,(d-0.45)/0.55);
       const rotZ=-tilt*0.38-fall*0.9;const dy=-fall*fall*4.6;const dz=fall*0.55;
       const col=i===hl?'#fff3c4':SCHOOL.PANEL;
-      return <group key={i} position={[x+PW/2,BOARD_H/2+PH/2+dy,0.1+dz]} rotation={[0,0,rotZ]}>
+      return <group key={i} position={[x+PW/2,BOARD_H/2+PH/2+dy,0.1+dz]} rotation={[0,0,rotZ]} userData={i===4&&d>0?{float:true}:{}}>{/* 5枚目は外れて落ちる途中なので宙に浮いてよい */}
         <group position={[-PW/2,-PH/2,0]} rotation={[ang,0,0]}>
           <RBox w={PW} h={PH} d={0.035} r={0.02} at={[0,-PH/2,0]} color={col} shadow={false} sink/>
           {/* めくり板の真ん中の分け目 */}
           <mesh position={[0,0,0.019]}><planeGeometry args={[PW*0.98,0.008]}/><M c="#9aa1a9"/></mesh>
         </group>
         {/* 留め具（右上） */}
-        <mesh position={[0,0,0.02]} {...SK}><cylinderGeometry args={[0.018,0.018,0.03,12]}/><M c="#8d949c" r={0.35} m={0.5}/></mesh>
+        <mesh position={[0,0,-0.04]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.018,0.018,0.14,12]}/><M c="#8d949c" r={0.35} m={0.5}/></mesh>
       </group>;})}
   </group>;};
 
@@ -109,8 +109,8 @@ export const SchoolFront:React.FC<{at?:number[],w?:number,flip?:number[],drop?:n
     {/* 玄関のひさしと柱 */}
     <RBox w={2.4} h={0.1} d={1.1} r={0.03} at={[0,1.05,0.45]} color={SCHOOL.TRIM} shadow={false}/>
     {[-1,1].map(q=><RBox key={q} w={0.1} h={1.05} d={0.1} r={0.02} at={[q*1.1,0,0.92]} color={SCHOOL.WALL2}/>)}
-    <mesh position={[0,0.5,0.006]}><planeGeometry args={[1.6,0.98]}/><M c="#6f7f8c" r={0.3}/></mesh>
-    {[-0.4,0,0.4].map(x=><mesh key={x} position={[x,0.5,0.01]}><planeGeometry args={[0.03,0.98]}/><M c={SCHOOL.FRAME}/></mesh>)}
+    <mesh position={[0,0.5,0.009]}><planeGeometry args={[1.6,0.98]}/><M c="#6f7f8c" r={0.3}/></mesh>
+    {[-0.4,0,0.4].map(x=><mesh key={x} position={[x,0.5,0.013]}><planeGeometry args={[0.03,0.98]}/><M c={SCHOOL.FRAME}/></mesh>)}
   </group>;};
 
 // 校門：門柱2本（コンクリート）と、左右に続く低い塀、開いた引き戸の門扉。at は門の真ん中の地面
@@ -147,11 +147,11 @@ export const SlopeRoad:React.FC<{len?:number,rw?:number,sw?:number,z0?:number}>=
     for(let i=0;i<p.count;i++){const z=p.getZ(i)+z0-len/2;p.setZ(i,z);p.setY(i,slopeY(z));}g.computeVertexNormals();return g;},[len,z0]);
   const zs=Array.from({length:Math.floor(len/0.9)},(_,i)=>z0-0.45-i*0.9);
   return <group>
-    <mesh geometry={geo} scale={[rw,1,1]} position={[0,0.002,0]}><meshStandardMaterial map={asphalt([rw/2,len/2])} roughness={0.95}/></mesh>
+    <mesh geometry={geo} scale={[rw,1,1]} position={[0,0.002,0]} userData={{lintSkip:true}}><meshStandardMaterial map={asphalt([rw/2,len/2])} roughness={0.95}/></mesh>
     {/* 白い外側線（車道の端） */}
-    {[-1,1].map(q=><mesh key={'l'+q} geometry={geo} scale={[0.05,1,1]} position={[q*(rw/2-0.12),0.006,0]}><M c="#f2efe6" r={0.7}/></mesh>)}
+    {[-1,1].map(q=><mesh key={'l'+q} geometry={geo} scale={[0.05,1,1]} position={[q*(rw/2-0.12),0.006,0]} userData={{lintSkip:true}}><M c="#f2efe6" r={0.7}/></mesh>)}
     {[-1,1].map(q=><group key={q}>
-      <mesh geometry={geo} scale={[sw,1,1]} position={[q*(rw/2+sw/2),0.05,0]}><meshStandardMaterial map={tileTex([sw/0.4,len/0.4])} roughness={0.9}/></mesh>
+      <mesh geometry={geo} scale={[sw,1,1]} position={[q*(rw/2+sw/2),0.05,0]} userData={{lintSkip:true}}><meshStandardMaterial map={tileTex([sw/0.4,len/0.4])} roughness={0.9}/></mesh>
       {/* 縁石 */}
       {zs.map((z,i)=><RBox key={i} w={0.08} h={0.07} d={0.9} r={0.01} at={[q*(rw/2+0.03),slopeY(z+0.45)-0.015,z]} color="#c4bfb4" shadow={false} sink/>)}
       {/* ガードレール（白いパイプ）：支柱と2本の横棒 */}
@@ -179,14 +179,15 @@ export const JpHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,wal
       {/* 1階と2階の間の帯 */}
       <RBox w={w+0.04} h={0.06} d={d+0.04} r={0.01} at={[0,Y0+FH-0.02,0]} color="#d3ccbf" shadow={false} sink/>
       {/* 寄棟の屋根（四角すいを平たく）と軒 */}
-      <mesh position={[0,Y0+H+0.32,0]} rotation={[0,Math.PI/4,0]} scale={[(w+0.5)/1.414,1,(d+0.5)/1.414]}><coneGeometry args={[1,0.64,4,1]}/><meshStandardMaterial map={roofTex(roof)} roughness={0.7} flatShading/></mesh>
+      {/* 箱の判定は円すいの外枠（実物の屋根より広い）で測るので、屋根はめり込み判定から外す */}
+      <mesh position={[0,Y0+H+0.32,0]} rotation={[0,Math.PI/4,0]} userData={{allowSink:true}} scale={[(w+0.5)/1.414,1,(d+0.5)/1.414]}><coneGeometry args={[1,0.64,4,1]}/><meshStandardMaterial map={roofTex(roof)} roughness={0.7} flatShading/></mesh>
       <RBox w={w+0.5} h={0.06} d={d+0.5} r={0.02} at={[0,Y0+H-0.02,0]} color={SCHOOL.ROOF2} shadow={false} sink/>
       {/* 窓（前の面） */}
       {[0,1].map(f=>Array.from({length:nwin},(_,i)=>{const x=(i-(nwin-1)/2)*w*0.48;const big=f===0&&i===0;const on=rnd(seed*7+f*3+i)>0.7;return <group key={f+'_'+i} position={[x,Y0+f*FH+0.28,d/2+0.003]}>
         <RBox w={big?0.9:0.62} h={0.58} d={0.03} r={0.01} at={[0,0,0]} color="#e9e9e6" shadow={false} sink/>
         <mesh position={[0,0.29,0.018]}><planeGeometry args={[big?0.82:0.54,0.5]}/><M c={on?'#f1e1b8':'#9fb9c9'} r={0.15}/></mesh>
-        <mesh position={[0,0.29,0.02]}><planeGeometry args={[0.02,0.5]}/><M c="#e9e9e6"/></mesh>
-        {rnd(seed*11+f+i)>0.4&&<mesh position={[-(big?0.25:0.16),0.29,0.021]}><planeGeometry args={[0.2,0.48]}/><M c="#f0ebe0"/></mesh>}
+        <mesh position={[0,0.29,0.024]}><planeGeometry args={[0.02,0.5]}/><M c="#e9e9e6"/></mesh>
+        {rnd(seed*11+f+i)>0.4&&<mesh position={[-(big?0.25:0.16),0.29,0.028]}><planeGeometry args={[0.2,0.48]}/><M c="#f0ebe0"/></mesh>}
       </group>;}))}
       {/* 玄関の扉とひさし */}
       <RBox w={0.4} h={0.78} d={0.03} r={0.01} at={[w*0.3,Y0,d/2+0.003]} color="#7a5a3e" shadow={false} sink/>
@@ -195,10 +196,10 @@ export const JpHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,wal
       {balcony&&<group position={[w*0.22,Y0+FH,d/2]}>
         <RBox w={w*0.5} h={0.04} d={0.36} r={0.01} at={[0,0,0.18]} color="#d3ccbf" shadow={false} sink/>
         <RBox w={w*0.5} h={0.34} d={0.03} r={0.01} at={[0,0.04,0.35]} color="#e8e4dc" shadow={false} sink/>
-        {seed%3===0&&<RBox w={w*0.3} h={0.26} d={0.04} r={0.02} at={[-w*0.05,0.2,0.39]} color={['#e7d9c4','#cfdbe6','#f0d7d2'][seed%3]} shadow={false} sink/>}
+        
       </group>}
       {/* エアコンの室外機 */}
-      <RBox w={0.32} h={0.24} d={0.12} r={0.015} at={[-w*0.42,Y0,d/2+0.07]} color="#e4e3df" shadow={false}/>
+      <RBox w={0.32} h={0.24} d={0.12} r={0.015} at={[-w*0.42,0,d/2+0.07]} color="#e4e3df"/>
     </group>
   </group>;};
 
@@ -275,7 +276,7 @@ export const Corridor:React.FC<{len?:number,w?:number,h?:number,doors?:number,en
     {/* 左の壁：腰壁と窓の列（外は明るい冬の空と校庭の木） */}
     <mesh position={[-w/2,0.45,-len/2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[len,0.9]}/><M c="#e6e1d6" r={0.9}/></mesh>
     <mesh position={[-w/2,h-0.3,-len/2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[len,0.6]}/><M c="#eeebe4" r={0.9}/></mesh>
-    <mesh position={[-w/2-0.06,1.55,-len/2]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[len,1.4]}/><meshBasicMaterial color="#e4eef6" toneMapped={false}/></mesh>
+    <mesh position={[-w/2-0.06,1.55,-len/2]} rotation={[0,Math.PI/2,0]} userData={{lintSkip:true}}><planeGeometry args={[len,1.4]}/><meshBasicMaterial color="#e4eef6" toneMapped={false}/></mesh>
     {Array.from({length:Math.round(len/1.2)+1},(_,i)=><RBox key={'wf'+i} w={0.07} h={1.42} d={0.06} r={0.01} at={[-w/2+0.02,0.88,-i*1.2]} color={SCHOOL.FRAME} shadow={false} sink/>)}
     <RBox w={0.14} h={0.04} d={len} r={0.01} at={[-w/2+0.05,0.86,-len/2]} color="#d9d5cc" shadow={false} sink/>
     {/* 窓からの光の帯（床） */}
@@ -288,12 +289,12 @@ export const Corridor:React.FC<{len?:number,w?:number,h?:number,doors?:number,en
       <mesh position={[0.18,1.45,0.025]}><planeGeometry args={[0.44,0.5]}/><M c="#bcd3e2" r={0.2}/></mesh>
       <mesh position={[-0.25,1.0,0.03]}><planeGeometry args={[0.06,0.18]}/><M c="#6f4a2e"/></mesh>
       {/* 扉の上の札（無地。字は画面に重ねる） */}
-      <RBox w={0.5} h={0.16} d={0.03} r={0.01} at={[0.6,2.2,0.1]} color="#fbf8f1" shadow={false} sink/>
+      <RBox w={0.5} h={0.16} d={0.03} r={0.01} at={[0.6,2.2,0.006]} color="#fbf8f1" shadow={false} sink/>
     </group>)}
     {/* 突き当たり：壁と扉。開くと奥が白く明るい */}
     <group position={[0,0,-len]}>
       <mesh position={[0,h/2,0]}><planeGeometry args={[w,h]}/><M c="#ebe7df" r={0.92}/></mesh>
-      <mesh position={[0,1.0,0.002]}><planeGeometry args={[0.92,2.0]}/><meshBasicMaterial color="#fffaf0" toneMapped={false}/></mesh>
+      <mesh position={[0,1.0,0.006]}><planeGeometry args={[0.92,2.0]}/><meshBasicMaterial color="#fffaf0" toneMapped={false}/></mesh>
       <group position={[-0.46,0,0.03]} rotation={[0,endOpen*1.3,0]}>
         <RBox w={0.92} h={2.0} d={0.04} r={0.01} at={[0.46,0,0]} color="#b48a5e" shadow={false} sink/>
         <mesh position={[0.8,1.0,0.025]}><sphereGeometry args={[0.025,10,8]}/><M c="#c9a24a" r={0.3} m={0.6}/></mesh>
