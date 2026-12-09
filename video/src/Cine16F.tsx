@@ -139,14 +139,14 @@ const WALK_V=1.0,WALK_Z0=9;
 const STAMP=[0.085,0.139];
 
 // ---------- 暗い部屋 ----------
-export const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#14171d'})=><group>
-  <color attach="background" args={['#0a0c11']}/>
-  <fog attach="fog" args={['#0a0c11',fogNear,fogFar]}/>
-  <hemisphereLight args={['#8d9bbd','#1c1712',0.55]}/>
-  <spotLight position={spot as any} angle={0.6} penumbra={0.85} intensity={40} color={tone} distance={16}/>
+export const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#2c3240'})=><group>
+  <color attach="background" args={['#222a3a']}/>
+  <fog attach="fog" args={['#222a3a',fogNear,fogFar]}/>
+  <hemisphereLight args={["#b4c0de","#46392e",1.3]}/>
+  <spotLight position={spot as any} angle={0.6} penumbra={0.85} intensity={55} color={tone} distance={16}/>
   <directionalLight position={[-3,3,2]} intensity={0.35} color="#9fb4e8"/>
   <mesh rotation={[-Math.PI/2,0,0]}><planeGeometry args={[60,60]}/><meshStandardMaterial color={floor} roughness={1}/></mesh>
-  {wall&&<mesh position={[0,2,-3.2]}><planeGeometry args={[30,8]}/><meshStandardMaterial color="#1b1f29" roughness={1}/></mesh>}
+  {wall&&<mesh position={[0,2,-3.2]}><planeGeometry args={[30,8]}/><meshStandardMaterial color="#2e3544" roughness={1}/></mesh>}
   {children}
 </group>;
 
@@ -250,7 +250,7 @@ export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=(
       <mesh position={[0,2.5,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[8,8]}/><meshStandardMaterial color="#d9d3c6" roughness={1}/></mesh>
       <group position={[0,2.5,1.2]} rotation={[Math.PI,0,0]}><WatchCam s={2.4} look={Math.sin(L*0.8)*0.4}/></group>
       <Ring at={[0,2.35,1.4]} r={id==='living2'?0.12+0.015*Math.sin(L*2.2):0.12}/></Night>;
-  case 'townUp': return <Night wall={false} floor="#1a1f28">{Array.from({length:20},(_,i)=>{const x=((i%5)-2)*1.7,z=(Math.floor(i/5)-1.5)*1.7;
+  case 'townUp': return <Night wall={false} floor="#2c3240">{Array.from({length:20},(_,i)=>{const x=((i%5)-2)*1.7,z=(Math.floor(i/5)-1.5)*1.7;
       return <group key={i}><House at={[x,0,z]} s={0.7} lit={1}/><Ring at={[x,1.15,z]} r={0.09}/></group>;})}<Hayato at={[0,0,1.4]} s={0.8}/></Night>;
   case 'aptHall': return <Night wall={false}>{[-3.2,-1.6,0,1.6,3.2].map((x,i)=><Door key={i} at={[x,0,-0.6]} open={i===2?0.6:0}/>)}
       <Person at={[0,0,0.3]} rotY={Math.PI} s={HAYATO_L} old cane cloth="#9a8fb0" hair="#cfcfcf"/><Ring at={[0,2.2,-0.4]} r={0.1}/><Hayato at={[-3.0,0,1.8]} rotY={Math.PI*0.5}/></Night>;
@@ -362,7 +362,7 @@ export const Cine16F:React.FC<{only?:number}>=({only})=>{
     else{pos=[0.12,0.95,z+0.2];look=[0,0.85,z-3.2];}}
   else{look=mix3(sh.la,sh.lb,k);pos=mix3(sh.a,sh.b,k);}
   const bright=sh.id==='card';
-  return <AbsoluteFill style={{background:'#0a0c11'}}>
+  return <AbsoluteFill style={{background:'#222a3a'}}>
     {LN.map((l,i)=><Sequence key={i} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+4}><Audio src={staticFile(`z16f/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
     {Array.from({length:Math.ceil(C16F_TOTAL/134.46)},(_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.46*FPS)}><Audio src={staticFile('z16f/bgm.mp3')} volume={(fr:number)=>{const t=(fr+Math.round(k*134.46*FPS))/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(C16F_TOTAL-1.5-t)/2.5));}}/></Sequence>)}
     {!bright&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>

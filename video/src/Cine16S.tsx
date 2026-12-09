@@ -30,6 +30,7 @@ export const Cine16S:React.FC=()=>{
   const sub=subOf(s);
   return <AbsoluteFill style={{background:'#0a0c11'}}>
     {LN.map((l,i)=><Sequence key={i} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+4}><Audio src={staticFile(`z16s/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
+    <Audio src={staticFile('z16s/bgm.mp3')} volume={(fr:number)=>{const t=fr/FPS;return 0.16*Math.min(1,t/1.0)*Math.min(1,Math.max(0,(C16S_TOTAL-1-t)/1.5));}}/>
     <ThreeCanvas width={1080} height={1920} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>
       <SoftCam pos={pos} look={look} fov={44}/>
       <World id={sh.id} L={L} s={s} dur={dur} f={f}/>
