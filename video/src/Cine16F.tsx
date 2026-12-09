@@ -139,7 +139,7 @@ const WALK_V=1.0,WALK_Z0=9;
 const STAMP=[0.085,0.139];
 
 // ---------- 暗い部屋 ----------
-const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#14171d'})=><group>
+export const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number,tone?:string,spot?:number[],floor?:string}>=({children,wall=true,fogNear=6,fogFar=17,tone='#ffe2b8',spot=[0.5,3.4,1.4],floor='#14171d'})=><group>
   <color attach="background" args={['#0a0c11']}/>
   <fog attach="fog" args={['#0a0c11',fogNear,fogFar]}/>
   <hemisphereLight args={['#8d9bbd','#1c1712',0.55]}/>
@@ -150,7 +150,7 @@ const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number
   {children}
 </group>;
 
-const Hayato:React.FC<{at:number[],rotY?:number,walk?:number,s?:number}>=({at,rotY=Math.PI,walk=0,s=HAYATO_L})=>
+export const Hayato:React.FC<{at:number[],rotY?:number,walk?:number,s?:number}>=({at,rotY=Math.PI,walk=0,s=HAYATO_L})=>
   <Person at={at} rotY={rotY} s={s} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR} walk={walk}/>;
 const Ring:React.FC<{at:number[],r?:number}>=({at,r=0.07})=><mesh position={at as any} rotation={[Math.PI/2,0,0]} userData={{lintSkip:true}}><torusGeometry args={[r,r*0.22,10,28]}/><meshStandardMaterial color="#5f9be0" roughness={0.4}/></mesh>;
 const Patch:React.FC<{at:number[],w:number,d:number,o?:number}>=({at,w,d,o=1})=>o<=0.01?null:<mesh position={[at[0],0.03,at[2]]} rotation={[-Math.PI/2,0,0]} scale={[o,o,1]} userData={{lintSkip:true}}><planeGeometry args={[w,d]}/><meshStandardMaterial color="#555b66" roughness={1}/></mesh>;
@@ -163,7 +163,7 @@ const HandAt:React.FC<{hand:number[]}>=({hand})=>{const sh=[hand[0]+0.3,hand[1]+
 const Plate:React.FC<{at:number[],color:string}>=({at,color})=><RBox w={0.9} h={0.3} d={0.04} r={0.012} at={at} color={color} shadow={false}/>;
 
 // ---------- 世界 ----------
-const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s,dur,f})=>{
+export const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s,dur,f})=>{
   const W=0; void W;
   switch(id){
   case 'open': {const press=ramp(L,1.7,2.1)-ramp(L,2.4,3.0);const lift=1-clamp01(press);const hy=DESK_TOP+SHEET_T;
