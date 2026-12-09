@@ -59,7 +59,7 @@ const World:React.FC<{id:string,L:number,s:number,f:number}>=({id,L,s,f})=>{
   switch(id){
   case 'globe': return <group><Sky/><Clouds/><hemisphereLight args={['#ffffff','#9bb0d8',1.1]}/><directionalLight position={[4,5,6]} intensity={1.8} color="#fff6e0"/><DayEarth p={[0,0,0]} s={1.3} spin={0.4+s*0.12}/></group>;
   case 'fork': {const p=pathPt(uA(L),-1);return <Night><ForkRail/><Trolley z={p.z} x={p.x} yaw={p.yaw} t={s}/><SwitchLever tilt={-0.6}/></Night>;}
-  case 'fork2': {const a=pathPt(uA(4.7),-1),b=pathPt(uB(L),1);return <Night><group scale={[-1,1,1]}><ForkRail/><Trolley z={a.z} x={a.x} yaw={a.yaw} t={s} look={0.2}/><Trolley z={b.z} x={b.x} yaw={b.yaw} t={s} look={0.2}/><SwitchLever tilt={0.6}/></group></Night>;}
+  case 'fork2': {const a=pathPt(uA(4.7),-1),b=pathPt(uB(L),1);return <Night><group scale={[-1,1,1]}><ForkRail back/><Trolley z={a.z} x={a.x} yaw={a.yaw} t={s} look={0.2}/><Trolley z={b.z} x={b.x} yaw={b.yaw} t={s} look={0.2}/><SwitchLever tilt={0.6}/></group></Night>;}
   case 'switch': case 'title': case 'rails': return <Night><ForkRail/><Trolley z={tz(id,s)} t={s}/><SwitchLever tilt={tilt}/></Night>;
   case 'clock': return <Night><WallClock p={[0,1.9,0]} s={1.1} t={(s%6)/6}/><mesh position={[0,0.3725,-0.05]}><boxGeometry args={[0.16,0.745,0.1]}/><meshStandardMaterial color="#3a4a6a"/></mesh><mesh position={[0,0.03,-0.05]}><boxGeometry args={[0.9,0.06,0.5]}/><meshStandardMaterial color="#3a4a6a"/></mesh><AiNet2 f={f} p={[0,1.9,0.35]} s={0.36} n={46}/></Night>;
   default: return null;}

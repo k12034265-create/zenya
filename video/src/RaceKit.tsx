@@ -38,10 +38,22 @@ export const Track:React.FC<{len:number,color:string,glow:number,fade?:boolean,g
       const c=new THREE.Color(color).multiplyScalar((fade?0.04:0.55)+(fade?0.98:0.75)*k);
       return <mesh key={i} position={[0,0.025,-d]} userData={{allowSink:true}}><boxGeometry args={[1.6,0.05,0.2]}/><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow*k} roughness={0.9}/></mesh>;})}
   </group>;};
-export const ForkRail:React.FC<{stem?:number}>=({stem=12})=><group>
+// 分かれ道の看板（どっちがどっちか分かるように）。side=-1:左(青=止まった世界) +1:右(赤=止まらなかった世界)
+export const BranchSign:React.FC<{side:number,back?:boolean}>=({side,back=false})=>{
+  const blue=side<0;const d=back?-2.5:6.2,w=2.9,h=0.95;
+  const tex=mkTex(blue?'signBlue':'signRed',660,210,x=>{x.fillStyle=blue?'#2f62b8':'#c8372f';x.fillRect(0,0,660,210);x.strokeStyle='#fff';x.lineWidth=12;x.strokeRect(10,10,640,190);
+    x.fillStyle='#fff';x.font='bold 84px "Noto Sans JP",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(blue?'止まった世界':'止まらなかった世界',330,108,600);});
+  const px=side*(Math.sin(FORK_ANG)*d+(back?3.4:1.7)),pz=-Math.cos(FORK_ANG)*d;
+  return <group position={[px,0,pz]} rotation={[0,0,0]}>
+    <mesh position={[-w/2+0.08,0.95,-0.12]}><boxGeometry args={[0.12,1.9,0.12]}/><meshStandardMaterial color="#6b5a45"/></mesh>
+    <mesh position={[w/2-0.08,0.95,-0.12]}><boxGeometry args={[0.12,1.9,0.12]}/><meshStandardMaterial color="#6b5a45"/></mesh>
+    <mesh position={[0,1.75,0]}><planeGeometry args={[w,h]}/><meshBasicMaterial map={tex} side={THREE.DoubleSide} toneMapped={false}/></mesh>
+  </group>;};
+export const ForkRail:React.FC<{stem?:number,signs?:boolean,back?:boolean}>=({stem=12,signs=true,back=false})=><group>
   <group position={[0,0,stem]}><Track len={stem} color="#9aa5b8" glow={0.05}/></group>
   <group rotation={[0,FORK_ANG,0]}><Track len={BR_LEN} color="#4a78c8" glow={0.28}/></group>
   <group rotation={[0,-FORK_ANG,0]}><Track len={BR_LEN} color="#d9423b" glow={0.3} fade/></group>
+  {signs&&<><BranchSign side={-1} back={back}/><BranchSign side={1} back={back}/></>}
 </group>;
 // 枝の上の点（d=分岐点からの距離。side=-1:左(青) +1:右(赤)）
 export const branchPt=(side:number,d:number,y=0.1):[number,number,number]=>[side*Math.sin(FORK_ANG)*d,y,-Math.cos(FORK_ANG)*d];
