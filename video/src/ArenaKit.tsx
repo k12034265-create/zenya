@@ -58,8 +58,7 @@ export const ScoreFrame:React.FC<{at?:number[],coins:('h'|'a'|'-')[],flip?:numbe
     <mesh position={[0,0,T/2]}><boxGeometry args={[W,H,T]}/><meshStandardMaterial color={AR.WOOD} roughness={0.7}/></mesh>
     <mesh position={[0,0,T+0.001]}><boxGeometry args={[W-0.3,H-0.3,0.02]}/><meshStandardMaterial color={'#d6a566'} roughness={0.8}/></mesh>
     {coins.map((c,i)=>{const x=(i-3.5)*1.08;return <group key={i}>
-      <mesh position={[x,0,T+0.012]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[COIN_R+0.05,COIN_R+0.05,0.02,40]}/><meshStandardMaterial color={'#9c6c37'} roughness={0.9}/></mesh>
-      {c!=='-'&&<WinCoin at={[x,0,T+0.07]} who={c} flip={flip[i]||0}/>}
+      {c!=='-'&&<EmblemTile at={[x,0.42,T+0.032]} who={c}/>}
     </group>;})}
   </group>;};
 
@@ -263,3 +262,37 @@ export const GameProp:React.FC<{k:number,at?:number[]}>=({k,at=[0,0,0]})=>{
     case 6:return <TubeRack at={at}/>;
     default:return <ArmBot at={at}/>;
   }};
+
+// ---- 勝ち星のマーク：黄＝人の勝ち（人のかたち）／紺＝AIの勝ち（点と線の球）。旗とスコア枠で同じ絵 ----
+const emblemCache:{[k:string]:THREE.Texture}={};
+export const emblemTex=(who:'h'|'a')=>{if(emblemCache[who])return emblemCache[who];
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;
+  if(who==='h'){g.fillStyle=AR.YEL;g.fillRect(0,0,256,256);g.fillStyle='#fffaf0';
+    g.beginPath();g.arc(128,92,34,0,Math.PI*2);g.fill();
+    g.beginPath();g.moveTo(66,214);g.quadraticCurveTo(66,142,128,142);g.quadraticCurveTo(190,142,190,214);g.closePath();g.fill();}
+  else{g.fillStyle=AR.NAVY;g.fillRect(0,0,256,256);const pts:number[][]=[];for(let i=0;i<9;i++){const a=i*0.7+0.3,r=i%3===0?0:(i%2?64:44);pts.push([128+Math.cos(a)*r+(i===0?0:0),128+Math.sin(a*1.3)*r*0.95]);}
+    g.strokeStyle='#ffffff';g.lineWidth=3;g.beginPath();g.arc(128,128,76,0,Math.PI*2);g.stroke();
+    g.lineWidth=2;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<62){g.beginPath();g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[j][0],pts[j][1]);g.stroke();}}
+    g.fillStyle='#ffffff';for(const q of pts){g.beginPath();g.arc(q[0],q[1],7,0,Math.PI*2);g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;emblemCache[who]=t;return t;};
+// スコア枠の札（正方形の板にマーク）
+export const EmblemTile:React.FC<{at?:number[],who:'h'|'a',w?:number}>=({at=[0,0,0],who,w=0.84})=>
+  <group position={at as any}>
+    <RBox w={w} h={w} d={0.04} r={0.04} at={[0,-w/2,0]} color={who==='h'?AR.YEL:AR.NAVY} shadow={false}/>
+    <mesh position={[0,0,0.0215]}><planeGeometry args={[w*0.9,w*0.9]}/><meshBasicMaterial map={emblemTex(who)} toneMapped={false}/></mesh>
+  </group>;
+// 勝ち星の旗：flip 0→1 で黄の旗が下がり、紺の旗が上がる（who='a' なら紺から黄）。at は台の上面（底の中心）
+export const WinFlag:React.FC<{at?:number[],who?:'h'|'a',flip?:number,h?:number}>=({at=[0,0,0],who='h',flip=0,h=1.0})=>{
+  const LO=0.04+0.17,HI=h-0.2;
+  const first=who==='h'?'h':'a',second=who==='h'?'a':'h';
+  const y1=HI-ramp01(flip,0,0.5)*(HI-LO),y2=LO+ramp01(flip,0.5,1)*(HI-LO);
+  return <group position={at as any}>
+    <mesh position={[0,0.02,0]}><cylinderGeometry args={[0.16,0.18,0.04,28]}/>{M('#cdb98f')}</mesh>
+    <mesh position={[0,h/2+0.04,0]}><cylinderGeometry args={[0.022,0.022,h,12]}/>{M('#8a8a92',0.4)}</mesh>
+    <mesh position={[0,h+0.06,0]}><sphereGeometry args={[0.04,16,12]}/>{M('#e6c35a',0.4)}</mesh>
+    {[[first,y1,flip<0.5],[second,y2,flip>=0.5]].map(([w,y,vis]:any,i)=><group key={i} visible={vis} position={[0.27,y+0.04,0]}>
+      <RBox w={0.5} h={0.34} d={0.02} r={0.01} at={[0,-0.17,0]} color={w==='h'?AR.YEL:AR.NAVY} shadow={false}/>
+      <mesh position={[0,0,0.0115]}><planeGeometry args={[0.3,0.3]}/><meshBasicMaterial map={emblemTex(w)} toneMapped={false}/></mesh>
+    </group>)}
+  </group>;};
+const ramp01=(t:number,a:number,b:number)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x);};

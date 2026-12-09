@@ -5,7 +5,7 @@ import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SOFT,SoftCam,ramp,Shade,RBox,useImg} from './SoftKit';
 import {useThree} from '@react-three/fiber';
-import {GameProp,AiOnPedestal,DeskCalendar,Arena,ScoreFrame,MatchTable,WinCoin,CardStack,TrophyStand,BlackCabinet,SoftChessBoard,SoftPiece,SoftGo,Person,AiBall,sq,TABLE_POS,TABLE_H,AR,COIN_R} from './ArenaKit';
+import {WinFlag,GameProp,AiOnPedestal,DeskCalendar,Arena,ScoreFrame,MatchTable,WinCoin,CardStack,TrophyStand,BlackCabinet,SoftChessBoard,SoftPiece,SoftGo,Person,AiBall,sq,TABLE_POS,TABLE_H,AR,COIN_R} from './ArenaKit';
 import {TextRoot} from './TextFit';
 import {SceneLint,HtmlLint} from './SceneLint';
 import {DUR_RAW,LINES} from './ep19Dur';
@@ -67,7 +67,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Stage bg={'#ffe3ea'} floor={'#f2c8d4'}>
       <BackWall color={'#ffeef2'} z={-3}/>
       <group scale={1.6}><DeskCalendar at={[0,0,0]} flip={pg}/></group>
-      <WinCoin at={[1.9,0.34,0.4]} who="h" flip={fl} r={0.34}/>
+      <WinFlag at={[1.9,0,0.4]} who="h" flip={fl} h={1.5}/>
     </Stage></>;},
   // 3) 8つの勝負：8つの道具を台に並べ、前に黄色いコイン。終わりに4つが紺に変わる
   eight:({s,p})=><>
@@ -75,7 +75,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Stage bg={'#dfeaf2'} floor={'#cfd9e0'}><BackWall color={'#e9f0f5'} z={-3}/><Pic img="ep19/img/03.jpg" at={[0,3.6,-2.95]} w={9.6} h={5.4}/>
       {ICON_X.map((x,i)=>{const flip=i>=4?ramp(p,0.72+(i-4)*0.05,0.8+(i-4)*0.05):0;
         return <Pedestal key={i} x={x} c={'#d8d0c0'}><GameProp k={i} at={[0,0.6,0]}/>
-          <WinCoin at={[0.9,0.2,0.7]} who="h" flip={flip} r={0.2}/></Pedestal>;})}
+          <WinFlag at={[-0.25,0,1.0]} who="h" flip={flip} h={1.0}/></Pedestal>;})}
     </Stage></>,
   // 4) 消えた4つ：チェス・囲碁・金メダル・パソコン。AIの球の前に紺のコインが順に現れる
   gone:({s,p})=><>
@@ -84,7 +84,7 @@ const Shots:{[k:string]:React.FC<SP>}={
       {[0,1,2,3].map(i=>{const k=ramp(p,0.1+i*0.2,0.22+i*0.2);
         return <Pedestal key={i} x={-2.4+i*1.6} c={'#d8d0c0'}><GameProp k={i} at={[0,0.6,0]}/>
           <AiOnPedestal at={[0.0,0,-1.1]} f={s*30+i*40} s={0.42}/>
-          <group visible={k>0.04} position={[0.9,0.2*Math.max(k,0.04),0.7]} scale={Math.max(k,0.04)}><WinCoin at={[0,0,0]} who="a" r={0.2}/></group></Pedestal>;})}
+          <WinFlag at={[-0.25,0,1.0]} who="h" flip={k} h={1.0}/></Pedestal>;})}
     </Stage></>,
   // 5) 残る4つ：暗い部屋で、金庫・売店・試験管・ロボットアームのスポットが順に点く
   remain:({s,p})=><>
@@ -94,7 +94,7 @@ const Shots:{[k:string]:React.FC<SP>}={
         <mesh position={[x,0.006,0]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[1.3,40]}/><meshBasicMaterial color={'#fff3c4'} transparent opacity={0.8*on} depthWrite={false}/></mesh>
         <group visible={on>0.05}><Pedestal x={x} c={'#e9dfc8'}><GameProp k={4+i} at={[0,0.6,0]}/>
           <AiOnPedestal at={[0,0,-1.1]} f={s*30+i*40} s={0.4}/>
-          <WinCoin at={[0.9,0.2,0.7]} who="h" r={0.2}/></Pedestal></group>
+          <WinFlag at={[-0.25,0,1.0]} who="h" flip={0} h={1.0}/></Pedestal></group>
       </group>;})}
     </Stage></>,
   // 6) 東京の夜景：ビルの窓が点き、机へパン
@@ -213,7 +213,7 @@ const Shots:{[k:string]:React.FC<SP>}={
       {[0,1,2].map(i=>{const gx=-2.2+i*3.2;const c=['#e8a65a','#7cc47f','#6fb3d2'][i];return <group key={i} position={[gx,0,0]}>
         <RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[-0.9,0,0]} color={c}/><RBox w={0.25} h={2.2} d={0.25} r={0.06} at={[0.9,0,0]} color={c}/><RBox w={2.05} h={0.3} d={0.3} r={0.06} at={[0,2.2,0]} color={c}/></group>;})}
       <RBox w={11} h={0.03} d={0.5} r={0.01} at={[-0.5,0,0]} color={'#c9b79a'} shadow={false}/>
-      <WinCoin at={[x,COIN_R+0.03,0]} who="h" spin={-x/COIN_R}/>
+      <Person at={[x,0,0.2]} s={1.7} rotY={Math.PI/2} color={'#f2b93b'}/>
     </Stage></>;},
   // 17) 正解は19年：畳と障子の囲碁の部屋。石が置かれる
   goroom:({s,p})=>{const d=ramp(p,0.45,0.6);
