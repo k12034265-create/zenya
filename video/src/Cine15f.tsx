@@ -34,7 +34,7 @@ const KID1={cloth:'#f2c14e',kid:true,hairStyle:'twin' as any,hair:TOWN.HAIR[0]};
 const KID2={cloth:'#5fb36f',kid:true,hairStyle:'short' as any,hair:TOWN.HAIR[2]};
 
 // ---------- 舞台（ライトと床と空） ----------
-const Stage:React.FC<{night?:boolean,eve?:boolean,floor?:string,children?:any}>=({night,eve,floor,children})=>{
+export const Stage:React.FC<{night?:boolean,eve?:boolean,floor?:string,children?:any}>=({night,eve,floor,children})=>{
   const sky=night?'#1d2742':eve?'#f0c9a8':SOFT.SKY;
   return <group>
     <color attach="background" args={[sky]}/>
@@ -49,10 +49,10 @@ const Glow:React.FC<{at:number[],c:string,w?:number,h?:number}>=({at,c,w=0.22,h=
 
 // ---------- カメラ：場面の頭から終わりまで、a→b へゆっくり。mid があれば2段 ----------
 type Cam={a:number[][],b:number[][],fov?:number,k0?:number};
-const camAt=(c:Cam,k:number)=>{const e=ease(clamp(k));return {pos:mix(c.a[0],c.b[0],e),look:mix(c.a[1],c.b[1],e)};};
+export const camAt=(c:Cam,k:number)=>{const e=ease(clamp(k));return {pos:mix(c.a[0],c.b[0],e),look:mix(c.a[1],c.b[1],e)};};
 
 // ---------- 場面 ----------
-type Ctx={L:number,D:number,t:number,lt:(i:number)=>number,li:number};
+export type Ctx={L:number,D:number,t:number,lt:(i:number)=>number,li:number};
 type Scene={a:number,b:number,night?:boolean,eve?:boolean,floor?:string,cam?:Cam,fov?:number,draw:(c:Ctx)=>any,camf?:(c:Ctx)=>{pos:number[],look:number[],fov?:number}};
 
 // 部屋の中のあなた（立つ）
@@ -67,7 +67,7 @@ const Street:React.FC<{t:number,kids?:boolean}>=({t,kids})=><>
   {kids&&<><Person at={[-2.4+t*0.25,0,1.75]} rotY={Math.PI/2} kid walk={t*6} cloth="#f2c14e" hairStyle="twin" bag/><Person at={[-2.85+t*0.25,0,1.85]} rotY={Math.PI/2} kid walk={t*6+1} cloth="#5fb36f" bag/></>}
 </>;
 
-const SCENES:Scene[]=[
+export const SCENES:Scene[]=[
  // 1 朝の住宅街→鍵
  {a:1,b:1,draw:({L})=>L<3.0?<><Street t={L} kids/><Person at={[0.15,0,0.05]} rotY={0} {...YOU} wave={clamp((L-1)/0.6)}/></>
    :<><HouseKey at={[-0.75,0,0.1]} s={1.4} rotY={0.3}/><KeyRing at={[-0.2,0,0]} n={7} ai={0}/><FloorPlan7 at={[2.6,0,-0.2]} on={clamp((L-4.0)/2)}/></>,
