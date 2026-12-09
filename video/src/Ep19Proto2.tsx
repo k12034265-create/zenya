@@ -104,7 +104,7 @@ const Shots:{[k:string]:React.FC<SP>}={
         {Array.from({length:Math.floor(h*1.2)}).map((_,j)=><mesh key={j} position={[x+((j%2)?0.35:-0.35),0.5+Math.floor(j/2)*0.7,-6+((i*5)%3)*0.5+0.66]}><planeGeometry args={[0.3,0.3]}/><meshBasicMaterial color={(i+j)%3===0?'#ffe9a0':'#7e86a8'}/></mesh>)}</group>)}
       <RBox w={3} h={0.7} d={1.4} r={0.06} at={[1.2,0,0]} color={AR.WOOD}/>
       <Person at={[0.2,0.7,0.1]} s={1.3} rotY={0.3}/>
-      <AiBall f={s*30} p={[2.1,1.6,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+      <AiBall f={s*30} p={[2.1,1.6,0]} s={0.5} power={0.55}/>
     </Stage></>;},
   // 7) 札の山と塔：7倍に積み上がる
   tower:({s,p})=>{const k=ramp(p,0.15,0.55);
@@ -115,7 +115,7 @@ const Shots:{[k:string]:React.FC<SP>}={
       <CardStack at={[-1.0,0.7,0]} h={0.15} w={0.4}/>
       <CardStack at={[1.0,0.7,0]} h={1.05} w={0.4} k={k}/>
       <Person at={[-1.6,0.7,0.5]} s={1.2} rotY={0.6}/>
-      <AiBall f={s*30} p={[1.0,2.45,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+      <AiBall f={s*30} p={[1.0,2.45,0]} s={0.5} power={0.55}/>
     </Stage></>;},
   // 8) あなた：遠くから人が歩いてきて、座席札の椅子に座る
   you:({s,p,f})=>{const w=ramp(p,0,0.7),sit=ramp(p,0.7,0.9);
@@ -149,8 +149,17 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Cam a={[-5,1.5,4.5]} b={[5.5,1.5,4.5]} la={[-3,1.4,0]} lb={[8,1.4,0]} p={p} fov={40}/>
     <Stage bg={'#d6ecf5'} floor={'#9fc3d6'}><BackWall color={'#e5f3fa'} z={0.05}/>
       {cols.map((c,i)=>{const x=-3+i*3.2;return <group key={i} position={[x,0,0]}>
-        <mesh position={[0,1.1,-0.2]}><boxGeometry args={[1.5,2.2,0.1]}/><meshBasicMaterial color={c}/></mesh>
-        <mesh position={[-0.75,1.1,0.02]} rotation={[0,-open(i)*1.4,0]}><boxGeometry args={[1.5,2.2,0.08]}/><meshStandardMaterial color={['#3f8f86','#d98c2f','#5a63c9','#d65a5a'][i]} roughness={0.8}/></mesh>
+        {/* 戸口の奥の色（次の世界）：壁の面から少し手前 */}
+        <mesh position={[0,1.1,0.07]}><planeGeometry args={[1.5,2.2]}/><meshBasicMaterial color={c}/></mesh>
+        {/* 枠（壁の面に接して手前へ0.1） */}
+        <RBox w={0.14} h={2.35} d={0.1} r={0.03} at={[-0.82,0,0.05]} color={'#f8f4ea'} shadow={false}/>
+        <RBox w={0.14} h={2.35} d={0.1} r={0.03} at={[0.82,0,0.05]} color={'#f8f4ea'} shadow={false}/>
+        <RBox w={1.78} h={0.14} d={0.1} r={0.03} at={[0,2.21,0.05]} color={'#f8f4ea'} shadow={false}/>
+        {/* 扉：左の蝶番（枠の内側の縁）を軸に、手前へ開く */}
+        <group position={[-0.75,0,0.17]} rotation={[0,-open(i)*1.45,0]}>
+          <RBox w={1.5} h={2.2} d={0.06} r={0.02} at={[0.75,0,0]} color={['#2f8f84','#e08a22','#4a55c9','#d65a5a'][i]} shadow={false}/>
+          <mesh position={[1.3,1.0,0.045]}><sphereGeometry args={[0.06,16,12]}/><meshStandardMaterial color={'#f1e2b0'} roughness={0.4}/></mesh>
+        </group>
       </group>;})}
     </Stage></>;},
   // 12) 最後の1つ：黒い扉、すき間から細い光が広がる。小さな人影
@@ -210,7 +219,7 @@ const Shots:{[k:string]:React.FC<SP>}={
       <RBox w={1.5} h={0.04} d={1.5} r={0.01} at={[0,0,0]} color={'#8aa05a'} shadow={false}/>
       <SoftGo at={[0,0.0,0]} stones={[[2,2,1],[6,2,0],[2,6,0],[6,6,1],[4,4,1],[3,5,0],[5,3,1]]} drop={d}/>
       <Person at={[-1.4,0,0]} s={1.3} rotY={Math.PI/2} lean={0.1} color={'#7cc47f'}/>
-      <AiBall f={s*30} p={[1.3,0.7,0]} s={0.4} power={0.3} col="#4f86d8" rings={false}/>
+      <AiBall f={s*30} p={[1.3,0.7,0]} s={0.4} power={0.55}/>
     </Stage></>;},
   // 18) 引退：人が窓の光のほうへ歩き去る。AIの球は残る
   retire:({s,p})=>{const w=ramp(p,0.2,1);
@@ -219,7 +228,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     <Stage bg={'#d8e4f2'} floor={'#c9bfae'}><BackWall color={'#e7edf6'} z={-3}/>
       <Pic img="ep19/img/19.jpg" at={[0.6,2.2,-2.95]} w={5.4} h={3.0}/>
       <Person at={[-0.6+w*0.8,0,0.5-w*2.2]} s={1.5} rotY={Math.PI} color={'#7cc47f'}/>
-      <RBox w={1.6} h={0.6} d={1.0} r={0.06} at={[-2.2,0,0]} color={AR.WOOD}/><AiBall f={s*30} p={[-2.2,1.3,0]} s={0.5} power={0.3} col="#4f86d8" rings={false}/>
+      <RBox w={1.6} h={0.6} d={1.0} r={0.06} at={[-2.2,0,0]} color={AR.WOOD}/><AiBall f={s*30} p={[-2.2,1.3,0]} s={0.5} power={0.55}/>
     </Stage></>;},
 };
 

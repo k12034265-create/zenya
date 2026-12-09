@@ -69,7 +69,7 @@ export const AiBall:React.FC<any>=(props)=>{const r=useRef<THREE.Group>(null);
   return <group ref={r}><AiNet2 {...props}/></group>;};
 // ---- 勝負卓：丸い卓＋人の椅子（左）＋AIの台座と球（右）。seatCard=座席札 ----
 export const TABLE_H=0.75,TABLE_R=0.9;
-export const MatchTable:React.FC<{at?:number[],f?:number,power?:number,seatCard?:number,n?:number,aiOn?:boolean,children?:any}>=({at=[0,0,0],f=0,power=0.3,seatCard=0,n=46,aiOn=true,children})=>
+export const MatchTable:React.FC<{at?:number[],f?:number,power?:number,seatCard?:number,n?:number,aiOn?:boolean,children?:any}>=({at=[0,0,0],f=0,power=0.55,seatCard=0,n=46,aiOn=true,children})=>
   <group position={at as any}>
     <Shade w={2.3} d={2.3} at={[0,0,0]} h={TABLE_H} round o={0.34}/>
     {/* 卓の天板・脚 */}
@@ -86,7 +86,7 @@ export const MatchTable:React.FC<{at?:number[],f?:number,power?:number,seatCard?
     </group>
     {/* AIの台座と球 */}
     {aiOn&&<mesh position={[0.35,TABLE_H+0.07,0]}><cylinderGeometry args={[0.36,0.4,0.14,40]}/><meshStandardMaterial color={AR.NAVY} roughness={0.6}/></mesh>}
-    {aiOn&&<AiBall f={f} p={[0.35,TABLE_H+0.14+0.62,0]} s={0.55} power={power} n={n} col="#4f86d8" rings={false}/>}
+    {aiOn&&<AiBall f={f} p={[0.35,TABLE_H+0.14+0.62,0]} s={0.55} power={power} n={n}/>}
     {children}
   </group>;
 
