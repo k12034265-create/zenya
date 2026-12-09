@@ -40,7 +40,7 @@ const pIn=(s:number,i:number)=>Math.max(0,Math.min(1,(s-START[i])/EP20_FULL[i]))
 const END=(i:number)=>START[i]+EP20_FULL[i]+GAPS[i]; // i行目の場面の終わり
 const span=(s:number,a:number,b:number)=>ramp(s,START[a]-0.1,END(b)); // a〜b行のあいだの 0→1
 
-const LINES:string[]=[
+export const LINES:string[]=[
  "超知能にとって、あなたの「おはよう」は、12日かけて言われた言葉です。",
  "ただし、これは100万倍の速さで考える超知能の場合。それでも、ここまで遅く見える相手は、人類の歴史で初めてです。",
  "花屋の店先の鉢植えを、あなたは毎日見ています。動いているところを、見たことがありますか。",
@@ -116,8 +116,8 @@ const RoofScene:React.FC<{s:number}>=({s})=><>
   <mesh position={[0,6,-38]}><planeGeometry args={[110,40]}/><meshBasicMaterial map={skyDawn()} fog={false}/></mesh>
   <Stars n={260} r={44} seed={3} size={0.35} f={s*30}/>
   {/* 火星：地平線の上の赤い点 */}
-  <mesh position={[4.5,4.6,-30]}><sphereGeometry args={[0.75,24,18]}/><meshBasicMaterial color="#e0704a" fog={false}/></mesh>
-  <mesh position={[4.5,4.6,-30.2]}><circleGeometry args={[1.25,32]}/><meshBasicMaterial color="#e0704a" transparent opacity={0.18} fog={false} depthWrite={false}/></mesh>
+  <mesh position={[4.5,4.6,-30]} userData={{float:1}}><sphereGeometry args={[0.75,24,18]}/><meshBasicMaterial color="#e0704a" fog={false}/></mesh>
+  <mesh position={[4.5,4.6,-30.2]} userData={{float:1,lintSkip:true}}><circleGeometry args={[1.25,32]}/><meshBasicMaterial color="#e0704a" transparent opacity={0.18} fog={false} depthWrite={false}/></mesh>
   <RooftopDeck w={7} d={5}/>
   <ParabolaAntenna at={[0.3,0,-0.6]} rotY={-0.25} s={1.25} aim={0.55}/>
   <ParabolaAntenna at={[-2.0,0,-1.2]} rotY={-0.15} s={0.8} aim={0.45}/>
@@ -211,11 +211,11 @@ const BedroomScene:React.FC<{s:number}>=({s})=>{const ring=s<START[20]+1.2?1:0;
   <Window at={[0.6,0,-2.2]} w={1.6} h={1.2} sill={0.8}/>
   <Tree at={[0.4,0,-3.0]} s={2.0} seed={2}/>
   <Futon at={[-0.6,0,1.0]} breath={Math.sin(s*1.6)}/>
-  <AlarmClock at={[0.25,0,-0.95]} s={1.2} hour={0.29} minute={0.0} ring={ring} t={s} red/>
+  <AlarmClock at={[0.25,0,-0.95]} s={1} hour={0.29} minute={0.0} ring={ring} t={s} red/>
   <RBox w={0.08} h={0.008} d={0.15} r={0.006} at={[0.0,0,-0.6]} color="#2b2e34" sink/>
   <mesh position={[0.0,0.0095,-0.6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.068,0.135]}/><meshStandardMaterial color="#cfe4f5" emissive="#9fd0f5" emissiveIntensity={0.6}/></mesh>
-  <RBox w={1.2} h={0.75} d={0.45} r={0.02} at={[1.6,0,-1.95]} color="#d9cdb8"/>
-  <FlowerPot at={[1.4,0.75,-1.95]} s={0.9}/>
+  <RBox w={0.85} h={0.75} d={0.45} r={0.02} at={[1.95,0,-1.95]} color="#d9cdb8"/>
+  <FlowerPot at={[1.95,0.75,-1.95]} s={0.9}/>
 </>;};
 const BedroomShot:React.FC<{s:number}>=({s})=>{const k=span(s,20,21);
   return <><SoftCam pos={mix([1.8,1.5,2.4],[1.1,1.05,1.0],k)} look={mix([-0.4,0.2,-0.4],[-0.3,0.15,-0.6],k)} fov={44}/><BedroomScene s={s}/></>;};
@@ -247,7 +247,7 @@ const RamenScene:React.FC<{s:number}>=({s})=><>
   {/* 奥：厨房の湯気の釜と、壁の時計（12時） */}
   <RBox w={3.0} h={0.42} d={0.3} r={0.01} at={[0,0,-1.3]} color="#b9bfc4"/>
   {[-0.8,0,0.8].map((x,i)=><mesh key={i} position={[x,0.48,-1.3]}><cylinderGeometry args={[0.12,0.12,0.12,20]}/><meshStandardMaterial color="#9aa3ab" metalness={0.4} roughness={0.4}/></mesh>)}
-  <WallClock at={[1.2,0.85,-1.58]} hour={12.0+(s-START[25])*0.01} r={0.1}/>
+  <WallClock at={[1.2,0.85,-1.6]} hour={12.0+(s-START[25])*0.01} r={0.1}/>
 </>;
 const RamenShot:React.FC<{s:number}>=({s})=>{const k=span(s,25,26);
   return <><SoftCam pos={mix([1.9,0.75,1.4],[-1.4,0.7,1.2],k)} look={mix([0.2,0.45,-0.3],[-0.2,0.45,-0.4],k)} fov={44}/><RamenScene s={s}/></>;};
@@ -284,6 +284,7 @@ const GreenShot:React.FC<{s:number}>=({s})=>{
   if(s<END(29)){const k=span(s,28,29);return <><SoftCam pos={mix([6.2,7.6,7.0],[4.6,6.4,5.6],k)} look={mix([0,1.0,0],[0,1.3,0],k)} fov={44}/><GreenScene s={s}/></>;}
   const k=span(s,30,31);return <><SoftCam pos={mix([2.6,0.5,5.2],[1.4,0.9,4.4],k)} look={mix([0,1.4,0],[0,2.2,0],k)} fov={46}/><GreenScene s={s}/></>;};
 
+export const GreenThumb:React.FC=()=><GreenScene s={START[30]+3}/>;
 // 33〜34行：夜の管制室。モニターの壁と、ガラスの向こうのアカツキ
 const ControlScene:React.FC<{s:number}>=({s})=><>
   <color attach="background" args={['#1a1f28']}/>
@@ -309,7 +310,7 @@ const LectureScene:React.FC<{s:number}>=({s})=><>
   <DayLight bg="#e6ebee"/>
   <RoomShell w={8} d={6.5} h={2.9} open={['front']} floor="wood" wall="#eef0ec"/>
   {[-2.6,0.2,2.8].map((x,i)=><Window key={i} at={[3.97,0,x-0.6]} rotY={-Math.PI/2} w={1.6} h={1.4} sill={0.8}/>)}
-  <Chalkboard at={[0,0,-3.15]} w={3.4} h={1.2} stand={false} lines={4}/>
+  <Chalkboard at={[0,0,-3.15]} w={3.4} h={1.2} stand={false} lines={0}/>
   <Person at={[1.4,0,-2.4]} s={P} rotY={Math.PI*0.15+Math.PI*0.0} cloth="#4a4d52" face="smile" wave={0.3} glasses/>
   {Array.from({length:12},(_,i)=>{const x=(i%4-1.5)*1.3,z=-1.1+Math.floor(i/4)*1.15;return <group key={i}><SchoolDesk at={[x,0,z]} rotY={0}/>
     {i!==6&&<Sitter at={[x,CHAIR_SEAT,z+0.42]} rotY={Math.PI} arm={1} cloth={TOWN.CLOTH[i%8]} face="flat" hair={TOWN.HAIR[i%3]} hairStyle={i%2?'bob':'short'}/>}</group>;})}
@@ -323,7 +324,7 @@ const EndStreet:React.FC<{s:number}>=({s})=>{const t=s-START[44];
   if(s<END(46)){const k=span(s,46,46);return <><SoftCam pos={mix([0.15,0.75,2.0],[0.15,0.72,1.1],k)} look={mix([2.4,0.4,0.9],[2.4,0.4,0.4],k)} fov={42}/><StreetScene simT={t} clearNear/></>;}
   const k=span(s,47,51);return <><SoftCam pos={mix([-1.2,2.6,4.6],[-1.4,4.6,7.0],k)} look={mix([1.4,0.4,-1.6],[0.8,0.6,-4.0],k)} fov={44}/><StreetScene simT={t}/></>;};
 
-const World:React.FC<{s:number}>=({s})=>{const L=lineAt(s);
+export const World:React.FC<{s:number}>=({s})=>{const L=lineAt(s);
   return <>
     {L<=1&&<StreetShot s={s}/>}
     {L===2&&<FlowerShot s={s}/>}
@@ -353,7 +354,7 @@ const Small:React.FC<{children?:any}>=({children})=><div style={{fontSize:24,fon
 const Bubble:React.FC<{o:number,x:string,y:string,children?:any}>=({o,x,y,children})=><div style={{position:'absolute',left:x,top:y,opacity:o,transform:`scale(${0.8+0.2*o})`,padding:'16px 30px',borderRadius:40,background:'#fff',fontFamily:SANS,fontWeight:900,fontSize:56,color:INK,boxShadow:'0 6px 16px rgba(0,0,0,0.18)'}}>{children}</div>;
 const fade=(p:number,a=0.08,b?:number)=>cl(p,[a,b??a+0.1],[0,1]);
 
-const Over:React.FC<{s:number,L:number}>=({s,L})=>{const p=pIn(s,L);
+export const Over:React.FC<{s:number,L:number}>=({s,L})=>{const p=pIn(s,L);
   switch(L){
   case 9:return <Card o={fade(p,0.05)} top="14%" right="5%"><Tag kind="FACT"/>火星との電波 <span style={{color:RED}}>片道3〜22分</span><Small>地球と火星の距離で変わる（NASA）</Small></Card>;
   case 10:return <Card o={fade(p,0.05)} top="20%"><span style={{display:'inline-block',padding:'4px 16px',borderRadius:8,background:RED,color:'#fff',fontSize:40,marginRight:16}}>問1</span>「おはよう」の1秒で、100万倍の頭は<span style={{color:RED}}>何日</span>考える？<Small>答えは後半で</Small></Card>;
@@ -429,10 +430,10 @@ const FactPanel:React.FC<{s:number,L:number}>=({s,L})=>{const p=pIn(s,L);
   return <AbsoluteFill style={{background:L===34?'#f7f8f6':'#f6f4ee',fontFamily:SANS,color:INK}}>{body}</AbsoluteFill>;};
 
 // 字幕：文（。）ごとに、文字数の割合で切り替える
-const Sub:React.FC<{s:number}>=({s})=>{const L=lineAt(s);const p=pIn(s,L);if(s<START[L]-0.05||s>START[L]+EP20_FULL[L]+0.15)return null;
+export const Sub:React.FC<{s:number}>=({s})=>{const L=lineAt(s);const p=pIn(s,L);if(s<START[L]-0.05||s>START[L]+EP20_FULL[L]+0.15)return null;
   const parts=LINES[L].split(/(?<=。)/).filter(x=>x.trim());const tot=parts.reduce((a,b)=>a+b.length,0);let acc=0,cur=parts[0];for(const q of parts){if(p>=acc/tot)cur=q;acc+=q.length;}
   return <div style={{position:'absolute',bottom:'6%',left:'8%',right:'8%',textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:46,lineHeight:1.35,color:'#fff',WebkitTextStroke:'8px #111',paintOrder:'stroke fill'}}>{cur}</div>;};
-const meterAt=(L:number)=>L<=7?'12日':L<=14?'約17分':L<=24?'2.8時間':'12日';
+export const meterAt=(L:number)=>L<=7?'12日':L<=14?'約17分':L<=24?'2.8時間':'12日';
 const ChapterTag:React.FC<{L:number,s:number}>=({L,s})=>{const ch:{[k:number]:string}={7:'1章　1000倍',15:'2章　1万倍',25:'3章　100万倍'};const st=[7,15,25].filter(x=>x<=L).pop();if(st===undefined||L>33)return null;
   const o=cl(s,[START[st],START[st]+0.4],[0,1]);const big=cl(s,[START[st]+2.2,START[st]+2.8],[1,0]);
   return <div style={{position:'absolute',left:'3%',top:'10.5%',opacity:o,padding:'6px 14px',borderRadius:6,background:INK,color:'#fff',fontFamily:SANS,fontWeight:800,fontSize:24+big*10}}>{ch[st]}</div>;};

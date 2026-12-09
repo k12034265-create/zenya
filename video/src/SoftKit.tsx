@@ -57,7 +57,9 @@ export const SoftStage:React.FC<{floor?:string,size?:number,children?:any}>=({fl
 // カメラを毎コマ決める
 export const SoftCam:React.FC<{pos:number[],look:number[],fov?:number}>=({pos,look,fov=35})=>{
   const {camera}=useThree();
-  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);c.fov=fov;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});
+  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);
+    // 縦の画面（ショート）で横の画面と同じ場面を見せるとき：globalThis.__PORTRAIT_FOV=k（横の見える幅の割合）を決めた回だけ、縦の画角を広げる
+    const pk=(globalThis as any).__PORTRAIT_FOV;c.fov=(pk&&c.aspect<1)?2*Math.atan(Math.tan(fov*Math.PI/360)*pk*(16/9)/c.aspect)*180/Math.PI:fov;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});
   return null;};
 
 // 角の丸い箱。at は「底の中心」。上面の高さは at[1]+h

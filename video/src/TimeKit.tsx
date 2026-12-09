@@ -68,8 +68,9 @@ export const TatamiRoom:React.FC<{w?:number,d?:number,h?:number}>=({w=5,d=4,h=2.
   const mats=useMemo(()=>{const a:[number,number,number,number][]=[];const tw=0.9,tl=1.8;for(let x=-w/2;x<w/2-0.01;x+=tl)for(let z=-d/2;z<d/2-0.01;z+=tw){const r=rnd(x*7+z*3)>0.5;a.push([x+Math.min(tl,w/2-x)/2,z+Math.min(tw,d/2-z)/2,Math.min(tl,w/2-x),Math.min(tw,d/2-z)]);}return a;},[w,d]);
   return <group>
     {mats.map(([x,z,mw,md],i)=><group key={i}>
-      <mesh position={[x,0.002,z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[mw-0.02,md-0.02]}/><M c={i%2?TIME.TATAMI:TIME.TATAMI2} r={0.95}/></mesh>
-      <mesh position={[x,0.001,z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[mw,md]}/><M c="#4a5a4a"/></mesh></group>)}
+      <mesh position={[x,0.008,z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[mw-0.02,md-0.02]}/><M c={i%2?TIME.TATAMI:TIME.TATAMI2} r={0.95}/></mesh>
+      </group>)}
+    <mesh position={[0,0.004,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.07,d-0.07]}/><M c="#4a5a4a"/></mesh>
     {/* 奥の壁：障子（格子）と床の間 */}
     <mesh position={[0,h/2,-d/2]}><boxGeometry args={[w,h,0.06]}/><M c="#e8dfcc" r={0.95}/></mesh>
     <group position={[-w*0.2,0,-d/2+0.035]}>
@@ -81,8 +82,8 @@ export const TatamiRoom:React.FC<{w?:number,d?:number,h?:number}>=({w=5,d=4,h=2.
       <RBox w={1.2} h={0.1} d={0.5} r={0.01} at={[0,0,0.25]} color={TIME.WOOD2} shadow={false} sink/>
       <mesh position={[0,1.25,0.012]}><planeGeometry args={[0.4,0.9]}/><M c="#efe6d0"/></mesh>
       <mesh position={[0,1.25,0.009]}><planeGeometry args={[0.46,1.0]}/><M c="#6d5a45"/></mesh>
-      <mesh position={[0.3,0.25,0.25]} {...SK}><cylinderGeometry args={[0.06,0.05,0.2,14]}/><M c="#3f4f5f" r={0.3}/></mesh>
-      <mesh position={[0.3,0.42,0.25]} {...SK}><icosahedronGeometry args={[0.09,1]}/><meshStandardMaterial color={TIME.LEAF[1]} roughness={0.85} flatShading/></mesh>
+      <mesh position={[0.3,0.2,0.25]} {...SK}><cylinderGeometry args={[0.06,0.05,0.2,14]}/><M c="#3f4f5f" r={0.3}/></mesh>
+      <mesh position={[0.3,0.37,0.25]} {...SK}><icosahedronGeometry args={[0.09,1]}/><meshStandardMaterial color={TIME.LEAF[1]} roughness={0.85} flatShading/></mesh>
     </group>
     {/* 左右の壁と柱 */}
     {[-1,1].map(q=><group key={q}><mesh position={[q*w/2,h/2,0]}><boxGeometry args={[0.06,h,d]}/><M c="#e8dfcc" r={0.95}/></mesh>
@@ -109,10 +110,11 @@ export const MorningGlory:React.FC<{at?:number[],rotY?:number,len?:number,h?:num
     {/* 竹の格子 */}
     {Array.from({length:Math.round(len/0.3)+1},(_,i)=><mesh key={'p'+i} position={[-len/2+i*len/Math.round(len/0.3),h/2,0]} {...SK}><cylinderGeometry args={[0.012,0.012,h,8]}/><M c={TIME.BAMBOO}/></mesh>)}
     {[0.25,0.5,0.72].map((y,i)=><mesh key={'r'+i} position={[0,y*h/0.75,0.015]} rotation={[0,0,Math.PI/2]} {...SK}><cylinderGeometry args={[0.008,0.008,len,6]}/><M c={TIME.BAMBOO}/></mesh>)}
-    {/* つる・葉・花 */}
-    {V.map((v,i)=>{const top=Math.max(0.02,v.top*h*grow);const n=Math.max(1,Math.round(top/0.07));return <group key={i}>
-      {Array.from({length:n},(_,k)=>{const y=(k+0.5)*top/n;const x=v.x+Math.sin(v.ph+y*14)*0.025;return <mesh key={k} position={[x,y,0.03]} rotation={[0,0,Math.sin(v.ph+k)*0.6]} scale={[1,0.8,0.35]} {...SK}><sphereGeometry args={[0.035,8,6]}/><M c={TIME.LEAF[(i+k)%3]} r={0.85}/></mesh>;})}
-      {grow>0.6&&v.f>0.35&&<group position={[v.x+Math.sin(v.ph+top*14)*0.025,top+0.02,0.06]} scale={Math.min(1,(grow-0.6)/0.3)}>
+    {/* つる（細い茎）・葉・花。葉と花は茎にくっつける */}
+    {V.map((v,i)=>{const top=Math.max(0.03,v.top*h*grow);const n=Math.max(1,Math.round(top/0.07));return <group key={i}>
+      <mesh position={[v.x,top/2,0.03]}><cylinderGeometry args={[0.005,0.006,top,5]}/><M c="#5f7a45"/></mesh>
+      {Array.from({length:n},(_,k)=>{const y=(k+0.5)*top/n;const q=k%2?1:-1;return <mesh key={k} position={[v.x+q*0.022,y,0.03]} rotation={[0,0,q*0.6]} scale={[1,0.75,0.35]} {...SK}><sphereGeometry args={[0.03,8,6]}/><M c={TIME.LEAF[(i+k)%3]} r={0.85}/></mesh>;})}
+      {grow>0.6&&v.f>0.35&&<group position={[v.x,top,0.045]} scale={Math.max(0.05,Math.min(1,(grow-0.6)/0.3))}>
         <mesh rotation={[Math.PI/2,0,0]} {...SK}><coneGeometry args={[0.05,0.05,16,1,true]}/><meshStandardMaterial color={TIME.GLORY[Math.floor(v.f*4)%4]} roughness={0.6} side={THREE.DoubleSide}/></mesh>
         <mesh position={[0,0,-0.005]} {...SK}><circleGeometry args={[0.012,10]}/><M c="#f6f1d8"/></mesh></group>}
     </group>;})}
@@ -124,6 +126,9 @@ export const RamenCounter:React.FC<{at?:number[],len?:number,seats?:number,bowls
     <Shade w={len} d={0.5} at={[0,0,0]} h={0.42} o={0.3}/>
     <RBox w={len} h={COUNTER_TOP-0.03} d={0.36} r={0.01} at={[0,0,-0.02]} color="#8a5a36"/>
     <RBox w={len+0.04} h={0.03} d={0.46} r={0.008} at={[0,COUNTER_TOP-0.03,0.02]} color="#d9b886" shadow={false} sink/>
+    {/* 足をのせる棒 */}
+    <mesh position={[0,0.165,0.2]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.015,0.015,len-0.1,10]}/><M c="#9aa3ab" r={0.4} m={0.5}/></mesh>
+    {[-1,1].map(q=><mesh key={'fr'+q} position={[q*(len/2-0.08),0.0825,0.2]}><cylinderGeometry args={[0.012,0.012,0.165,8]}/><M c="#9aa3ab" r={0.4} m={0.5}/></mesh>)}
     {/* 奥の一段高い台（調味料） */}
     <RBox w={len} h={0.1} d={0.12} r={0.01} at={[0,COUNTER_TOP,-0.15]} color="#8a5a36" shadow={false} sink/>
     {Array.from({length:seats},(_,i)=>{const x=-len/2+len*(i+0.5)/seats;return <group key={i}>

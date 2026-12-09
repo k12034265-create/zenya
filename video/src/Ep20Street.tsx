@@ -51,6 +51,8 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
   const T=simT??walkT;
   const wk=(i:number)=>T===undefined?1.25:T*7+i*1.3;
   const mv=(i:number,ry:number)=>T===undefined?0:(Math.abs(ry)<1?1:-1)*(0.4+rnd(i*5)*0.08)*T;
+  // 歩く人と車は、カメラの後ろ（z>9）と霧の奥（z<-20）でつなぎ直す（長く歩かせても歩道から出ない）
+  const wrap=(z:number,a=-20,b=9)=>{const L=b-a;return a+((((z-a)%L)+L)%L);};
   return <>
     <color attach="background" args={['#e6e4de']}/>
     <fog attach="fog" args={['#ece5d9',9,30]}/>
@@ -83,18 +85,18 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
     {[0.0,-4.0,-8.0,-12.0].map((z,i)=><group key={'s'+i}>{!(clearNear&&i===0)&&<StreetLamp at={[1.25,SIDEWALK_Y,z]} rotY={-Math.PI/2} h={1.5}/>}<StreetLamp at={[-1.25,SIDEWALK_Y,z-2]} rotY={Math.PI/2} h={1.5}/>
       {!(clearNear&&i===0)&&<LongShade at={[1.25,SIDEWALK_Y,z]} h={1.5} w={0.05} o={0.22}/>}</group>)}
     {/* 車：手前へ来る車（左側通行）と奥へ行く車 */}
-    <Car at={[0.5,0,-3.2+(T??0)*1.1]} rotY={-Math.PI/2} color="#5f7488"/>
-    <LongShade at={[0.5,0.005,-3.2+(T??0)*1.1]} h={0.5} w={0.5} o={0.24}/>
-    <Car at={[-0.5,0,-9.0-(T??0)*1.1]} rotY={Math.PI/2} color="#c9c6be"/>
+    <Car at={[0.5,0,wrap(-3.2+(T??0)*1.1,-30,10)]} rotY={-Math.PI/2} color="#5f7488"/>
+    <LongShade at={[0.5,0.005,wrap(-3.2+(T??0)*1.1,-30,10)]} h={0.5} w={0.5} o={0.24}/>
+    <Car at={[-0.5,0,wrap(-9.0-(T??0)*1.1,-30,10)]} rotY={Math.PI/2} color="#c9c6be"/>
     {/* 人：通勤の人たち（ゆっくり時間が流れると、片足を上げたまま止まって見える） */}
-    {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=>{const zz=z+mv(i,ry);const rr=ry+(rnd(i)-0.5)*0.12;return <group key={'p'+i}>
+    {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=>{const zz=wrap(z+mv(i,ry));const rr=ry+(rnd(i)-0.5)*0.12;return <group key={'p'+i}>
       <Person at={[x,SIDEWALK_Y,zz]} rotY={rr} cloth={CL[c]} skin={TOWN.SKIN[i%3]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%2]}
       walk={wk(i)} kid={kid} old={old} bag={!kid} face={(['smile','flat','open','smile','flat'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?CL[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%3]:PANTS[i%4]}/>
       <LongShade at={[x,SIDEWALK_Y,zz]} h={kid?0.45:0.62} w={0.15} o={0.34} k={1.8}/></group>;})}
     {/* 赤い傘の人（手前の右の歩道） */}
-    <Person at={[1.42,SIDEWALK_Y,0.3+(T??0)*0.38]} rotY={0.3} cloth="#cbbfa9" pants="#4b4f57" hair={TOWN.HAIR[1]} hairStyle="long" walk={wk(30)} face="smile" bag/>
-    <Umbrella at={[1.51,SIDEWALK_Y+0.4,0.35+(T??0)*0.38]} r={0.27} h={0.4} tilt={0.12}/>
-    <LongShade at={[1.45,SIDEWALK_Y,0.3+(T??0)*0.38]} h={0.8} w={0.3} o={0.22}/>
+    <Person at={[1.42,SIDEWALK_Y,wrap(0.3+(T??0)*0.38)]} rotY={0.3} cloth="#cbbfa9" pants="#4b4f57" hair={TOWN.HAIR[1]} hairStyle="long" walk={wk(30)} face="smile" bag/>
+    <Umbrella at={[1.51,SIDEWALK_Y+0.4,wrap(0.35+(T??0)*0.38)]} r={0.27} h={0.4} tilt={0.12}/>
+    <LongShade at={[1.45,SIDEWALK_Y,wrap(0.3+(T??0)*0.38)]} h={0.8} w={0.3} o={0.22}/>
   </>;};
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;
