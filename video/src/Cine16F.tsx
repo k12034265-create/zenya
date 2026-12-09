@@ -364,6 +364,7 @@ export const Cine16F:React.FC<{only?:number}>=({only})=>{
   const bright=sh.id==='card';
   return <AbsoluteFill style={{background:'#0a0c11'}}>
     {LN.map((l,i)=><Sequence key={i} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+4}><Audio src={staticFile(`z16f/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
+    {Array.from({length:Math.ceil(C16F_TOTAL/134.46)},(_,k)=><Sequence key={'bgm'+k} from={Math.round(k*134.46*FPS)}><Audio src={staticFile('z16f/bgm.mp3')} volume={(fr:number)=>{const t=(fr+Math.round(k*134.46*FPS))/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(C16F_TOTAL-1.5-t)/2.5));}}/></Sequence>)}
     {!bright&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:36,position:[0,2,8],near:0.02,far:120}}>
       <SoftCam pos={pos} look={look} fov={sh.fov||36}/>
       <World id={sh.id} L={L} s={s} dur={dur} f={f}/>
