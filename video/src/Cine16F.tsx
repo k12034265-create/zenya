@@ -1,7 +1,7 @@
 // 16本目 全編：超知能に支配された日、ハヤトは気づかなかった（台本v3・机なし／場面のカット中心）
 // 型：シネマ（暗い画面＋スポット光＋フィルム粒子）。定点＝年齢バッジ＋年表の帯＋上の5つの異変の札。比喩＝動く歩道。
 import React from 'react';
-import {AbsoluteFill,useCurrentFrame,getInputProps,Sequence,Audio,staticFile,Composition} from 'remotion';
+import {AbsoluteFill,useCurrentFrame,getInputProps,Sequence,Audio,staticFile,Composition,Img} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SoftCam,RBox,Shade,ramp} from './SoftKit';
@@ -349,6 +349,29 @@ const Overlay:React.FC<{s:number,sh:Shot}>=({s,sh})=>{
   if(nn===66)items.push(<div key="end" style={{...BIG,top:'18%',fontSize:90,opacity:ramp(L,1.0,1.6)}}>超知能の前夜</div>);
   return <>{items}</>;};
 
+
+// ---------- 事実パネル（出典つき、写真つきもある）。行の中で事実の文が始まる所から出す ----------
+type Fact={n:number,key:string,tag:string,lines:React.ReactNode[],photo?:string,credit?:string,pos?:string};
+const FACTS:Fact[]=[
+  {n:6,key:'現実の日本',tag:'事実　内閣府 2020年11月13日',lines:[<>押印が要る国の手続き　<b>14,992</b>種類</>,<>そのうち <span style={{color:RED}}>14,909</span>種類で廃止へ（<span style={{color:RED}}>99%</span>以上）</>],photo:'z16p/hanko.jpg',credit:'写真：MASA / Wikimedia Commons（CC BY-SA 3.0）'},
+  {n:15,key:'現実でも',tag:'事実　Lancet Gastroenterol Hepatol 2025年8月',lines:[<>AIの助けに慣れた医師が、AIなしで大腸の検査</>,<>見つける率　28.4% → <span style={{color:RED}}>22.4%</span></>,<span style={{fontSize:30,color:'#c8cfdb'}}>ポーランド4施設・観察研究（因果は未確定）</span>]},
+  {n:25,key:'ロンドン',tag:'事実　Maguire ほか PNAS 2000',lines:[<>ロンドンのタクシー運転手16人</>,<>道を覚える脳（海馬の後ろ側）が<span style={{color:RED}}>大きい</span></>,<span style={{fontSize:30,color:'#c8cfdb'}}>運転の年数が長いほど大きかった</span>],photo:'z16p/cab.jpg',pos:'center 85%',credit:'写真：Diliff / Wikimedia Commons（CC BY 2.5）'},
+  {n:50,key:'2009年',tag:'事実　BEA 最終報告 2012年7月',lines:[<>エールフランス447便（2009年6月1日）</>,<>自動操縦が切れたあと、立て直せず墜落</>,<span style={{color:RED}}>228人全員が死亡</span>],photo:'z16p/af447.jpg',credit:'写真：事故機 F-GZCP（Wim Callaert / Wikimedia Commons、CC0）'},
+  {n:59,key:'ある実験',tag:'事実　Iyengar & Lepper 2000',lines:[<>スーパーのジャム売り場の実験</>,<>24種類 → 買った人 <span style={{color:RED}}>約3%</span></>,<>6種類 → 買った人 <span style={{color:'#7fd68f'}}>約30%</span></>]},
+  {n:63,key:'1893年',tag:'事実　動く歩道の歴史',lines:[<>1893年　シカゴ万博で初めて動く</>,<>1900年　パリ万博（写真）</>],photo:'z16p/walk1900.jpg',pos:'center 30%',credit:'写真：1900年パリ万博の動く歩道（パブリックドメイン）'},
+];
+const factStart=(f:Fact)=>{const l=LN[f.n-1];const i=Math.max(0,l.text.indexOf(f.key));return l.start+l.dur*i/l.text.length-0.2;};
+const FactPanel:React.FC<{s:number}>=({s})=>{
+  const f=FACTS.find(q=>{const a=factStart(q);const b=q.n<LN.length?S(q.n+1)-0.15:C16F_TOTAL;return s>=a&&s<b;});if(!f)return null;
+  const a=factStart(f),b=f.n<LN.length?S(f.n+1)-0.15:C16F_TOTAL;const o=Math.min(ramp(s,a,a+0.35),ramp(b-s,0,0.3));
+  return <div style={{position:'absolute',left:90,top:170,right:f.photo?90:undefined,display:'flex',gap:36,alignItems:'flex-start',opacity:o}}>
+    <div style={{padding:'20px 30px',borderRadius:12,background:'rgba(14,17,24,0.94)',border:'3px solid #7f8aa0',fontFamily:SANS,fontWeight:800,color:'#fff',fontSize:44,lineHeight:1.45,maxWidth:f.photo?980:1400}}>
+      <div style={{display:'inline-block',padding:'4px 16px',borderRadius:6,background:'#2e7d4f',fontSize:30,marginBottom:10}}>{f.tag}</div>
+      {f.lines.map((x,i)=><div key={i} style={{opacity:ramp(s,a+0.3+i*0.5,a+0.6+i*0.5)}}>{x}</div>)}
+    </div>
+    {f.photo&&<div style={{width:620,flex:'none'}}><Img src={staticFile(f.photo)} style={{width:620,height:420,objectFit:'cover',objectPosition:f.pos||'center',borderRadius:8,border:'6px solid #f2f0ea'}}/>
+      <div style={{display:'inline-block',fontFamily:SANS,fontSize:22,color:'#e8ecf2',marginTop:6,fontWeight:600,background:'rgba(14,17,24,0.85)',padding:'3px 10px',borderRadius:4}}>{f.credit}</div></div>}
+  </div>;};
 // ---------- 字幕 ----------
 const subOf=(s:number)=>{for(const l of LN){if(s>=l.start&&s<l.start+l.dur+0.3){const parts=l.text.split('。').filter(Boolean).map(p=>p+'。');const tot=parts.reduce((a,p)=>a+p.length,0);
   let t=l.start;for(const p of parts){const d=l.dur*p.length/tot;if(s<t+d)return p.replace(/。$/,'');t+=d;}return parts[parts.length-1].replace(/。$/,'');}}return '';};
@@ -375,6 +398,7 @@ export const Cine16F:React.FC<{only?:number}>=({only})=>{
     </ThreeCanvas>}
     <TextRoot>
       <Overlay s={s} sh={sh}/>
+      <FactPanel s={s}/>
       {subOf(s)&&<Sub text={subOf(s)}/>}
       {LINT&&<HtmlLint s={s} tag={'文字'}/>}
     </TextRoot>
