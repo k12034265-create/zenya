@@ -188,3 +188,45 @@ export const PenRing:React.FC<{at?:number[],r?:number,n?:number,h?:number,childr
       </group>;})}
     {children}
   </group>;};
+
+// ---------- 家（箱＋三角屋根＋灯りの窓2つ＋ドア）。窓の灯りは lit 0〜1。幅1 高さ約1.1 ----------
+export const House:React.FC<{at?:number[],rotY?:number,s?:number,lit?:number,wall?:string,roof?:string}>=({at=[0,0,0],rotY=0,s=1,lit=1,wall='#e3d9c6',roof='#8a5a4a'})=>{
+  const tri=useMemo(()=>{const sh=new THREE.Shape();sh.moveTo(-0.58,0);sh.lineTo(0.58,0);sh.lineTo(0,0.32);sh.closePath();return new THREE.ExtrudeGeometry(sh,{depth:0.84,bevelEnabled:false});},[]);
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={1.15} d={0.95} at={[0,0,0]} h={0.9} o={0.35}/>
+    <RBox w={1.0} h={0.72} d={0.8} r={0.02} at={[0,0,0]} color={wall} shadow={false}/>
+    <mesh geometry={tri} position={[0,0.72,-0.42]} userData={{allowSink:true}}><M c={roof} r={0.8}/></mesh>
+    {[-0.27,0.27].map((x,i)=><mesh key={i} position={[x,0.42,0.403]} userData={{allowSink:true}}><planeGeometry args={[0.24,0.24]}/><meshStandardMaterial color={lit>0.5?'#ffd98a':'#2a3040'} emissive={lit>0.5?'#ffb84a':'#000000'} emissiveIntensity={lit>0.5?0.35:0} roughness={0.6}/></mesh>)}
+    <RBox w={0.2} h={0.34} d={0.02} r={0.008} at={[0,0,0.405]} color="#6b4a32" shadow={false}/>
+  </group>;};
+
+// ---------- 玄関のドア（枠＋板＋取っ手）。open 0〜1 で手前へ開く ----------
+export const Door:React.FC<{at?:number[],rotY?:number,open?:number}>=({at=[0,0,0],rotY=0,open=0})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={1.0} d={0.3} at={[0,0,0.05]} h={1.9} o={0.3}/>
+    <RBox w={1.0} h={2.0} d={0.1} r={0.02} at={[0,0,-0.05]} color="#d8d0c0" shadow={false}/>
+    <group position={[-0.4,0,0.01]} rotation={[0,open*1.3,0]}>
+      <RBox w={0.8} h={1.9} d={0.05} r={0.015} at={[0.4,0,0]} color="#7a5638" shadow={false}/>
+      <mesh position={[0.7,0.95,0.04]} userData={{allowSink:true}}><sphereGeometry args={[0.03,14,10]}/><M c="#c9ced4" r={0.3} m={0.5}/></mesh>
+    </group>
+  </group>;
+
+// ---------- 投票ブース（3面の囲い＋台）。文字なし ----------
+export const Booth:React.FC<{at?:number[],rotY?:number}>=({at=[0,0,0],rotY=0})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={0.9} d={0.7} at={[0,0,0]} h={1.2} o={0.3}/>
+    <RBox w={0.8} h={1.5} d={0.03} r={0.01} at={[0,0,-0.3]} color="#6f8fb8" shadow={false}/>
+    {[-1,1].map(q=><RBox key={q} w={0.03} h={1.5} d={0.6} r={0.01} at={[q*0.4,0,0]} color="#7d9cc4" shadow={false}/>)}
+    <RBox w={0.7} h={0.04} d={0.4} r={0.01} at={[0,0.95,-0.1]} color="#e9e3d4" shadow={false}/>
+    <RBox w={0.5} h={0.95} d={0.02} r={0.01} at={[0,0,-0.1]} color="#cdbfa5" shadow={false}/>
+  </group>;
+
+// ---------- 窓口（カウンター＋仕切り板＋小窓）。手動の列／AIの列で色を変える ----------
+export const Counter:React.FC<{at?:number[],rotY?:number,w?:number,accent?:string}>=({at=[0,0,0],rotY=0,w=1.4,accent='#4f9be0'})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w+0.1} d={0.6} at={[0,0,0]} h={1.0} o={0.3}/>
+    <RBox w={w} h={0.95} d={0.5} r={0.02} at={[0,0,0]} color="#d9d2c2" shadow={false}/>
+    <RBox w={w} h={0.05} d={0.56} r={0.015} at={[0,0.95,0]} color="#8c5c30" shadow={false}/>
+    <RBox w={0.04} h={0.6} d={0.04} r={0.01} at={[-w/2+0.05,0.95,-0.15]} color="#9aa3ae" shadow={false}/>
+    <RBox w={w-0.1} h={0.5} d={0.03} r={0.01} at={[0,1.0,-0.2]} color={accent} shadow={false}/>
+  </group>;
