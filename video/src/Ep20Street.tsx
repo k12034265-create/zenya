@@ -50,7 +50,7 @@ const PANTS=['#2f3540','#3a3d42','#4b4f57','#5a5a55'];
 export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean}>=({walkT,simT,clearNear})=>{
   const T=simT??walkT;
   const wk=(i:number)=>T===undefined?1.25:T*7+i*1.3;
-  const mv=(i:number,ry:number)=>T===undefined?0:(Math.abs(ry)<1?1:-1)*(0.4+rnd(i*5)*0.08)*T;
+  const mv=(i:number,ry:number)=>T===undefined?0:(Math.abs(ry)<1?1:-1)*0.42*T; // 同じ列は同じ速さ（追い越して重ならない）
   // 歩く人と車は、カメラの後ろ（z>9）と霧の奥（z<-20）でつなぎ直す（長く歩かせても歩道から出ない）
   const wrap=(z:number,a=-20,b=9)=>{const L=b-a;return a+((((z-a)%L)+L)%L);};
   return <>
@@ -70,10 +70,10 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
     {/* 奥の街（ビル） */}
     {[-5,-2.5,0,2.5,5].map((x,i)=><Building key={'b'+i} at={[x,0,-19-rnd(i)*3]} h={3.2+rnd(i*3)*2.4} floors={8+i%3} wall={STREET.WALL[i%5]} w={2.2} entrance={false}/>)}
     {/* 花屋の店先・カフェのテラス・立て看板・吊り鉢 */}
-    <FlowerStand at={[FRONT-0.15,SIDEWALK_Y,0.9]} rotY={-Math.PI/2} w={1.3} seed={2}/>
-    <FlowerStand at={[FRONT-0.15,SIDEWALK_Y,-8.7]} rotY={-Math.PI/2} w={1.2} seed={4}/>
-    <FlowerStand at={[-FRONT+0.15,SIDEWALK_Y,-4.3]} rotY={Math.PI/2} w={1.2} seed={1}/>
-    {[0.3,0.9,1.5].map((z,i)=><HangingPot key={'hp'+i} at={[FRONT-0.3,SIDEWALK_Y+0.84,z]} seed={i*3}/>)}
+    <FlowerStand at={[FRONT-0.05,SIDEWALK_Y,0.9]} rotY={-Math.PI/2} w={1.3} seed={2} bz={0.56}/>
+    <FlowerStand at={[FRONT-0.05,SIDEWALK_Y,-8.7]} rotY={-Math.PI/2} w={1.2} seed={4} bz={0.56}/>
+    <FlowerStand at={[-FRONT+0.05,SIDEWALK_Y,-4.3]} rotY={Math.PI/2} w={1.2} seed={1} bz={0.56}/>
+    {[0.9,1.5].map((z,i)=><HangingPot key={'hp'+i} at={[FRONT-0.3,SIDEWALK_Y+0.84,z]} seed={i*3}/>)}
     <CafeSet at={[2.05,SIDEWALK_Y,-1.0]} rotY={0.3}/><CafeSet at={[2.05,SIDEWALK_Y,-2.0]} rotY={-0.2}/>
     <CafeSet at={[-2.05,SIDEWALK_Y,0.2]} rotY={0.2}/>
     <ABoard at={[2.1,SIDEWALK_Y,3.6]} rotY={-1.2}/><ABoard at={[2.1,SIDEWALK_Y,-0.6]} rotY={-1.4}/><ABoard at={[-2.1,SIDEWALK_Y,-1.2]} rotY={1.3}/>
@@ -89,14 +89,16 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
     <LongShade at={[0.5,0.005,wrap(-3.2+(T??0)*1.1,-30,10)]} h={0.5} w={0.5} o={0.24}/>
     <Car at={[-0.5,0,wrap(-9.0-(T??0)*1.1,-30,10)]} rotY={Math.PI/2} color="#c9c6be"/>
     {/* 人：通勤の人たち（ゆっくり時間が流れると、片足を上げたまま止まって見える） */}
-    {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=>{const zz=wrap(z+mv(i,ry));const rr=ry+(rnd(i)-0.5)*0.12;return <group key={'p'+i}>
+    {PEOPLE.map(([x0,z,ry,c,fem,kid,old],i)=>{const zz=wrap(z+mv(i,ry));
+      // 歩く列は街路樹と店先の台（花屋・カフェ・立て看板）の間：手前へ歩く列 |x|=1.42、奥へ歩く列 |x|=1.56。台の前を通り抜けない
+      const x=Math.sign(x0)*(Math.abs(ry)<1?1.42:1.56);const rr=ry+(rnd(i)-0.5)*0.12;return <group key={'p'+i}>
       <Person at={[x,SIDEWALK_Y,zz]} rotY={rr} cloth={CL[c]} skin={TOWN.SKIN[i%3]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%2]}
       walk={wk(i)} kid={kid} old={old} bag={!kid} face={(['smile','flat','open','smile','flat'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?CL[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%3]:PANTS[i%4]}/>
       <LongShade at={[x,SIDEWALK_Y,zz]} h={kid?0.45:0.62} w={0.15} o={0.34} k={1.8}/></group>;})}
-    {/* 赤い傘の人（手前の右の歩道） */}
-    <Person at={[1.42,SIDEWALK_Y,wrap(0.3+(T??0)*0.38)]} rotY={0.3} cloth="#cbbfa9" pants="#4b4f57" hair={TOWN.HAIR[1]} hairStyle="long" walk={wk(30)} face="smile" bag/>
-    <Umbrella at={[1.51,SIDEWALK_Y+0.4,wrap(0.35+(T??0)*0.38)]} r={0.27} h={0.4} tilt={0.12}/>
-    <LongShade at={[1.45,SIDEWALK_Y,wrap(0.3+(T??0)*0.38)]} h={0.8} w={0.3} o={0.22}/>
+    {/* 赤い傘の人：花屋の台の手前で立ち止まって花を見ている */}
+    <Person at={[1.74,SIDEWALK_Y,0.15]} rotY={Math.PI/2+0.35} cloth="#cbbfa9" pants="#4b4f57" hair={TOWN.HAIR[1]} hairStyle="long" walk={0} face="smile" bag/>
+    <Umbrella at={[1.8,SIDEWALK_Y+0.4,0.08]} r={0.27} h={0.4} tilt={0.12}/>
+    <LongShade at={[1.77,SIDEWALK_Y,0.12]} h={0.8} w={0.3} o={0.22}/>
   </>;};
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;

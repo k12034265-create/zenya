@@ -211,7 +211,7 @@ export const HangingPot:React.FC<{at?:number[],seed?:number}>=({at=[0,0,0],seed=
   </group>;
 
 // 花屋の店先：3段のひな段に鉢、手前に花のバケツ
-export const FlowerStand:React.FC<{at?:number[],rotY?:number,w?:number,seed?:number}>=({at=[0,0,0],rotY=0,w=0.9,seed=0})=>{
+export const FlowerStand:React.FC<{at?:number[],rotY?:number,w?:number,seed?:number,bz?:number}>=({at=[0,0,0],rotY=0,w=0.9,seed=0,bz=0.68})=>{
   const LV=[[0.1,0.42],[0.2,0.28],[0.3,0.14]];
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*1.1} d={0.6} at={[0,0,0.2]} h={0.3} o={0.28}/>
@@ -220,7 +220,7 @@ export const FlowerStand:React.FC<{at?:number[],rotY?:number,w?:number,seed?:num
       {Array.from({length:Math.round(w/0.15)},(_,j)=><FlowerPot key={j} at={[-w/2+0.08+(w-0.16)*j/Math.max(1,Math.round(w/0.15)-1),h,z]} s={0.32} color={STREET.FLOWER[(i*3+j+seed)%5]}/>)}
     </group>)}
     {/* バケツの花（背の高い花束） */}
-    {[-1,0,1].map((q,i)=><group key={'b'+i} position={[q*w*0.32,0,0.68]}>
+    {[-1,0,1].map((q,i)=><group key={'b'+i} position={[q*w*0.32,0,bz]}>
       <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.06,0.05,0.14,14]}/><M c="#9aa3ab" r={0.4} m={0.4}/></mesh>
       {Array.from({length:6},(_,k)=>{const a=k/6*Math.PI*2;return <group key={k} position={[Math.cos(a)*0.025,0.14,Math.sin(a)*0.025]} rotation={[Math.sin(a)*0.25,0,-Math.cos(a)*0.25]}>
         <mesh position={[0,0.09,0]} {...SK}><cylinderGeometry args={[0.004,0.004,0.18,5]}/><M c="#5f9b58"/></mesh>
