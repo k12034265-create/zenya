@@ -223,7 +223,7 @@ const PH:Record<string,{src:string,name:string,role:string,credit:string}>={
 const KIND:Record<string,[string,string]>={fact:['実際にあったこと',GRN],pred:['予測・発言','#b8861a'],calc:['このチャンネルの試算','#6b7488']};
 const Photo:React.FC<{k:string,w:number,h:number}>=({k,w,h})=><div style={{width:w,height:h,borderRadius:10,overflow:'hidden',flex:'0 0 auto',border:'5px solid #fff',boxShadow:'0 3px 10px rgba(0,0,0,.25)',background:'#ccd'}}>
   <Img src={staticFile(PH[k].src)} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 25%'}}/></div>;
-const SrcPanel:React.FC<{kind:string,o:number,date?:string,src:string,x?:number,y?:number,w?:number,children:any}>=({kind,o,date,src,x=60,y=170,w=760,children})=>o<=0.01?null:
+const SrcPanel:React.FC<{kind:string,o:number,date?:string,src:string,x?:number,y?:number,w?:number,children:any}>=({kind,o,date,src,x=60,y=215,w=760,children})=>o<=0.01?null:
   <div style={{position:'absolute',left:x,top:y,width:w,padding:'20px 28px 16px',borderRadius:16,background:'rgba(250,251,253,0.97)',boxShadow:'0 6px 24px rgba(0,0,0,.25)',opacity:o,transform:`translateY(${(1-o)*20}px)`,fontFamily:SANS,color:'#1d2430'}}>
     <div style={{display:'flex',gap:14,alignItems:'center',marginBottom:12}}><span style={{padding:'4px 14px',borderRadius:6,background:KIND[kind][1],color:'#fff',fontWeight:800,fontSize:26,whiteSpace:'nowrap'}}>{KIND[kind][0]}</span>{date&&<span style={{fontWeight:800,fontSize:26,color:'#566174',whiteSpace:'nowrap'}}>{date}</span>}</div>
     {children}
