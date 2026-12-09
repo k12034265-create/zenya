@@ -140,7 +140,7 @@ export const SCENES:Scene[]=[
   </>,cam:{a:[[0.3,1.6,2.8],[0,1.0,-1.6]],b:[[0.2,1.4,1.2],[-0.8,0.9,-1.4]]},fov:42},
  // 29 夜の交差点（水曜）
  {a:29,b:29,night:true,floor:'#3a3f50',draw:({L})=><>
-   <Road len={16} at={[0,0,0]}/><Road len={16} at={[0,0,0]} rotY={Math.PI/2}/><Crosswalk at={[1.0,0,0]} rotY={Math.PI/2}/>
+   <Road len={16} at={[0,0,0]}/><Road len={16} at={[0,0.006,0]} rotY={Math.PI/2}/><Crosswalk at={[1.0,0,0]} rotY={Math.PI/2}/>
    <TrafficLight at={[1.1,0,-0.95]} state={0}/>{[-2,2].map(x=><StreetLamp key={x} at={[x,0,-0.95]} on/>)}
    {[-3,3].map((x,i)=><Building key={i} at={[x,0,-2.4]} lit={0.7} h={2.8}/>)}<Building at={[-3,0,2.6]} lit={0.6}/>
    <RoboTaxi at={[-4+L*1.4,0,0.32]} rotY={Math.PI/2} spin={L*3} dist={L*4}/>
@@ -240,7 +240,7 @@ export const SCENES:Scene[]=[
   </>;},camf:({li,lt})=>li<=75?{pos:mix([1.6,1.6,1.8],[0.6,1.3,0.6],ease(((li-73)*3+Math.min(3,lt(li)))/9)),look:[0,1.1,-2.0],fov:38}:{pos:mix([2.4,1.5,0.4],[1.6,1.4,0.2],ease(((li-76)*4+Math.min(4,lt(li)))/12)),look:[1.0,1.0,-1.5],fov:36}},
  // 80〜85 町の俯瞰（反論）
  {a:80,b:85,draw:({t})=><>
-   {[-1,1].map(z=><Road key={z} len={18} at={[0,0,z*1.8]}/>)}<Road len={10} at={[0,0,0]} rotY={Math.PI/2}/>
+   {[-1,1].map(z=><Road key={z} len={18} at={[0,0,z*1.8]}/>)}<Road len={10} at={[0,0.006,0]} rotY={Math.PI/2}/>
    {[-6,-4.2,-2.4,2.4,4.2,6].map((x,i)=>[-3.2,0,3.2].map((z,j)=><House key={i+'_'+j} at={[x,0,z-0.4]} roof={TOWN.ROOF[(i+j)%TOWN.ROOF.length]} wall={TOWN.WALL[(i*2+j)%TOWN.WALL.length]}/>))}
    {[-5,-1.5,1.5,5].map((x,i)=><Tree key={i} at={[x,0,1.0]} s={0.8} seed={i}/>)}
    <RoboTaxi at={[-8+(t*1.2)%16,0,1.95]} rotY={Math.PI/2} spin={t*3}/><RoboTaxi at={[8-(t*1.0+6)%16,0,-1.65]} rotY={-Math.PI/2} spin={t*3}/>
