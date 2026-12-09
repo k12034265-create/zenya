@@ -153,7 +153,7 @@ const Night:React.FC<{children?:any,wall?:boolean,fogNear?:number,fogFar?:number
 const Hayato:React.FC<{at:number[],rotY?:number,walk?:number,s?:number}>=({at,rotY=Math.PI,walk=0,s=HAYATO_L})=>
   <Person at={at} rotY={rotY} s={s} cloth={H_CLOTH} pants={H_PANTS} hair={H_HAIR} walk={walk}/>;
 const Ring:React.FC<{at:number[],r?:number}>=({at,r=0.07})=><mesh position={at as any} rotation={[Math.PI/2,0,0]} userData={{lintSkip:true}}><torusGeometry args={[r,r*0.22,10,28]}/><meshStandardMaterial color="#5f9be0" roughness={0.4}/></mesh>;
-const Patch:React.FC<{at:number[],w:number,d:number,o?:number}>=({at,w,d,o=1})=>o<=0.01?null:<mesh position={[at[0],0.012,at[2]]} rotation={[-Math.PI/2,0,0]} scale={[o,o,1]} userData={{lintSkip:true}}><planeGeometry args={[w,d]}/><meshStandardMaterial color="#555b66" roughness={1}/></mesh>;
+const Patch:React.FC<{at:number[],w:number,d:number,o?:number}>=({at,w,d,o=1})=>o<=0.01?null:<mesh position={[at[0],0.03,at[2]]} rotation={[-Math.PI/2,0,0]} scale={[o,o,1]} userData={{lintSkip:true}}><planeGeometry args={[w,d]}/><meshStandardMaterial color="#555b66" roughness={1}/></mesh>;
 const Seg:React.FC<{a:number[],b:number[],r:number,color:string}>=({a,b,r,color})=>{
   const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=v.length();const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
   return <mesh position={[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]} quaternion={q} userData={{allowSink:true}}><capsuleGeometry args={[r,Math.max(0.01,len-2*r),6,12]}/><meshStandardMaterial color={color} roughness={0.75}/></mesh>;};
@@ -215,7 +215,7 @@ const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s
       <Hayato at={[x,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*7}/>
       <Phone at={[x+0.18,0.52,0.1]} rotY={0} s={1.6} screen="#7fb0e0" lying={false}/></Night>;}
   case 'cross': {const g=ramp(L,0,dur);
-    return <Night wall={false}><Road len={10} w={1.5}/><Road len={10} w={1.5} rotY={Math.PI/2}/>
+    return <Night wall={false}><Road len={10} w={1.5} walk={0}/><Road len={10} w={1.5} rotY={Math.PI/2} walk={0} at={[0,0.006,0]}/>
       <Patch at={[-2.4,0,0]} w={2.8*g} d={1.5}/><Patch at={[0,0,-2.4]} w={1.5} d={2.8*g}/><Patch at={[0,0,2.4]} w={1.5} d={2.8*g}/>
       <Hayato at={[0,0.05,0]} rotY={Math.PI/2} s={HAYATO_T}/></Night>;}
   case 'counterW': return <Night><Counter at={[-1.6,0,-0.8]} accent="#4f9be0"/><Counter at={[1.6,0,-0.8]} accent="#e0a43a"/>
@@ -223,7 +223,7 @@ const World:React.FC<{id:string,L:number,s:number,dur:number,f:number}>=({id,L,s
       {[0,1,2,3,4,5].map(i=><Person key={'b'+i} at={[1.6,0,0.2+i*0.6]} rotY={Math.PI} s={HAYATO_L} cloth={i===5?H_CLOTH:'#c97a5a'} pants={i===5?H_PANTS:'#3b4252'} hair={i===5?H_HAIR:'#2a2018'}/>)}</Night>;
   case 'quizRoom': return <Night><Hayato at={[0,0,0.6]}/><AiNet2 f={f} p={[0.2,1.6,-1.4]} s={0.28} n={40}/></Night>;
   case 'fourRoads': case 'fourRoads2': {const g=id==='fourRoads2'?1:ramp(L,0,dur);
-    return <Night wall={false}>{[0,1,2,3].map(i=><Road key={i} len={4} w={1.1} at={[Math.cos(i*Math.PI/2)*2,0,Math.sin(i*Math.PI/2)*2]} rotY={i%2?Math.PI/2:0}/>)}
+    return <Night wall={false}>{[0,1,2,3].map(i=><Road key={i} len={4} w={1.1} walk={0} at={[Math.cos(i*Math.PI/2)*2,0.004*i,Math.sin(i*Math.PI/2)*2]} rotY={i%2?Math.PI/2:0}/>)}
       <Patch at={[2.6,0,0]} w={2.2*(1-0.0)} d={1.0} o={id==='fourRoads2'?1:g}/><Patch at={[-2.6,0,0]} w={2.2} d={1.0} o={g}/><Patch at={[0,0,2.6]} w={1.0} d={2.2} o={g}/>
       <Hayato at={[0,0.05,0]} rotY={Math.PI} s={HAYATO_T}/></Night>;}
   case 'footprints': return <Night wall={false}><Road len={12} w={1.5}/><Hayato at={[0.5+L*0.2,0.05,0.1]} rotY={Math.PI/2} s={HAYATO_T} walk={L*6}/></Night>;
