@@ -158,19 +158,6 @@ export const LightBeam:React.FC<{at?:number[],len?:number,w?:number,o?:number}>=
 // 8卓の位置（入口 z=+11 から見て手前4卓 z=+3、奥4卓 z=-2）。番号 0〜7: 手前が 0-3、奥が 4-7（x=-6,-2,2,6）
 export const TABLE_POS:number[][]=[[-6,0,3],[-2,0,3],[2,0,3],[6,0,3],[-6,0,-2],[-2,0,-2],[2,0,-2],[6,0,-2]];
 
-// ---- 人（両腕つきのコマ）。arms 0=下げる 1=万歳。at は足もと（底）----
-export const Person:React.FC<{at?:number[],arms?:number,s?:number,color?:string,rotY?:number,lean?:number}>=({at=[0,0,0],arms=0,s=1.6,color='#6fb3d2',rotY=0,lean=0})=>
-  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
-    <Shade w={0.34} d={0.34} at={[0,0,0]} h={0.4} round o={0.4}/>
-    <group rotation={[lean,0,0]}>
-      <mesh position={[0,0.17,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.1,0.13,0.34,24]}/><meshStandardMaterial color={color} roughness={0.7}/></mesh>
-      <mesh position={[0,0.42,0]} userData={{allowSink:true}}><sphereGeometry args={[0.105,24,16]}/><meshStandardMaterial color={'#f3d2b3'} roughness={0.7}/></mesh>
-      {[-1,1].map(sd=><group key={sd} position={[sd*0.125,0.3,0]} rotation={[0,0,sd*(0.25+arms*2.5)]}>
-        <mesh position={[0,-0.1,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.032,0.032,0.22,12]}/><meshStandardMaterial color={color} roughness={0.7}/></mesh>
-      </group>)}
-    </group>
-  </group>;
-
 // ================= 8つの勝負の道具（やわらかい昼の世界用）。at は底の中心 =================
 const M=(c:string,r=0.6)=><meshStandardMaterial color={c} roughness={r}/>;
 // 金メダル：台＋支柱＋円盤＋リボン
