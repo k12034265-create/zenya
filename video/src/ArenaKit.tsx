@@ -171,3 +171,95 @@ export const Person:React.FC<{at?:number[],arms?:number,s?:number,color?:string,
       </group>)}
     </group>
   </group>;
+
+// ================= 8つの勝負の道具（やわらかい昼の世界用）。at は底の中心 =================
+const M=(c:string,r=0.6)=><meshStandardMaterial color={c} roughness={r}/>;
+// 金メダル：台＋支柱＋円盤＋リボン
+export const Medal:React.FC<{at?:number[]}>=({at=[0,0,0]})=>
+  <group position={at as any}>
+    <RBox w={0.5} h={0.05} d={0.3} r={0.02} at={[0,0,0]} color={'#cdb98f'}/>
+    <RBox w={0.05} h={0.41} d={0.05} r={0.015} at={[0,0.05,0]} color={'#cdb98f'} shadow={false}/>
+    <mesh position={[0,0.7,0.03]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.24,0.24,0.05,40]}/>{M('#f0c340',0.35)}</mesh>
+    <mesh position={[0,0.7,0.058]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.17,0.17,0.01,40]}/>{M('#e0a92a',0.4)}</mesh>
+    <group rotation={[0,0,0.32]} position={[-0.07,0.958,0.03]}><RBox w={0.11} h={0.26} d={0.02} r={0.01} at={[0,0,0]} color={'#d6453d'} shadow={false}/></group>
+    <group rotation={[0,0,-0.32]} position={[0.07,0.958,0.03]}><RBox w={0.11} h={0.26} d={0.02} r={0.01} at={[0,0,0]} color={'#3f6fd1'} shadow={false}/></group>
+  </group>;
+// ノートパソコン：画面にはコードの行（色の帯）
+const codeTex=(()=>{let t:THREE.Texture|null=null;return ()=>{if(t)return t;const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d')!;g.fillStyle='#1d2433';g.fillRect(0,0,256,160);const cols=['#7fd1b9','#f2b93b','#8fb8ff','#e98ab0','#c3d17a'];for(let i=0;i<9;i++){let x=14+((i*7)%3)*14;let k=0;while(x<220&&k<4){const w=18+((i*13+k*29)%46);g.fillStyle=cols[(i+k)%5];g.fillRect(x,14+i*15,w,7);x+=w+8;k++;}}t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};})();
+export const Laptop:React.FC<{at?:number[]}>=({at=[0,0,0]})=>
+  <group position={at as any}>
+    <RBox w={0.78} h={0.05} d={0.55} r={0.02} at={[0,0,0]} color={'#c9ced8'}/>
+    <group position={[0,0.05,-0.26]} rotation={[-0.22,0,0]}>
+      <RBox w={0.78} h={0.5} d={0.04} r={0.02} at={[0,0,0]} color={'#aab1bf'} shadow={false} sink/>
+      <mesh position={[0,0.26,0.0215]}><planeGeometry args={[0.7,0.43]}/><meshBasicMaterial map={codeTex()} toneMapped={false}/></mesh>
+    </group>
+  </group>;
+// 金庫：丸いダイヤル・取っ手・左下に穴
+export const SafeBox:React.FC<{at?:number[],rotY?:number}>=({at=[0,0,0],rotY=0})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <RBox w={0.8} h={0.75} d={0.55} r={0.05} at={[0,0,0]} color={'#7d889c'}/>
+    <RBox w={0.66} h={0.6} d={0.04} r={0.03} at={[0,0.08,0.295]} color={'#99a4b8'} shadow={false}/>
+    <mesh position={[0.0,0.45,0.335]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.14,0.14,0.04,32]}/>{M('#e6c35a',0.4)}</mesh>
+    <mesh position={[0,0.45,0.36]} rotation={[Math.PI/2,0,0]}><boxGeometry args={[0.035,0.01,0.2]}/>{M('#7b5d17')}</mesh>
+    <RBox w={0.06} h={0.22} d={0.05} r={0.02} at={[0.22,0.2,0.34]} color={'#e6c35a'} shadow={false}/>
+    <mesh position={[-0.22,0.2,0.325]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.07,0.07,0.02,24]}/><meshBasicMaterial color={'#14161d'}/></mesh>
+  </group>;
+// 売店：カウンター＋しま模様のひさし＋商品
+export const Shop:React.FC<{at?:number[]}>=({at=[0,0,0]})=>
+  <group position={at as any}>
+    <RBox w={0.9} h={0.38} d={0.45} r={0.04} at={[0,0,0]} color={'#e2b27a'}/>
+    {[-0.42,0.42].map(x=><RBox key={x} w={0.04} h={0.62} d={0.04} r={0.01} at={[x,0.38,-0.15]} color={'#b88a58'} shadow={false}/>)}
+    {Array.from({length:6}).map((_,i)=><RBox key={i} w={0.15} h={0.05} d={0.5} r={0.01} at={[-0.375+i*0.15,0.98,-0.05]} color={i%2?'#ffffff':'#d9423b'} shadow={false}/>)}
+    <RBox w={0.14} h={0.16} d={0.12} r={0.03} at={[-0.28,0.38,0.05]} color={'#7cc47f'} shadow={false}/>
+    <mesh position={[0,0.48,0.05]}><sphereGeometry args={[0.1,20,14]}/>{M('#e86a6a')}</mesh>
+    <RBox w={0.16} h={0.12} d={0.14} r={0.03} at={[0.28,0.38,0.05]} color={'#6fb3d2'} shadow={false}/>
+  </group>;
+// 試験管ラック：色のちがう液体の試験管5本
+export const TubeRack:React.FC<{at?:number[]}>=({at=[0,0,0]})=>
+  <group position={at as any}>
+    <RBox w={0.85} h={0.05} d={0.28} r={0.02} at={[0,0,0]} color={'#d9b98a'}/>
+    <RBox w={0.85} h={0.04} d={0.28} r={0.02} at={[0,0.2,0]} color={'#d9b98a'} shadow={false}/>
+    {[-0.38,0.38].map(x=><RBox key={x} w={0.04} h={0.2} d={0.24} r={0.01} at={[x,0.05,0]} color={'#c9a56f'} shadow={false}/>)}
+    {['#e86a6a','#f2b93b','#7cc47f','#6fb3d2','#b79be0'].map((c,i)=><group key={i} position={[-0.32+i*0.16,0,0]}>
+      <mesh position={[0,0.22,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.045,0.045,0.34,20]}/><meshStandardMaterial color={'#eaf4f8'} roughness={0.2} transparent opacity={0.35}/></mesh>
+      <mesh position={[0,0.16,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.036,0.036,0.2,20]}/>{M(c,0.4)}</mesh>
+    </group>)}
+  </group>;
+// ロボットアーム（体の卓）：土台・腕・ひじ・つかむ手
+export const ArmBot:React.FC<{at?:number[],bend?:number}>=({at=[0,0,0],bend=0})=>
+  <group position={at as any}>
+    <mesh position={[0,0.06,0]}><cylinderGeometry args={[0.26,0.3,0.12,32]}/>{M('#9aa3b5')}</mesh>
+    <RBox w={0.12} h={0.5} d={0.12} r={0.03} at={[0,0.1,0]} color={'#f1ede4'} shadow={false} sink/>
+    <mesh position={[0,0.62,0]} userData={{allowSink:true}}><sphereGeometry args={[0.1,20,14]}/>{M('#e8a65a')}</mesh>
+    <group position={[0,0.62,0]} rotation={[0,0,-1.1+bend]}>
+      <RBox w={0.12} h={0.5} d={0.12} r={0.03} at={[0,0,0]} color={'#f1ede4'} shadow={false} sink/>
+      <RBox w={0.2} h={0.05} d={0.1} r={0.015} at={[0,0.5,0]} color={'#555d70'} shadow={false} sink/>
+      {[-0.07,0.07].map(x=><RBox key={x} w={0.035} h={0.14} d={0.07} r={0.01} at={[x,0.55,0]} color={'#555d70'} shadow={false} sink/>)}
+    </group>
+  </group>;
+// 日めくりカレンダー：赤い帯・リング・めくれるページ（flip 0→1 で1枚めくる）
+export const DeskCalendar:React.FC<{at?:number[],flip?:number}>=({at=[0,0,0],flip=0})=>
+  <group position={at as any}>
+    <RBox w={1.1} h={0.05} d={0.45} r={0.02} at={[0,0,0]} color={'#cdb98f'}/>
+    <RBox w={1.0} h={0.7} d={0.05} r={0.02} at={[0,0.05,-0.1]} color={'#f6f1e6'} shadow={false}/>
+    <RBox w={1.0} h={0.16} d={0.06} r={0.02} at={[0,0.75,-0.1]} color={'#d9423b'} shadow={false}/>
+    {[-0.3,0,0.3].map(x=><mesh key={x} position={[x,0.77,-0.06]} userData={{allowSink:true}}><torusGeometry args={[0.04,0.012,10,20]}/>{M('#8a8a92',0.4)}</mesh>)}
+  </group>;
+// 台に載ったAIの球（台は載せる面の高さ y に置く）
+export const AiOnPedestal:React.FC<{at?:number[],f?:number,s?:number}>=({at=[0,0,0],f=0,s=0.5})=>
+  <group position={at as any}>
+    <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.3,0.34,0.14,36]}/>{M(AR.NAVY)}</mesh>
+    <AiBall f={f} p={[0,0.14+s*1.2,0]} s={s} power={0.55}/>
+  </group>;
+// 勝負の道具の番号（0チェス 1囲碁 2金メダル 3ノートパソコン 4金庫 5売店 6試験管 7ロボットアーム）。at は台の上面
+export const GameProp:React.FC<{k:number,at?:number[]}>=({k,at=[0,0,0]})=>{
+  switch(k){
+    case 0:return <group position={at as any}><SoftChessBoard at={[0,0,0]}>{[[0,3],[1,2],[1,4]].map(([i,j],n)=><SoftPiece key={n} at={sq(i,j)} kind={n===0?'king':'pawn'} s={0.5}/>)}{[[7,4],[6,3]].map(([i,j],n)=><SoftPiece key={n} at={sq(i,j)} kind={n===0?'king':'pawn'} dark s={0.5}/>)}</SoftChessBoard></group>;
+    case 1:return <SoftGo at={at} stones={[[3,3,1],[5,4,0],[4,5,1],[4,3,0]]} drop={1}/>;
+    case 2:return <Medal at={at}/>;
+    case 3:return <Laptop at={at}/>;
+    case 4:return <SafeBox at={at}/>;
+    case 5:return <Shop at={at}/>;
+    case 6:return <TubeRack at={at}/>;
+    default:return <ArmBot at={at}/>;
+  }};
