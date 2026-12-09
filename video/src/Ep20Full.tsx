@@ -309,7 +309,6 @@ const ControlShot:React.FC<{s:number}>=({s})=>{
 const LectureScene:React.FC<{s:number}>=({s})=><>
   <DayLight bg="#e6ebee"/>
   <RoomShell w={8} d={6.5} h={2.9} open={['front']} floor="wood" wall="#eef0ec"/>
-  {[-2.6,0.2,2.8].map((x,i)=><Window key={i} at={[3.97,0,x-0.6]} rotY={-Math.PI/2} w={1.6} h={1.4} sill={0.8}/>)}
   <Chalkboard at={[0,0,-3.15]} w={3.4} h={1.2} stand={false} lines={0}/>
   <Person at={[1.4,0,-2.4]} s={P} rotY={Math.PI*0.15+Math.PI*0.0} cloth="#4a4d52" face="smile" wave={0.3} glasses/>
   {Array.from({length:12},(_,i)=>{const x=(i%4-1.5)*1.3,z=-1.1+Math.floor(i/4)*1.15;return <group key={i}><SchoolDesk at={[x,0,z]} rotY={0}/>
