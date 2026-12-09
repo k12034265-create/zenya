@@ -85,9 +85,9 @@ export const DayEarth:React.FC<{p?:number[],s?:number,spin?:number}>=({p=[0,0,0]
 // at=台車の中心（x,z）、t=時間（秒。見回すしぐさ）、riders=[x,z,色,種類]。台車の上面は DECK_TOP
 import {Person} from './TownKit';
 export const DECK_TOP=0.31;
-export const Trolley:React.FC<{z:number,t?:number,look?:number}>=({z,t=0,look=1})=>{
+export const Trolley:React.FC<{z:number,x?:number,yaw?:number,t?:number,look?:number}>=({z,x=0,yaw=0,t=0,look=1})=>{
   const R:[number,number,string,string][]=[[-0.38,0.45,'#e0745a','a'],[0.38,0.45,'#6f9fe0','b'],[0,0.0,'#f0c35a','kid'],[-0.38,-0.45,'#9a7ad0','old'],[0.38,-0.45,'#5fb58a','c']];
-  return <group position={[0,0,z]}>
+  return <group position={[x,0,z]} rotation={[0,yaw,0]}>
     <mesh position={[0,0.265,0]} userData={{allowSink:true}}><boxGeometry args={[1.6,0.09,2.3]}/><meshStandardMaterial color="#f2c14e" roughness={0.6}/></mesh>
     {[-1,1].map((sx,i)=><mesh key={i} position={[sx*0.78,0.36,0]} userData={{allowSink:true}}><boxGeometry args={[0.04,0.1,2.3]}/><meshStandardMaterial color="#d99c2b"/></mesh>)}
     {[-1,1].map((sz,i)=><mesh key={i} position={[0,0.36,sz*1.13]} userData={{allowSink:true}}><boxGeometry args={[1.6,0.1,0.04]}/><meshStandardMaterial color="#d99c2b"/></mesh>)}

@@ -25,16 +25,24 @@ type Shot={id:string,from:number,to:number,cam:Cam};
 const C=(a:number[],b:number[],la:number[],lb:number[],fov=36):Cam=>({a,b,la,lb,fov});
 const SHOTS:Shot[]=[
   {id:'globe',from:0,to:S(1)-0.1,cam:C([0.2,0.5,6.4],[0.1,0.35,5.9],[-1.5,0,0],[-1.4,0,0])},
-  {id:'fork',from:S(1)-0.1,to:S(2)-0.05,cam:C([0,1.1,9.5],[0,1.0,3.4],[0,0.3,-4],[0,0.25,-5])},
+  {id:'fork',from:S(1)-0.1,to:S(1)+4.5,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
+  {id:'fork2',from:S(1)+4.5,to:S(2)-0.05,cam:C([0,2.8,-11.5],[0,3.2,-10.0],[0,0.5,2.5],[0,0.5,0.5])},
   {id:'card',from:S(2)-0.05,to:S(3)-0.05,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
   {id:'clock',from:S(3)-0.05,to:S(4)-0.1,cam:C([0,0,0],[0,0,0],[0,0,0],[0,0,0])},
   {id:'rails',from:S(4)-0.1,to:S(5)-0.1,cam:C([0,5.4,9.5],[0,3.2,3.2],[0,0,-4],[0,0,-5])},
   {id:'switch',from:S(5)-0.1,to:S(6)-0.1,cam:C([0.6,1.6,5.2],[0.5,1.5,4.3],[0,0.5,-3],[0,0.5,-3])},
   {id:'title',from:S(6)-0.1,to:C18_TOTAL,cam:C([0.5,1.5,4.3],[0.3,1.4,3.2],[0,0.5,-3],[0,0.5,-3])},
 ];
+// 分かれ道を通る経路：u=分かれ目からの距離（マイナスは手前）。side=-1:左(青) +1:右(赤)
+const pathPt=(u:number,side:number)=>{const th=0.34;
+  if(u<=0)return {x:0,z:-u,yaw:0};
+  const k=Math.min(1,u/1.6);return {x:side*Math.sin(th)*u,z:-Math.cos(th)*u,yaw:-side*th*k};};
+const uA=(t:number)=>-9+13*(1-Math.pow(Math.max(0,1-t/4.7),2));
+const uB=(t:number)=>-7+0.42*t*t;
 const tz=(id:string,s:number)=>id==='fork'?12-0.8*(s-10.5):id==='rails'?Math.max(1.15,5.2-1.5*(s-46.3)):1.15;
 const camOf=(sh:Shot,L:number,dur:number,s:number)=>{const k=ramp(L,0,dur);
-  if(sh.id==='fork'){const z=tz('fork',s);return {pos:[0.5,1.7,z+4.6] as [number,number,number],look:[0,0.5,z-4] as [number,number,number],fov:36};}
+  if(sh.id==='fork'){const t=s-sh.from;const p=pathPt(uA(t),-1);const d=[-Math.sin(p.yaw),-Math.cos(p.yaw)];
+    return {pos:[p.x-d[0]*4.6+0.4,1.8,p.z-d[1]*4.6] as [number,number,number],look:[p.x+d[0]*3,0.5,p.z+d[1]*3] as [number,number,number],fov:36};}
   if(sh.id==='clock'){const a=-0.55+1.1*k;return {pos:[Math.sin(a)*5.0,2.0,Math.cos(a)*5.0] as [number,number,number],look:[0,1.9,0] as [number,number,number],fov:36};}
   return {pos:mix3(sh.cam.a,sh.cam.b,k),look:mix3(sh.cam.la,sh.cam.lb,k),fov:sh.cam.fov||36};};
 
@@ -50,7 +58,9 @@ const World:React.FC<{id:string,L:number,s:number,f:number}>=({id,L,s,f})=>{
   const tilt=Math.sin(s*1.6)*0.6;
   switch(id){
   case 'globe': return <group><Sky/><Clouds/><hemisphereLight args={['#ffffff','#9bb0d8',1.1]}/><directionalLight position={[4,5,6]} intensity={1.8} color="#fff6e0"/><DayEarth p={[0,0,0]} s={1.3} spin={0.4+s*0.12}/></group>;
-  case 'fork': case 'switch': case 'title': case 'rails': return <Night><ForkRail/><Trolley z={tz(id,s)} t={s}/><SwitchLever tilt={id==='fork'?0:tilt}/></Night>;
+  case 'fork': {const p=pathPt(uA(L),-1);return <Night><ForkRail/><Trolley z={p.z} x={p.x} yaw={p.yaw} t={s}/><SwitchLever tilt={-0.6}/></Night>;}
+  case 'fork2': {const a=pathPt(uA(4.7),-1),b=pathPt(uB(L),1);return <Night><group scale={[-1,1,1]}><ForkRail/><Trolley z={a.z} x={a.x} yaw={a.yaw} t={s} look={0.2}/><Trolley z={b.z} x={b.x} yaw={b.yaw} t={s} look={0.2}/><SwitchLever tilt={0.6}/></group></Night>;}
+  case 'switch': case 'title': case 'rails': return <Night><ForkRail/><Trolley z={tz(id,s)} t={s}/><SwitchLever tilt={tilt}/></Night>;
   case 'clock': return <Night><WallClock p={[0,1.9,0]} s={1.1} t={(s%6)/6}/><mesh position={[0,0.3725,-0.05]}><boxGeometry args={[0.16,0.745,0.1]}/><meshStandardMaterial color="#3a4a6a"/></mesh><mesh position={[0,0.03,-0.05]}><boxGeometry args={[0.9,0.06,0.5]}/><meshStandardMaterial color="#3a4a6a"/></mesh><AiNet2 f={f} p={[0,1.9,0.35]} s={0.36} n={46}/></Night>;
   default: return null;}
 };
@@ -69,10 +79,11 @@ const Overlay:React.FC<{id:string,L:number,s:number,dur:number,cam:any}>=({id,L,
     <div style={{...BIG,left:0,right:'46%',top:300,fontSize:76,color:BLUE,opacity:ramp(L,4.6,5.0)}}>止まった世界</div>
     <div style={{...BIG,left:0,right:'46%',top:410,fontSize:76,color:RED,opacity:ramp(L,6.0,6.4)}}>止まらなかった世界</div>
     <div style={{...BIG,left:0,right:'46%',top:560,fontSize:70,opacity:ramp(L,8.6,9.0)}}>分かれ道は <span style={{color:'#ffe08a'}}>約3年後</span></div></>;
-  case 'fork': return <>
-    <Pin x={500} y={250} o={ramp(L,0.5,0.9)} color={BLUE} size={40}>止まった世界は、平和ではない</Pin>
-    <Pin x={1380} y={250} o={ramp(L,4.8,5.2)} color={RED} size={40}>止まらなかった世界は、ただの地獄でもない</Pin>
-    <div style={{...BIG,top:400,fontSize:84,opacity:ramp(L,7.3,7.7)}}>どちらも、想像を超える</div></>;
+  case 'fork': return <Pin x={500} y={250} o={ramp(L,0.5,0.9)} color={BLUE} size={40}>止まった世界は、平和ではない</Pin>;
+  case 'fork2': return <>
+    <Pin x={500} y={250} o={1} color={BLUE} size={40}>止まった世界は、平和ではない</Pin>
+    <Pin x={1380} y={250} o={ramp(L,0.3,0.7)} color={RED} size={40}>止まらなかった世界は、ただの地獄でもない</Pin>
+    <div style={{...BIG,top:400,fontSize:84,opacity:ramp(L,3.0,3.4)}}>どちらも、想像を超える</div></>;
   case 'card': {const o=ramp(L,0,0.35);const flash=Math.max(0,1-(L-12.0)/0.5)*(L>=12.0?1:0);const dark=L>=12.0;
     const n=Math.round(44*Math.min(1,Math.max(0,(L-13.6)/1.2)));
     return <AbsoluteFill style={{background:dark?'#2d5a9e':'#eef1f5',opacity:o}}>
