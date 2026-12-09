@@ -14,6 +14,8 @@ const ST=[0.5,9.85,16.77,24.78,39.68,48.56,61.52,72.02];
 const DU=[9.002,6.564,7.667,14.552,8.526,12.613,10.151,3.963];
 const END=ST[7]+DU[7]+0.7;
 export const E17_DUR=Math.ceil(END*FPS);
+const BGM_F=Math.round(134.4*FPS);
+const bgmVol=(f:number)=>{const t=f/FPS;const base=t<30?0.16:t<32?0.16-(t-30)/2*0.07:0.09;return base*Math.min(1,t/1.5)*Math.min(1,Math.max(0,(END-t)/2.5));};
 // 場面の切れ目（声の始まりの少し前）
 const B2=ST[1]-0.05,B3=ST[2]-0.05,B4=ST[3]-0.05,B6=ST[5]-0.05,B7=ST[6]-0.05,B8=ST[7]-0.05;
 const LINES=[
@@ -133,6 +135,7 @@ export const Ep17Open:React.FC=()=>{
       {s>=B8&&<TitleCard s={s}/>}
       <Sub s={s}/>
     </TextRoot>
+    {Array.from({length:Math.ceil(E17_DUR/BGM_F)},(_,k)=><Sequence key={'b'+k} from={k*BGM_F}><Audio src={staticFile('ep17b/bgm.mp3')} volume={(fr:number)=>bgmVol(fr+k*BGM_F)}/></Sequence>)}
     {ST.map((st,i)=><Sequence key={i} from={Math.round(st*FPS)}><Audio src={staticFile(`ep17b/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
   </AbsoluteFill>;};
 export const RootEp17=()=>(<Composition id="Ep17Open" component={Ep17Open} durationInFrames={E17_DUR} fps={30} width={1920} height={1080}/>);
