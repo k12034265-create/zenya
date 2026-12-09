@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 W=$(mktemp -d /tmp/zr_XXXX)
 echo "[1/3] まとめる（bundle）"
 npx remotion bundle "$ENTRY" --out-dir "$W/bundle" >/dev/null
-TOTAL=$(node -e "require('@remotion/renderer').selectComposition({serveUrl:'$W/bundle',id:'$COMP',browserExecutable:'/usr/bin/google-chrome'}).then(c=>console.log(c.durationInFrames))")
+TOTAL=$(node -e "require('@remotion/renderer').selectComposition({serveUrl:'$W/bundle',id:'$COMP',browserExecutable:process.env.CHROME||undefined}).then(c=>console.log(c.durationInFrames))")
 FROM=${FROM:-0}; TO=${TO:-$((TOTAL-1))}   # 一部だけ試すとき: FROM=3000 TO=3599
 TOTAL=$((TO-FROM+1))
 echo "コマ数: $TOTAL  並列: $P"

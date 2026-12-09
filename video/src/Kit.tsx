@@ -6,6 +6,7 @@ import {SERIF,SANS,ease,Canvas3,rnd} from './Pilot';
 import {proj,Tag,Person,HAYATO} from './Part1';
 import {Box,Hand,Building,Floor} from './Ep';
 import {AiNet} from './AIDesign';
+import {AiNet2} from './AiNet2';
 export const cl=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 export const MONO='"SF Mono",Menlo,"DejaVu Sans Mono",monospace';
@@ -66,4 +67,4 @@ export const Timeline:React.FC<any>=({y=560,ptr,zone=0,gray=0,hi=[],o=1,q=false,
   {[0,3,6,9,12,15,18,21,24].map(h=><div key={h}><div style={{position:'absolute',left:TLX(h)-2,top:y-34,width:4,height:68,background:'rgba(234,242,255,.8)'}}/><Txt x={TLX(h)} y={y+70} size={hi.includes(h)?40:30} color={hi.includes(h)?'#ffd84a':(gray>0?'#7a84a6':'#eaf2ff')}>{h}時</Txt></div>)}
   {ptr!==undefined&&<><div style={{position:'absolute',left:TLX(ptr)-4,top:y-80,width:8,height:128,background:'#ffd84a',borderRadius:4,boxShadow:'0 0 20px rgba(255,216,74,.8)'}}/><div style={{position:'absolute',left:TLX(ptr)-22,top:y-112,width:0,height:0,borderLeft:'22px solid transparent',borderRight:'22px solid transparent',borderTop:'34px solid #ffd84a'}}/>{q&&<Txt x={TLX(ptr)} y={y-160} size={84} color="#ffd84a" font={SERIF}>？</Txt>}{ptrLabel&&<Txt x={TLX(ptr)} y={y-150} size={46} color="#ffd84a">{ptrLabel}</Txt>}</>}
 </AbsoluteFill>);
-export {Person,HAYATO,Tag,proj,AiNet};
+export {Person,HAYATO,Tag,proj,AiNet,AiNet2};
