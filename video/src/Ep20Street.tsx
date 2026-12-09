@@ -61,8 +61,8 @@ const World:React.FC<{s:number}>=({s})=>{
     {[2.0,-2.0,-6.0,-10.0,-14.0].map((z,i)=><group key={'t'+i}><Tree at={[1.3,SIDEWALK_Y,z]} s={0.85} seed={i+2}/><Tree at={[-1.3,SIDEWALK_Y,z-2]} s={0.85} seed={i+9}/></group>)}
     {[0.0,-4.0,-8.0,-12.0].map((z,i)=><group key={'s'+i}><StreetLamp at={[1.25,SIDEWALK_Y,z]} rotY={-Math.PI/2} h={1.5}/><StreetLamp at={[-1.25,SIDEWALK_Y,z-2]} rotY={Math.PI/2} h={1.5}/></group>)}
     {/* 車（止まって見える） */}
-    <Car at={[0.5,0,-3.2]} rotY={Math.PI} color={TOWN.CAR[1]}/>
-    <Car at={[-0.5,0,-9.0]} color={TOWN.CAR[3]}/>
+    <Car at={[0.5,0,-3.2]} rotY={-Math.PI/2} color={TOWN.CAR[1]}/>
+    <Car at={[-0.5,0,-9.0]} rotY={Math.PI/2} color={TOWN.CAR[3]}/>
     {/* 人：全員、片足を上げた歩きの途中で止まっている */}
     {PEOPLE.map(([x,z,ry,c,fem,kid,old],i)=><Person key={'p'+i} at={[x,SIDEWALK_Y,z]} rotY={ry+(rnd(i)-0.5)*0.2} cloth={TOWN.CLOTH[c]} skin={TOWN.SKIN[i%4]} hair={old?TOWN.HAIR[3]:TOWN.HAIR[i%3]}
       walk={1.25} kid={kid} old={old} bag={i%3===0} face={(['smile','happy','open','flat','wink'] as const)[i%5]} hairStyle={fem?(['bob','long','pony','bun'] as const)[i%4]:'short'} skirt={fem&&i%2===0?TOWN.CLOTH[(c+3)%8]:undefined} pants={fem&&i%2===0?TOWN.SKIN[i%4]:undefined}/>)}
