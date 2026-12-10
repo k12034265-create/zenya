@@ -426,12 +426,33 @@ export const Bush:React.FC<{at?:number[],s?:number,seed?:number}>=({at=[0,0,0],s
     <Shade w={0.5} d={0.35} at={[0,0,0]} h={0.2} round o={0.3}/>
     {[-0.12,0.02,0.14].map((x,i)=><mesh key={i} position={[x,0.1+rnd(seed+i)*0.03,(rnd(seed*3+i)-0.5)*0.08]} userData={{allowSink:true}}><icosahedronGeometry args={[0.12+rnd(seed*5+i)*0.03,2]}/><meshStandardMaterial color={TOWN.LEAF[i%3]} roughness={0.85} flatShading/></mesh>)}
   </group>;
-// 山：でこぼこの円すい＋雪の帽子
-export const Mountain:React.FC<{at?:number[],h?:number,r?:number,snow?:boolean,color?:string}>=({at=[0,0,0],h=3,r=2.2,snow=true,color='#7f9e74'})=>{
-  const g=useMemo(()=>{const c=new THREE.ConeGeometry(r,h,9,4);const p=c.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>-h/2+0.01&&y<h/2-0.01){const k=1+(rnd(i*3)-0.5)*0.18;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);}}c.computeVertexNormals();c.translate(0,h/2,0);return c;},[h,r]);
-  return <group position={at as any}>
-    <mesh geometry={g}><meshStandardMaterial color={color} roughness={0.95} flatShading/></mesh>
-    {snow&&<mesh position={[0,h*0.73+h*0.14,0]} userData={{allowSink:true}}><coneGeometry args={[r*0.33,h*0.28,9]}/><meshStandardMaterial color="#f7f5f0" flatShading/></mesh>}
+// 山：kind で種類を選ぶ。snow＝雪の帽子の山（既定） / round＝まるい草山 / rocky＝とがった岩山 / volcano＝火山（噴火口・溶岩のすじ・けむり） / mesa＝テーブル状の赤い岩山 / range＝連なる山脈 / forest＝森におおわれた山 / dune＝砂丘 / autumn＝紅葉の山
+export type MountainKind='snow'|'round'|'rocky'|'volcano'|'mesa'|'range'|'forest'|'dune'|'autumn';
+export const MOUNT_KINDS:MountainKind[]=['snow','round','rocky','volcano','mesa','range','forest','dune','autumn'];
+const NZ=(c:THREE.ConeGeometry|THREE.CylinderGeometry,h:number,amp:number,seed:number)=>{const p=c.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>-h/2+0.01&&y<h/2-0.01){const k=1+(rnd(i*3+seed)-0.5)*amp;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);}}c.computeVertexNormals();c.translate(0,h/2,0);return c;};
+export const Mountain:React.FC<{at?:number[],h?:number,r?:number,snow?:boolean,color?:string,kind?:MountainKind,seed?:number,rotY?:number}>=({at=[0,0,0],h=3,r=2.2,snow=true,color,kind='snow',seed=1,rotY=0})=>{
+  const SK={userData:{allowSink:true}};
+  const g=useMemo(()=>kind==='snow'?NZ(new THREE.ConeGeometry(r,h,9,4),h,0.18,0):kind==='rocky'?NZ(new THREE.ConeGeometry(r*0.8,h*1.1,7,7),h*1.1,0.42,seed):kind==='volcano'?NZ(new THREE.CylinderGeometry(r*0.22,r,h,18,4),h,0.12,seed):null,[h,r,kind,seed]);
+  const M=(c:string,extra?:any)=><meshStandardMaterial color={c} roughness={0.95} flatShading {...extra}/>;
+  const pines=(n:number,col:string,sc:number,topFrac=0.8)=>Array.from({length:n},(_,i)=>{const a=rnd(seed*7+i)*Math.PI*2;const f=0.15+rnd(seed*11+i)*0.7;const rr=r*(1-f)*0.97;const y=h*f;return <group key={i} position={[Math.cos(a)*rr,y,Math.sin(a)*rr]} scale={sc*2.4}><mesh position={[0,0.09,0]} {...SK}><coneGeometry args={[0.07,0.2,7]}/>{M(col)}</mesh><mesh position={[0,0.02,0]} {...SK}><cylinderGeometry args={[0.012,0.014,0.05,6]}/>{M('#6b4a2e')}</mesh></group>;});
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    {kind==='snow'&&<><mesh geometry={g!}>{M(color??'#7f9e74')}</mesh>{snow&&<mesh position={[0,h*0.73+h*0.14,0]} {...SK}><coneGeometry args={[r*0.33,h*0.28,9]}/><meshStandardMaterial color="#f7f5f0" flatShading/></mesh>}</>}
+    {kind==='round'&&<><mesh scale={[1,h/r,1]} {...SK}><sphereGeometry args={[r,28,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={color??'#8fb36f'} roughness={0.95}/></mesh>
+      {[0,1,2,3,4,5].map(i=>{const a=rnd(seed+i)*6.28,f=0.2+rnd(seed*5+i)*0.55;return <mesh key={i} position={[Math.cos(a)*r*f,h*Math.sqrt(1-f*f)*0.99,Math.sin(a)*r*f]} scale={[1,0.8,1]} {...SK}><icosahedronGeometry args={[r*0.15,1]}/>{M(i%2?'#5f8f4f':'#76a35b')}</mesh>;})}</>}
+    {kind==='rocky'&&<><mesh geometry={g!}>{M(color??'#8c9097')}</mesh>
+      <mesh position={[0,h*1.1*0.86,0]} {...SK}><coneGeometry args={[r*0.17,h*1.1*0.2,7]}/>{M('#f2f0ea')}</mesh>
+      {[0,1,2,3].map(i=>{const a=rnd(seed*3+i)*6.28;return <mesh key={i} position={[Math.cos(a)*r*0.85,0.08*r*0.3,Math.sin(a)*r*0.85]} {...SK}><dodecahedronGeometry args={[r*0.1,0]}/>{M('#767a80')}</mesh>;})}</>}
+    {kind==='volcano'&&<><mesh geometry={g!}>{M(color??'#6e5a50')}</mesh>
+      <mesh position={[0,h+0.002,0]} rotation={[-Math.PI/2,0,0]} {...SK}><circleGeometry args={[r*0.2,18]}/><meshStandardMaterial color="#2a1c18" roughness={1}/></mesh>
+      <mesh position={[0,h*0.99,0]} rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[r*0.22,r*0.03,6,18]}/>{M('#9a4a2e')}</mesh>
+      {[0.3,2.4,4.4].map((a,i)=><mesh key={i} position={[Math.sin(a)*r*0.52,h*0.58,Math.cos(a)*r*0.52]} rotation={[Math.cos(a)*0.62,a,0]} {...SK}><boxGeometry args={[r*0.15,h*0.62,0.012]}/><meshStandardMaterial color="#e2672e" roughness={0.7}/></mesh>)}
+      {[[0,0.2,0,0.3],[0.1,0.55,0.04,0.4],[-0.04,1.0,-0.04,0.5]].map(([x,y,z,rr],i)=><mesh key={i} position={[x*r,h+y*r*0.8,z*r]} {...SK}><sphereGeometry args={[rr*r*0.5,14,10]}/><meshStandardMaterial color={i?'#b9b5b0':'#8c8883'} roughness={1}/></mesh>)}</>}
+    {kind==='mesa'&&<>{[[1,0.38,'#b5593d'],[0.84,0.26,'#d98b5a'],[0.72,0.2,'#c9714a'],[0.62,0.16,'#d9a066']].reduce((acc:any,[w,hh,c]:any)=>{const y=acc.y;acc.n.push(<mesh key={acc.n.length} position={[0,y+h*hh/2,0]} {...SK}><cylinderGeometry args={[r*w*0.9,r*w,h*hh,20]}/>{M(c)}</mesh>);acc.y=y+h*hh;return acc;},{y:0,n:[] as any[]}).n}</>}
+    {kind==='range'&&<>{[[-0.95,0.75,0.55],[-0.3,1.0,0.7],[0.4,0.85,0.62],[1.0,0.6,0.5],[0.05,0.55,0.8]].map(([x,hh,rr],i)=><group key={i} position={[x*r,0,(i===4?0.55:0)*r*0.5]}><mesh geometry={NZ(new THREE.ConeGeometry(r*rr,h*hh,8,3),h*hh,0.2,seed+i)}>{M(color??(i%2?'#7b8f9c':'#6f8896'))}</mesh>{hh>0.8&&<mesh position={[0,h*hh*0.84,0]} {...SK}><coneGeometry args={[r*rr*0.22,h*hh*0.3,8]}/><meshStandardMaterial color="#f7f5f0" flatShading/></mesh>}</group>)}</>}
+    {kind==='forest'&&<><mesh geometry={NZ(new THREE.ConeGeometry(r,h,10,4),h,0.12,seed)}>{M(color??'#3f6b45')}</mesh>{pines(22,'#2f7a4a',1.2)}{pines(10,'#4d9a5c',1.0)}</>}
+    {kind==='dune'&&<><mesh scale={[1,h/r,0.7]} position={[-r*0.2,0,0]} {...SK}><sphereGeometry args={[r,28,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={color??'#e6c98f'} roughness={1}/></mesh><mesh scale={[1,h*0.6/r,0.6]} position={[r*0.55,0,r*0.25]} {...SK}><sphereGeometry args={[r*0.7,24,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#efd6a0" roughness={1}/></mesh></>}
+    {kind==='autumn'&&<><mesh scale={[1,h/r,1]} {...SK}><sphereGeometry args={[r,24,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={color??'#c9893f'} roughness={0.95}/></mesh>
+      {Array.from({length:14},(_,i)=>{const a=rnd(seed*3+i)*6.28,f=0.1+rnd(seed*9+i)*0.75;return <mesh key={i} position={[Math.cos(a)*r*f,h*Math.sqrt(1-f*f)*0.98,Math.sin(a)*r*f]} {...SK}><icosahedronGeometry args={[r*0.17,1]}/>{M(['#d8452f','#e8943a','#e6c23c','#b5532e'][i%4])}</mesh>;})}</>}
   </group>;};
 // 雲：平らな底の丸いかたまり（宙に浮く印つき）。drift で横に流れる
 export const Cloud:React.FC<{at?:number[],s?:number,drift?:number,seed?:number}>=({at=[0,0,0],s=1,drift=0,seed=0})=>
