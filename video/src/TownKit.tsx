@@ -44,7 +44,7 @@ const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g
 // =====================================================================
 // 顔：頭の前（+z）の面に小さな部品をのせる。個性として混ぜて使う（2026-12-06 KOH。顔なし・ほっぺ・点の目だけの顔は使わない）
 // none＝顔なし（使わない。後ろ姿の影絵だけ） / smile＝目と口 / happy＝目を閉じた笑顔 / open＝口をあけて笑う / flat＝まじめ（横一文字の口） / wink＝ウインク
-export type FaceKind='none'|'smile'|'happy'|'open'|'flat'|'wink';
+export type FaceKind='none'|'smile'|'happy'|'open'|'flat'|'wink'|'angry'|'sad'|'cry'|'surprised'|'laugh'|'smirk'|'sleepy'|'blush';
 export const FACES:FaceKind[]=['smile','happy','open','flat','wink'];
 const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
 export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
@@ -54,6 +54,20 @@ export const Face:React.FC<{kind:FaceKind,H:number}>=({kind,H})=>{
   const arc=(q:number,up:boolean,y:number,w:number)=><FM key={'a'+q+y} a={q*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*0.035,6,16,Math.PI*0.6]}/>{mat}</mesh></FM>;
   const dot=(q:number)=><FM key={'e'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,1,0.45]} {...SK}><sphereGeometry args={[H*0.13,14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh></FM>;
   const out:any[]=[];
+  const brow=(q:number,tilt:number,y:number,a=0)=><FM key={'b'+q+y} a={q*ex+a} b={y} H={H}><mesh rotation={[0,0,Math.PI/2+q*tilt]} {...SK}><capsuleGeometry args={[H*0.03,H*0.2,4,8]}/>{mat}</mesh></FM>;
+  const bigDot=(q:number)=><FM key={'g'+q} a={q*ex} b={ey} H={H}><mesh scale={[1,1.15,0.45]} {...SK}><sphereGeometry args={[H*0.17,14,10]}/><meshStandardMaterial color={ink} roughness={0.35}/></mesh></FM>;
+  const lineEye=(q:number)=><FM key={'l'+q} a={q*ex} b={ey-0.02} H={H}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.03,H*0.17,4,8]}/>{mat}</mesh></FM>;
+  const blobMouth=(w:number,y:number,col='#a83c3a')=><FM key={'m'+y} a={0} b={y} H={H}><mesh scale={[1,1.05,0.4]} {...SK}><sphereGeometry args={[H*w,16,12]}/><meshStandardMaterial color={col} roughness={0.6}/></mesh></FM>;
+  const tear=(q:number)=><FM key={'t'+q} a={q*ex*1.08} b={-0.2} H={H}><mesh scale={[1,2.2,0.5]} {...SK}><sphereGeometry args={[H*0.06,10,8]}/><meshStandardMaterial color="#6ec3f4" roughness={0.2}/></mesh></FM>;
+  const cheek=(q:number)=><FM key={'c'+q} a={q*0.62} b={-0.14} H={H}><mesh scale={[1.5,1,0.3]} {...SK}><sphereGeometry args={[H*0.11,12,8]}/><meshStandardMaterial color="#f08a8a" roughness={0.8}/></mesh></FM>;
+  if(kind==='angry')return <>{[dot(-1),dot(1),brow(-1,0.5,0.2),brow(1,0.5,0.2),arc(0,true,-0.36,0.14)]}</>;
+  if(kind==='sad')return <>{[dot(-1),dot(1),brow(-1,-0.45,0.2),brow(1,-0.45,0.2),arc(0,true,-0.36,0.12)]}</>;
+  if(kind==='cry')return <>{[lineEye(-1),lineEye(1),brow(-1,-0.45,0.2),brow(1,-0.45,0.2),arc(0,true,-0.36,0.13),tear(-1),tear(1)]}</>;
+  if(kind==='surprised')return <>{[bigDot(-1),bigDot(1),brow(-1,0,0.3),brow(1,0,0.3),blobMouth(0.09,-0.3,'#4a2a28')]}</>;
+  if(kind==='laugh')return <>{[arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13),<FM key="lm" a={0} b={-0.3} H={H}><mesh rotation={[0,0,Math.PI]} scale={[1,1,0.4]} {...SK}><sphereGeometry args={[H*0.3,18,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#a83c3a" roughness={0.6}/></mesh></FM>]}</>;
+  if(kind==='smirk')return <>{[dot(-1),dot(1),brow(1,0.15,0.34),brow(-1,0,0.26),arc(0.5,false,-0.3,0.14)]}</>;
+  if(kind==='sleepy')return <>{[lineEye(-1),lineEye(1),blobMouth(0.06,-0.3,'#7a3a38')]}</>;
+  if(kind==='blush')return <>{[arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13),arc(0,false,-0.3,0.14),cheek(-1),cheek(1)]}</>;
   if(kind==='happy')out.push(arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13));
   else if(kind==='wink')out.push(dot(-1),arc(1,true,ey-0.05,0.13));
   else out.push(dot(-1),dot(1));
@@ -85,13 +99,45 @@ export const Glasses:React.FC<{H:number,color?:string}>=({H,color='#3a3f48'})=><
   {[-1,1].map(q=><FM key={q} a={q*0.36} b={-0.01} H={H*1.02}><mesh {...{userData:{allowSink:true}}}><torusGeometry args={[H*0.21,H*0.03,8,24]}/><meshStandardMaterial color={color} roughness={0.4} metalness={0.4}/></mesh></FM>)}
   <FM a={0} b={-0.01} H={H*1.03}><mesh rotation={[0,0,Math.PI/2]} {...{userData:{allowSink:true}}}><capsuleGeometry args={[H*0.025,H*0.12,4,6]}/><meshStandardMaterial color={color} roughness={0.4} metalness={0.4}/></mesh></FM>
 </group>;
+// 動作(pose)：両腕と頭の向きの組。腕は [肩の前後, 肩の外向き, ひじの曲げ, ひじの外向き]（0で下ろす）。t は経過秒で、拍手・タイプなどの繰り返しに使う
+export type PoseName='none'|'phone'|'phoneCall'|'point'|'clap'|'armsCrossed'|'think'|'shrug'|'hips'|'salute'|'facepalm'|'coverFace'|'stop'|'readBook'|'carryBox'|'sip'|'bow'|'typing'|'fistUp'|'tablet'|'handshake'|'headShake'|'nodYes';
+type Arm=[number,number,number,number];
+type PoseDef={L:Arm;R:Arm;nod?:number;turn?:number;tilt?:number;hold?:'phone'|'book'|'box'|'cup'|'tablet';lean?:number};
+export const POSES:Record<Exclude<PoseName,'none'>,PoseDef>={
+  phone:{L:[-0.95,-0.05,-1.6,-0.55],R:[-0.95,-0.05,-1.6,-0.55],nod:0.38,hold:'phone'},
+  phoneCall:{L:[0,0,0,0],R:[0,2.3,0,1.2],tilt:0.1},
+  point:{L:[0,0,0,0],R:[-1.45,0.15,0,0],turn:-0.15},
+  clap:{L:[-0.85,-0.1,-1.3,-0.9],R:[-0.85,-0.1,-1.3,-0.9]},
+  armsCrossed:{L:[-0.5,-0.35,-2.1,-1.3],R:[-0.55,-0.35,-2.1,-1.3],tilt:0.05},
+  think:{L:[-0.45,-0.35,-1.9,-0.9],R:[-0.9,0.0,-2.4,-0.3],tilt:0.15,nod:0.1},
+  shrug:{L:[-0.25,0.65,-1.3,0.3],R:[-0.25,0.65,-1.3,0.3],tilt:0.14},
+  hips:{L:[0.15,0.75,-1.1,-0.9],R:[0.15,0.75,-1.1,-0.9],nod:-0.08},
+  salute:{L:[0,0,0,0],R:[-0.3,1.0,-2.5,0.0],nod:-0.05},
+  facepalm:{L:[0,0,0,0],R:[-0.9,0,-2.6,0],nod:0.3,tilt:-0.1},
+  coverFace:{L:[-0.85,0.0,-2.6,-0.5],R:[-0.85,0.0,-2.6,-0.5],nod:0.35},
+  stop:{L:[0,0,0,0],R:[-1.5,0.1,-0.2,0],turn:0.05},
+  readBook:{L:[-0.8,-0.05,-1.5,-0.5],R:[-0.8,-0.05,-1.5,-0.5],nod:0.4,hold:'book'},
+  carryBox:{L:[-1.0,-0.1,-0.9,-0.1],R:[-1.0,-0.1,-0.9,-0.1],hold:'box',lean:-0.12},
+  sip:{L:[0,0,0,0],R:[-1.7,-0.3,-1.0,-0.3],hold:'cup',nod:-0.1},
+  bow:{L:[0,0,0,0],R:[0,0,0,0],lean:1.0,nod:0.2},
+  typing:{L:[-0.85,-0.05,-1.0,-0.2],R:[-0.85,-0.05,-1.0,-0.2],nod:0.3},
+  fistUp:{L:[0,0,0,0],R:[-0.2,2.7,-0.1,0],tilt:0.05},
+  tablet:{L:[-0.95,-0.05,-1.5,-0.5],R:[-0.95,-0.05,-1.5,-0.5],nod:0.33,hold:'tablet'},
+  handshake:{L:[0,0,0,0],R:[-0.9,0.0,-0.9,0.0]},
+  headShake:{L:[0,0,0,0],R:[0,0,0,0]},
+  nodYes:{L:[0,0,0,0],R:[0,0,0,0]},
+};
 export const PERSON_H=0.62;
-// walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
+// walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1。bend：前にかがんで物を拾う 0〜1（腰を曲げ、腕が下へ）。cheer：両手を上げる 0〜1
 // kid＝子供（頭が大きめ・脚が短い）。old＝老人（少し前かがみ。glasses・cane は老人でなくても付けられる）
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,bend?:number,cheer?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string,pose?:PoseName,t?:number}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,bend=0,cheer=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt,pose='none',t=0})=>{
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
-  const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=old?0.12:0;
+  const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;
+  const PD=pose!=='none'?POSES[pose]:undefined;
+  const osc=pose==='clap'?Math.max(0,Math.sin(t*14))*0.25:pose==='typing'?Math.sin(t*22)*0.07:pose==='handshake'?Math.sin(t*10)*0.22:0;
+  const stoop=(old?0.12:0)+bend*1.05+(PD?.lean??0)*(pose==='bow'?(0.5-0.5*Math.cos(Math.min(1,t/1.2)*Math.PI*2)):1);
+  const hn=(PD?.nod??0)+(pose==='nodYes'?Math.sin(t*8)*0.22+0.1:0);const ht=(PD?.turn??0)+(pose==='headShake'?Math.sin(t*9)*0.5:0);const hl=PD?.tilt??0;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
@@ -103,12 +149,23 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     {/* 上半身：腰を軸に前かがみ（老人） */}
     <group position={[0,LEG,0]} rotation={[stoop,0,0]}>
       <mesh position={[0,BODY/2,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.07*kB,BODY-0.08*kB,8,16]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
-      {[-1,1].map(q=>{const up=q>0?wave*2.6:0;const cq=cn&&q>0?0.35:0;return <group key={q} position={[q*0.088*kB,BODY-0.02,0]} rotation={[-q*sw*0.8-cq,0,q*(0.12+up)]}>
-        <mesh position={[0,-0.085*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.024*kB,0.13*kB,6,10]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
-        <mesh position={[0,-0.17*kB,0]} userData={{allowSink:true}}><sphereGeometry args={[0.026*kB,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+      {[-1,1].map(q=>{const up=q>0?wave*2.6:0;const ch=cheer*2.7;const cq=cn&&q>0?0.35:0;const rb=-bend*0.9;
+        const A=PD?(q<0?PD.L:PD.R):[0,0,0,0];const o=pose==='handshake'&&q<0?0:osc*(q>0||pose==='clap'?1:-1);
+        return <group key={q} position={[q*0.088*kB,BODY-0.02,0]} rotation={[-q*sw*0.8-cq+rb+A[0]+(pose==='typing'?o*0.5:0),0,q*(0.12+up+ch+A[1])]}>
+        <mesh position={[0,-0.045*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.024*kB,0.05*kB,6,10]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
+        <group position={[0,-0.09*kB,0]} rotation={[A[2]+(pose==='typing'?o:0)+(pose==='handshake'?o:0),0,q*A[3]+(pose==='clap'?-q*osc:0)]}>
+          <mesh position={[0,-0.04*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.022*kB,0.04*kB,6,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+          <mesh position={[0,-0.085*kB,0]} userData={{allowSink:true}}><sphereGeometry args={[0.026*kB,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
+          {pose==='phoneCall'&&q>0&&<group position={[-0.012,-0.045,0.0]}><RBox w={0.034} h={0.13} d={0.012} r={0.006} at={[0,-0.065,0]} color="#2f6fb0" shadow={false} sink/></group>}
+          {pose==='sip'&&q>0&&<group position={[0,-0.085,0.0]} rotation={[2.7,0,0]}><mesh position={[0,0.0,0.0]} userData={{allowSink:true}}><cylinderGeometry args={[0.034,0.027,0.075,20]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh><mesh position={[0,0.0375,0]} rotation={[-Math.PI/2,0,0]} userData={{allowSink:true}}><circleGeometry args={[0.03,20]}/><meshStandardMaterial color="#4a2e1c" roughness={0.3}/></mesh><mesh position={[0.04,0,0]} userData={{allowSink:true}}><torusGeometry args={[0.02,0.005,8,16]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh></group>}
+        </group>
       </group>;})}
+      {PD?.hold==='phone'&&<group position={[0,0.195*kB,0.125*kB]} rotation={[-1.15,0,0]}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/><mesh position={[-0.017,0.0128,-0.037]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.009,14]}/><meshStandardMaterial color="#222" roughness={0.3}/></mesh></group>}
+      {PD?.hold==='tablet'&&<group position={[0,0.215*kB,0.13*kB]} rotation={[-1.05,0,0]}><RBox w={0.19} h={0.01} d={0.13} r={0.008} at={[0,0,0]} color="#c9ced6" shadow={false} sink/><mesh position={[0,0.0105,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.011,16]}/><meshStandardMaterial color="#9aa1ac" roughness={0.4}/></mesh><mesh position={[-0.085,0.0105,-0.05]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.005,12]}/><meshStandardMaterial color="#222"/></mesh></group>}
+      {PD?.hold==='book'&&<group position={[0,0.215*kB,0.125*kB]} rotation={[-1.05,0,0]}><RBox w={0.1} h={0.03} d={0.135} r={0.004} at={[0,0,0]} color="#b8432f" shadow={false} sink/><mesh position={[0,0.031,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.07,0.03]}/><meshStandardMaterial color="#f1d9a0" roughness={0.7}/></mesh><mesh position={[0,0.0155,0.0685]}><boxGeometry args={[0.092,0.026,0.002]}/><meshStandardMaterial color="#f4efe0" roughness={0.8}/></mesh></group>}
+      {PD?.hold==='box'&&<group position={[0,0.17*kB,0.15*kB]}><RBox w={0.15} h={0.12} d={0.12} r={0.006} at={[0,-0.06,0]} color="#d2a469" shadow={false} sink/></group>}
       <mesh position={[0,BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*kB,0.028*kB,0.04*kB,10]}/><meshStandardMaterial color={skin}/></mesh>
-      <group position={[0,BODY+0.03+HEAD,0]} rotation={[-stoop,0,0]}>
+      <group position={[0,BODY+0.03+HEAD,0]} rotation={[-stoop+hn,ht,hl]}>
         <mesh userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/><Face kind={face} H={HEAD}/></mesh>
         <Hair style={hs} H={HEAD} color={hc}/>
         {gl&&<Glasses H={HEAD}/>}

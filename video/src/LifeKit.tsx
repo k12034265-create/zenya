@@ -30,7 +30,7 @@ const SK={userData:{allowSink:true}};
 // 座る人：at は「座面の中心」（いすの座面の高さに置く）。顔なしの丸い人形（TownKit の Person と同じ姿）
 // 作りの決まり：ももと胴の底は座面（y=0）より下に出さない。ひざは座面の前のへりより前に出す（すねが座面に刺さらない）
 // arm：0 ひざの上、1 前（机の上）に手を出す。大きさは s（家具に合わせるなら PERSON_S）
-export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='smile',hairStyle='short',skirt})=>{
+export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,arm?:number,kid?:boolean,legGap?:number,face?:FaceKind,hairStyle?:HairStyle,skirt?:string,seatPose?:'type'|'phone'|'book'|'think'|'coverFace',t?:number,nod?:number}>=({at=[0,0.45,0],rotY=0,s=PERSON_S,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair=TOWN.HAIR[0],arm=0,kid=false,legGap=0.042,face='smile',hairStyle='short',skirt,seatPose,t=0,nod=0})=>{
   const k=kid?0.72:1;const TH=0.15*k,SH=0.12*k,BODY=0.22*k,HEAD=0.085*k,R=0.03*k;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     {[-1,1].map(q=><group key={q} position={[q*legGap*k,R,0]}>
@@ -40,14 +40,24 @@ export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
       <RBox w={0.06*k} h={0.035*k} d={0.1*k} r={0.015*k} at={[0,-SH-0.02*k,TH+0.02*k]} color="#2b2e34" shadow={false} sink/>
     </group>)}
     <mesh position={[0,BODY/2+0.03*k+0.002,-0.01]} {...SK}><capsuleGeometry args={[0.07*k,BODY-0.08*k,8,16]}/><M c={cloth} r={0.75}/></mesh>
-    {[-1,1].map(q=><group key={q} position={[q*0.088*k,R+BODY-0.03,-0.01]} rotation={[-0.5-arm*0.9,0,q*0.1]}>
+    {!seatPose&&[-1,1].map(q=><group key={q} position={[q*0.088*k,R+BODY-0.03,-0.01]} rotation={[-0.5-arm*0.9,0,q*0.1]}>
       <mesh position={[0,-0.075*k,0]} {...SK}><capsuleGeometry args={[0.024*k,0.11*k,6,10]}/><M c={cloth} r={0.75}/></mesh>
       <mesh position={[0,-0.15*k,0]} {...SK}><sphereGeometry args={[0.026*k,12,10]}/><M c={skin} r={0.7}/></mesh>
     </group>)}
+    {seatPose&&[-1,1].map(q=>{const SP={type:[-0.6,-0.05,-1.0,-0.15],phone:[-0.95,-0.05,-1.6,-0.55],book:[-0.8,-0.05,-1.5,-0.5],think:q>0?[-0.9,0,-2.4,-0.3]:[-0.45,-0.35,-1.9,-0.9],coverFace:[-0.85,0,-2.6,-0.5]}[seatPose] as number[];
+      const w=seatPose==='type'?Math.sin(t*22+(q>0?0:2.4))*0.07:0;
+      return <group key={q} position={[q*0.088*k,R+BODY-0.03,-0.01]} rotation={[SP[0]+w*0.5,0,q*(0.1+SP[1])]}>
+        <mesh position={[0,-0.045*k,0]} {...SK}><capsuleGeometry args={[0.024*k,0.05*k,6,10]}/><M c={cloth} r={0.75}/></mesh>
+        <group position={[0,-0.09*k,0]} rotation={[SP[2]+w,0,q*SP[3]]}>
+          <mesh position={[0,-0.04*k,0]} {...SK}><capsuleGeometry args={[0.022*k,0.04*k,6,10]}/><M c={skin} r={0.7}/></mesh>
+          <mesh position={[0,-0.085*k,0]} {...SK}><sphereGeometry args={[0.026*k,12,10]}/><M c={skin} r={0.7}/></mesh>
+        </group></group>;})}
+    {seatPose==='phone'&&<group position={[0,R+BODY-0.04,0.12*k]} rotation={[-1.15,0,0]}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/></group>}
+    {seatPose==='book'&&<group position={[0,R+BODY-0.03,0.125*k]} rotation={[-1.05,0,0]}><RBox w={0.1} h={0.03} d={0.135} r={0.004} at={[0,0,0]} color="#b8432f" shadow={false} sink/><mesh position={[0,0.031,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.07,0.03]}/><meshStandardMaterial color="#f1d9a0" roughness={0.7}/></mesh></group>}
     {skirt&&<RBox w={0.155*k} h={2*R+0.012} d={TH*0.75} r={0.02*k} at={[0,-0.006,TH*0.3]} color={skirt} shadow={false} sink/>}
     <mesh position={[0,R+BODY+0.01,-0.01]} {...SK}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><M c={skin}/></mesh>
-    <mesh position={[0,R+BODY+0.02+HEAD,-0.01]} {...SK}><sphereGeometry args={[HEAD,24,18]}/><M c={skin} r={0.7}/><Face kind={face} H={HEAD}/></mesh>
-    <group position={[0,R+BODY+0.02+HEAD,-0.01]}><Hair style={hairStyle} H={HEAD} color={hair}/></group>
+    <group position={[0,R+BODY+0.02+HEAD,-0.01]} rotation={[nod+(seatPose==='phone'||seatPose==='book'||seatPose==='type'?0.33:0),0,0]}><mesh {...SK}><sphereGeometry args={[HEAD,24,18]}/><M c={skin} r={0.7}/><Face kind={face} H={HEAD}/></mesh>
+    <Hair style={hairStyle} H={HEAD} color={hair}/></group>
   </group>;};
 // いす（食卓・学校・会議で使う木のいす）。座面の高さ CHAIR_SEAT
 export const CHAIR_SEAT=0.45;
