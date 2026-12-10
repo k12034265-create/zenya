@@ -10,7 +10,7 @@ const Pose:React.FC=()=>{const f=useCurrentFrame();const sec=Math.floor(f/60);
   const names=['待つ','歩く','手を上げる','両手を上げる（喜ぶ）','かがんで拾う','座る'];
   const k=Math.min(5,sec);
   const x=[-2.2,-1.1,0,1.1,2.2];
-  return <AbsoluteFill><DayStage cam={[0,0.95,4.0]} look={[0,0.42,0]} fov={34} tag="今のキットの人">
+  return <AbsoluteFill><DayStage cam={[0,0.95,4.7]} look={[0,0.42,0]} fov={34} tag="今のキットの人">
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]}><circleGeometry args={[5,64]}/><meshStandardMaterial color="#efe4d2" roughness={0.95}/></mesh>
     {x.map((px,i)=>{const props:any={
       walk:k===1?f*0.26+i:0, wave:k===2?e:0, cheer:k===3?e:0, bend:k===4?e:0};
