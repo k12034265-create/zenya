@@ -7,13 +7,14 @@ import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';
 import path from 'path';import fs from 'fs';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>=0?process.argv[i+1]:d;};
 const entry=arg('entry'),id=arg('id');if(!entry||!id){console.error('--entry と --id が要ります');process.exit(2);}
+const XP=JSON.parse(process.env.PROPS||'{}'); // 追加の inputProps（例 PROPS='{"mode":"3d"}'）
 const step=Number(arg('step','0.5')),from=Number(arg('from','0')),out=arg('out','geom_report');
 const DF=4; // 速度を測る2コマ目までの間隔（コマ）
 const serveUrl=await bundle({entryPoint:path.resolve(entry)});
 const browser=await openBrowser('chrome',{browserExecutable:process.env.CHROME||undefined,chromiumOptions:{gl:process.env.GL||'angle'}});
-const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser});
+const composition=await selectComposition({serveUrl,id,inputProps:{lint:true,...XP},puppeteerInstance:browser});
 const FPS=composition.fps,to=Math.min(Number(arg('to',1e9)),composition.durationInFrames/FPS-0.2);
-const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true},puppeteerInstance:browser,
+const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true,...XP},puppeteerInstance:browser,
   onBrowserLog:(l)=>{if(l.text.startsWith('[MOT]'))logs.push(['M',JSON.parse(l.text.slice(5))]);else if(l.text.startsWith('[LINT]'))logs.push(['L',JSON.parse(l.text.slice(6))]);}});return logs;};
 const ev=[]; // {t,kind,key,detail,fail}
 const tf=(t)=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
