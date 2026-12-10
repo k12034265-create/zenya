@@ -26,6 +26,7 @@ const Branch:React.FC<{a:number[],b:number[],r0:number,r1?:number,c?:string}>=({
 // 葉のかたまり（いびつな球）
 const Blob:React.FC<{p:number[],r:number,c:string,sy?:number}>=({p,r,c,sy=1})=><mesh position={p as any} scale={[1,sy,1]} userData={{allowSink:true}}><icosahedronGeometry args={[r,1]}/><Mat c={c}/></mesh>;
 
+// Sakura：桜：濃い幹が横に広がり、薄桃の花のかたまり。fall 0〜1 で花びらが足もとに散る
 export const Sakura:React.FC<{at?:number[],s?:number,seed?:number,fall?:number}>=({at=[0,0,0],s=1,seed=0,fall=0})=>{
   const P=['#f7c6d3','#f3b2c4','#fbd9e2'];
   const B=useMemo(()=>Array.from({length:7},(_,i)=>{const a=i/7*Math.PI*2+rnd(seed+i);const d=0.18+rnd(seed*3+i)*0.22;return {p:[Math.cos(a)*d,1.0+rnd(seed*5+i)*0.3,Math.sin(a)*d],r:0.22+rnd(seed*7+i)*0.1,c:P[i%3]};}),[seed]);
@@ -37,6 +38,7 @@ export const Sakura:React.FC<{at?:number[],s?:number,seed?:number,fall?:number}>
     {fall>0&&Array.from({length:14},(_,i)=><mesh key={'f'+i} position={[(rnd(seed+i*3)-0.5)*1.2,0.004,(rnd(seed+i*5)-0.5)*1.2]} rotation={[-Math.PI/2,0,rnd(i)*3]} userData={{lintSkip:true}}><circleGeometry args={[0.035,6]}/><meshStandardMaterial color="#f7c6d3" transparent opacity={fall} depthWrite={false}/></mesh>)}
   </group>;};
 
+// Ginkgo：イチョウ：たまご形の黄色い木（秋）。color で夏の緑にもできる
 export const Ginkgo:React.FC<{at?:number[],s?:number,seed?:number,color?:string}>=({at=[0,0,0],s=1,seed=0,color='#f2c230'})=><group position={at as any} scale={s}>
   <Shade w={0.7} d={0.7} at={[0,0,0]} h={0.9} round o={0.3}/>
   <Branch a={[0,0,0]} b={[0,0.75,0]} r0={0.065} r1={0.045}/>
@@ -44,6 +46,7 @@ export const Ginkgo:React.FC<{at?:number[],s?:number,seed?:number,color?:string}
   {[[0.2,0.85,0.18],[-0.22,0.95,-0.1],[0.05,1.35,-0.15]].map((p,i)=><Blob key={i} p={p} r={0.2} c={i===1?'#e8b020':'#f7d050'}/>)}
 </group>;
 
+// Maple：もみじ：赤〜橙の丸い葉の重なり
 export const Maple:React.FC<{at?:number[],s?:number,seed?:number,autumn?:number}>=({at=[0,0,0],s=1,seed=0,autumn=1})=>{
   const C=autumn>0.5?['#d9482f','#e8742c','#c93a3a','#f09a3a']:['#6aa65a','#7cb868','#5a9a50','#8cc070'];
   const B=useMemo(()=>Array.from({length:6},(_,i)=>({p:[(rnd(seed*7+i)-0.5)*0.5,0.95+rnd(seed*3+i)*0.4,(rnd(seed*5+i)-0.5)*0.45],r:0.2+rnd(seed*11+i)*0.1})),[seed]);
@@ -54,6 +57,7 @@ export const Maple:React.FC<{at?:number[],s?:number,seed?:number,autumn?:number}
     {B.map((b,i)=><Blob key={i} p={b.p} r={b.r} c={C[i%4]}/>)}
   </group>;};
 
+// BareTree：冬の枯れ木：幹から枝が2段に分かれる（葉なし）
 export const BareTree:React.FC<{at?:number[],s?:number,seed?:number,snow?:boolean}>=({at=[0,0,0],s=1,seed=0,snow=false})=>{
   const br=useMemo(()=>{const o:{a:number[],b:number[],r:number}[]=[];const top=[0,0.75,0];
     for(let i=0;i<4;i++){const ang=i/4*Math.PI*2+rnd(seed+i)*0.6;const b=[Math.cos(ang)*0.3,1.05+rnd(seed*3+i)*0.15,Math.sin(ang)*0.3];o.push({a:top,b,r:0.03});
@@ -66,6 +70,7 @@ export const BareTree:React.FC<{at?:number[],s?:number,seed?:number,snow?:boolea
     {snow&&br.filter((_,i)=>i%3===0).map((b,i)=><mesh key={'s'+i} position={[b.b[0],b.b[1]+0.012,b.b[2]]} userData={{allowSink:true}}><sphereGeometry args={[0.035,8,6]}/><meshStandardMaterial color="#f4f6fa"/></mesh>)}
   </group>;};
 
+// Palm：ヤシ：反った細い幹と、垂れる7枚の葉
 export const Palm:React.FC<{at?:number[],s?:number,seed?:number,sway?:number}>=({at=[0,0,0],s=1,seed=0,sway=0})=>{
   const pts=[[0,0,0],[0.05,0.4,0],[0.14,0.8,0],[0.26,1.2,0]];
   return <group position={at as any} scale={s}>
@@ -78,6 +83,7 @@ export const Palm:React.FC<{at?:number[],s?:number,seed?:number,sway?:number}>=(
     </group>
   </group>;};
 
+// Willow：柳：丸い頭から細い枝が垂れる
 export const Willow:React.FC<{at?:number[],s?:number,seed?:number,sway?:number}>=({at=[0,0,0],s=1,seed=0,sway=0})=><group position={at as any} scale={s}>
   <Shade w={1.0} d={1.0} at={[0,0,0]} h={0.8} round o={0.3}/>
   <Branch a={[0,0,0]} b={[0,0.85,0]} r0={0.07} r1={0.05} c="#6b5444"/>
@@ -86,6 +92,7 @@ export const Willow:React.FC<{at?:number[],s?:number,seed?:number,sway?:number}>
     return <mesh key={i} position={[Math.cos(a)*r,1.05-L/2,Math.sin(a)*r]} rotation={[Math.sin(a)*sway*0.05,0,-Math.cos(a)*sway*0.05]} userData={{allowSink:true,float:true}}><cylinderGeometry args={[0.03,0.012,L,5]}/><Mat c={i%2?'#9ccc72':'#7fb560'}/></mesh>;})}
 </group>;
 
+// Birch：白樺：白い幹に黒い節、細長い黄緑の葉
 export const Birch:React.FC<{at?:number[],s?:number,seed?:number}>=({at=[0,0,0],s=1,seed=0})=><group position={at as any} scale={s}>
   <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.9} round o={0.28}/>
   <Branch a={[0,0,0]} b={[0.03,1.0,0]} r0={0.045} r1={0.032} c="#eeeae2"/>
@@ -93,6 +100,7 @@ export const Birch:React.FC<{at?:number[],s?:number,seed?:number}>=({at=[0,0,0],
   {[[0,1.15,0],[0.12,0.95,0.08],[-0.12,1.0,-0.06]].map((p,i)=><mesh key={'l'+i} position={p as any} scale={[0.2,0.32,0.2]} userData={{allowSink:true}}><icosahedronGeometry args={[1,1]}/><Mat c={['#a8cf6a','#bcd97a','#94c25e'][i]}/></mesh>)}
 </group>;
 
+// StreetTree：丸く刈った街路樹：まっすぐな幹＋球の葉＋根元の植えます
 export const StreetTree:React.FC<{at?:number[],s?:number,color?:string}>=({at=[0,0,0],s=1,color='#5f9b58'})=><group position={at as any} scale={s}>
   <Shade w={0.5} d={0.5} at={[0,0,0]} h={0.8} round o={0.28}/>
   {/* 植えます（石のふち＋土） */}
@@ -102,6 +110,7 @@ export const StreetTree:React.FC<{at?:number[],s?:number,color?:string}>=({at=[0
   <mesh position={[0,0.98,0]} userData={{allowSink:true}}><icosahedronGeometry args={[0.28,2]}/><Mat c={color}/></mesh>
 </group>;
 
+// Cypress：細い糸杉：細長い濃緑の炎の形
 export const Cypress:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=><group position={at as any} scale={s}>
   <Shade w={0.4} d={0.4} at={[0,0,0]} h={1.0} round o={0.28}/>
   <Branch a={[0,0,0]} b={[0,0.2,0]} r0={0.04}/>
@@ -109,6 +118,7 @@ export const Cypress:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=><gro
   <mesh position={[0,1.45,0]} userData={{allowSink:true}}><coneGeometry args={[0.1,0.3,10]}/><Mat c="#2f6a45"/></mesh>
 </group>;
 
+// Bamboo：竹やぶ：節のある細い竹が n 本、上に細い葉
 export const Bamboo:React.FC<{at?:number[],s?:number,n?:number,seed?:number,sway?:number}>=({at=[0,0,0],s=1,n=7,seed=0,sway=0})=>{
   const C=useMemo(()=>Array.from({length:n},(_,i)=>({x:(rnd(seed+i)-0.5)*0.45,z:(rnd(seed*3+i)-0.5)*0.45,h:1.2+rnd(seed*5+i)*0.5})),[n,seed]);
   return <group position={at as any} scale={s}>

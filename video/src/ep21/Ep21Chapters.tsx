@@ -15,7 +15,6 @@ import {Library,CityHall,ConveniStore,PostOffice,GlassOffice,LowOffice,Apartment
 import {Volcano,TempleBank} from '../IdeaKit';
 import {MarketStall} from '../MarketKit';
 import {Envelope,RoomShell} from '../RoomKit';
-import {Phone} from '../PropKit';
 
 const L=(n:number)=>LN[n-1].start;
 const useScene=(base:number)=>{const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS;return {f,s,F};};
@@ -31,7 +30,7 @@ const Blink:React.FC<{at:number[],rotY?:number,f:number,on:boolean}>=({at,rotY=0
     {[-0.2,0.2].map((x,i)=><group key={i}><GlassPlate at={[x,0.82,0]} w={0.32} seed={7} hot={on&&ph===i?1:0}/>
       <mesh position={[x,0.84,0]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true,float:true}}><planeGeometry args={[0.3,0.3]}/><meshBasicMaterial color="#ffe6a8" transparent opacity={on&&ph===i?0.22:0} depthWrite={false}/></mesh></group>)}
     {/* のぞき口 */}
-    <mesh position={[0,1.0,-0.12]} rotation={[0.5,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.05,0.07,0.36,16]}/><meshStandardMaterial color="#2b3a4f" metalness={0.4} roughness={0.4}/></mesh>
+    <mesh position={[0,0.9,-0.12]} rotation={[0.5,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.05,0.07,0.36,16]}/><meshStandardMaterial color="#2b3a4f" metalness={0.4} roughness={0.4}/></mesh>
   </group>;};
 // 雪の丘のこんもりした起伏（地面から少し盛り上げる。地面とは交わるが平らな面は重ねない）
 const SnowMound:React.FC<{at:number[],r:number,h:number}>=({at,r,h})=><mesh position={at as any} scale={[r,h,r]} userData={{lintSkip:true}}><sphereGeometry args={[1,32,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#dbe5f2" roughness={0.95}/></mesh>;
@@ -169,7 +168,7 @@ export const HealthTown:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScen
   ];
   const {cam,look}=shotAt(shots,s);
   const envOpen=ez(f,F(L(38)+0.6),F(L(38)+2.2));
-  const ai=mix([5,2.2,-1],[2.5,0.95,1.75],ez(f,F(L(38)+2.0),F(L(38)+4.5)));
+  const ai=mix([5,2.2,-1],[2.45,0.75,1.7],ez(f,F(L(38)+2.0),F(L(38)+4.5)));
   // 列：テントに向かって並ぶ人（向きは -x、テントの方）
   const Q=[[1.1,0.4],[1.6,0.45],[2.1,0.5],[2.6,0.42],[3.1,0.48]];
   return <TimeStage time="morning" cam={cam} look={look} fov={40} tag="朝の町の健診" ground="#86a874" lights={[]}>
@@ -207,9 +206,8 @@ export const HealthTown:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScen
     <Bench at={[2.4,0,1.85]} rotY={Math.PI}/>
     <Sitter at={[2.2,0.255,1.9]} rotY={Math.PI} s={1.1} cloth="#d9604f" hair={TOWN.HAIR[2]} face="open" hairStyle="bob" skirt="#3f4a6a"/>
     <Sitter at={[2.7,0.255,1.9]} rotY={Math.PI} s={0.8} cloth="#f2c14e" hair={TOWN.HAIR[0]} face="smile" kid/>
-    <Envelope at={[2.45,0.62,1.55]} rotY={0} open={envOpen}/>
+    <Envelope at={[2.45,0.272,1.85]} rotY={0} open={envOpen}/>
     {s>L(38)+1.5&&<NetBall f={f} p={ai} s={0.16}/>}
-    {s>L(39)&&<Phone at={[2.15,0.75,1.6]} s={0.6} lying={false} screen="#bfe3ff"/>}
   </TimeStage>;};
 
 // ======================= 5章：イタリアの遺跡（40〜46行） =======================
@@ -299,8 +297,8 @@ export const Queue:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScene(bas
 // 色の組み：壁＝藍のふすま／床＝畳の緑／主役＝古いアルバム／差し色＝みかんの橙
 const Album:React.FC<{at:number[],rotY?:number,open:number}>=({at,rotY=0,open})=><group position={at as any} rotation={[0,rotY,0]}>
   <RBox w={0.32} h={0.03} d={0.24} r={0.008} at={[-0.165,0,0]} color="#8a3a3a" shadow={false}/>
-  <group position={[0,0.03,0]} rotation={[0,0,Math.PI*(1-open)*0.98]}>
-    <RBox w={0.32} h={0.03} d={0.24} r={0.008} at={[0.165,-0.03,0]} color="#8a3a3a" shadow={false} sink/>
+  <group position={[0,0.03,0]} rotation={[0,0,Math.PI*(1-open)*0.98]} userData={{float:true}}>
+    <mesh position={[0.165,-0.015,0]} userData={{float:true,allowSink:true}}><boxGeometry args={[0.32,0.03,0.24]}/><meshStandardMaterial color="#8a3a3a" roughness={0.8}/></mesh>
   </group>
   {open>0.5&&[[-0.24,-0.05],[-0.1,0.05],[-0.24,0.06]].map((p,i)=><mesh key={i} position={[p[0],0.032,p[1]]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><planeGeometry args={[0.1,0.08]}/><meshBasicMaterial color={['#c9b48a','#a9c4d8','#d9a6a0'][i]}/></mesh>)}
 </group>;
@@ -332,8 +330,8 @@ export const HomeClean:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScene
     {/* 押し入れの前の段ボール */}
     {[[1.6,0,-2.2],[2.0,0,-2.0],[1.8,0.3,-2.1]].map((q,i)=><RBox key={i} w={0.42} h={0.3} d={0.36} r={0.015} at={q} color="#d9a66a" shadow={q[1]===0} sink={q[1]>0}/>)}
     {/* 祖母と子がアルバムを囲む。父は立って見ている */}
-    <Sitter at={[-0.38,0.1,0.25]} rotY={Math.PI/2} s={1.05} cloth="#8c6bc7" hair="#cfcfcf" face="smile" hairStyle="bun" legGap={0.2}/>
-    <Sitter at={[0.38,0.09,0.3]} rotY={-Math.PI/2} s={0.75} cloth="#f2c14e" hair={TOWN.HAIR[0]} face="open" kid/>
+    <Sitter at={[-0.38,0.086,0.25]} rotY={Math.PI/2} s={1.05} cloth="#8c6bc7" hair="#cfcfcf" face="smile" hairStyle="bun" legGap={0.2}/>
+    <Sitter at={[0.38,0.076,0.3]} rotY={-Math.PI/2} s={0.75} cloth="#f2c14e" hair={TOWN.HAIR[0]} face="open" kid/>
     <Album at={[0,0.0125,0.25]} open={open}/>
     <Person at={[0.5,0,-0.45]} rotY={-0.6} s={1.15} cloth="#3f6fb5" pants="#2b3242" hair={TOWN.HAIR[1]} face={s>L(57)?'flat':'smile'}/>
     {s>L(54)&&<mesh position={[-0.24,0.034,0.06]} rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true,float:true}}><planeGeometry args={[0.1,0.08]}/><meshBasicMaterial color="#ffd27a" transparent opacity={0.6*ez(f,F(L(54)+2.4),F(L(54)+3.4))} depthWrite={false}/></mesh>}
@@ -357,8 +355,8 @@ export const Ending:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScene(ba
   const lamps=[[-3.2,0,2.4],[3.2,0,2.4],[-3.6,0,-2.6],[3.6,0,-2.6]];
   return <TimeStage time="evening" cam={cam} look={look} fov={38} tag="夕方のキャンパス" ground="#4f6a42" lights={lamps.map(q=>[q[0]+(q[0]<0?0.26:-0.26),1.6,q[2],1,2.6,4.2])}>
     <PlateField cols={12} rows={8} skip={[[5,3],[6,3],[5,4],[6,4]]}/>
-    <PlateFan at={[0.25,1.0+0.2*k,0]} n={8} w={0.36} k={0.6+0.4*k} glow={star} spread={0.7}/>
-    <NetBall f={f} p={mix([-2.2,1.6,0.5],[0.25,1.75,-0.5],k)} s={0.3}/>
+    <PlateFan at={[0.25,1.0+0.1*k,0]} n={8} w={0.36} k={0.6+0.4*k} glow={star} spread={0.7}/>
+    <NetBall f={f} p={mix([-2.2,1.9,0.5],[0.25,2.2,-0.6],k)} s={0.3}/>
     {star>0&&<mesh position={[0.6,3.4+0.8*star,-3]} scale={0.1*star} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,20,14]}/><meshBasicMaterial color="#ffb04a" toneMapped={false}/></mesh>}
     {blink>0&&<mesh position={[-4,9,-30]} scale={0.18*blink} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,16,12]}/><meshBasicMaterial color="#fff2c8" toneMapped={false}/></mesh>}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><ringGeometry args={[3.6,4.2,72]}/><meshStandardMaterial color="#c9b9a8" roughness={0.95}/></mesh>
