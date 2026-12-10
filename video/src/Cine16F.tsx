@@ -302,7 +302,7 @@ const Overlay:React.FC<{s:number,sh:Shot}>=({s,sh})=>{
   if(chipsShow)items.push(<div key="chips" style={{position:'absolute',left:0,right:0,top:26,display:'flex',justifyContent:'center',gap:12}}>
     {CHIPS.map((c,i)=><div key={i} style={{padding:'8px 18px',borderRadius:8,background:dimmed(i)?'rgba(18,20,26,0.55)':'rgba(18,20,26,0.88)',border:`3px solid ${dimmed(i)?'#555':RED}`,fontFamily:SANS,fontWeight:800,fontSize:32,color:dimmed(i)?'#9aa':'#fff',whiteSpace:'nowrap',opacity:chipOn(i)}}>{c}</div>)}</div>);
   if(age>0){const pop=1+0.25*Math.max(0,1-(s-S(AGES.find(a=>a[1]===age)![0]))*2);
-    items.push(<div key="age" style={{position:'absolute',right:'3.5%',top:100,padding:'6px 24px',borderRadius:14,background:'rgba(18,20,26,0.9)',border:'3px solid #fff',fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff',whiteSpace:'nowrap',transform:`scale(${pop})`,transformOrigin:'right top'}}>{age}<span style={{fontSize:34}}>歳</span></div>);
+    items.push(<div key="age" style={{position:'absolute',right:'3.5%',top:100,padding:'6px 24px',borderRadius:14,background:'rgba(18,20,26,0.9)',border:'3px solid #fff',fontFamily:SANS,fontWeight:900,fontSize:64,color:'#fff',whiteSpace:'nowrap',transform:`scale(${pop})`,transformOrigin:'right top'}}>{age}<span style={{fontSize:34}}>歳</span><span style={{fontSize:30,marginLeft:14,color:'#ffd9a0'}}>{({35:2026,42:2033,55:2046,68:2059,80:2071} as any)[age]??''}年</span></div>);
     // 年表の帯
     const a0=35,a1=80;const rev=(nn===55)?1-ramp(s,S(55),S(56)-0.2):0;
     const cur=age; const pos=(v:number)=>(v-a0)/(a1-a0)*1500;
@@ -316,7 +316,7 @@ const Overlay:React.FC<{s:number,sh:Shot}>=({s,sh})=>{
   if(sh.id==='open'){items.push(<div key="o1" style={{...BIG,left:'40%',top:56,fontSize:64,opacity:ramp(L,0.9,1.3)}}>超知能に支配されるまで</div>);
     items.push(<div key="o2" style={{...BIG,left:'40%',top:150,fontSize:170,opacity:ramp(L,1.1,1.5)}}>45年</div>);
     items.push(<div key="o3" style={{...BIG,left:'40%',top:360,fontSize:96,opacity:ramp(L,3.4,3.8)}}>命令<span style={{color:RED}}>　0回</span></div>);}
-  if(nn===6&&sh.id==='commute')items.push(<Panel key="nm" style={{left:'3.5%',bottom:'27%',fontSize:36,background:'rgba(255,255,255,0.92)',color:'#1d2430',border:'none',opacity:ramp(L,0.3,0.7)}}>ハヤト　35歳（架空の人物）</Panel>);
+  if(nn===6&&sh.id==='commute')items.push(<Panel key="nm" style={{left:'3.5%',bottom:'27%',fontSize:36,background:'rgba(255,255,255,0.92)',color:'#1d2430',border:'none',opacity:ramp(L,0.3,0.7)}}>ハヤト　2026年・35歳（架空の人物）</Panel>);
   if(nn===9&&sh.id==='board')items.push(<Panel key="bd" style={{left:'50%',top:'26%',transform:'translateX(-50%)',fontSize:44,opacity:ramp(L,0.2,0.6)}}>夜勤の設備担当：ハヤト　＋　アカツキ</Panel>);
   if(nn===19)items.push(<Panel key="m" style={{left:'6%',top:'26%',fontSize:38,opacity:ramp(L,0.4,0.8)}}>手で書く申請書　受付の列：別</Panel>);
   if(nn===20){items.push(<Panel key="q" style={{left:'50%',top:'22%',transform:'translateX(-50%)',fontSize:46,opacity:ramp(L,0.3,0.7)}}>ドイツ：自分で登録する仕組み。100人のうち何人？</Panel>);
