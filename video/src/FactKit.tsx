@@ -41,8 +41,8 @@ export const ChapterRail:React.FC<{items:string[],now:number}>=({items,now})=>
 // photo は再利用してよい写真か公式の報道用写真だけ（なければ頭文字の丸）。credit は写真の出どころ
 export const PersonCard:React.FC<{t?:number,name:string,role:string,note?:string,photo?:string,credit?:string}>=({t=99,name,role,note='',photo,credit=''})=>
   <>
-    <PersonCardBase t={t} x={1300} y={150} w={580} name={name} role={role} note={note} photo={photo}/>
-    {credit&&t>=0&&<div style={{position:'absolute',left:1300,top:150+178,width:580,textAlign:'right',fontFamily:FACT.SANS,fontSize:15,color:'#7a8296',opacity:io(t)}}>写真：{credit}</div>}
+    <PersonCardBase t={t} x={1180} y={150} w={700} name={name} role={role} note={note} photo={photo}/>
+    {credit&&t>=0&&<div style={{position:'absolute',left:1180,top:150+178,width:700,textAlign:'right',fontFamily:FACT.SANS,fontSize:15,color:'#7a8296',opacity:io(t)}}>写真：{credit}</div>}
   </>;
 
 // ---------- 中央：論文・記事・発表のカード ----------
