@@ -126,20 +126,21 @@ export const Archive:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScene(b
     {t:L(27),cam:[3.6,2.6,5.0],cam2:[3.2,2.5,4.4],look:[0,0.9,-2],side:1},                   // 中景：通路を上から（ポール・ハーツの札）
     {t:L(28),cam:[0.4,0.6,3.6],cam2:[0.2,0.65,3.0],look:[0,2.6,-6],side:1},                  // 中景：見上げる（右に空の図）
     {t:L(29),cam:[-0.3,1.6,6.0],cam2:[-0.3,1.6,4.2],look:[0,1.4,-6]},                        // 中景：アカツキが通路を滑る
-    {t:L(30),cam:[2.2,1.4,2.6],cam2:[1.8,1.5,2.1],look:[-0.3,1.1,-1.5],side:1},              // 中景：箱が開き光る玉がこぼれる
+    {t:L(30),cam:[0.7,1.5,3.4],cam2:[0.55,1.55,2.7],look:[-1.3,1.0,0.6],side:1},              // 中景：箱が開き光る玉がこぼれる
     {t:L(30)+5.5,cam:[0,3.4,7.8],cam2:[0,3.8,9.0],look:[0,1.0,-6]},                         // 遠景：書庫いっぱいの光
   ];
   const {cam,look}=shotAt(shots,s);
   const ai=mix([0,1.4,4.0],[0,1.4,-7],ez(f,F(L(29)),F(L(30)+2.0)));
   const rows=[-10,-7,-4,-1,2];
-  return <TimeStage time="night" sky={false} cam={cam} look={look} fov={42} tag="地下の書庫" ground="#34485e" lights={rows.map(z=>[0,2.4,z+0.5,1,3.4,5])}>
+  return <TimeStage time="night" sky={false} cam={cam} look={look} fov={42} tag="地下の書庫" ground="#4d6a86" lights={rows.map(z=>[0,2.4,z+0.5,1,5.2,6.5])}>
+    <ambientLight intensity={0.55} color="#cfe0ff"/>
     {rows.map((z,j)=>[-1.45,1.45].map((x,i)=><Rack key={j+'_'+i} at={[x,0,z]} rotY={x<0?Math.PI/2:-Math.PI/2} seed={j*2+i} open={openK}/>))}
     {/* 吊り灯り */}
     {rows.map(z=><group key={z}><mesh position={[0,2.55,z+0.5]} userData={{float:true,lintSkip:true}}><coneGeometry args={[0.18,0.14,20,1,true]}/><meshStandardMaterial color="#2a3d4a" side={THREE.DoubleSide}/></mesh>
       <mesh position={[0,2.47,z+0.5]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.05,12,8]}/><meshBasicMaterial color="#ffe0a8" toneMapped={false}/></mesh>
       <LampGlow at={[0,0,z+0.5]} h={2.45} r={1.4} o={0.38}/></group>)}
     {/* 奥の壁 */}
-    <mesh position={[0,1.6,-13]} userData={{lintSkip:true}}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#284456"/></mesh>
+    <mesh position={[0,1.6,-13]} userData={{lintSkip:true}}><planeGeometry args={[8,3.2]}/><meshStandardMaterial color="#3d6a80"/></mesh>
     {s>L(29)-0.4&&<NetBall f={f} p={ai} s={0.26}/>}
   </TimeStage>;};
 
@@ -237,7 +238,7 @@ export const Ruins:React.FC<{base:number}>=({base})=>{const {f,s,F}=useScene(bas
   const crumble=ez(f,F(L(41)+5.0),F(L(41)+7.0));
   const ct=ez(f,F(L(42)+0.3),F(L(42)+4.5));
   return <TimeStage time="day" cam={cam} look={look} fov={40} tag="イタリアの遺跡" ground="#d8b27a" lights={[]}>
-    <Volcano at={[2,0,-26]} s={6} erupt={0.12} t={f}/>
+    <Volcano at={[2,0,-26]} s={6} erupt={0.12} t={f/30}/>
     {/* 列柱の通り */}
     {[-4,-2.6,-1.2,0.2,1.6,3.0,4.4].map((x,i)=><group key={i}><Column at={[x,0,-3.2]} h={i===2?0.9:i===5?1.3:2.0} broken={i===2||i===5}/><Column at={[x,0,-6.0]} h={i===4?1.0:2.0} broken={i===4}/></group>)}
     <TempleBank at={[0,0,-10]} w={3.2} cols={6}/>

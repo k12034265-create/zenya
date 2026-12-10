@@ -135,7 +135,7 @@ const Subscribe:React.FC<{t:number}>=({t})=>{const a=io(t,10);const press=io(t-5
 
 // 章の切り替わり（3Dの場面）
 const SC=(n:number,lead=0.9)=>Math.round((LN[n-1].start-lead)*FPS);
-export const Ep21Full:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
+export const Ep21Full:React.FC<{muted?:boolean,bgm?:boolean}>=({muted=false,bgm=true})=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
   const inFrom=S(8)+Math.round(3.4*FPS),inTo=S(9);
   const t=(m:number,d=0)=>f-S(m)-Math.round(d*FPS);
   const big=n===7?1-ez(f,S(8)-24,S(8)-2):0;
@@ -154,8 +154,8 @@ export const Ep21Full:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);
   ];
   const Ln=(m:number)=>n===m;
   return <AbsoluteFill style={{background:'#14244f'}}>
-    {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z21/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
-    <BgmTrack totalFrames={EP21_DUR}/>
+    {!muted&&LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z21/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
+    {!muted&&bgm&&<BgmTrack totalFrames={EP21_DUR}/>}
     <AbsoluteFill style={{filter:full>0?`blur(${(full*9).toFixed(2)}px) brightness(${(1+full*0.08).toFixed(3)})`:undefined}}>
       {scenes.map(([a,b,el],i)=><Sequence key={i} from={a} durationInFrames={b-a} layout="none"><AbsoluteFill>{el}</AbsoluteFill></Sequence>)}
     </AbsoluteFill>
