@@ -90,7 +90,7 @@ const OFFICE=['#3b4a63','#5d6b7a','#2f3a4f','#6b5d52','#4a5a4a','#7a6a8a'];
 
 // --- 8〜9行目：会社の研修室（大人用テストの会場） ---
 const Office:React.FC<{s:number}>=({s})=>{
-  const [pos,look]=s<L(9)?cam(s,L(8),E(8),[4.4,2.1,4.6],[3.9,1.7,3.0],[0,1.0,-1.2],[1.5,1.0,-0.6]):cam(s,L(9),E(9),[3.9,1.7,3.0],[3.4,1.45,1.9],[1.5,1.0,-0.6],[2.6,1.05,0.1]);
+  const [pos,look]=s<L(9)?cam(s,L(8),E(8),[4.6,2.7,5.4],[4.3,2.2,3.6],[0,0.9,-1.4],[1.8,0.9,-0.4]):cam(s,L(9),E(9),[4.3,2.2,3.6],[4.1,1.7,2.3],[1.8,0.9,-0.4],[3.0,1.1,0.4]);
   const seats:[number,number,number][]=[];let i=0;for(const z of [-1.7,0,1.7])for(const x of [-3,-1,1,3]){seats.push([x,z,i]);i++;}
   return <>
     <SoftCam pos={pos} look={look} fov={44}/>
@@ -99,7 +99,7 @@ const Office:React.FC<{s:number}>=({s})=>{
     <RoomShell w={10} d={8} h={3} floor="tile" wall="#eef0ef"/>
     {[-2.6,0,2.6].map((z,k)=><Window key={k} at={[-4.97,0,z]} rotY={Math.PI/2} w={1.8} h={1.4} sill={0.85}/>)}
     <Whiteboard at={[0,0,-3.96]} w={2.6} h={1.2} drawn={false}/>
-    <WallClock at={[3.2,2.3,-3.97]}/>
+    <group userData={{float:true}}>{/* 壁掛け時計 */}<WallClock at={[3.2,2.3,-3.995]}/></group>
     {seats.map(([x,z,k])=><group key={k}>
       <Desk at={[x,0,z]} w={1.3} d={0.62}/>
       <ReportSheet at={[x+0.05,DESK_TOP,z+0.02]} rotY={0.05*((k%3)-1)} w={0.36} red={false} seed={k}/>
@@ -150,7 +150,7 @@ const KitchenAM:React.FC<{s:number}>=({s})=>{
     <hemisphereLight args={['#fff4e2','#b59f84',1.0]}/><directionalLight position={[-6,3,1.5]} intensity={2.0} color="#ffd9a8"/><ambientLight intensity={0.12}/>
     <RoomShell w={5} d={4.6} h={2.6} wall="#f1e9dc" lights={false}/>
     <Window at={[-2.47,0,-0.6]} rotY={Math.PI/2} w={1.6} h={1.3} sill={0.8}/>
-    <Kitchen at={[0.9,0,-2.0]} w={2.2}/>
+    <Kitchen at={[0.9,0,-1.98]} w={2.2}/>
     <Fridge at={[-1.85,0,-1.95]}/>
     <DiningTable at={[0,0,0.2]} w={1.3} d={0.8} chairs={0}/>
     <Chair at={[-0.3,0,-0.45]}/><Chair at={[0.35,0,-0.45]}/>
@@ -211,13 +211,14 @@ const Lecture:React.FC<{s:number,empty?:boolean,cam:[number[],number[]],tag:stri
       {!empty&&[-4.5,-3,-1.5,0,1.5,3,4.5].map((x,j)=><RBox key={'c'+j} w={0.46} h={CHAIR_SEAT-0.04} d={0.42} r={0.02} at={[x,(k+1)*STEP,-k*RD-1.75]} color="#7a5a40" shadow={false}/>)}
     </group>)}
     {/* 1席だけ AiNet2 */}
-    {!empty&&<group userData={{float:true}}><AiNet2 f={s*30} p={[1.5,3*STEP+1.0,-2*RD-1.7]} s={0.22} power={0.7}/></group>}
+    {!empty&&<group userData={{float:true}}><AiNet2 f={s*30} p={[1.5,3*STEP+1.15,-2*RD-1.55]} s={0.26} power={0.9}/></group>}
     {/* 誰もいない講堂：1つの机にだけスポット */}
     {empty&&<><ReportSheet at={[1.5,3*STEP+0.751,-2*RD-1.3]} w={0.34} red={false}/>
       <spotLight position={[1.5,4.6,-2*RD-0.6]} angle={0.22} penumbra={0.6} intensity={30} distance={9} color="#fff3d6"/></>}
     {/* 教卓 */}
     <RBox w={1.2} h={1.05} d={0.6} r={0.03} at={[0,0,2.2]} color="#8a6a4a"/>
-    <RBox w={6} h={1.6} d={0.05} r={0.02} at={[0,1.4,3.43]} color="#2f4a3c" shadow={false}/>
+    <RBox w={6} h={1.6} d={0.05} r={0.02} at={[0,1.4,3.3]} color="#2f4a3c" shadow={false}/>
+    {[-3.05,3.05].map(x=><RBox key={x} w={0.1} h={3.0} d={0.1} r={0.02} at={[x,0,3.3]} color="#6b5d52"/>)}
     {LINT&&<SceneLint s={s} tag={tag}/>}
   </>;};
 
@@ -238,7 +239,7 @@ const Grading:React.FC<{s:number}>=({s})=>{
       <Sitter at={[x,CHAIR_SEAT,-1.45]} cloth={pick(['#5d6b7a','#6b5d52','#3b4a63'],i)} pants="#2b2e34" skin={pick(TOWN.SKIN,i)} hair={i===1?TOWN.HAIR[3]:pick(TOWN.HAIR,i)} hairStyle={i===2?'bob':'short'} arm={0.6} face="open"/></group>)}
     {/* 宙で止まった赤ペン（手元の動きが止まった瞬間） */}
     <group position={[0.32,DESK_TOP+0.22+0.01*Math.sin(s*2),-0.25]} rotation={[0.3,0.4,0.9]} userData={{float:true}}><Pen color="#d9423b"/></group>
-    <WallClock at={[1.4,2.0,-2.18]} hour={23.2}/>
+    <group userData={{float:true}}>{/* 壁掛け時計 */}<WallClock at={[1.4,2.0,-2.195]} hour={23.2}/></group>
     {LINT&&<SceneLint s={s} tag="採点室"/>}
   </>;};
 
@@ -265,7 +266,7 @@ const Results:React.FC<{s:number}>=({s})=>{
 // --- 22・24・26行目：未来の試験センター（採点のライン） ---
 const Center:React.FC<{s:number}>=({s})=>{
   const a=L(22),b=E(26)+0.3;const k=ramp(s,a,b);
-  const pos=mix([-4.2,2.6,4.2],[2.6,1.9,2.4],k),look=mix([0,0.9,-1],[0.4,1.0,-1.6],k);
+  const pos=mix([-4.4,3.0,4.6],[2.8,2.6,3.8],k),look=mix([0,0.9,-1],[0.4,1.0,-1.6],k);
   const fade=(i:number)=>1-ramp(s,L(24,0.6+i*0.7),L(24,1.2+i*0.7));
   const ai2=ramp(s,L(26),L(26,1.0));
   return <>
@@ -291,7 +292,7 @@ const Center:React.FC<{s:number}>=({s})=>{
 const DC:React.FC<{s:number}>=({s})=>{
   const k=ramp(s,L(27,6.5),E(27)+0.3);
   return <>
-    <SoftCam pos={[0,1.6,4-k*6]} look={[0,1.3,-8-k*6]} fov={50}/>
+    <SoftCam pos={[-5.5+k*6,1.5,-4]} look={[4-k*0+k*6,1.25,-4]} fov={52}/>
     <color attach="background" args={['#0f1724']}/>
     <hemisphereLight args={['#bcd6ff','#1a2230',0.8]}/><ambientLight intensity={0.3} color="#9fc0ff"/><directionalLight position={[2,5,3]} intensity={0.6} color="#cfe0ff"/>
     <ServerHall rows={2} racks={12} t={s} at={[0,0,-4]}/>
@@ -311,8 +312,9 @@ const KidRoom:React.FC<{s:number}>=({s})=>{
     <DeskLamp at={[-0.6,DESK_TOP,-1.6]} rotY={0.5}/>
     <ReportSheet at={[-0.15,DESK_TOP,-1.35]} rotY={-0.08} w={0.34} red={false} seed={9}/>
     <Chair at={[-0.15,0,-0.85]} rotY={Math.PI}/>
-    <Sitter at={[-0.15,CHAIR_SEAT,-0.85]} rotY={Math.PI} kid cloth="#8fb0d6" pants="#3b4252" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="short" arm={0.6} face="open"/>
-    <Person at={[0.75,0,-0.45]} rotY={-2.2} s={PERSON_S} cloth="#c98576" pants="#4a4f5a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[1]} hairStyle="bob" face="open"/>
+    {/* 子どもは大人用の椅子で足が床に届かない（浮いてよい） */}
+    <group userData={{float:true}}><Sitter at={[-0.15,CHAIR_SEAT,-0.85]} rotY={Math.PI} kid cloth="#8fb0d6" pants="#3b4252" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="short" arm={0.6} face="open"/></group>
+    <Person at={[0.95,0,-1.05]} rotY={-1.9} s={PERSON_S} cloth="#c98576" pants="#4a4f5a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[1]} hairStyle="bob" face="open"/>
     <Bookshelf at={[-1.85,0,-0.4]} rotY={Math.PI/2} w={1.0} h={1.4} seed={11}/>
     {LINT&&<SceneLint s={s} tag="子ども部屋"/>}
   </>;};
@@ -338,18 +340,18 @@ const Engawa:React.FC<{s:number}>=({s})=>{
     {/* 100と160の傷の間の赤い定規（足もと 3cm〜4.8cm） */}
     <RBox w={0.012} h={0.022} d={0.004} r={0.001} at={[0.03,0.028,-0.94]} color="#d9423b" shadow={false} sink/>
     {/* 足もとの小さな町の人（押し合う） */}
-    <group userData={{float:true}}><Crowd n={14} cols={7} gap={0.012} at={[0,0,-0.86]} t={s*2} seed={9} s={0.05}/></group>
+    <group userData={{float:true}}><Crowd n={10} cols={5} gap={0.04} at={[0,0.002,-0.8]} t={s*2} seed={9} s={0.1}/></group>
     {/* 家族3代 */}
     <Person at={[-1.2,0,-0.4]} rotY={0.4} s={PERSON_S} old cloth="#6b5d52" pants="#3b4252" face="smile"/>
     <Person at={[1.2,0,-0.3]} rotY={-0.4} s={PERSON_S} cloth="#5d7fa8" pants="#2b2e34" skin={TOWN.SKIN[1]} hair={TOWN.HAIR[0]} face="smile"/>
-    <Person at={[0,0,-0.82]} s={PERSON_S} kid cloth="#e7c35a" pants="#5d6b7a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="short" face="happy"/>
+    <Person at={[0.6,0,-0.7]} rotY={-0.3} s={PERSON_S} kid cloth="#e7c35a" pants="#5d6b7a" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[0]} hairStyle="short" face="happy"/>
     {LINT&&<SceneLint s={s} tag="縁側の柱"/>}
   </>;};
 
 // --- 41行目：AI会社の会議室 ---
 const Meeting:React.FC<{s:number}>=({s})=>{
   const a=ramp(s,L(41),E(41)+0.3)*0.9;
-  const pos=[Math.sin(0.6+a)*4.2,2.1,Math.cos(0.6+a)*4.2-0.5],look=[0,0.9,-0.5];
+  const pos=[Math.sin(0.6+a)*3.0,2.5,Math.cos(0.6+a)*2.7-0.5],look=[0,0.9,-0.5];
   const seats=[[-1.2,-1],[0,-1],[1.2,-1],[-1.2,1],[0,1]];
   return <>
     <SoftCam pos={pos} look={look} fov={44}/>
@@ -371,12 +373,12 @@ const Meeting:React.FC<{s:number}>=({s})=>{
 const Bar:React.FC<{x:number,y:number,w:number,h:number,k:number,c:string}>=({x,y,w,h,k,c})=><div style={{position:'absolute',left:x,top:y+h*(1-k),width:w,height:h*k,borderRadius:'10px 10px 0 0',background:c}}/>;
 const P11:React.FC<{s:number}>=({s})=>{const a=L(11);const k1=ramp(s,a+1.0,a+2.2),k2=ramp(s,a+3.0,a+4.2);
   return <Paper s={s} a={a} b={E(11)} title={<>メンサ型テスト（公開問題）での<R>AIの点数</R></>} sub="人間向けのIQ問題をAIに解かせた点数" src="TrackingAI（公開問題）／2025年 o3＝136、2026年＝150" k="fact">
-    <div style={{position:'absolute',left:200,top:820,width:1100,height:3,background:'#9aa1a9'}}/>
-    <div style={{position:'absolute',left:200,top:820-560*(160/170),width:1100,borderTop:'4px dashed #d9423b'}}/>
-    <Ab x={1320} y={820-560*(160/170)-26}><T size={34} color="#d9423b">160（大人用テストの上限）</T></Ab>
-    <Bar x={360} y={260} w={220} h={560} k={k1*136/170} c="#9fb6d6"/><Bar x={820} y={260} w={220} h={560} k={k2*150/170} c="#4f86c6"/>
-    <Ab x={400} y={830}><T size={40}>2025年</T></Ab><Ab x={860} y={830}><T size={40}>2026年</T></Ab>
-    <Ab x={420} y={760-560*k1*136/170} o={k1}><T size={64} w={900}>136</T></Ab><Ab x={880} y={760-560*k2*150/170} o={k2}><T size={64} w={900} color="#2f5f9a">150</T></Ab>
+    <div style={{position:'absolute',left:200,top:700,width:1100,height:3,background:'#9aa1a9'}}/>
+    <div style={{position:'absolute',left:200,top:700-440*(160/170),width:1100,borderTop:'4px dashed #d9423b'}}/>
+    <Ab x={1320} y={700-440*(160/170)-26}><T size={34} color="#d9423b">160（大人用テストの上限）</T></Ab>
+    <Bar x={360} y={260} w={220} h={440} k={k1*136/170} c="#9fb6d6"/><Bar x={820} y={260} w={220} h={440} k={k2*150/170} c="#4f86c6"/>
+    <Ab x={400} y={712}><T size={40}>2025年</T></Ab><Ab x={860} y={712}><T size={40}>2026年</T></Ab>
+    <Ab x={420} y={620-440*k1*136/170} o={k1}><T size={64} w={900}>136</T></Ab><Ab x={880} y={620-440*k2*150/170} o={k2}><T size={64} w={900} color="#2f5f9a">150</T></Ab>
     <Ab x={1320} y={560} o={ramp(s,a+6,a+6.6)}><Tag2 k="calc" label="注意">人間のIQと同じ意味ではない</Tag2></Ab>
   </Paper>;};
 const P16:React.FC<{s:number}>=({s})=>{const a=L(16);
@@ -402,10 +404,10 @@ const P20:React.FC<{s:number}>=({s})=>{const a=L(20);const x=ramp(s,a+3.2,a+3.6)
   </Paper>;};
 const P23:React.FC<{s:number}>=({s})=>{const a=L(23);const k1=ramp(s,a+8.5,a+9.5),k2=ramp(s,a+11,a+12.5);
   return <Paper s={s} a={a} b={E(23)} title={<>「人類最後の試験」での<R>AIの正答率</R></>} sub="2,500問／約50か国・約1,000人の専門家が作成" src="Humanity's Last Exam（Nature 2026年1月28日掲載）／Gemini 3 Pro 38.3%" k="fact">
-    <div style={{position:'absolute',left:240,top:840,width:1300,height:3,background:'#9aa1a9'}}/>
-    <Bar x={420} y={290} w={260} h={550} k={k1*0.08} c="#9fb6d6"/><Bar x={1000} y={290} w={260} h={550} k={k2*0.383} c="#4f86c6"/>
-    <Ab x={380} y={850}><T size={36}>公開直後（2025年）</T></Ab><Ab x={950} y={850}><T size={36}>1年足らずで</T></Ab>
-    <Ab x={430} y={740} o={k1}><T size={52} w={900}>ひと桁%</T></Ab><Ab x={1010} y={560} o={k2}><T size={72} w={900} color="#2f5f9a">38.3%</T></Ab>
+    <div style={{position:'absolute',left:240,top:700,width:1300,height:3,background:'#9aa1a9'}}/>
+    <Bar x={420} y={260} w={260} h={440} k={k1*0.08} c="#9fb6d6"/><Bar x={1000} y={260} w={260} h={440} k={k2*0.383} c="#4f86c6"/>
+    <Ab x={380} y={712}><T size={36}>公開直後（2025年）</T></Ab><Ab x={950} y={712}><T size={36}>1年足らずで</T></Ab>
+    <Ab x={430} y={600} o={k1}><T size={52} w={900}>ひと桁%</T></Ab><Ab x={1010} y={440} o={k2}><T size={72} w={900} color="#2f5f9a">38.3%</T></Ab>
   </Paper>;};
 const P25:React.FC<{s:number}>=({s})=>{const a=L(25);const k1=ramp(s,a+6.5,a+8),k2=ramp(s,a+9,a+11);
   return <Paper s={s} a={a} b={E(25)} title={<>機械が<R>すべての仕事</R>で人間を上回る確率</>} sub="AI研究者2,778人への調査（予測）" src="Grace ほか／2023年調査・2024年発表／2,778人" k="pred" bg="#fbf3dc">
@@ -478,14 +480,14 @@ const A45:React.FC<{s:number}>=({s})=>{const a=L(45);
       <Card style={{display:'flex',gap:30,alignItems:'center'}}><T size={44} w={900} color={c}>{h}</T><T size={38}>{t}</T></Card></Ab>)}
   </Paper>;};
 const A46:React.FC<{s:number}>=({s})=>{const a=L(46);const k=ramp(s,a+5,a+11);const k2=ramp(s,a+13,a+16);
-  const up=Array.from({length:8},(_,i)=>`${260+i*150},${780-i*45}`).join(' ');
+  const up=Array.from({length:8},(_,i)=>`${260+i*150},${680-i*40}`).join(' ');
   return <Paper s={s} a={a} b={E(46)} title={<>「100」は固定ではない：<R>昔の基準で測ると上がっていた</R></>} sub="検査は改訂のたびに平均を100に引き直す" src="フリン効果（アメリカで10年に約3点）／Bratsberg & Rogeberg 2018（ノルウェー）" k="fact">
-    <svg style={{position:'absolute',left:0,top:0}} width={1920} height={1080}><line x1={240} y1={800} x2={1500} y2={800} stroke="#9aa1a9" strokeWidth={3}/>
+    <svg style={{position:'absolute',left:0,top:0}} width={1920} height={1080}><line x1={240} y1={700} x2={1500} y2={700} stroke="#9aa1a9" strokeWidth={3}/>
       <polyline points={up} fill="none" stroke="#4f86c6" strokeWidth={10} strokeDasharray={1200} strokeDashoffset={1200*(1-k)}/>
-      <polyline points={`${1310},${465} ${1420},${470} ${1530},${505}`} fill="none" stroke="#d9423b" strokeWidth={10} strokeDasharray={300} strokeDashoffset={300*(1-k2)}/></svg>
-    <Ab x={300} y={830}><T size={34} color="#6b7280">昔の生まれ　→　最近の生まれ</T></Ab>
-    <Ab x={700} y={420} o={ramp(s,a+9,a+9.5)}><Card><T size={40}>アメリカ：10年で<R>約3点</R>上がる</T></Card></Ab>
-    <Ab x={1300} y={300} o={k2}><Card><T size={36}>ノルウェー：<R>下がり始めた</R>研究も</T></Card></Ab>
+      <polyline points={`${1310},${405} ${1420},${410} ${1530},${445}`} fill="none" stroke="#d9423b" strokeWidth={10} strokeDasharray={300} strokeDashoffset={300*(1-k2)}/></svg>
+    <Ab x={300} y={715}><T size={34} color="#6b7280">昔の生まれ　→　最近の生まれ</T></Ab>
+    <Ab x={640} y={300} o={ramp(s,a+9,a+9.5)}><Card><T size={40}>アメリカ：10年で<R>約3点</R>上がる</T></Card></Ab>
+    <Ab x={1260} y={250} o={k2}><Card><T size={36}>ノルウェー：<R>下がり始めた</R>研究も</T></Card></Ab>
   </Paper>;};
 const A47:React.FC<{s:number}>=({s})=>{const a=L(47);const k1=ramp(s,a+19,a+20),k2=ramp(s,a+21,a+22);
   return <Paper s={s} a={a} b={E(47)} title={<>計算する馬「<R>クレバー・ハンス</R>」</>} sub="馬は、質問者の体のかすかな緊張を見ていた" src="プフングストの調査（1907年）／正解 89%（50/56）→ 6%（2/35）" k="fact">
@@ -542,7 +544,7 @@ export const IQFull:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const 
     {sc==='kitchen'&&<Canvas3 exposure={1.15}><KitchenAM s={s}/></Canvas3>}
     {sc==='class'&&<Canvas3 exposure={1.1}><Classroom s={s} tag="小学校の教室" cam={s<L(14)?cam(s,L(13),E(13),[2.6,1.7,3.3],[1.4,1.6,1.9],[0,1.2,-3],[0,1.4,-3]):cam(s,L(14),E(14)+0.3,[1.4,1.6,1.9],[0.6,1.4,1.2],[0,1.4,-3],[0,2.3,-3])} plate={s<L(14)?-1:ramp(s,L(14,1.0),L(14,4.0))}/></Canvas3>}
     {sc==='lecture'&&<Canvas3 exposure={1.1}><Lecture s={s} tag="大講堂" cam={cam(s,L(15),E(15)+0.3,[-3.2,1.6,3.2],[0.4,2.4,0.6],[0,2.0,-5],[1.5,1.6,-3.6])}/></Canvas3>}
-    {sc==='hallEmpty'&&<Canvas3 exposure={1.15}><Lecture s={s} empty tag="空の大講堂" cam={cam(s,L(42),E(43)+0.3,[3.6,2.2,2.8],[1.9,2.1,-0.6],[0,1.6,-4],[1.5,1.4,-3.6])}/></Canvas3>}
+    {sc==='hallEmpty'&&<Canvas3 exposure={1.15}><Lecture s={s} empty tag="空の大講堂" cam={cam(s,L(42),E(43)+0.3,[3.8,2.8,0.8],[2.3,2.45,-1.1],[1.2,1.5,-3.8],[1.5,1.6,-3.5])}/></Canvas3>}
     {sc==='grading'&&<Canvas3 exposure={1.25}><Grading s={s}/></Canvas3>}
     {sc==='results'&&<Canvas3 exposure={1.1}><Results s={s}/></Canvas3>}
     {sc==='empty'&&<Canvas3 exposure={1.15}><Classroom s={s} eve tag="夕方の空き教室" cam={cam(s,L(21),E(21)+0.3,[-2.6,1.5,-2.4],[-0.6,1.35,0.2],[1.5,1.0,1.8],[2.1,1.0,2.2])}/></Canvas3>}
@@ -551,7 +553,7 @@ export const IQFull:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const 
     {sc==='kidroom'&&<Canvas3 exposure={1.25}><KidRoom s={s}/></Canvas3>}
     {sc==='sky'&&<Canvas3 exposure={1.1}><Slope s={s} o={{v:'eve',town:true,people:false,blank:true,cam:cam(s,L(29),E(29)+0.3,[0.15,BY-0.5,SZ+3.4],[0,34,26],[0,BY,SZ-1.6],[0,0,-6])}}/></Canvas3>}
     {sc==='engawa'&&<Canvas3 exposure={1.15}><Engawa s={s}/></Canvas3>}
-    {sc==='nightTown'&&<Canvas3 exposure={1.2}><Slope s={s} o={{v:'night',town:true,people:false,blank:true,cam:cam(s,L(37),E(37)+1.2,[0,8,14],[0,26,46],[0,14,-20],[0,22,-20]),extra:<HeightPillar at={[0,slopeY(-20),-20]} h={46} marks={14}/>}}/></Canvas3>}
+    {sc==='nightTown'&&<Canvas3 exposure={1.5}><Slope s={s} o={{v:'night',town:true,people:false,blank:true,cam:cam(s,L(37),E(37)+1.2,[4,9,12],[10,20,32],[0,16,-20],[0,24,-20]),extra:<group position={[6.5,slopeY(SZ+0.6)+0.001,-15.5]} scale={15}><HeightPillar h={3} marks={14}/></group>}}/></Canvas3>}
     {sc==='living2'&&<Canvas3 exposure={1.25}><Living s={s} flip={ramp(s,L(38,0.8),L(38,2.2))} cam={cam(s,L(38),E(38)+0.3,[1.5,1.32,1.95],[0.25,1.45,0.6],[-0.3,0.86,-0.6],[-0.22,0.72,-0.3])}/></Canvas3>}
     {sc==='meeting'&&<Canvas3 exposure={1.1}><Meeting s={s}/></Canvas3>}
     {sc==='slopeEnd'&&<Canvas3 exposure={1.1}><Slope s={s} o={{v:'eve',blank:true,people:false,cam:end,extra:<group userData={{float:true}}>
@@ -582,7 +584,7 @@ export const IQFull:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const 
       <Pop s={s} a={L(18,6.0)} b={E(18)+0.2} style={{left:0,right:0,top:180,display:'flex',justifyContent:'center'}}><Big size={96}>違いが<R>見つからない</R></Big></Pop>
       {['抽選','面接','AIに選ばせる'].map((t,i)=><Pop key={t} s={s} a={L(19,[3.2,4.0,4.9][i])} b={E(19)+0.2} style={{left:180+i*560,top:170}}><Card style={{width:460,textAlign:'center',border:i===2?'5px solid #d9423b':'none'}}>{t}</Card></Pop>)}
       <Pop s={s} a={L(19,8.2)} b={E(19)+0.2} style={{left:0,right:0,top:320,display:'flex',justifyContent:'center'}}><div style={{padding:24,border:'14px solid #b8935a',background:'#fff',fontFamily:SANS,fontWeight:900,fontSize:64,color:'#2b2f3a'}}>点数欄（飾り）</div></Pop>
-      <Pop s={s} a={L(19,3.0)} b={E(19)+0.2} style={{right:60,top:100}}><Tag2 k="calc" label="このチャンネルの予想"/></Pop>
+      <Pop s={s} a={L(19,3.0)} b={E(19)+0.2} style={{left:180,top:270}}><Tag2 k="calc" label="このチャンネルの予想"/></Pop>
       <Pop s={s} a={L(21,0.5)} b={E(21)+0.2} style={{left:0,right:0,top:180,display:'flex',justifyContent:'center'}}><Big size={92}>最後の席：<R>登場人物の気持ち</R></Big></Pop>
       {/* 3章 */}
       <Pop s={s} a={L(22,2.5)} b={E(22)+0.3} style={{left:120,top:170}}><Card>採点者：<span style={{opacity:1-ramp(s,L(22,5),L(22,7))}}>人間の名前</span></Card></Pop>

@@ -43,7 +43,7 @@ const skyTex=(()=>{let t:THREE.Texture|null=null;return ()=>{if(t)return t;const
   t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};})();
 const SZ=-12.6; // 校舎の正面のz
 const HOUSES:[number,number,number,number][]=[[-1,3.4,0,0],[-1,0.4,1,1],[-1,-2.7,2,0],[-1,-5.8,3,1],[1,3.0,5,1],[1,-0.1,6,0],[1,-3.2,7,1],[1,-6.3,8,0]];
-const TOWNGRID:[number,number,number][]=(()=>{const a:[number,number,number][]=[];let i=0;for(const x of [-12,-8.5,-5.5,5.5,8.5,12])for(const z of [6,2.5,-1,-4.5,-8,-11.5,-15,-18.5]){a.push([x+((i*7)%3-1)*0.3,z,i]);i++;}return a;})();
+const TOWNGRID:[number,number,number][]=(()=>{const a:[number,number,number][]=[];let i=0;for(const x of [-14,-10,-6,6,10,14])for(const z of [6.5,3.4,0.3,-2.8,-5.9,-9.0]){a.push([x,z,i]);i++;}return a;})();
 const WALLS=['#ece5d8','#e9e6e0','#efe6d6','#e4e1da','#f1ebe0'];
 export type SlopeOpt={v?:'eve'|'night',cam?:[number[],number[]],blank?:boolean,people?:boolean,extra?:any,town?:boolean};
 export const Slope:React.FC<{s:number,o?:SlopeOpt}>=({s,o={}})=>{
@@ -65,7 +65,7 @@ export const Slope:React.FC<{s:number,o?:SlopeOpt}>=({s,o={}})=>{
     :V==='eve'?<><hemisphereLight args={['#ffe2c4','#a08a78',1.0]}/><directionalLight position={[10,3.2,2]} intensity={2.1} color="#ffc48a"/><directionalLight position={[-6,4,-10]} intensity={0.35} color="#c9d3ef"/></>
     :<><hemisphereLight args={['#eef4fb','#b5a894',1.15]}/><directionalLight position={[-8,7,4]} intensity={1.9} color="#fff1dc"/><directionalLight position={[6,4,-10]} intensity={0.45} color="#dfeaf6"/></>}
     {!V&&<mesh position={[0,10,-40]}><planeGeometry args={[110,40]}/><meshBasicMaterial map={skyTex()} fog={false}/></mesh>}
-    {o.town&&TOWNGRID.map(([x,z,i])=><JpHouse key={'g'+i} at={[x,slopeY(z),z]} rotY={(i%4)*Math.PI/2} w={2.4} d={2.3} wall={WALLS[i%5]} base={0.6} seed={i+20} balcony={i%3===0}/>)}
+    {o.town&&TOWNGRID.map(([x,z,i])=><JpHouse key={'g'+i} at={[x,0,z]} rotY={(x<0?1:-1)*Math.PI/2} w={2.4} d={2.3} wall={WALLS[i%5]} base={0.6} seed={i+20} balcony={i%3===0}/>)}
     {o.extra}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.02,0]}><planeGeometry args={[90,90]}/><meshStandardMaterial color="#c8c3b8" roughness={1}/></mesh>
     <SlopeRoad len={18.9} z0={7}/>
