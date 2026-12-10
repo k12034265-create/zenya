@@ -45,7 +45,7 @@ const S1:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);
     <directionalLight position={[8,6,2]} intensity={1.6} color="#fff1d8"/>
     <directionalLight position={[-4,5,6]} intensity={0.45}/>
     <group rotation={[0,Math.PI/2,0]}><RoomShell w={D} d={W} h={H} open={['front','right','left']} floor="wood"/></group>
-    <mesh rotation={[Math.PI/2,0,0]} position={[0,H,0]}><planeGeometry args={[W+0.4,D+0.4]}/><meshStandardMaterial color="#f6f4ef" side={THREE.DoubleSide}/></mesh>
+    <mesh rotation={[Math.PI/2,0,0]} position={[0,H-0.03,0]} userData={{lintSkip:true}}><planeGeometry args={[W+0.4,D+0.4]}/><meshStandardMaterial color="#f6f4ef" side={THREE.DoubleSide}/></mesh>
     {/* 右：床から天井までのガラス窓（細い白い枠）＋外の街 */}
     {Array.from({length:8},(_,i)=><RBox key={i} w={0.08} h={H} d={0.08} r={0.01} at={[-W/2+i*W/7,0,-D/2]} color={ROOM.WHITE} shadow={false}/>)}
     <RBox w={W} h={0.09} d={0.12} r={0.01} at={[0,0,-D/2]} color={ROOM.WHITE} shadow={false}/>

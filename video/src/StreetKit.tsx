@@ -47,7 +47,7 @@ export const StreetGround:React.FC<{len?:number,rw?:number,sw?:number,at?:number
       <RBox w={0.08} h={0.06} d={len} r={0.01} at={[q*(rw/2+0.04),0,0]} color={STREET.CURB} shadow={false}/>
       <mesh rotation={[-Math.PI/2,0,0]} position={[q*(rw/2+0.08+sw/2),0.05,0]}><planeGeometry args={[sw,len]}/><meshStandardMaterial map={tileTex([sw/0.5,len/0.5])} roughness={0.9}/></mesh>
       {/* 歩道の厚み（縁石の内側を埋める） */}
-      <mesh position={[q*(rw/2+0.08+sw/2),0.025,0]} {...SK}><boxGeometry args={[sw,0.05,len]}/><M c={STREET.TILE2}/></mesh>
+      <mesh position={[q*(rw/2+0.08+sw/2),0.023,0]} {...SK}><boxGeometry args={[sw,0.046,len]}/><M c={STREET.TILE2}/></mesh>
     </group>)}
   </group>;
 export const SIDEWALK_Y=0.05;
