@@ -101,7 +101,7 @@ type Arm=[number,number,number,number];
 type PoseDef={L:Arm;R:Arm;nod?:number;turn?:number;tilt?:number;hold?:'phone'|'book'|'box'|'cup'|'tablet';lean?:number};
 export const POSES:Record<Exclude<PoseName,'none'>,PoseDef>={
   phone:{L:[-0.95,-0.05,-1.6,-0.55],R:[-0.95,-0.05,-1.6,-0.55],nod:0.38,hold:'phone'},
-  phoneCall:{L:[0,0,0,0],R:[0,2.3,0,0.8],tilt:0.12},
+  phoneCall:{L:[0,0,0,0],R:[0,2.3,0,1.2],tilt:0.1},
   point:{L:[0,0,0,0],R:[-1.45,0.15,0,0],turn:-0.15},
   clap:{L:[-0.85,-0.1,-1.3,-0.9],R:[-0.85,-0.1,-1.3,-0.9]},
   armsCrossed:{L:[-0.5,-0.35,-2.1,-1.3],R:[-0.55,-0.35,-2.1,-1.3],tilt:0.05},
@@ -114,7 +114,7 @@ export const POSES:Record<Exclude<PoseName,'none'>,PoseDef>={
   stop:{L:[0,0,0,0],R:[-1.5,0.1,-0.2,0],turn:0.05},
   readBook:{L:[-0.8,-0.05,-1.5,-0.5],R:[-0.8,-0.05,-1.5,-0.5],nod:0.4,hold:'book'},
   carryBox:{L:[-1.0,-0.1,-0.9,-0.1],R:[-1.0,-0.1,-0.9,-0.1],hold:'box',lean:-0.12},
-  sip:{L:[0,0,0,0],R:[-0.7,0.1,-2.2,-0.2],hold:'cup',nod:-0.12},
+  sip:{L:[0,0,0,0],R:[-1.7,-0.3,-1.0,-0.3],hold:'cup',nod:-0.1},
   bow:{L:[0,0,0,0],R:[0,0,0,0],lean:1.0,nod:0.2},
   typing:{L:[-0.85,-0.05,-1.0,-0.2],R:[-0.85,-0.05,-1.0,-0.2],nod:0.3},
   fistUp:{L:[0,0,0,0],R:[-0.2,2.7,-0.1,0],tilt:0.05},
@@ -152,13 +152,13 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
         <group position={[0,-0.09*kB,0]} rotation={[A[2]+(pose==='typing'?o:0)+(pose==='handshake'?o:0),0,q*A[3]+(pose==='clap'?-q*osc:0)]}>
           <mesh position={[0,-0.04*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.022*kB,0.04*kB,6,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
           <mesh position={[0,-0.085*kB,0]} userData={{allowSink:true}}><sphereGeometry args={[0.026*kB,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
-          {pose==='phoneCall'&&q>0&&<RBox w={0.02} h={0.06} d={0.012} r={0.005} at={[0.0,-0.115,0.0]} color="#2b2e34" shadow={false} sink/>}
-          {pose==='sip'&&q>0&&<group position={[0,-0.1,0.02]}><mesh userData={{allowSink:true}}><cylinderGeometry args={[0.03,0.025,0.06,16]}/><meshStandardMaterial color="#e9e4da" roughness={0.5}/></mesh></group>}
+          {pose==='phoneCall'&&q>0&&<group position={[-0.012,-0.045,0.0]}><RBox w={0.034} h={0.13} d={0.012} r={0.006} at={[0,-0.065,0]} color="#2f6fb0" shadow={false} sink/></group>}
+          {pose==='sip'&&q>0&&<group position={[0,-0.085,0.0]} rotation={[2.7,0,0]}><mesh position={[0,0.0,0.0]} userData={{allowSink:true}}><cylinderGeometry args={[0.034,0.027,0.075,20]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh><mesh position={[0,0.0375,0]} rotation={[-Math.PI/2,0,0]} userData={{allowSink:true}}><circleGeometry args={[0.03,20]}/><meshStandardMaterial color="#4a2e1c" roughness={0.3}/></mesh><mesh position={[0.04,0,0]} userData={{allowSink:true}}><torusGeometry args={[0.02,0.005,8,16]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh></group>}
         </group>
       </group>;})}
-      {PD?.hold==='phone'&&<group position={[0,0.185*kB,0.14*kB]} rotation={[-0.5,0,0]}><RBox w={0.05} h={0.01} d={0.09} r={0.006} at={[0,0,0]} color="#2b2e34" shadow={false} sink/><mesh position={[0,0.0062,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.043,0.082]}/><meshStandardMaterial color="#8fc4e8" roughness={0.25} emissive="#5aa8d8" emissiveIntensity={0.25}/></mesh></group>}
-      {PD?.hold==='tablet'&&<group position={[0,0.185*kB,0.15*kB]} rotation={[-0.5,0,0]}><RBox w={0.12} h={0.008} d={0.085} r={0.006} at={[0,0,0]} color="#2b2e34" shadow={false} sink/><mesh position={[0,0.0052,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.11,0.074]}/><meshStandardMaterial color="#cfe6c8" roughness={0.3}/></mesh></group>}
-      {PD?.hold==='book'&&<group position={[0,0.19*kB,0.14*kB]} rotation={[-0.6,0,0]}><RBox w={0.11} h={0.014} d={0.08} r={0.004} at={[0,0,0]} color="#c8553d" shadow={false} sink/><mesh position={[0,0.0145,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.1,0.07]}/><meshStandardMaterial color="#f4efe0" roughness={0.8}/></mesh></group>}
+      {PD?.hold==='phone'&&<group position={[0,0.195*kB,0.125*kB]} rotation={[-1.15,0,0]}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/><mesh position={[-0.017,0.0128,-0.037]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.009,14]}/><meshStandardMaterial color="#222" roughness={0.3}/></mesh></group>}
+      {PD?.hold==='tablet'&&<group position={[0,0.215*kB,0.13*kB]} rotation={[-1.05,0,0]}><RBox w={0.19} h={0.01} d={0.13} r={0.008} at={[0,0,0]} color="#c9ced6" shadow={false} sink/><mesh position={[0,0.0105,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.011,16]}/><meshStandardMaterial color="#9aa1ac" roughness={0.4}/></mesh><mesh position={[-0.085,0.0105,-0.05]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.005,12]}/><meshStandardMaterial color="#222"/></mesh></group>}
+      {PD?.hold==='book'&&<group position={[0,0.215*kB,0.125*kB]} rotation={[-1.05,0,0]}><RBox w={0.1} h={0.03} d={0.135} r={0.004} at={[0,0,0]} color="#b8432f" shadow={false} sink/><mesh position={[0,0.031,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.07,0.03]}/><meshStandardMaterial color="#f1d9a0" roughness={0.7}/></mesh><mesh position={[0,0.0155,0.0685]}><boxGeometry args={[0.092,0.026,0.002]}/><meshStandardMaterial color="#f4efe0" roughness={0.8}/></mesh></group>}
       {PD?.hold==='box'&&<group position={[0,0.17*kB,0.15*kB]}><RBox w={0.15} h={0.12} d={0.12} r={0.006} at={[0,-0.06,0]} color="#d2a469" shadow={false} sink/></group>}
       <mesh position={[0,BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*kB,0.028*kB,0.04*kB,10]}/><meshStandardMaterial color={skin}/></mesh>
       <group position={[0,BODY+0.03+HEAD,0]} rotation={[-stoop+hn,ht,hl]}>
