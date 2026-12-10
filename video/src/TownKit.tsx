@@ -233,9 +233,10 @@ const Wheel:React.FC<{p:number[],r?:number,spin?:number}>=({p,r=0.09,spin=0})=>
     {[-1,1].map(s=><mesh key={s} position={[0,0,s*0.036]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[r*0.55,r*0.55,0.004,20]}/><meshStandardMaterial color="#cfd4d9" metalness={0.3} roughness={0.4}/></mesh>)}
   </group>;
 // 車：角の丸い車体＋上の部屋（窓は不透明の青）＋ライト＋タイヤ。dist は走った距離（タイヤが回る）
+// 【向き】車・トラック・バスの「前」はローカルの +x。進む向きが +x なら rotY=0、-x なら rotY=Math.PI、+z なら rotY=-Math.PI/2、-z なら rotY=Math.PI/2。（rotY=Math.PI/2 は前が -z を向く＝横向きに滑る。VehicleLint が検査する）
 export const Car:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number,s?:number}>=({at=[0,0,0],rotY=0,color=TOWN.CAR[0],dist=0,s=1})=>{
   const L=0.9,W=0.42,R=0.09;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+  return <group userData={{vehicle:'car'}} position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={L*1.05} d={W*1.15} at={[0,0,0]} h={0.3} o={0.34}/>
     <RBox w={L} h={0.2} d={W} r={0.07} at={[0,R*0.75,0]} color={color} shadow={false}/>
     <RBox w={L*0.55} h={0.17} d={W*0.88} r={0.06} at={[-0.05,R*0.75+0.18,0]} color={color} shadow={false} sink/>
@@ -251,7 +252,7 @@ export const Car:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number,
 // トラック：運転席＋荷台の箱
 export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string,dist?:number}>=({at=[0,0,0],rotY=0,color=TOWN.CAR[1],box='#f2efe8',dist=0})=>{
   const R=0.1;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]}>
+  return <group userData={{vehicle:'truck'}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={1.5} d={0.55} at={[0,0,0]} h={0.5} o={0.34}/>
     <RBox w={0.4} h={0.42} d={0.48} r={0.06} at={[0.5,R*0.6,0]} color={color} shadow={false}/>
     <mesh position={[0.7+0.003,R*0.6+0.3,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.38,0.14]}/><meshStandardMaterial color="#5a7a94" roughness={0.2}/></mesh>
@@ -262,7 +263,7 @@ export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string
 // バス：長い箱＋窓の帯＋扉
 export const Bus:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}>=({at=[0,0,0],rotY=0,color='#f2c14e',dist=0})=>{
   const L=1.8,W=0.52,H=0.6,R=0.1;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]}>
+  return <group userData={{vehicle:'bus'}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={L*1.04} d={W*1.15} at={[0,0,0]} h={0.6} o={0.34}/>
     <RBox w={L} h={H} d={W} r={0.08} at={[0,R*0.6,0]} color={color} shadow={false}/>
     {[-1,1].map(q=><mesh key={q} position={[0,R*0.6+H*0.66,q*(W/2+0.003)]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[L-0.2,0.18]}/><meshStandardMaterial map={winGrid('bus',6,1,'#5a7a94',0)} roughness={0.2}/></mesh>)}

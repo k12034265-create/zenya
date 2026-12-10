@@ -13,6 +13,7 @@ import {AiNet2} from './AiNet2';
 import {TextRoot} from './TextFit';
 import {ZSANS,ZSERIF} from './zfonts';
 import {SceneLint} from './SceneLint';
+import {VehicleLint} from './VehicleLint';
 import {SUB15} from './c15lines';
 import {DUR15} from './c15dur';
 
@@ -76,7 +77,7 @@ export const SCENES:Scene[]=[
  {a:2,b:2,draw:({L})=>{const i=Math.min(2,Math.floor(L/2.4));const l=L-i*2.4;
    if(i===0)return <><RoomShell w={6} d={5} h={2.6} lights={false}/><Kitchen at={[-0.8,0,-2.2]} w={2.2}/><Fridge at={[0.9,0,-2.15]} open={ease(clamp((l-0.3)/1.2))}/><You at={[0.6,0,-0.9]} rotY={Math.PI*0.85}/></>;
    if(i===1)return <><Road len={14} at={[0,0,0]}/><Crosswalk at={[0,0,0]} rotY={Math.PI/2}/><TrafficLight at={[1.0,0,-0.95]} state={2}/><StreetLamp at={[-1.6,0,-0.95]} on/><Building at={[-2.6,0,-2.4]} lit={0.6}/><Building at={[2.4,0,-2.6]} lit={0.5} h={2.4}/>
-     <RoboTaxi at={[-2.2+l*1.1,0,0.3]} rotY={Math.PI/2} spin={l*3} dist={l*3}/><Person at={[1.2,0,-0.9]} rotY={-0.4}/></>;
+     <RoboTaxi at={[-2.2+l*1.1,0,0.3]} rotY={0} spin={l*3} dist={l*3}/><Person at={[1.2,0,-0.9]} rotY={-0.4}/></>;
    return <><RBox w={6} h={2.8} d={0.15} at={[0,0,-0.6]} color={HOME.WALL}/><FrontDoor at={[0,0,-0.52]}/><DoorCam at={[0.75,0,-0.52]} seen={clamp((l-0.6)/0.8)}/><Person at={[0.2,0,0.7]} rotY={Math.PI} s={P} cloth="#c07a3a" bag/></>;},
   camf:({L})=>{const i=Math.min(2,Math.floor(L/2.4));const l=L-i*2.4;
    if(i===0)return {pos:[2.2-0.2*l,1.6,2.4-0.2*l],look:[0.4,1.0,-2.0],fov:40};
@@ -94,7 +95,7 @@ export const SCENES:Scene[]=[
  {a:4,b:4,draw:({L})=><>
    <Road len={14} at={[0,0,0.8]}/><Bench at={[0,0,-0.35]}/><RBox w={0.05} h={1.0} d={0.05} at={[0.7,0,-0.2]} color="#7a8492"/><RBox w={0.34} h={0.2} d={0.03} at={[0.7,0.8,-0.18]} color="#4f86c6"/>
    <Person at={[-0.3,0,-0.05]} rotY={0.15} cloth="#c46a5a" hairStyle="long" skirt="#3b4252" face="flat"/><Person at={[0.2,0,0.0]} rotY={-0.1} {...YOU} face="flat"/><Person at={[0.55,0,-0.1]} rotY={-0.3} old/>
-   <Bus at={[-4+L*1.2,0,1.1]} rotY={Math.PI/2} dist={L}/><Building at={[-1.8,0,-2.4]} h={2.6}/><Building at={[1.8,0,-2.6]} h={3.0}/><Tree at={[-1.2,0,-0.7]} s={0.8}/>
+   <Bus at={[-4+L*1.2,0,1.1]} rotY={0} dist={L}/><Building at={[-1.8,0,-2.4]} h={2.6}/><Building at={[1.8,0,-2.6]} h={3.0}/><Tree at={[-1.2,0,-0.7]} s={0.8}/>
   </>,cam:{a:[[0.9,0.75,2.4],[0.05,0.45,0]],b:[[0.35,0.62,1.3],[0.15,0.5,0]]},fov:36},
  // 5〜8 間取り図（定点）
  {a:5,b:8,draw:({L,li})=>{const on=li===4?clamp(L/6):1;const lit=Math.min(7,Math.floor(on*7.01));const st=[0,1,2,3,4,5,6].map(i=>i<lit?0:2);if(L>6.5||li>4)st[6]=2;return <FloorPlan7 st={st}/>;},
@@ -126,7 +127,7 @@ export const SCENES:Scene[]=[
  // 24〜26 玄関前に宅配
  {a:24,b:26,draw:({t,li,lt})=><>
    <Road len={14} at={[0,0,1.2]}/><House at={[0,0,-0.6]} w={1.6}/><House at={[-2.2,0,-0.6]} roof={TOWN.ROOF[1]}/><House at={[2.2,0,-0.6]} roof={TOWN.ROOF[2]} wall={TOWN.WALL[2]}/>
-   <Truck at={[-1.8+Math.min(1,t*0)*0,0,1.15]} rotY={Math.PI/2}/>
+   <Truck at={[-1.8,0,1.15]} rotY={0}/>
    <Person at={[mix([-0.9],[0.25],ease(clamp(lt(23)/5)))[0],0,0.35]} rotY={li===23&&lt(23)<5?Math.PI/2:Math.PI*0.9} walk={li===23&&lt(23)<5?lt(23)*6:0} cloth="#c07a3a" pants="#5a4a3a" bag/>
    {[0,1,2].map(i=>li>=23&&(lt(23)>3+i*1.2||li>23)?<RBox key={i} w={0.16} h={0.12} d={0.14} at={[-0.25+i*0.18,0,0.1]} color="#c9a274"/>:null)}
    <Person at={[0.05,0,-0.02]} {...YOU} wave={li===24?clamp(lt(24)/0.5)*clamp((5-lt(24))/0.5):0}/>
@@ -143,7 +144,7 @@ export const SCENES:Scene[]=[
    <Road len={16} at={[0,0,0]}/><Road len={16} at={[0,0.006,0]} rotY={Math.PI/2}/><Crosswalk at={[1.0,0,0]} rotY={Math.PI/2}/>
    <TrafficLight at={[1.1,0,-0.95]} state={0}/>{[-2,2].map(x=><StreetLamp key={x} at={[x,0,-0.95]} on/>)}
    {[-3,3].map((x,i)=><Building key={i} at={[x,0,-2.4]} lit={0.7} h={2.8}/>)}<Building at={[-3,0,2.6]} lit={0.6}/>
-   <RoboTaxi at={[-4+L*1.4,0,0.32]} rotY={Math.PI/2} spin={L*3} dist={L*4}/>
+   <RoboTaxi at={[-4+L*1.4,0,0.32]} rotY={0} spin={L*3} dist={L*4}/>
    <Person at={[1.5,0,-0.95]} rotY={-0.5}/><Person at={[1.8,0,-1.05]} rotY={-0.7} hairStyle="long" cloth="#c46a5a"/>
    {[-2,2].map(x=><Glow key={x} at={[x,0.02,-0.6]} c="#ffe8b0" w={0.8} h={0.01}/>)}
   </>,cam:{a:[[-1.5,0.7,2.4],[-0.5,0.35,0]],b:[[1.6,0.8,2.2],[1.0,0.35,0]]},fov:36},
@@ -154,13 +155,13 @@ export const SCENES:Scene[]=[
  {a:34,b:35,draw:({t})=><>
    <Road len={18} w={1.8} at={[0,0,0]}/>
    {[-6,-4,-2,0,2,4,6].map((x,i)=><group key={i}><Building at={[x,0,-2.2]} h={2.6+((i*37)%5)*0.5} lit={0.3}/><Building at={[x+1,0,2.4]} h={2.2+((i*23)%4)*0.6} lit={0.3} rotY={Math.PI}/></group>)}
-   <RoboTaxi at={[-5+t%10*1.0,0,0.45]} rotY={Math.PI/2} spin={t*3}/><RoboTaxi at={[5-(t+4)%10*1.0,0,-0.45]} rotY={-Math.PI/2} spin={t*3}/>
+   <RoboTaxi at={[-5+t%10*1.0,0,0.45]} rotY={0} spin={t*3}/><RoboTaxi at={[5-(t+4)%10*1.0,0,-0.45]} rotY={Math.PI} spin={t*3}/>
    <Crowd n={10} cols={10} gap={0.45} at={[0,0,-1.25]} t={t} seed={5}/><Crowd n={8} cols={8} gap={0.5} at={[0.5,0,1.3]} rotY={Math.PI} t={t} seed={8}/>
   </>,cam:{a:[[3.4,1.4,3.2],[0,0.4,0]],b:[[-1.2,1.0,2.6],[-0.5,0.4,0]]},fov:40},
  // 36〜39 家の前にロボタクシー、あなたが乗る
  {a:36,b:39,eve:true,draw:({li,lt})=>{const k=li===35?clamp(lt(35)/6):1;return <>
    <Road len={14} at={[0,0,1.2]}/><House at={[0,0,-0.6]} w={1.6}/><House at={[-2.2,0,-0.6]} roof={TOWN.ROOF[1]}/><House at={[2.2,0,-0.6]} roof={TOWN.ROOF[2]}/>
-   <RoboTaxi at={[0.4,0,1.1]} rotY={Math.PI/2} spin={lt(35)}/>
+   <RoboTaxi at={[0.4,0,1.1]} rotY={0} spin={lt(35)}/>
    <Person at={[mix([0],[0.25],k)[0],0,mix([0.05],[0.75],k)[0]]} rotY={0.3} walk={li===35&&k<1?lt(35)*5:0} {...YOU} bag/>
    <Tree at={[1.3,0,0.25]} s={0.7}/>
   </>;},cam:{a:[[-1.8,1.0,3.2],[0.2,0.35,0.6]],b:[[1.9,0.9,2.8],[0.3,0.35,0.8]]},fov:38},
@@ -243,7 +244,7 @@ export const SCENES:Scene[]=[
    {[-1,1].map(z=><Road key={z} len={18} at={[0,0,z*1.8]}/>)}<Road len={10} at={[0,0.006,0]} rotY={Math.PI/2}/>
    {[-6,-4.2,-2.4,2.4,4.2,6].map((x,i)=>[-3.2,0,3.2].map((z,j)=><House key={i+'_'+j} at={[x,0,z-0.4]} roof={TOWN.ROOF[(i+j)%TOWN.ROOF.length]} wall={TOWN.WALL[(i*2+j)%TOWN.WALL.length]}/>))}
    {[-5,-1.5,1.5,5].map((x,i)=><Tree key={i} at={[x,0,1.0]} s={0.8} seed={i}/>)}
-   <RoboTaxi at={[-8+(t*1.2)%16,0,1.95]} rotY={Math.PI/2} spin={t*3}/><RoboTaxi at={[8-(t*1.0+6)%16,0,-1.65]} rotY={-Math.PI/2} spin={t*3}/>
+   <RoboTaxi at={[-8+(t*1.2)%16,0,1.95]} rotY={0} spin={t*3}/><RoboTaxi at={[8-(t*1.0+6)%16,0,-1.65]} rotY={Math.PI} spin={t*3}/>
    <Crowd n={6} cols={6} gap={0.6} at={[-1,0,0.7]} t={t} seed={4}/>
   </>,camf:({t,L})=>{const a=0.5+L*0.012;return {pos:[Math.sin(a)*8.5,5.2,Math.cos(a)*8.5],look:[0,0,0],fov:40};}},
  // 86〜88 冒頭の鍵に戻る→手
@@ -449,6 +450,7 @@ export const Cine15f:React.FC=()=>{
       <SoftCam pos={cam.pos} look={cam.look} fov={cam.fov??S.fov??38}/>
       <Stage night={night} eve={S.eve} floor={S.floor}>{S.draw(c)}</Stage>
       {LINT&&<SceneLint s={t} tag={'3D'}/>}
+      {LINT&&<VehicleLint s={t} tag={'3D'}/>}
     </ThreeCanvas>
     {night&&<AbsoluteFill style={{background:'radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,16,40,0.35) 100%)'}}/>}
     <AbsoluteFill style={{background:'#0b1224',opacity:Math.max(dark65*0.85,mute?0.25:0)}}/>
