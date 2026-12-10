@@ -24,7 +24,7 @@ const useGlb=(name:string)=>{
 
 // 置くだけの物（建物・木・道・街灯・車）。底を地面(y=0)に、真ん中を at に合わせ、高さ h（または幅 w）に合わせて大きさをそろえる。
 const texCache=new Map<string,THREE.Texture>();
-const tex=(file:string)=>{if(!texCache.has(file)){const h=delayRender('tex '+file);const t=new THREE.TextureLoader().load(staticFile('cc0/tex/'+file),()=>continueRender(h));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;texCache.set(file,t);}return texCache.get(file)!;};
+const tex=(file:string)=>{if(!texCache.has(file)){const h=delayRender('tex '+file);const t=new THREE.TextureLoader().load(staticFile('cc0/'+(file.includes('/')?file:'tex/'+file)),()=>continueRender(h));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;texCache.set(file,t);}return texCache.get(file)!;};
 export const Model:React.FC<{name:string,at?:number[],rotY?:number,h?:number,w?:number,s?:number,shade?:boolean,colors?:Record<string,string>,map?:string,floor?:boolean}>=({name,at=[0,0,0],rotY=0,h,w,s,shade=true,colors,map,floor=false})=>{
   const d=useGlb(name);const ck=JSON.stringify(colors||{})+(map||'')+floor;
   const obj=useMemo(()=>{if(!d)return null;const c=d.scene.clone(true);
@@ -41,12 +41,14 @@ export const Model:React.FC<{name:string,at?:number[],rotY?:number,h?:number,w?:
 
 // 動く人。act=動きの名前（Walk, Idle, Victory, PickUp, SitDown など）。t0 で動きの始まりをずらす（同じ動きがそろわないように）。
 export const SKIN=['#f2cfb3','#e0b08c','#c98f68','#f6dcc6'];
-export const Char:React.FC<{name:string,at?:number[],rotY?:number,h?:number,act?:string,t0?:number,speed?:number,skin?:string}>=({name,at=[0,0,0],rotY=0,h=0.72,act='Idle',t0=0,speed=1,skin=SKIN[0]})=>{
-  const d=useGlb(name);const f=useCurrentFrame();const {fps}=useVideoConfig();
+// animFrom: 動きが別ファイルのとき（Kenney の主人公モデル）、その glb の名前。tex: 体に貼る肌・服のテクスチャ（cc0/ からの道）
+export const Char:React.FC<{name:string,at?:number[],rotY?:number,h?:number,act?:string,t0?:number,speed?:number,skin?:string,animFrom?:string,tex?:string}>=({name,at=[0,0,0],rotY=0,h=0.72,act='Idle',t0=0,speed=1,skin=SKIN[0],animFrom,tex:texFile})=>{
+  const d=useGlb(name);const ad=useGlb(animFrom||name);const f=useCurrentFrame();const {fps}=useVideoConfig();
   const rig=useMemo(()=>{if(!d)return null;const c=SkeletonUtils.clone(d.scene) as THREE.Group;
-    c.traverse((o:any)=>{if(o.isMesh){const one=(m:any)=>{if(m.name!=='Skin')return m;m=m.clone();m.color=new THREE.Color(skin);return m;};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);}});const mixer=new THREE.AnimationMixer(c);return {c,mixer};},[d,skin]);
-  if(!d||!rig)return null;
-  const clip=d.anims.find(a=>a.name.endsWith('|'+act)||a.name===act)||d.anims[0];
+    c.traverse((o:any)=>{if(o.isMesh){const one=(m:any)=>{if(texFile){m=m.clone();m.map=tex(texFile);m.color=new THREE.Color('#ffffff');return m;}if(m.name!=='Skin')return m;m=m.clone();m.color=new THREE.Color(skin);return m;};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);}});const mixer=new THREE.AnimationMixer(c);return {c,mixer};},[d,skin,texFile]);
+  if(!d||!rig||!ad)return null;
+  const pool=ad.anims.length?ad.anims:d.anims;
+  const clip=pool.find(a=>a.name.endsWith('|'+act)||a.name===act)||pool.find(a=>a.name.toLowerCase()===act.toLowerCase())||pool[pool.length-1];
   const a=rig.mixer.clipAction(clip);rig.mixer.stopAllAction();a.reset();a.play();
   rig.mixer.setTime(Math.max(0,(f/fps)*speed+t0));
   const sz=d.box.getSize(new THREE.Vector3());const k=h/sz.y;
