@@ -126,14 +126,14 @@ export const POSES:Record<Exclude<PoseName,'none'>,PoseDef>={
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1。bend：前にかがんで物を拾う 0〜1（腰を曲げ、腕が下へ）。cheer：両手を上げる 0〜1
 // kid＝子供（頭が大きめ・脚が短い）。old＝老人（少し前かがみ。glasses・cane は老人でなくても付けられる）
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,bend?:number,cheer?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string,pose?:PoseName,t?:number}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,bend=0,cheer=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt,pose='none',t=0})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,bend?:number,cheer?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string,pose?:PoseName,t?:number,blend?:number}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,bend=0,cheer=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt,pose='none',t=0,blend=1})=>{
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
   const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;
   const PD=pose!=='none'?POSES[pose]:undefined;
   const osc=pose==='clap'?Math.max(0,Math.sin(t*14))*0.25:pose==='typing'?Math.sin(t*22)*0.07:pose==='handshake'?Math.sin(t*10)*0.22:0;
   const stoop=(old?0.12:0)+bend*1.05+(PD?.lean??0)*(pose==='bow'?(0.5-0.5*Math.cos(Math.min(1,t/1.2)*Math.PI*2)):1);
-  const hn=(PD?.nod??0)+(pose==='nodYes'?Math.sin(t*8)*0.22+0.1:0);const ht=(PD?.turn??0)+(pose==='headShake'?Math.sin(t*9)*0.5:0);const hl=PD?.tilt??0;
+  const hn=((PD?.nod??0)*blend)+(pose==='nodYes'?Math.sin(t*8)*0.22+0.1:0);const ht=((PD?.turn??0)*blend)+(pose==='headShake'?Math.sin(t*9)*0.5:0);const hl=(PD?.tilt??0)*blend;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
@@ -146,25 +146,25 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     <group position={[0,LEG,0]} rotation={[stoop,0,0]}>
       <mesh position={[0,BODY/2,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.07*kB,BODY-0.08*kB,8,16]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
       {[-1,1].map(q=>{const up=q>0?wave*2.6:0;const ch=cheer*2.7;const cq=cn&&q>0?0.35:0;const rb=-bend*0.9;
-        const A=PD?(q<0?PD.L:PD.R):[0,0,0,0];const o=pose==='handshake'&&q<0?0:osc*(q>0||pose==='clap'?1:-1);
+        const A=(PD?(q<0?PD.L:PD.R):[0,0,0,0]).map(v=>v*blend) as number[];const o=pose==='handshake'&&q<0?0:osc*(q>0||pose==='clap'?1:-1);
         return <group key={q} position={[q*0.088*kB,BODY-0.02,0]} rotation={[-q*sw*0.8-cq+rb+A[0]+(pose==='typing'?o*0.5:0),0,q*(0.12+up+ch+A[1])]}>
         <mesh position={[0,-0.045*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.024*kB,0.05*kB,6,10]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
         <group position={[0,-0.09*kB,0]} rotation={[A[2]+(pose==='typing'?o:0)+(pose==='handshake'?o:0),0,q*A[3]+(pose==='clap'?-q*osc:0)]}>
           <mesh position={[0,-0.04*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.022*kB,0.04*kB,6,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
           <mesh position={[0,-0.085*kB,0]} userData={{allowSink:true}}><sphereGeometry args={[0.026*kB,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
           
-          {pose==='sip'&&q>0&&<group position={[0,-0.085,0.0]} rotation={[2.7,0,0]}><mesh position={[0,0.0,0.0]} userData={{allowSink:true}}><cylinderGeometry args={[0.034,0.027,0.075,20]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh><mesh position={[0,0.0375,0]} rotation={[-Math.PI/2,0,0]} userData={{allowSink:true}}><circleGeometry args={[0.03,20]}/><meshStandardMaterial color="#4a2e1c" roughness={0.3}/></mesh><mesh position={[0.04,0,0]} userData={{allowSink:true}}><torusGeometry args={[0.02,0.005,8,16]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh></group>}
+          {pose==='sip'&&q>0&&blend>0.2&&<group position={[0,-0.085,0.0]} rotation={[2.7,0,0]} scale={Math.min(1,blend*1.5)}><mesh position={[0,0.0,0.0]} userData={{allowSink:true}}><cylinderGeometry args={[0.034,0.027,0.075,20]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh><mesh position={[0,0.0375,0]} rotation={[-Math.PI/2,0,0]} userData={{allowSink:true}}><circleGeometry args={[0.03,20]}/><meshStandardMaterial color="#4a2e1c" roughness={0.3}/></mesh><mesh position={[0.04,0,0]} userData={{allowSink:true}}><torusGeometry args={[0.02,0.005,8,16]}/><meshStandardMaterial color="#f2efe8" roughness={0.5}/></mesh></group>}
         </group>
       </group>;})}
-      {PD?.hold==='phone'&&<group position={[0,0.195*kB,0.125*kB]} rotation={[-1.15,0,0]}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/><mesh position={[-0.017,0.0128,-0.037]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.009,14]}/><meshStandardMaterial color="#222" roughness={0.3}/></mesh></group>}
-      {PD?.hold==='tablet'&&<group position={[0,0.215*kB,0.13*kB]} rotation={[-1.05,0,0]}><RBox w={0.19} h={0.01} d={0.13} r={0.008} at={[0,0,0]} color="#c9ced6" shadow={false} sink/><mesh position={[0,0.0105,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.011,16]}/><meshStandardMaterial color="#9aa1ac" roughness={0.4}/></mesh><mesh position={[-0.085,0.0105,-0.05]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.005,12]}/><meshStandardMaterial color="#222"/></mesh></group>}
-      {PD?.hold==='book'&&<group position={[0,0.2*kB,0.125*kB]} rotation={[-1.0,0,0]}>{[-1,1].map(q=><group key={q} rotation={[0,0,q*0.4]}><RBox w={0.058} h={0.01} d={0.135} r={0.003} at={[q*0.029,-0.005,0]} color="#b8432f" shadow={false} sink/><mesh position={[q*0.029,0.0075,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.052,0.125]}/><meshStandardMaterial color="#f4efe0" roughness={0.85}/></mesh>{[0,1,2,3,4].map(r=><mesh key={r} position={[q*0.029,0.0078,-0.045+r*0.022]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.036,0.002]}/><meshStandardMaterial color="#a9a496" roughness={0.9}/></mesh>)}</group>)}</group>}
+      {PD?.hold==='phone'&&blend>0.15&&<group position={[0,0.195*kB,0.125*kB]} rotation={[-1.15,0,0]} scale={Math.min(1,blend*1.3)}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/><mesh position={[-0.017,0.0128,-0.037]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.009,14]}/><meshStandardMaterial color="#222" roughness={0.3}/></mesh></group>}
+      {PD?.hold==='tablet'&&blend>0.15&&<group position={[0,0.215*kB,0.13*kB]} rotation={[-1.05,0,0]} scale={Math.min(1,blend*1.3)}><RBox w={0.19} h={0.01} d={0.13} r={0.008} at={[0,0,0]} color="#c9ced6" shadow={false} sink/><mesh position={[0,0.0105,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.011,16]}/><meshStandardMaterial color="#9aa1ac" roughness={0.4}/></mesh><mesh position={[-0.085,0.0105,-0.05]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.005,12]}/><meshStandardMaterial color="#222"/></mesh></group>}
+      {PD?.hold==='book'&&blend>0.15&&<group position={[0,0.2*kB,0.125*kB]} rotation={[-1.0,0,0]} scale={Math.min(1,blend*1.3)}>{[-1,1].map(q=><group key={q} rotation={[0,0,q*0.4]}><RBox w={0.058} h={0.01} d={0.135} r={0.003} at={[q*0.029,-0.005,0]} color="#b8432f" shadow={false} sink/><mesh position={[q*0.029,0.0075,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.052,0.125]}/><meshStandardMaterial color="#f4efe0" roughness={0.85}/></mesh>{[0,1,2,3,4].map(r=><mesh key={r} position={[q*0.029,0.0078,-0.045+r*0.022]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.036,0.002]}/><meshStandardMaterial color="#a9a496" roughness={0.9}/></mesh>)}</group>)}</group>}
       {PD?.hold==='box'&&<group position={[0,0.17*kB,0.15*kB]}><RBox w={0.15} h={0.12} d={0.12} r={0.006} at={[0,-0.06,0]} color="#d2a469" shadow={false} sink/></group>}
       <mesh position={[0,BODY+0.02,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.025*kB,0.028*kB,0.04*kB,10]}/><meshStandardMaterial color={skin}/></mesh>
       <group position={[0,BODY+0.03+HEAD,0]} rotation={[-stoop+hn,ht,hl]}>
         <mesh userData={{allowSink:true}}><sphereGeometry args={[HEAD,24,18]}/><meshStandardMaterial color={skin} roughness={0.7}/><Face kind={face} H={HEAD}/></mesh>
         <Hair style={hs} H={HEAD} color={hc}/>
-        {pose==='phoneCall'&&<group position={[HEAD*1.0+0.008,-0.012,0.0]}><RBox w={0.014} h={0.11} d={0.05} r={0.006} at={[0,-0.055,-0.025]} color="#2f6fb0" shadow={false} sink/></group>}
+        {pose==='phoneCall'&&blend>0.8&&<group position={[HEAD*1.0+0.008,-0.012,0.0]}><RBox w={0.014} h={0.11} d={0.05} r={0.006} at={[0,-0.055,-0.025]} color="#2f6fb0" shadow={false} sink/></group>}
         {gl&&<Glasses H={HEAD}/>}
       </group>
       {bag&&<RBox w={0.1*kB} h={0.12*kB} d={0.04*kB} r={0.012} at={[-0.12*kB,0.02,0]} color="#8a5a35" shadow={false} sink/>}

@@ -6,4 +6,5 @@ import {RootPeople2} from './CC0People2';
 import {RootPose} from './CC0Pose';
 import {RootPerson2} from './CC0Pose2';
 import {RootMount} from './CC0Mount';
-export const RootCC0=()=><><RootProbe/><RootPlazaCmp/><RootPeople/><RootPeople2/><RootPose/><RootPerson2/><RootMount/></>;
+import {RootTrans} from './CC0Trans';
+export const RootCC0=()=><><RootProbe/><RootPlazaCmp/><RootPeople/><RootPeople2/><RootPose/><RootPerson2/><RootMount/><RootTrans/></>;
