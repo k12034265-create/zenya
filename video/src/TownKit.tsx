@@ -88,7 +88,7 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
   const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=old?0.12:0;
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{person:true,walk}}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
     {[-1,1].map(q=><group key={q} position={[q*0.042*kB,LEG,0]} rotation={[q*sw,0,0]}>
@@ -115,10 +115,10 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
       <Strut a={[0.108*kB,LEG+0.045,0.065]} b={[0.108*kB,LEG+0.05,0.11]} r={0.009} color="#7a5232"/></group>}
   </group>;};
 // 群衆：n 人を列と行に（少しずつずらす）。色・肌・髪はばらばら。walk に時間を入れると足踏み
-export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1})=>{
+export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number,go?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1,go})=>{
   const P=useMemo(()=>Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;return {x:(c-(cols-1)/2)*gap+(rnd(seed+i)-0.5)*gap*0.35+(r%2)*gap*0.3,z:-r*gap*0.9+(rnd(seed*3+i)-0.5)*gap*0.3,
     cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.85,old:rnd(seed*23+i)<0.12,face:FACES[Math.floor(rnd(seed*29+i)*FACES.length)],fem:rnd(seed*31+i)>0.5,hs:(['bob','long','pony','bun'] as HairStyle[])[Math.floor(rnd(seed*37+i)*4)],sk:rnd(seed*41+i)>0.4};}),[n,cols,gap,seed]);
-  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.old?TOWN.HAIR[3]:p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} old={p.old} s={s} face={p.face} hairStyle={p.fem?p.hs:'short'} skirt={p.fem&&p.sk?TOWN.CLOTH[(Math.floor(rnd(seed*43+i)*TOWN.CLOTH.length))]:undefined} pants={p.fem&&p.sk?p.skin:undefined}/>)}</group>;};
+  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z+(go!==undefined?go*t:0)]} rotY={go!==undefined?0:p.rot} cloth={p.cloth} skin={p.skin} hair={p.old?TOWN.HAIR[3]:p.hair} walk={go!==undefined?(go>0?(go*t)*14/s+p.ph*0:0):(t?Math.sin(t*3+p.ph)*0.6:0)} kid={p.kid} old={p.old} s={s} face={p.face} hairStyle={p.fem?p.hs:'short'} skirt={p.fem&&p.sk?TOWN.CLOTH[(Math.floor(rnd(seed*43+i)*TOWN.CLOTH.length))]:undefined} pants={p.fem&&p.sk?p.skin:undefined}/>)}</group>;};
 
 // =====================================================================
 // 2) 建物

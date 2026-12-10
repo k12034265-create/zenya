@@ -89,7 +89,7 @@ export const SCENES:Scene[]=[
    {[-3,-1.4,0.2,1.8].map((z,i)=><group key={i}><Shop at={[-1.5,0,z]} rotY={Math.PI/2} color={['#d9584a','#4f86c6','#5fb36f','#f2c14e'][i]}/><Shop at={[1.5,0,z+0.5]} rotY={-Math.PI/2} color={['#9a6fc0','#e88a3c','#d9584a','#4f86c6'][i]}/></group>)}
    {[-2.2,-0.2,1.8].map((z,i)=><StreetLamp key={i} at={[-0.78,0,z]} on h={1.2}/>)}
    <Pine at={[0.75,0,-1.0]} s={0.9}/>{[[0.6,0.5,-1.0,'#d9423b'],[0.9,0.7,-0.95,'#f2c14e'],[0.75,0.95,-0.9,'#4f86c6'],[0.68,0.3,-0.85,'#f2c14e']].map((b,i)=><mesh key={i} position={[b[0] as number,b[1] as number,b[2] as number]}><sphereGeometry args={[0.04,12,8]}/><meshStandardMaterial color={b[3] as string} emissive={b[3] as string} emissiveIntensity={0.5}/></mesh>)}
-   <Crowd n={14} cols={4} gap={0.34} at={[0,0,0.6]} t={t} seed={3}/>
+   <Crowd n={12} cols={3} gap={0.3} at={[-0.15,0,1.7]} rotY={Math.PI} go={0.17} t={t} seed={3}/>
   </>,cam:{a:[[0.3,1.0,4.6],[0,0.5,-1]],b:[[0.2,0.8,3.2],[0,0.45,-1.2]]},fov:40},
  // 4 バス停
  {a:4,b:4,draw:({L})=><>
@@ -118,26 +118,26 @@ export const SCENES:Scene[]=[
   camf:({li,lt})=>li<=15?{pos:mix([1.9,1.2,-0.3],[1.6,1.0,-1.0],ease((lt(14)+(li===15?DUR[14]:0))/16)),look:[0.9,0.62,-1.8],fov:32}:li===16?{pos:mix([1.6,1.0,-1.0],[1.7,1.3,-0.6],ease(lt(16)/7)),look:[0.8,0.6,-1.7],fov:34}:{pos:mix([1.7,1.3,-0.6],[2.2,1.6,1.4],ease((lt(17)+(li===18?DUR[17]:0))/14)),look:[0.2,0.6,-1.4],fov:38}},
  // 20〜23 台所
  {a:20,b:23,draw:({li,lt})=><>
-   <RoomShell w={6} d={5} h={2.6}/><Window at={[-2.0,0,-2.5]} w={1.2}/>
+   <RoomShell w={6} d={5} h={2.6}/><Window at={[2.2,0,-2.5]} w={1.2}/>
    <Kitchen at={[-0.9,0,-2.2]} w={2.2}/><Fridge at={[0.9,0,-2.15]} open={li===19?ease(clamp((lt(19)-1)/1.5)):0.15}/>
    <DiningTable at={[0.3,0,0.6]} chairs={4}/>
-   <You at={[0.75,0,-1.1]} rotY={Math.PI*0.6}/>
+   <You at={[0.45,0,-0.45]} rotY={2.9}/>
    {li>=20&&<PhoneUI at={[0.6,0.72,0.5]} s={0.7} ui="chat"/>}
   </>,camf:({li,lt})=>li===19?{pos:mix([2.4,1.7,2.4],[1.8,1.5,0.6],ease(lt(19)/8)),look:[0.7,1.0,-1.8],fov:38}:{pos:mix([1.8,1.5,0.6],[-1.6,1.8,2.2],ease((lt(20)+(li>=21?DUR[20]:0)+(li>=22?DUR[21]:0))/36)),look:[0.3,0.8,-0.8],fov:40}},
  // 24〜26 玄関前に宅配
  {a:24,b:26,draw:({t,li,lt})=><>
    <Road len={14} at={[0,0,1.2]}/><House at={[0,0,-0.6]} w={1.6}/><House at={[-2.2,0,-0.6]} roof={TOWN.ROOF[1]}/><House at={[2.2,0,-0.6]} roof={TOWN.ROOF[2]} wall={TOWN.WALL[2]}/>
    <Truck at={[-1.8,0,1.15]} rotY={0}/>
-   <Person at={[mix([-0.9],[0.25],ease(clamp(lt(23)/5)))[0],0,0.35]} rotY={li===23&&lt(23)<5?Math.PI/2:Math.PI*0.9} walk={li===23&&lt(23)<5?lt(23)*6:0} cloth="#c07a3a" pants="#5a4a3a" bag/>
+   <Person at={[mix([-0.9],[0.55],ease(clamp(lt(23)/5)))[0],0,0.35]} rotY={li===23&&lt(23)<5?Math.PI/2:Math.PI*0.9} walk={li===23&&lt(23)<5?(mix([-0.9],[0.55],ease(clamp(lt(23)/5)))[0]+0.9)*15:0} cloth="#c07a3a" pants="#5a4a3a" bag/>
    {[0,1,2].map(i=>li>=23&&(lt(23)>3+i*1.2||li>23)?<RBox key={i} w={0.16} h={0.12} d={0.14} at={[-0.25+i*0.18,0,0.1]} color="#c9a274"/>:null)}
-   <Person at={[0.05,0,-0.02]} {...YOU} wave={li===24?clamp(lt(24)/0.5)*clamp((5-lt(24))/0.5):0}/>
+   <Person at={[0.05,0,0.12]} {...YOU} wave={li===24?clamp(lt(24)/0.5)*clamp((5-lt(24))/0.5):0}/>
    <Tree at={[1.2,0,0.2]} s={0.7}/><Bush at={[-0.9,0,0.0]} s={0.6}/>
   </>,cam:{a:[[1.8,1.1,3.6],[0,0.35,0]],b:[[-0.6,0.8,2.2],[0,0.3,0]]},fov:38},
  // 27〜28 スーパー
  {a:27,b:28,floor:'#e6e2da',draw:({t})=><>
    <RoomShell w={9} d={7} h={3} floor="tile"/>
    {[-2.4,-0.1].map((z,i)=><group key={i}><SuperShelf at={[-1.2,0,z]} rotY={Math.PI/2} w={2.2} seed={i} hi={i===0?7:-1}/><SuperShelf at={[1.2,0,z]} rotY={-Math.PI/2} w={2.2} seed={i+3}/></group>)}
-   <Person at={[0.25,0,-0.6]} s={P} rotY={-0.6} cloth="#5fb36f" hairStyle="bob" skirt="#f2c14e" walk={0}/><Person at={[-0.3,0,-2.0]} s={P} rotY={0.3} cloth="#c46a5a" walk={t*3}/><Person at={[0.2,0,-3.0]} s={P} rotY={0.2} old/>
+   <Person at={[0.25,0,-0.6]} s={P} rotY={-0.6} cloth="#5fb36f" hairStyle="bob" skirt="#f2c14e" walk={0}/><Person at={[-0.3,0,-2.0]} s={P} rotY={-Math.PI/2} cloth="#c46a5a" walk={0}/><Person at={[0.2,0,-3.0]} s={P} rotY={0.2} old/>
   </>,cam:{a:[[0.3,1.6,2.8],[0,1.0,-1.6]],b:[[0.2,1.4,1.2],[-0.8,0.9,-1.4]]},fov:42},
  // 29 夜の交差点（水曜）
  {a:29,b:29,night:true,floor:'#3a3f50',draw:({L})=><>
@@ -156,13 +156,13 @@ export const SCENES:Scene[]=[
    <Road len={18} w={1.8} at={[0,0,0]}/>
    {[-6,-4,-2,0,2,4,6].map((x,i)=><group key={i}><Building at={[x,0,-2.2]} h={2.6+((i*37)%5)*0.5} lit={0.3}/><Building at={[x+1,0,2.4]} h={2.2+((i*23)%4)*0.6} lit={0.3} rotY={Math.PI}/></group>)}
    <RoboTaxi at={[-5+t%10*1.0,0,0.45]} rotY={0} spin={t*3}/><RoboTaxi at={[5-(t+4)%10*1.0,0,-0.45]} rotY={Math.PI} spin={t*3}/>
-   <Crowd n={10} cols={10} gap={0.45} at={[0,0,-1.25]} t={t} seed={5}/><Crowd n={8} cols={8} gap={0.5} at={[0.5,0,1.3]} rotY={Math.PI} t={t} seed={8}/>
+   <Crowd n={10} cols={10} gap={0.45} at={[0,0,-1.25]} go={0} t={t} seed={5}/><Crowd n={8} cols={8} gap={0.5} at={[0.5,0,1.3]} rotY={Math.PI} go={0} t={t} seed={8}/>
   </>,cam:{a:[[3.4,1.4,3.2],[0,0.4,0]],b:[[-1.2,1.0,2.6],[-0.5,0.4,0]]},fov:40},
  // 36〜39 家の前にロボタクシー、あなたが乗る
  {a:36,b:39,eve:true,draw:({li,lt})=>{const k=li===35?clamp(lt(35)/6):1;return <>
    <Road len={14} at={[0,0,1.2]}/><House at={[0,0,-0.6]} w={1.6}/><House at={[-2.2,0,-0.6]} roof={TOWN.ROOF[1]}/><House at={[2.2,0,-0.6]} roof={TOWN.ROOF[2]}/>
    <RoboTaxi at={[0.4,0,1.1]} rotY={0} spin={lt(35)}/>
-   <Person at={[mix([0],[0.25],k)[0],0,mix([0.05],[0.75],k)[0]]} rotY={0.3} walk={li===35&&k<1?lt(35)*5:0} {...YOU} bag/>
+   <Person at={[mix([0],[0.25],k)[0],0,mix([0.2],[0.75],k)[0]]} rotY={0.43} walk={li===35&&k<1?k*0.6*15:0} {...YOU} bag/>
    <Tree at={[1.3,0,0.25]} s={0.7}/>
   </>;},cam:{a:[[-1.8,1.0,3.2],[0.2,0.35,0.6]],b:[[1.9,0.9,2.8],[0.3,0.35,0.8]]},fov:38},
  // 40 書斎
@@ -202,7 +202,7 @@ export const SCENES:Scene[]=[
  {a:58,b:61,draw:({t})=><>
    <Hospital at={[0,0,-1.2]}/><Road len={14} at={[0,0,0.9]}/>
    {[-2.2,2.2].map((x,i)=><Tree key={i} at={[x,0,-0.6]} s={0.9} seed={i}/>)}
-   <Crowd n={5} cols={5} gap={0.5} at={[-0.4,0,0.1]} t={t} seed={12}/>
+   <Crowd n={5} cols={5} gap={0.5} at={[-0.4,0,0.1]} go={0} t={t} seed={12}/>
   </>,cam:{a:[[2.8,1.0,4.2],[0,0.9,-1.2]],b:[[-2.0,0.8,3.6],[0,1.0,-1.2]]},fov:40},
  // 62〜63 受付と診察室
  {a:62,b:63,floor:'#e6e2da',draw:({li})=><>
@@ -221,7 +221,7 @@ export const SCENES:Scene[]=[
  {a:67,b:69,eve:true,draw:({li,lt})=>{const k=li===66?clamp(lt(66)/6):1;return <>
    <RBox w={7} h={2.9} d={0.15} at={[0,0,-0.6]} color={HOME.WALL}/><FrontDoor at={[0,0,-0.52]}/><DoorCam at={[0.75,0,-0.52]} seen={li>=67?1:clamp((lt(66)-4)/1)}/>
    <Plant at={[-1.1,0,-0.2]} s={1.1}/>
-   <Person at={[mix([-2.6],[-0.2],k)[0],0,mix([2.2],[0.7],k)[0]]} rotY={k<1?Math.PI*0.8:Math.PI} walk={k<1?lt(66)*4:0} s={P} old hairStyle="bun" cloth="#9a6a7a" skirt="#5a4a5a" face="happy"/>
+   <Person at={[mix([-2.6],[-0.2],k)[0],0,mix([2.2],[0.7],k)[0]]} rotY={2.13+(Math.PI-2.13)*clamp((k-0.9)*10)} walk={k<1?k*2.83*15/P:0} s={P} old hairStyle="bun" cloth="#9a6a7a" skirt="#5a4a5a" face="happy"/>
   </>;},camf:({li,lt})=>li===66?{pos:mix([2.4,1.5,3.6],[1.2,1.4,2.4],ease(lt(66)/8)),look:[0,1.1,-0.4],fov:40}:{pos:mix([1.1,1.3,1.4],[0.9,1.15,0.8],ease((lt(67)+(li===68?DUR[67]:0))/22)),look:[0.7,1.05,-0.5],fov:30}},
  // 70〜71 居間に家庭用ロボ
  {a:70,b:71,draw:(c)=><><Living c={c} n={1} day/><HomeHelper at={[1.6,0,-0.4]} rotY={-0.6} reach={0.6+0.2*Math.sin(c.t)}/></>,cam:{a:[[2.8,1.6,2.6],[0.6,0.9,-0.6]],b:[[0.4,1.4,2.8],[0.9,0.9,-0.6]]},fov:40},
@@ -245,7 +245,7 @@ export const SCENES:Scene[]=[
    {[-6,-4.2,-2.4,2.4,4.2,6].map((x,i)=>[-3.2,0,3.2].map((z,j)=><House key={i+'_'+j} at={[x,0,z-0.4]} roof={TOWN.ROOF[(i+j)%TOWN.ROOF.length]} wall={TOWN.WALL[(i*2+j)%TOWN.WALL.length]}/>))}
    {[-5,-1.5,1.5,5].map((x,i)=><Tree key={i} at={[x,0,1.0]} s={0.8} seed={i}/>)}
    <RoboTaxi at={[-8+(t*1.2)%16,0,1.95]} rotY={0} spin={t*3}/><RoboTaxi at={[8-(t*1.0+6)%16,0,-1.65]} rotY={Math.PI} spin={t*3}/>
-   <Crowd n={6} cols={6} gap={0.6} at={[-1,0,0.7]} t={t} seed={4}/>
+   <Crowd n={6} cols={6} gap={0.6} at={[-1,0,0.7]} go={0} t={t} seed={4}/>
   </>,camf:({t,L})=>{const a=0.5+L*0.012;return {pos:[Math.sin(a)*8.5,5.2,Math.cos(a)*8.5],look:[0,0,0],fov:40};}},
  // 86〜88 冒頭の鍵に戻る→手
  {a:86,b:88,draw:({li,lt})=><><HouseKey at={[-0.25,0,0.1]} s={1.6} rotY={0.3+(li===87?ease(clamp(lt(87)/2))*0.9:li>87?0.9:0)}/>{li>=87&&<Hand at={[-0.95,0.06,0.15]} rot={[-Math.PI/2,0,-Math.PI/2+0.3]} s={1.6} sleeve="#2f4a6e" point={false}/>}</>,
