@@ -12,7 +12,7 @@ import React,{useMemo,useState} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {useThree} from '@react-three/fiber';
-import {delayRender,continueRender,staticFile} from 'remotion';
+import {delayRender,continueRender,staticFile,getInputProps} from 'remotion';
 import {proj3} from './DKit';
 
 // ---------- 色 ----------
@@ -57,7 +57,9 @@ export const SoftStage:React.FC<{floor?:string,size?:number,children?:any}>=({fl
 // カメラを毎コマ決める
 export const SoftCam:React.FC<{pos:number[],look:number[],fov?:number}>=({pos,look,fov=35})=>{
   const {camera}=useThree();
-  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);c.fov=fov;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});
+  // 面の重なり（ちらつき）を見つける検査用：inputProps.camJit があるときだけカメラをわずかにずらす（本番の書き出しには影響しない）
+  const jit=(getInputProps() as any).camJit||0;
+  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0]+jit,pos[1]+jit*0.7,pos[2]-jit*0.5);c.fov=fov;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});
   return null;};
 
 // 角の丸い箱。at は「底の中心」。上面の高さは at[1]+h

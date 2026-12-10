@@ -85,6 +85,11 @@ const Meter:React.FC<{s:number}>=({s})=>{const m=meterOf(s);
 const Day:React.FC<{k?:number,warm?:boolean}>=({k=1,warm})=><><hemisphereLight args={[warm?'#fff1dc':'#f4f7fb','#b8ab95',1.1*k]}/><directionalLight position={[-4,6,3]} intensity={1.0*k} color={warm?'#ffe2bd':'#fff6ea'}/><ambientLight intensity={0.15} color="#ffffff"/></>;
 const Night:React.FC<{lamp?:number[]}>=({lamp=[0,2,0]})=><><hemisphereLight args={['#ffe9cf','#4a3c30',0.5]}/><ambientLight intensity={0.22} color="#ffe2c2"/><pointLight position={lamp as any} intensity={6} distance={7} decay={1.6} color="#ffd9a0"/><directionalLight position={[2,3,3]} intensity={0.3} color="#ffe6c8"/></>;
 const Eve:React.FC=()=><><hemisphereLight args={['#ffe0c0','#8a705e',0.85]}/><directionalLight position={[-6,2.2,1.5]} intensity={2.2} color="#ffb070"/><ambientLight intensity={0.15} color="#ffd8b0"/></>;
+// 窓：RoomKit の Window は「外の光の板」が壁の内側の面と同じ高さで重なり、ちらつく。壁より1.8cm手前に不透明の空の板を置いて隠す（ガラスはその手前）
+const Win:React.FC<{at:number[],rotY?:number,w?:number,h?:number,sill?:number}>=({at,rotY=0,w=1.4,h=1.1,sill=0.9})=><group position={at as any} rotation={[0,rotY,0]}>
+  <mesh position={[0,sill+h/2,-0.012]}><planeGeometry args={[w-0.02,h-0.02]}/><meshBasicMaterial color="#dff0fb" toneMapped={false}/></mesh>
+  <Window at={[0,0,0]} w={w} h={h} sill={sill}/>
+</group>;
 const pick=<T,>(a:T[],i:number)=>a[i%a.length];
 const OFFICE=['#3b4a63','#5d6b7a','#2f3a4f','#6b5d52','#4a5a4a','#7a6a8a'];
 
@@ -97,7 +102,7 @@ const Office:React.FC<{s:number}>=({s})=>{
     <color attach="background" args={['#cfe0ee']}/>
     <Day/>
     <RoomShell w={10} d={8} h={3} floor="tile" wall="#eef0ef"/>
-    {[-2.6,0,2.6].map((z,k)=><Window key={k} at={[-4.97,0,z]} rotY={Math.PI/2} w={1.8} h={1.4} sill={0.85}/>)}
+    {[-2.6,0,2.6].map((z,k)=><Win key={k} at={[-4.97,0,z]} rotY={Math.PI/2} w={1.8} h={1.4} sill={0.85}/>)}
     <Whiteboard at={[0,0,-3.96]} w={2.6} h={1.2} drawn={false}/>
     <group userData={{float:true}}>{/* 壁掛け時計 */}<WallClock at={[3.2,2.3,-3.995]}/></group>
     {seats.map(([x,z,k])=><group key={k}>
@@ -149,7 +154,7 @@ const KitchenAM:React.FC<{s:number}>=({s})=>{
     <color attach="background" args={['#f4e7d2']}/>
     <hemisphereLight args={['#fff4e2','#b59f84',1.0]}/><directionalLight position={[-6,3,1.5]} intensity={2.0} color="#ffd9a8"/><ambientLight intensity={0.12}/>
     <RoomShell w={5} d={4.6} h={2.6} wall="#f1e9dc" lights={false}/>
-    <Window at={[-2.47,0,-0.6]} rotY={Math.PI/2} w={1.6} h={1.3} sill={0.8}/>
+    <Win at={[-2.47,0,-0.6]} rotY={Math.PI/2} w={1.6} h={1.3} sill={0.8}/>
     <Kitchen at={[0.9,0,-1.98]} w={2.2}/>
     <Fridge at={[-1.85,0,-1.95]}/>
     <DiningTable at={[0,0,0.2]} w={1.3} d={0.8} chairs={0}/>
@@ -172,7 +177,7 @@ const Classroom:React.FC<{s:number,eve?:boolean,cam:[number[],number[]],plate?:n
     <color attach="background" args={[eve?'#f3c69a':'#e8eef2']}/>
     {eve?<Eve/>:<Day/>}
     <RoomShell w={8} d={7} h={3} wall={eve?'#efe0cc':'#f3efe6'} lights={!eve}/>
-    {[-2.2,0.2,2.4].map((z,k)=><Window key={k} at={[-3.97,0,z]} rotY={Math.PI/2} w={1.7} h={1.4} sill={0.85}/>)}
+    {[-2.2,0.2,2.4].map((z,k)=><Win key={k} at={[-3.97,0,z]} rotY={Math.PI/2} w={1.7} h={1.4} sill={0.85}/>)}
     {/* 黒板 */}
     <RBox w={3.8} h={1.25} d={0.06} r={0.02} at={[0,0.9,-3.47]} color="#8a6a4a" shadow={false}/>
     <RBox w={3.6} h={1.12} d={0.03} r={0.01} at={[0,0.965,-3.43]} color="#2f4a3c" shadow={false} sink/>
@@ -358,7 +363,7 @@ const Meeting:React.FC<{s:number}>=({s})=>{
     <color attach="background" args={['#cfe0ee']}/>
     <Day/>
     <RoomShell w={7} d={6} h={2.8} at={[0,0,-0.5]} floor="tile" wall="#eef0ef"/>
-    {[-1.6,0.6].map((z,k)=><Window key={k} at={[-3.47,0,z]} rotY={Math.PI/2} w={1.6} h={1.3} sill={0.85}/>)}
+    {[-1.6,0.6].map((z,k)=><Win key={k} at={[-3.47,0,z]} rotY={Math.PI/2} w={1.6} h={1.3} sill={0.85}/>)}
     <Whiteboard at={[0,0,-3.46]} w={2.2} h={1.1}/>
     <MeetingTable at={[0,0,-0.5]} w={3} chairs={6}/>
     {seats.map(([x,side],i)=><Sitter key={i} at={[x,CHAIR_SEAT,-0.5+side*0.7]} rotY={side>0?Math.PI:0} cloth={pick(OFFICE,i)} pants="#2b2e34" skin={pick(TOWN.SKIN,i+1)} hair={pick(TOWN.HAIR,i)} hairStyle={i%2?'bob':'short'} skirt={i%2?'#3b4252':undefined} arm={0.6} face={i%2?'smile':'open'}/>)}
