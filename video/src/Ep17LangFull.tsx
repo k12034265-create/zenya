@@ -365,6 +365,19 @@ export const Ep17LangFull:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;
     {Array.from({length:Math.ceil(E17F_DUR/BGM_F)},(_,i)=><Sequence key={'b'+i} from={i*BGM_F}><Audio src={staticFile('ep17F/bgm.mp3')} volume={(fr:number)=>bgmVol(fr+i*BGM_F)}/></Sequence>)}
     {ST.map((st,i)=><Sequence key={i} from={Math.round(st*FPS)}><Audio src={staticFile(`ep17F/${String(i+1).padStart(3,'0')}.wav`)}/></Sequence>)}
   </AbsoluteFill>;};
+
+// ---------------------------------------------------------------- サムネ（従来版：右に3Dの議事録の画面と社員、左に大文字）
+export const Ep17Thumb:React.FC<{part?:string}>=({part})=><AbsoluteFill style={{background:part==='ui'?'transparent':'#1b2230'}}>
+  {part!=='ui'&&<Stage3D id="S7" s={6.5} cam={{pos:[-0.5,1.1,1.28],look:[-0.53,0.86,0],fov:50}} opt={{beep:1}}/>}
+  {part!=='3d'&&<><AbsoluteFill style={{background:'linear-gradient(90deg, rgba(27,34,48,0.95) 0%, rgba(27,34,48,0.85) 36%, rgba(27,34,48,0.0) 56%)'}}/>
+  <svg width={1920} height={1080} style={{position:'absolute',left:0,top:0}}>
+    <g fontFamily={SANS} fontWeight={900}>
+      <text x={80} y={300} fontSize={140} fill="#fff" stroke="#000" strokeWidth={10} paintOrder="stroke">AIの言葉</text>
+      <text x={70} y={520} fontSize={200} fill="#ff2a2a" stroke="#000" strokeWidth={12} paintOrder="stroke">読めない</text>
+      <text x={80} y={700} fontSize={140} fill="#fff" stroke="#000" strokeWidth={10} paintOrder="stroke">未来が来る</text>
+    </g></svg>
+  <div style={{position:'absolute',left:0,right:0,bottom:60,height:150,background:'#f7d21e',display:'flex',alignItems:'center',paddingLeft:80,fontFamily:SANS,fontWeight:900,fontSize:96,color:'#1b2230',whiteSpace:'nowrap'}}>人間に残るのは、たった1行</div></>}
+</AbsoluteFill>;
 export const E17F_ST=ST;
-const Root:React.FC=()=><Composition id="Ep17LangFull" component={Ep17LangFull} durationInFrames={E17F_DUR} fps={FPS} width={1920} height={1080}/>;
+const Root:React.FC=()=><><Composition id="Ep17LangFull" component={Ep17LangFull} durationInFrames={E17F_DUR} fps={FPS} width={1920} height={1080}/><Composition id="Ep17Thumb" component={Ep17Thumb} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
 registerRoot(Root);
