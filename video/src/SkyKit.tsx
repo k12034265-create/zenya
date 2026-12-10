@@ -71,9 +71,9 @@ export const Observatory:React.FC<{at?:number[],rotY?:number,r?:number,h?:number
 export const DomeRoom:React.FC<{R?:number,H?:number,slit?:number}>=({R=6,H=3.2,slit=1})=>{
   const gap=0.05+0.3*slit;
   return <group>
-    {/* 床（木の板）とふちの台 */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.002,0]} userData={{lintSkip:true}}><circleGeometry args={[R,64]}/><meshStandardMaterial color="#c99b6b" roughness={0.85}/></mesh>
-    {Array.from({length:14},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[-R+i*R/7+R/14,0.004,0]} userData={{lintSkip:true}}><planeGeometry args={[0.02,R*2*Math.sqrt(Math.max(0,1-((-R+i*R/7+R/14)/R)**2))]}/><meshBasicMaterial color="#a77a4f"/></mesh>)}
+    {/* 床（木の板）とふちの台。物の下の影(Shade)と同じ高さにしないよう、床は1cm下げる */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.01,0]} userData={{lintSkip:true}}><circleGeometry args={[R,64]}/><meshStandardMaterial color="#c99b6b" roughness={0.85}/></mesh>
+    {Array.from({length:14},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[-R+i*R/7+R/14,-0.008,0]} userData={{lintSkip:true}}><planeGeometry args={[0.02,R*2*Math.sqrt(Math.max(0,1-((-R+i*R/7+R/14)/R)**2))]}/><meshBasicMaterial color="#a77a4f"/></mesh>)}
     {/* 丸い壁（内側を見せる） */}
     <mesh position={[0,H/2,0]} userData={{lintSkip:true}}><cylinderGeometry args={[R,R,H,64,1,true]}/><meshStandardMaterial color="#eef0f2" roughness={0.75} side={THREE.BackSide}/></mesh>
     {/* 壁の手すりの通路 */}
