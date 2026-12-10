@@ -280,7 +280,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     return <>
     <Cam a={[-6,1.6,6.5]} b={[3.5,1.6,6.5]} la={[-4,1,0]} lb={[5,1,0]} p={p}/>
     <Stage bg={'#d8ecf7'} floor={'#b8d9a0'}><BackWall color={'#e6f3fa'} z={-4}/>
-      <Road len={20} w={1.4} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
+      <Road len={20} w={1.4} at={[0,0,0]} walk={0}/>
       {[[-6,'h'],[0,'a'],[4,'a'],[6.2,'a']].map(([x,w2]:any,i)=><WinFlag key={i} at={[x,0,-1.2]} who={w2} flip={0} h={1.3}/>)}
       <TPerson at={[-6.5+w*14,0,0.2]} s={2.2} rotY={Math.PI/2} walk={w*60} face="smile" cloth="#f2b93b"/>
     </Stage></>;},
@@ -414,7 +414,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     return <>
     <Cam a={[-5.5,1.7,6.5]} b={[4,1.7,6.5]} la={[-3,1,0]} lb={[3,1,0]} p={p}/>
     <Stage bg={'#dff0e6'} floor={'#b5d9bf'}><BackWall color={'#eaf6ef'} z={-4}/>
-      <Road len={20} w={1.4} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
+      <Road len={20} w={1.4} at={[0,0,0]} walk={0}/>
       <WinFlag at={[-4,0,-1.2]} who="a" flip={0} h={1.2}/><WinFlag at={[4,0,-1.2]} who="h" flip={0} h={1.2}/>
       <RBox w={0.7} h={0.3} d={0.7} r={0.06} at={[x,0,0]} color={'#cfd6ee'}/><AiOnPedestal at={[x,0.3,0]} f={s*30} s={0.34}/>
     </Stage></>;},
@@ -515,16 +515,16 @@ const Shots:{[k:string]:React.FC<SP>}={
     return <>
     <Cam a={[-5,1.5,6]} b={[4,1.5,6]} la={[-3,0.6,0]} lb={[3,0.6,0]} p={p}/>
     <Stage bg={'#cfe6f7'} floor={'#a8cc98'}><BackWall color={'#dcedfa'} z={-4}/>
-      <Road len={24} w={1.6} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
-      <Car at={[x,0,0]} rotY={Math.PI/2} color="#f2b93b" dist={x} s={1.5}/><Car at={[x-3.5,0,0]} rotY={Math.PI/2} color="#f2b93b" dist={x} s={1.5}/>
+      <Road len={24} w={1.6} at={[0,0,0]} walk={0}/>
+      <Car at={[x,0,0]} rotY={0} color="#f2b93b" dist={x} s={1.5}/><Car at={[x-3.5,0,0]} rotY={0} color="#f2b93b" dist={x} s={1.5}/>
       <House at={[-5,0,-2.4]} s={1.6}/><House at={[2,0,-2.4]} s={1.8} wall="#f6e0b0"/>
     </Stage></>;},
   // 57・58) 2034年：運転席のないタクシーと、人が運転する車
   taxi2034:({s,p})=><>
     <Cam a={[-3,1.4,6]} b={[2.5,1.5,5]} la={[0,0.7,0]} lb={[0.5,0.8,0]} p={p}/>
     <Stage bg={'#d9ecfa'} floor={'#b5d8a2'}><BackWall color={'#e6f3fc'} z={-4}/>
-      <Road len={24} w={2.0} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
-      <Car at={[-2.6,0,0]} rotY={Math.PI/2} color="#7cc47f" s={1.6}/><Car at={[1.0,0,0]} rotY={Math.PI/2} color="#f2b93b" s={1.6}/>
+      <Road len={24} w={2.0} at={[0,0,0]} walk={0}/>
+      <Car at={[-2.6,0,0]} rotY={0} color="#7cc47f" s={1.6}/><Car at={[1.0,0,0]} rotY={0} color="#f2b93b" s={1.6}/>
       <RBox w={0.1} h={1.5} d={0.1} r={0.02} at={[2.6,0,-0.9]} color={'#8d97a6'}/><RBox w={0.8} h={0.4} d={0.08} r={0.03} at={[2.25,1.5,-0.9]} color={'#e8c04a'}/>
       <Crowd n={5} cols={5} gap={0.5} at={[3.4,0,1.0]} t={s} seed={4} s={1.1}/>
     </Stage></>,
@@ -533,7 +533,7 @@ const Shots:{[k:string]:React.FC<SP>}={
     return <>
     <Cam a={[-6,1.8,7]} b={[5,1.8,7]} la={[-3,1,0]} lb={[4,1,0]} p={p}/>
     <Stage bg={'#eae0f7'} floor={'#cdbfe2'}><BackWall color={'#f3ecfb'} z={-4}/>
-      <Road len={24} w={1.4} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
+      <Road len={24} w={1.4} at={[0,0,0]} walk={0}/>
       <WinFlag at={[-5,0,-1.2]} who="a" flip={0} h={1.2}/><WinFlag at={[5.5,0,-1.2]} who="h" flip={0} h={1.2}/>
       <TPerson at={[x,0,0.2]} s={2.2} rotY={Math.PI/2} walk={s*8} face="flat" cloth="#e8a65a"/>
     </Stage></>;},
@@ -629,9 +629,9 @@ const Shots:{[k:string]:React.FC<SP>}={
     return <>
     <Cam a={[-6,1.7,7]} b={[5,1.7,7]} la={[-3,1,0]} lb={[4,1,0]} p={p}/>
     <Stage bg={'#fde6c4'} floor={'#e7c88f'}><BackWall color={'#fff0d8'} z={-4}/>
-      <Road len={26} w={1.4} at={[0,0,0]} rotY={Math.PI/2} walk={0}/>
+      <Road len={26} w={1.4} at={[0,0,0]} walk={0}/>
       <WinFlag at={[-3,0,-1.3]} who="a" flip={0} h={1.3}/><WinFlag at={[6,0,-1.3]} who="h" flip={0} h={1.3}/>
-      <Car at={[x+2,0,-0.1]} rotY={Math.PI/2} color="#f2b93b" dist={x} s={1.4}/>
+      <Car at={[x+2,0,-0.1]} rotY={0} color="#f2b93b" dist={x} s={1.4}/>
       <TPerson at={[x-1,0,0.4]} s={2.2} rotY={Math.PI/2} walk={s*8} face="smile" cloth="#7cc47f"/>
     </Stage></>;},
   // 79・80) 30歳→40歳→70歳のあなた
