@@ -108,9 +108,9 @@ const S2:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.
     <Person at={P} rotY={-Math.PI/2+0.55} cloth="#f2efe8" pants="#5d6b7a" old face="open" glasses wave={0.38}/>
     <Apron at={P} rotY={-Math.PI/2+0.55}/>
     <Handset at={hand} rot={[0.3,0,1.0]} s={0.5}/>
-    <SignalRibbon pts={[hand,[hand[0]-0.25,hand[1]+0.08,hand[2]+0.15],[hand[0]-0.6,hand[1]+0.0,hand[2]+0.4],[hand[0]-1.0,hand[1]+0.14,hand[2]+0.35],[hand[0]-1.6,hand[1]+0.06,hand[2]+0.7]]} r={0.0045} t={s} n={7}/>
+    <SignalRibbon pts={[hand,[hand[0]+0.06,hand[1]+0.3,hand[2]-0.04],[hand[0]-0.35,hand[1]+0.46,hand[2]+0.2],[hand[0]-1.0,hand[1]+0.4,hand[2]+0.35],[hand[0]-1.6,hand[1]+0.3,hand[2]+0.7]]} r={0.0045} t={s} n={7}/>
     {(opt?.beep??0)>0&&<BeepRings at={[hand[0]-0.05,hand[1]+0.02,hand[2]+0.02]} rotY={-Math.PI/2+0.4} s={0.35} t={s} on={opt.beep}/>}
-    <SignalRibbon pts={[hand,[hand[0]-0.2,hand[1]+0.15,hand[2]+0.08],[hand[0]-0.55,hand[1]+0.24,hand[2]+0.18],[hand[0]-1.0,hand[1]+0.32,hand[2]+0.02]]} r={0.003} t={s+1.3} n={5}/>
+    <SignalRibbon pts={[hand,[hand[0]+0.04,hand[1]+0.34,hand[2]-0.08],[hand[0]-0.45,hand[1]+0.55,hand[2]+0.05],[hand[0]-1.0,hand[1]+0.6,hand[2]+0.02]]} r={0.003} t={s+1.3} n={5}/>
     {/* 歩道の母と子（手前へ歩く） */}
     <Person at={[1.75,SIDEWALK_Y,-1.9]} rotY={-0.15} cloth="#efe3cf" hairStyle="long" hair={TOWN.HAIR[1]} skirt="#c9a27a" pants={TOWN.SKIN[0]} walk={0.7} bag face="happy"/>
     <Person at={[1.55,SIDEWALK_Y,-1.8]} rotY={-0.1} cloth="#7fa3c8" kid hairStyle="short" walk={-0.8} face="open"/>
