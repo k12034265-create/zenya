@@ -312,8 +312,6 @@ const Overlay:React.FC<{s:number,sh:Shot}>=({s,sh})=>{
       {[35,42,55,68,80].map(v=><div key={v} style={{position:'absolute',left:pos(v)-3,top:-8,width:6,height:24,background:'#9aa3ae'}}/>)}
       <div style={{position:'absolute',left:0,top:0,height:8,width:Math.max(0,pos(cur)),background:RED,borderRadius:4}}/>
       <div style={{position:'absolute',left:mk-14,top:-10,width:28,height:28,borderRadius:14,background:'#fff',border:'4px solid '+RED}}/></div>);}
-  // SIMULATION
-  if(s>=S(4)-0.05)items.push(<div key="sim" style={{position:'absolute',left:'3.5%',top:100,padding:'6px 16px',borderRadius:6,background:'rgba(24,28,36,0.88)',border:'2px solid #7f8aa0',fontFamily:SANS,fontWeight:800,fontSize:28,color:'#fff',whiteSpace:'nowrap',opacity:ramp(s,S(4)-0.05,S(4)+0.4)}}>SIMULATION　ここから先は作り話</div>);
   // 個別
   if(sh.id==='open'){items.push(<div key="o1" style={{...BIG,left:'40%',top:56,fontSize:64,opacity:ramp(L,0.9,1.3)}}>超知能に支配されるまで</div>);
     items.push(<div key="o2" style={{...BIG,left:'40%',top:150,fontSize:170,opacity:ramp(L,1.1,1.5)}}>45年</div>);
