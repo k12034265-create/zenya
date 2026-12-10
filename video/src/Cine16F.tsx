@@ -371,9 +371,9 @@ const FactPanel:React.FC<{s:number}>=({s})=>{
       <div style={{display:'inline-block',fontFamily:SANS,fontSize:22,color:'#e8ecf2',marginTop:6,fontWeight:600,background:'rgba(14,17,24,0.85)',padding:'3px 10px',borderRadius:4}}>{f.credit}</div></div>}
   </div>;};
 // ---------- 字幕 ----------
-const subOf=(s:number)=>{for(const l of LN){if(s>=l.start&&s<l.start+l.dur+0.3){const parts=l.text.split('。').filter(Boolean).map(p=>p+'。');const tot=parts.reduce((a,p)=>a+p.length,0);
+export const subOf=(s:number)=>{for(const l of LN){if(s>=l.start&&s<l.start+l.dur+0.3){const parts=l.text.split('。').filter(Boolean).map(p=>p+'。');const tot=parts.reduce((a,p)=>a+p.length,0);
   let t=l.start;for(const p of parts){const d=l.dur*p.length/tot;if(s<t+d)return p.replace(/。$/,'');t+=d;}return parts[parts.length-1].replace(/。$/,'');}}return '';};
-const Sub:React.FC<{text:string}>=({text})=>
+export const Sub:React.FC<{text:string}>=({text})=>
   <div style={{position:'absolute',left:'8%',right:'8%',bottom:'6%',textAlign:'center',fontFamily:SANS,fontWeight:800,fontSize:46,color:'#fff',WebkitTextStroke:'8px #000',paintOrder:'stroke fill' as any,lineHeight:1.35}}>{text}</div>;
 
 export const Cine16F:React.FC<{only?:number}>=({only})=>{
