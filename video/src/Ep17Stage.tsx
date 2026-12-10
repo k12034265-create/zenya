@@ -15,6 +15,7 @@ import {LANG,DeskPhone,Handset,SignalRibbon,WallScreen,Tablet,CodeSheets,Contain
 import {FlowerPot} from './PropKit';
 import {Laptop} from './DKit';
 import {ChatBubble3D} from './AIKit';
+import {AiNet2} from './AiNet2';
 import {OpenNotebook} from './RoomKit';
 import {SceneLint} from './SceneLint';
 
@@ -27,12 +28,12 @@ const skyTex=(stops:[number,string][])=>{const k=JSON.stringify(stops);if(skyCac
   const gr=g.createLinearGradient(0,0,0,256);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,16,256);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;skyCache[k]=t;return t;};
 export type Cam={pos:number[],look:number[],fov?:number};
-type SP={s:number,cam?:Cam};
+type SP={s:number,cam?:Cam,opt?:any};
 const CamOr:React.FC<{cam?:Cam,pos:number[],look:number[],fov?:number}>=({cam,pos,look,fov})=>cam?<SoftCam pos={cam.pos} look={cam.look} fov={cam.fov??fov}/>:<SoftCam pos={pos} look={look} fov={fov}/>;
 
 // ---------------------------------------------------------------- S1 朝のオフィス
 // 左の壁に議事録の大きな画面。右の壁は床から天井までのガラス窓（外に街と緑）。6人が画面へ振り向く（顔がカメラに見える向き）
-const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
+const S1:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);
   const W=9,D=6.5,H=2.9;
   const seats:[number,number,number,number,string,any,boolean][]=[ // x,z,ずれ,服,髪型,顔,女性
     [-1.4,-2.4,0.1,0,'pony','open',true],[0.6,-2.4,0.05,2,'bald','open',false],[2.6,-2.4,-0.05,4,'bob','flat',true],
@@ -56,7 +57,7 @@ const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     </group>
     <primitive attach="background" object={skyTex([[0,'#b9d3e6'],[0.7,'#e8eff3'],[1,'#f6eedd']])}/>
     {/* 左の壁：議事録の画面（上の4行は読める、下は記号） */}
-    <WallScreen at={[-W/2+0.05,1.0,SC[2]]} rotY={Math.PI/2} w={2.6} h={1.45} rows={8} read={4}/>
+    <WallScreen at={[-W/2+0.05,1.0,SC[2]]} rotY={Math.PI/2} w={2.6} h={1.45} rows={8} read={opt?.read??4}/>
     <Plant at={[-W/2+0.5,0,-D/2+0.6]} s={1.4} seed={2}/><Plant at={[W/2-0.6,0,-D/2+0.6]} s={1.2} seed={5}/>
     <Bookshelf at={[-W/2+0.25,0,-2.2]} rotY={Math.PI/2} w={1.4} h={1.9} seed={3}/>
     {/* 机の島：机は画面の側（-x）に向く。人は画面へ振り向く */}
@@ -75,7 +76,7 @@ const S1:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
 
 // ---------------------------------------------------------------- S2 商店街のパン屋の電話
 // 通りの真ん中の低い位置からパン屋を見上げる。年配の店主が店先の台の奥で受話器を耳から離して驚く。受話器から言葉の帯が通りへ流れ出る
-const S2:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1.2;
+const S2:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1.2;
   const P=[FRONT-0.24,SIDEWALK_Y,-0.12];const hand=[P[0]-0.03,SIDEWALK_Y+0.5,P[2]+0.17];
   return <>
     <CamOr cam={cam} pos={mix([1.15,0.36,0.95],[1.2,0.36,0.85],k)} look={[FRONT-0.25,0.5,-0.45]} fov={46}/>
@@ -108,6 +109,7 @@ const S2:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const FRONT=1.1+0.08+1
     <Apron at={P} rotY={-Math.PI/2+0.55}/>
     <Handset at={hand} rot={[0.3,0,1.0]} s={0.5}/>
     <SignalRibbon pts={[hand,[hand[0]-0.25,hand[1]+0.08,hand[2]+0.15],[hand[0]-0.6,hand[1]+0.0,hand[2]+0.4],[hand[0]-1.0,hand[1]+0.14,hand[2]+0.35],[hand[0]-1.6,hand[1]+0.06,hand[2]+0.7]]} r={0.0045} t={s} n={7}/>
+    {(opt?.beep??0)>0&&<BeepRings at={[hand[0]-0.05,hand[1]+0.02,hand[2]+0.02]} rotY={-Math.PI/2+0.4} s={0.35} t={s} on={opt.beep}/>}
     <SignalRibbon pts={[hand,[hand[0]-0.2,hand[1]+0.15,hand[2]+0.08],[hand[0]-0.55,hand[1]+0.24,hand[2]+0.18],[hand[0]-1.0,hand[1]+0.32,hand[2]+0.02]]} r={0.003} t={s+1.3} n={5}/>
     {/* 歩道の母と子（手前へ歩く） */}
     <Person at={[1.75,SIDEWALK_Y,-1.9]} rotY={-0.15} cloth="#efe3cf" hairStyle="long" hair={TOWN.HAIR[1]} skirt="#c9a27a" pants={TOWN.SKIN[0]} walk={0.7} bag face="happy"/>
@@ -148,7 +150,7 @@ const S3:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
   </>;};
 
 // ---------------------------------------------------------------- S4 夕方の港（空撮）
-const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
+const S4:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);
   const cranes=[[3.2,-3.8],[3.2,-0.6],[3.2,2.6],[3.2,5.8]];
   const top=(c:number[])=>[c[0]+0.7,2.62,c[1]];
   return <>
@@ -164,6 +166,7 @@ const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     <mesh rotation={[-Math.PI/2,0,0]} position={[-2,0.11,-22]}><planeGeometry args={[10,24]}/><meshStandardMaterial color="#c9c3b6" roughness={1}/></mesh>
     {/* コンテナの山 */}
     {[[-5.5,-4],[-5.5,1],[-5.5,6],[-2.6,-4],[-2.6,1],[-2.6,6],[0.2,-3],[0.2,2.5]].map(([x,z],i)=><ContainerStack key={i} at={[x,0.12,z]} cols={2} rows={8} tiers={4} seed={i+1}/>)}
+    <group userData={{float:1}}><AiNet2 f={s*30} p={[1.2,4.6,1.0]} s={0.7}/></group>
     {cranes.map(([x,z],i)=><GantryCrane key={i} at={[x,0.12,z]} lift={0.3+0.4*rnd(i)} trolley={0.4+0.4*rnd(i*3)}/>)}
     {/* 船2隻と遠くの船 */}
     <Ship at={[5.0,0,-2.2]} rotY={Math.PI/2} s={1.6} bob={s}/>
@@ -173,6 +176,10 @@ const S4:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);
     {[[-6.5,-8.5],[-3.6,-8.5],[-0.7,-8.5]].map(([x,z],i)=><Warehouse key={i} at={[x,0.12,z]} w={2.6} d={1.6}/>)}
     {[[-4,-1.6],[-1.2,-1.4],[1.6,4.6],[-1.2,3.7]].map(([x,z],i)=><Truck key={i} at={[x,0.12,z]} rotY={i%2?Math.PI/2:-Math.PI/2} color={i%2?LANG.RED:TOWN.CAR[2]} box={LANG.BOX[(i*3)%8]}/>)}
     <Crowd n={7} cols={4} gap={0.3} at={[-0.8,0.12,8.5]} seed={6}/>
+    {opt?.kids&&<group>
+      {[[1.3,8.0,'#e58b6a','twin','open'],[1.1,8.3,'#4f7fa8','short','happy'],[1.35,8.6,'#e2c169','bob','open'],[0.95,7.85,'#6f9a7a','short','smile'],[1.05,8.75,'#c9b3e6','pony','happy']].map(([x,z,c,h,f],i)=><Person key={i} at={[x as number,0.12,z as number]} rotY={Math.PI/2+0.3-(i%3)*0.3} kid cloth={c as string} hairStyle={h as any} face={f as any} hair={TOWN.HAIR[i%3]}/>)}
+      <Person at={[1.75,0.12,7.7]} rotY={-Math.PI/2-0.5} cloth="#2f5d7c" pants="#3b4252" hairStyle="short" face="smile" wave={0.5}/>
+    </group>}
     {/* 機械どうしの言葉：クレーンの上どうし・クレーンと船・トラックを結ぶ光の筋 */}
     {cranes.slice(0,3).map((c,i)=>{const a=top(c),b=top(cranes[i+1]);return <SignalRibbon key={'c'+i} pts={[a,[(a[0]+b[0])/2,a[1]+1.1,(a[2]+b[2])/2],b]} r={0.025} t={s+i} n={6}/>;})}
     <SignalRibbon pts={[top(cranes[1]),[2,2.8,-2.4],[-1.2,1.6,-1.4],[-1.2,0.8,-1.4]]} r={0.02} t={s+2} n={5}/>
@@ -222,12 +229,13 @@ const S6:React.FC<SP>=({s,cam})=>{const k=Math.min(1,s/4);const RR=3.1;
     {P.map((p,i)=><MiniTown key={i} at={p} r={0.85} seed={i} t={s} tint={tints[i]}/>)}
     {P.map((p,i)=>{const q=P[(i+1)%8];return <SignalRibbon key={'r'+i} pts={[[p[0],0.5,p[2]],[(p[0]+q[0])*0.6,1.25,(p[2]+q[2])*0.6],[q[0],0.5,q[2]]]} r={0.018} t={s+i*0.7} n={5} color={i%2?LANG.GOLD:'#e9b5a8'}/>;})}
     {[0,2,5].map(i=>{const q=P[(i+4)%8];const p=P[i];return <SignalRibbon key={'x'+i} pts={[[p[0],0.5,p[2]],[0,1.6+i*0.1,0],[q[0],0.5,q[2]]]} r={0.012} t={s+i} n={4}/>;})}
+    <group userData={{float:1}}><AiNet2 f={s*30} p={[0,2.1,0]} s={0.55}/></group>
     {P.map((p,i)=><ChatBubble3D key={'c'+i} at={[p[0],1.05+0.05*Math.sin(s*2+i),p[2]]} rotY={0} s={0.9} t={s+i*0.4} color={i===2?LANG.RED:'#ffffff'} side={i%2?1:-1}/>)}
     {LINT&&<SceneLint s={s} tag="S6"/>}
   </>;};
 
 // ---------------------------------------------------------------- S7 2つのAIの電話（机の上のノートパソコンとスマホ。言葉の吹き出し→ピロピロの音の輪へ）
-const S7:React.FC<SP & {beep?:number}>=({s,cam,beep})=>{const k=Math.min(1,s/4);const T=0.74;const b=beep??Math.max(0,Math.min(1,(s-4.6)/0.6));
+const S7:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);const T=0.74;const b=opt?.beep??Math.max(0,Math.min(1,(s-4.6)/0.6));
   return <>
     <CamOr cam={cam} pos={mix([0.12,1.08,1.15],[0.05,1.0,0.95],k)} look={[0,0.82,0]} fov={40}/>
     <color attach="background" args={['#efe6d8']}/>
@@ -268,6 +276,6 @@ const mk=(id:string)=>{const [Sc,exp]=SCENES[id];return ()=>{const s=useCurrentF
     </ThreeCanvas>
   </AbsoluteFill>;};};
 // 場面を1枚の3Dの絵として出す（冒頭の試作などから使う）。cam を渡すとカメラを差し替える
-export const Stage3D:React.FC<{id:string,s:number,cam?:Cam}>=({id,s,cam})=>{const [Sc,exp]=SCENES[id];
-  return <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:exp}} camera={{fov:46,position:[0,2,8],near:0.05,far:200}}><Sc s={s} cam={cam}/></ThreeCanvas>;};
+export const Stage3D:React.FC<{id:string,s:number,cam?:Cam,opt?:any}>=({id,s,cam,opt})=>{const [Sc,exp]=SCENES[id];
+  return <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:exp}} camera={{fov:46,position:[0,2,8],near:0.05,far:200}}><Sc s={s} cam={cam} opt={opt}/></ThreeCanvas>;};
 export const Ep17StageRoot:React.FC=()=><>{Object.keys(SCENES).map(id=><Composition key={id} id={'Ep17'+id} component={mk(id)} durationInFrames={DUR} fps={FPS} width={1920} height={1080}/>)}</>;
