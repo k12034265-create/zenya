@@ -19,7 +19,7 @@ export const Ep20Short:React.FC=()=>{const f=useCurrentFrame();const t=f/FPS;con
   const p=Math.max(0,Math.min(1,(src-START[L])/EP20_FULL[L]));
   const parts=LINES[L].split(/(?<=。)/).filter(x=>x.trim());const tot=parts.reduce((a,b)=>a+b.length,0);let acc=0,cur=parts[0];for(const q of parts){if(p>=acc/tot)cur=q;acc+=q.length;}
   return <AbsoluteFill style={{background:'#e9edf0'}}>
-    <ThreeCanvas width={1080} height={1920} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.05,far:140}}>
+    <ThreeCanvas width={1080} height={1920} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.2,far:140}}>
       <World s={src}/>
     </ThreeCanvas>
     <TextRoot>
@@ -39,7 +39,7 @@ export const Ep20Short:React.FC=()=>{const f=useCurrentFrame();const t=f/FPS;con
 import {SoftCam} from './SoftKit';
 import {GreenThumb} from './Ep20Full';
 export const Ep20Thumb:React.FC=()=><AbsoluteFill style={{background:'#e8efe8'}}>
-  <ThreeCanvas width={2560} height={1440} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:40,position:[0,2,8],near:0.05,far:140}}>
+  <ThreeCanvas width={2560} height={1440} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:40,position:[0,2,8],near:0.2,far:140}}>
     <SoftCam pos={[-0.9,0.85,6.6]} look={[0.2,1.45,0]} fov={44}/><GreenThumb/>
   </ThreeCanvas>
   <AbsoluteFill style={{background:'linear-gradient(90deg,rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.75) 38%,rgba(255,255,255,0) 58%)'}}/>
