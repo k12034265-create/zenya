@@ -441,9 +441,9 @@ export const Ep20Full:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;cons
   const panel=L===3?<BitsPanel s={s}/>:L===4?<QuotePanel s={s}/>:(L>=34&&L<=41)?<FactPanel s={s} L={L}/>:null;
   const endFade=cl(s,[TOTAL-1.6,TOTAL-0.4],[0,1]);
   return <AbsoluteFill style={{background:'#dfe7ee'}}>
-    {!panel&&<ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.05,far:140}}>
+    {!panel&&<div style={{position:'absolute',inset:0,filter:'blur(0.45px)'}}><ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.2,far:140}}>
       <World s={s}/>
-    </ThreeCanvas>}
+    </ThreeCanvas></div>}
     {panel}
     {L===6&&<AbsoluteFill style={{background:'rgba(240,242,245,0.55)'}}/>}
     {(L===31)&&<AbsoluteFill style={{background:`rgba(20,22,28,${cl(pIn(s,31),[0.3,0.9],[0,0.35])})`}}/>}

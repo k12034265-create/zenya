@@ -126,7 +126,7 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
     {/* 1階と2階の境の帯・最上部のコーニス */}
     <RBox w={w+0.04} h={0.06} d={0.08} r={0.012} at={[0,G+0.005,0.0]} color={STREET.CORNICE} shadow={false} sink/>
     <RBox w={w+0.1} h={0.1} d={0.14} r={0.02} at={[0,H-0.08,0.0]} color={STREET.CORNICE} shadow={false} sink/>
-    <RBox w={w+0.02} h={0.12} d={D+0.02} r={0.01} at={[0,H,-D/2]} color={wall} shadow={false} sink/>
+    <RBox w={w-0.004} h={0.12} d={D+0.008} r={0.01} at={[0,H,-D/2]} color={wall} shadow={false} sink/>
     {seed%3===0&&<RBox w={0.3} h={0.24} d={0.3} r={0.02} at={[-w*0.25,H+0.12,-D*0.6]} color={STREET.CORNICE} shadow={false} sink/>}
     {/* 雨どい */}
     <mesh position={[-w/2+0.04,(G+H)/2,0.03]} {...SK}><cylinderGeometry args={[0.013,0.013,H-G,8]}/><M c="#a7adb3" r={0.5}/></mesh>
@@ -144,8 +144,8 @@ export const ShopHouse:React.FC<{at?:number[],rotY?:number,w?:number,floors?:num
       </group>;})}
       {balcony&&f===0&&<group position={[0,G+0.02,0]}>
         <RBox w={w*0.9} h={0.04} d={0.32} r={0.01} at={[0,0,0.16]} color={STREET.CORNICE} shadow={false} sink/>
-        {Array.from({length:Math.round(w*0.9/0.07)+1},(_,i)=><mesh key={i} position={[-w*0.45+w*0.9*i/Math.round(w*0.9/0.07),0.18,0.31]} {...SK}><cylinderGeometry args={[0.006,0.006,0.28,6]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>)}
-        <mesh position={[0,0.32,0.31]} {...SK}><boxGeometry args={[w*0.9,0.02,0.025]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>
+        {Array.from({length:Math.round(w*0.9/0.15)+1},(_,i)=><mesh key={i} position={[-w*0.45+w*0.9*i/Math.round(w*0.9/0.15),0.18,0.31]} {...SK}><cylinderGeometry args={[0.015,0.015,0.28,6]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>)}
+        <mesh position={[0,0.32,0.31]} {...SK}><boxGeometry args={[w*0.9,0.035,0.04]}/><M c={STREET.IRON} r={0.5} m={0.3}/></mesh>
         {Array.from({length:Math.round(w/0.5)},(_,i)=><group key={'p'+i}>
           <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.09,0.18]} {...SK}><cylinderGeometry args={[0.05,0.04,0.1,12]}/><M c="#b8735a" r={0.9}/></mesh>
           <mesh position={[-w*0.38+w*0.76*i/Math.max(1,Math.round(w/0.5)-1),0.19,0.18]} {...SK}><icosahedronGeometry args={[0.08,1]}/><meshStandardMaterial color={STREET.LEAF[i%3]} roughness={0.85} flatShading/></mesh>

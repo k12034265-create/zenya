@@ -22,8 +22,13 @@ const skyTex=(()=>{let t:THREE.Texture|null=null;return ()=>{if(t)return t;const
 
 const FRONT=1.1+0.08+1.2; // 建物の前の面のx
 // 右側の店の並び（z, 幅, 階, 種類, 壁, ひさし）
-const RIGHT:[number,number,number,ShopKind,number,number][]=[[3.2,2.2,3,'bakery',1,2],[0.9,2.3,4,'flower',0,1],[-1.5,2.4,3,'cafe',3,0],[-4.0,2.2,3,'plain',2,3],[-6.3,2.3,4,'plain',4,4],[-8.7,2.4,3,'flower',1,0],[-11.1,2.3,3,'plain',3,2],[-13.5,2.3,4,'bakery',0,1]];
-const LEFT:[number,number,number,ShopKind,number,number][]=[[3.0,2.3,3,'plain',2,0],[0.6,2.4,3,'cafe',4,1],[-1.9,2.3,4,'plain',1,3],[-4.3,2.4,3,'flower',3,4],[-6.8,2.3,3,'plain',0,2],[-9.2,2.4,4,'bakery',2,0],[-11.7,2.3,3,'plain',4,1]];
+const RIGHT0:[number,number,number,ShopKind,number,number][]=[[3.2,2.2,3,'bakery',1,2],[0.9,2.3,4,'flower',0,1],[-1.5,2.4,3,'cafe',3,0],[-4.0,2.2,3,'plain',2,3],[-6.3,2.3,4,'plain',4,4],[-8.7,2.4,3,'flower',1,0],[-11.1,2.3,3,'plain',3,2],[-13.5,2.3,4,'bakery',0,1]];
+const LEFT0:[number,number,number,ShopKind,number,number][]=[[3.0,2.3,3,'plain',2,0],[0.6,2.4,3,'cafe',4,1],[-1.9,2.3,4,'plain',1,3],[-4.3,2.4,3,'flower',3,4],[-6.8,2.3,3,'plain',0,2],[-9.2,2.4,4,'bakery',2,0],[-11.7,2.3,3,'plain',4,1]];
+// 隣の家とぴったりくっつける（重なると同じ面が奪い合ってちらつく／すき間は影が抜ける）
+type HRow=[number,number,number,ShopKind,number,number];
+const abut=(a:HRow[]):HRow[]=>a.map((h,i)=>{const hi=i===0?h[0]+h[1]/2:(a[i-1][0]-a[i-1][1]/2+h[0]+h[1]/2)/2;
+  const lo=i===a.length-1?h[0]-h[1]/2:(h[0]-h[1]/2+a[i+1][0]+a[i+1][1]/2)/2;return [(hi+lo)/2,hi-lo,h[2],h[3],h[4],h[5]] as HRow;});
+const RIGHT=abut(RIGHT0),LEFT=abut(LEFT0);
 // 歩く人（x, z, 向き 0=手前へ π=奥へ, 服, 女性, 子供, 老人）
 const PEOPLE:[number,number,number,number,boolean,boolean,boolean][]=[
   [1.55,2.2,Math.PI,6,false,false,false],[1.9,-0.9,0,1,true,false,false],[1.45,-0.4,0,3,true,false,false],[1.8,-2.6,Math.PI,7,false,false,true],
@@ -103,9 +108,9 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;
   return <AbsoluteFill style={{background:'#dfe7ee'}}>
-    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.05,far:120}}>
+    <div style={{position:'absolute',inset:0,filter:'blur(0.45px)'}}><ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.2,far:120}}>
       <World s={s}/>
-    </ThreeCanvas>
+    </ThreeCanvas></div>
     <TextRoot>
       {/* 定点：左上のメーター */}
       <div style={{position:'absolute',left:'3%',top:'4%',padding:'10px 18px',borderRadius:8,background:'rgba(255,255,255,0.92)',fontFamily:SANS,fontWeight:800,fontSize:30,color:'#3b3f4a',whiteSpace:'nowrap'}}>
