@@ -17,7 +17,7 @@ const FACE_PAGES:[string,FaceKind][][]=[
   [['にやり','smirk'],['眠い','sleepy'],['照れ','blush']]];
 type Item={n:string,p?:PoseName,x?:any};
 const POSE_PAGES:Item[][]=[
-  [{n:'スマホを見る',p:'phone',x:{face:'smile'}},{n:'電話する',p:'phoneCall'},{n:'タブレット',p:'tablet'},{n:'本を読む',p:'readBook'},{n:'コップで飲む',p:'sip'}],
+  [{n:'スマホを見る',p:'phone',x:{face:'smile'}},{n:'電話する',p:'phoneCall',x:{rotY:-1.1}},{n:'タブレット',p:'tablet'},{n:'本を読む',p:'readBook',x:{rotY:0.7}},{n:'コップで飲む',p:'sip'}],
   [{n:'指さす',p:'point'},{n:'手を上げる',x:{wave:1}},{n:'両手を上げる',x:{cheer:1}},{n:'ガッツポーズ',p:'fistUp'},{n:'止まれ',p:'stop'}],
   [{n:'拍手',p:'clap'},{n:'腕組み',p:'armsCrossed'},{n:'考える',p:'think'},{n:'肩をすくめる',p:'shrug'},{n:'腰に手',p:'hips'}],
   [{n:'敬礼',p:'salute'},{n:'頭をかかえる',p:'facepalm'},{n:'顔をおおう',p:'coverFace'},{n:'箱を運ぶ',p:'carryBox'},{n:'握手',p:'handshake'}],

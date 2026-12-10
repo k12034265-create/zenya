@@ -53,7 +53,7 @@ export const Sitter:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
           <mesh position={[0,-0.085*k,0]} {...SK}><sphereGeometry args={[0.026*k,12,10]}/><M c={skin} r={0.7}/></mesh>
         </group></group>;})}
     {seatPose==='phone'&&<group position={[0,R+BODY-0.04,0.12*k]} rotation={[-1.15,0,0]}><RBox w={0.065} h={0.012} d={0.115} r={0.008} at={[0,0,0]} color="#d8573f" shadow={false} sink/></group>}
-    {seatPose==='book'&&<group position={[0,R+BODY-0.03,0.125*k]} rotation={[-1.05,0,0]}><RBox w={0.1} h={0.03} d={0.135} r={0.004} at={[0,0,0]} color="#b8432f" shadow={false} sink/><mesh position={[0,0.031,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.07,0.03]}/><meshStandardMaterial color="#f1d9a0" roughness={0.7}/></mesh></group>}
+    {seatPose==='book'&&<group position={[0,R+BODY-0.03,0.125*k]} rotation={[-1.0,0,0]}>{[-1,1].map(q=><group key={q} rotation={[0,0,q*0.4]}><RBox w={0.058} h={0.01} d={0.135} r={0.003} at={[q*0.029,-0.005,0]} color="#b8432f" shadow={false} sink/><mesh position={[q*0.029,0.0075,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.052,0.125]}/><meshStandardMaterial color="#f4efe0" roughness={0.85}/></mesh></group>)}</group>}
     {skirt&&<RBox w={0.155*k} h={2*R+0.012} d={TH*0.75} r={0.02*k} at={[0,-0.006,TH*0.3]} color={skirt} shadow={false} sink/>}
     <mesh position={[0,R+BODY+0.01,-0.01]} {...SK}><cylinderGeometry args={[0.025*k,0.028*k,0.04*k,10]}/><M c={skin}/></mesh>
     <group position={[0,R+BODY+0.02+HEAD,-0.01]} rotation={[nod+(seatPose==='phone'||seatPose==='book'||seatPose==='type'?0.33:0),0,0]}><mesh {...SK}><sphereGeometry args={[HEAD,24,18]}/><M c={skin} r={0.7}/><Face kind={face} H={HEAD}/></mesh>
