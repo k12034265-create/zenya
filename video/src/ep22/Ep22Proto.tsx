@@ -63,7 +63,7 @@ export const Plaza:React.FC<{base:number}>=({base})=>{
     <pointLight position={[0.5,1.9,1.7]} intensity={5+3*lift} distance={4.5} decay={1.2} color="#fff1cc"/>
     <pointLight position={[0.3,0.95,1.3]} intensity={3} distance={2.5} decay={1.2} color="#ffe6b0"/>
     <StonePedestal at={[0,0,0]} w={0.62} h={0.62}>
-      <group position={[0,0.06*lift,0]}><PrizeTrophy s={1} shade={false}/></group>
+      <PrizeTrophy s={1} shade={false}/>
     </StonePedestal>
     <CoinPile at={[0.62,0,0.5]} r={0.2} n={34}/>
     <CoinPile at={[-0.55,0,-0.62]} r={0.16} n={24} seed={5}/>
