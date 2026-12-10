@@ -5,7 +5,7 @@
 import React from 'react';
 import {TOWN,Car,Bus,House,Building,Shop,Road,StreetLamp,Mountain} from './TownKit';
 import {LampGlow,TIME_LOOK,TimeOfDay} from './SkyKit';
-const MT:{[k in TimeOfDay]:[string,string]}={morning:['#7f9e8a','#6f8ea0'],day:['#7f9e74','#6f8f6a'],evening:['#6a5a78','#5a4e70'],night:['#3d5470','#36506a']};
+const MT:{[k in TimeOfDay]:[string,string]}={morning:['#7f9e8a','#6f8ea0'],day:['#7f9e74','#6f8f6a'],golden:['#8a8a74','#7a7f78'],evening:['#6a5a78','#5a4e70'],night:['#3d5470','#36506a']};
 // 町のジオラマ一式
 export const TownDiorama:React.FC<{s:number,time:TimeOfDay}>=({s,time})=>{const T=TIME_LOOK[time];const W=T.win;
   return <group>

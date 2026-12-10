@@ -141,10 +141,12 @@ export const LampGlow:React.FC<{at:number[],h?:number,r?:number,color?:string,o?
 </group>;
 
 // 時間帯ごとの色と光（町の舞台の初期値）。win＝窓明かりの強さ、lamp＝街灯を灯すか、stars＝星の数
-export type TimeOfDay='morning'|'day'|'evening'|'night';
+export type TimeOfDay='morning'|'day'|'golden'|'evening'|'night';
 export const TIME_LOOK:{[k in TimeOfDay]:{bg:string,fog:string,fogNear:number,fogFar:number,hemi:[string,string,number],key:[number[],string,number],fill:[number[],string,number],exp:number,ground:string,win:number,lamp:boolean,stars:number,moon:boolean,sun?:{at:number[],color:string,halo:string},vignette:string}}={
   morning:{bg:'linear-gradient(180deg,#6fa6df 0%,#a9c9ea 35%,#f3d6c4 62%,#ffe6c2 72%,#cfd8c0 100%)',fog:'#f1dccb',fogNear:24,fogFar:85,hemi:['#d6e6ff','#7d8f6a',1.35],key:[[14,5,6],'#ffd9a8',1.9],fill:[[-6,6,-4],'#cfe0ff',0.45],exp:1.08,ground:'#93ad7c',win:0.15,lamp:false,stars:0,moon:false,sun:{at:[60,9,-60],color:'#fff1d0',halo:'#ffcf8a'},vignette:'rgba(60,40,20,.12)'},
   day:{bg:'linear-gradient(180deg,#8ec9ef 0%,#bfe2f6 45%,#e6f3f8 70%,#e6f3f8 100%)',fog:'#e6f3f8',fogNear:26,fogFar:70,hemi:['#fff8ec','#9db884',1.45],key:[[6,11,7],'#fff2dc',1.75],fill:[[-7,5,-4],'#dfeaff',0.4],exp:1.05,ground:'#a9cd8c',win:0,lamp:false,stars:0,moon:false,vignette:'rgba(40,25,10,.14)'},
+  // golden：日の入り前（夕方より明るい）。上は青空、地平線が金色、低い横からの暖かい光。窓は少しだけ灯る
+  golden:{bg:'linear-gradient(180deg,#5d9ad8 0%,#8fbce6 32%,#f2d3a4 60%,#ffc27a 72%,#e8b07a 100%)',fog:'#f0c99a',fogNear:24,fogFar:80,hemi:['#ffe2b8','#6a5a3e',1.35],key:[[-14,5,6],'#ffb468',2.3],fill:[[7,6,8],'#a9c1ff',0.55],exp:1.1,ground:'#8a9a5c',win:0.25,lamp:false,stars:0,moon:false,sun:{at:[-62,10,-40],color:'#fff0c8',halo:'#ffb35c'},vignette:'rgba(70,35,10,.16)'},
   evening:{bg:'linear-gradient(180deg,#27346f 0%,#5b4a86 30%,#c56b72 55%,#f39a5a 68%,#f7c27a 74%,#6a4a52 100%)',fog:'#c98576',fogNear:20,fogFar:72,hemi:['#ffb59a','#4a3f3a',1.2],key:[[-16,3.5,-8],'#ff9a5a',2.1],fill:[[6,6,8],'#8f9fe0',0.5],exp:1.12,ground:'#5f6e4a',win:0.7,lamp:true,stars:250,moon:false,sun:{at:[-70,5,-55],color:'#ffb070',halo:'#ff8a50'},vignette:'rgba(40,10,30,.2)'},
   night:{bg:'linear-gradient(180deg,#0c1a3e 0%,#1b2f66 38%,#36508f 62%,#4a5f96 72%,#2a3a63 100%)',fog:'#243a6e',fogNear:22,fogFar:75,hemi:['#7f97dc','#2b3a2e',1.25],key:[[-8,12,-6],'#b8c8ff',1.15],fill:[[6,5,9],'#ffd8a8',0.45],exp:1.2,ground:'#2e4a3c',win:1,lamp:true,stars:1600,moon:true,vignette:'rgba(5,10,30,.22)'},
 };
