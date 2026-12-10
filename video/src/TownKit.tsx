@@ -82,12 +82,12 @@ export const Glasses:React.FC<{H:number,color?:string}>=({H,color='#3a3f48'})=><
   <FM a={0} b={-0.01} H={H*1.03}><mesh rotation={[0,0,Math.PI/2]} {...{userData:{allowSink:true}}}><capsuleGeometry args={[H*0.025,H*0.12,4,6]}/><meshStandardMaterial color={color} roughness={0.4} metalness={0.4}/></mesh></FM>
 </group>;
 export const PERSON_H=0.62;
-// walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
+// walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1。bend：前にかがんで物を拾う 0〜1（腰を曲げ、腕が下へ）。cheer：両手を上げる 0〜1
 // kid＝子供（頭が大きめ・脚が短い）。old＝老人（少し前かがみ。glasses・cane は老人でなくても付けられる）
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt})=>{
+export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,bend?:number,cheer?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,bend=0,cheer=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt})=>{
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
-  const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=old?0.12:0;
+  const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=(old?0.12:0)+bend*1.05;
   return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
@@ -99,7 +99,7 @@ export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,
     {/* 上半身：腰を軸に前かがみ（老人） */}
     <group position={[0,LEG,0]} rotation={[stoop,0,0]}>
       <mesh position={[0,BODY/2,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.07*kB,BODY-0.08*kB,8,16]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
-      {[-1,1].map(q=>{const up=q>0?wave*2.6:0;const cq=cn&&q>0?0.35:0;return <group key={q} position={[q*0.088*kB,BODY-0.02,0]} rotation={[-q*sw*0.8-cq,0,q*(0.12+up)]}>
+      {[-1,1].map(q=>{const up=q>0?wave*2.6:0;const ch=cheer*2.7;const cq=cn&&q>0?0.35:0;const rb=-bend*0.9;return <group key={q} position={[q*0.088*kB,BODY-0.02,0]} rotation={[-q*sw*0.8-cq+rb,0,q*(0.12+up+ch)]}>
         <mesh position={[0,-0.085*kB,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.024*kB,0.13*kB,6,10]}/><meshStandardMaterial color={cloth} roughness={0.75}/></mesh>
         <mesh position={[0,-0.17*kB,0]} userData={{allowSink:true}}><sphereGeometry args={[0.026*kB,12,10]}/><meshStandardMaterial color={skin} roughness={0.7}/></mesh>
       </group>;})}
