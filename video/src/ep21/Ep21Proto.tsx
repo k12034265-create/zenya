@@ -20,19 +20,19 @@ import {TownDiorama} from '../TownSetKit';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
 
-const LINT=!!(getInputProps() as any).lint;
-const FPS=30;
+export const LINT=!!(getInputProps() as any).lint;
+export const FPS=30;
 export const EP21P_DUR=Math.ceil(T.total*FPS);
-const LN=T.lines;
-const S=(n:number)=>Math.round(LN[n-1].start*FPS);
-const sec=(f:number)=>f/FPS;
-const ez=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
-const mix=(a:number[],b:number[],k:number)=>a.map((v,i)=>v+(b[i]-v)*k);
-const NAVY='#14284b';
+export const LN=T.lines;
+export const S=(n:number)=>Math.round(LN[n-1].start*FPS);
+export const sec=(f:number)=>f/FPS;
+export const ez=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
+export const mix=(a:number[],b:number[],k:number)=>a.map((v,i)=>v+(b[i]-v)*k);
+export const NAVY='#14284b';
 // カメラは「ショット」をつなぐ（3〜5秒ごとに切り替え、遠景→中景→寄り）。1ショットの中ではゆっくり漂う（止まらない）。
 // side=1 のショットは主役を画面の左1/3に置く（右側に図を出すため）。注視点を右へずらして実現する
-type Shot={t:number,cam:number[],cam2:number[],look:number[],look2?:number[],side?:number};
-const shotAt=(shots:Shot[],s:number)=>{let i=0;while(i<shots.length-1&&s>=shots[i+1].t)i++;const a=shots[i];const end=i<shots.length-1?shots[i+1].t:a.t+5;
+export type Shot={t:number,cam:number[],cam2:number[],look:number[],look2?:number[],side?:number};
+export const shotAt=(shots:Shot[],s:number)=>{let i=0;while(i<shots.length-1&&s>=shots[i+1].t)i++;const a=shots[i];const end=i<shots.length-1?shots[i+1].t:a.t+5;
   const k=Math.min(1,Math.max(0,(s-a.t)/Math.max(0.1,end-a.t)));const e=k*k*(3-2*k)*0.6+k*0.4;
   const cam=mix(a.cam,a.cam2,e);let look=mix(a.look,a.look2||a.look,e);
   if(a.side){const d=look.map((v,j)=>v-cam[j]);const dist=Math.hypot(...d);const rx=d[2],rz=-d[0];const rl=Math.hypot(rx,rz)||1;
@@ -41,7 +41,7 @@ const shotAt=(shots:Shot[],s:number)=>{let i=0;while(i<shots.length-1&&s>=shots[
   return {cam,look,shot:i};};
 
 // 昼の空でも見えるよう、アカツキの奥に紺のガラス玉を置く（アカツキ本体は変えない）
-const NetBall:React.FC<{f:number,p:number[],s:number,power?:number}>=({f,p,s,power=0.6})=><group userData={{float:true,lintSkip:true}}>
+export const NetBall:React.FC<{f:number,p:number[],s:number,power?:number}>=({f,p,s,power=0.6})=><group userData={{float:true,lintSkip:true}}>
   <mesh position={p as any} scale={s*1.12} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,48,32]}/><meshBasicMaterial color="#0f2a40" transparent opacity={0.72} side={THREE.BackSide} depthWrite={false}/></mesh>
   <mesh position={p as any} scale={s*1.13} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,48,32]}/><meshStandardMaterial color="#ffffff" transparent opacity={0.1} roughness={0.1} depthWrite={false}/></mesh>
   <AiNet2 f={f} p={p} s={s} power={power} rings/></group>;
@@ -53,9 +53,9 @@ const WINTER=['#c9a46a','#b8925c','#d6b98a'];
 // 色の組み：空＝群青→藍／地面＝夜の芝の深緑／主役＝星の写真板（黒に白い点）／差し色＝灯る1点の橙。町は窓明かりと街灯の暖色。
 const STUDENT=[-2.35,0,2.35];
 // 広場のまわりの街灯（左の列はかさが+x、右の列は-xを向く）
-const LAMPS=[[-4.5,0,0.7],[4.5,0,0.7],[-3.6,0,-2.75],[3.6,0,-2.75],[-3.2,0,3.35],[3.2,0,3.35],[0,0,4.65],[2.3,0,-4.25]];
-const lampHead=(q:number[])=>{const k=q[0]<0?1:q[0]>0?-1:1;return [q[0]+0.26*k,1.6,q[2]];};
-const World:React.FC<{base:number}>=({base})=>{
+export const LAMPS=[[-4.5,0,0.7],[4.5,0,0.7],[-3.6,0,-2.75],[3.6,0,-2.75],[-3.2,0,3.35],[3.2,0,3.35],[0,0,4.65],[2.3,0,-4.25]];
+export const lampHead=(q:number[])=>{const k=q[0]<0?1:q[0]>0?-1:1;return [q[0]+0.26*k,1.6,q[2]];};
+export const World:React.FC<{base:number}>=({base})=>{
   const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS; // 全体の秒→この場面のコマ
   const L=(n:number)=>LN[n-1].start;
   const shots:Shot[]=[
@@ -79,6 +79,15 @@ const World:React.FC<{base:number}>=({base})=>{
     {t:L(10)+3.8,cam:[0.1,1.4,1.6],cam2:[0.2,1.55,1.2],look:[0.6,3.2,-6],side:1},             // 中景：天文台の上の夜空に板が並ぶ
     {t:L(10)+7.8,cam:[1.3,3.0,-2.6],cam2:[1.2,3.05,-2.85],look:[0.6,3.4,-6.0],side:1},        // 寄り：重なった板
     {t:L(10)+11.2,cam:[-3.2,2.0,5.2],cam2:[-2.8,2.1,4.8],look:[0.6,2.8,-6]},                // 遠景：灯る点と町と星空
+    ...(LN.length>10?[
+    {t:L(11),cam:[-1.8,2.5,-2.0],cam2:[-1.3,2.75,-2.5],look:[0.6,3.4,-6],side:1},             // 中景：板が扇のように回る（右に数の札）
+    {t:L(11)+4.2,cam:[1.0,3.25,-3.7],cam2:[0.8,3.3,-3.95],look:[0.6,3.4,-6.0]},               // 寄り：回る板
+    {t:L(12),cam:[1.9,0.8,2.6],cam2:[1.6,0.95,2.2],look:[0.6,3.4,-6],side:1},                 // 遠景：広場から見上げる橙の星（右に大きさ比べ）
+    {t:L(12)+5.4,cam:[-2.6,4.4,-1.2],cam2:[-2.3,4.5,-1.6],look:[0.6,3.4,-6],side:1},          // 中景：星を横から（右に軌道の図）
+    {t:L(13),cam:[3.2,1.25,-2.4],cam2:[2.7,1.3,-2.9],look:[0.6,1.6,-6.2],side:1},             // 中景：天文台（名前札）
+    {t:L(13)+6.0,cam:[1.3,3.0,-2.6],cam2:[1.2,3.05,-2.85],look:[0.6,3.4,-6.0],side:1},        // 寄り：重なった板の星（すばるの写真の札）
+    {t:L(14),cam:[-3.0,2.2,5.0],cam2:[-3.8,2.9,6.4],look:[-1.5,4.5,-14]},                    // 遠景：夜空の奥の影が消える
+    ]:[]),
   ];
   const {cam,look}=shotAt(shots,s);
   // アカツキ：左から板の上を滑ってきて、重ねた板の上に止まる（10行では空の板の横へ）
@@ -102,7 +111,9 @@ const World:React.FC<{base:number}>=({base})=>{
     {rise>0.05&&s<L(8)&&<mesh position={[0.25-1.0*rise,1.3+0.7*rise,0.05]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.09+0.05*rise,24,16]}/><meshStandardMaterial color="#f0a24a" emissive="#ff8a2a" emissiveIntensity={0.6} roughness={0.6}/></mesh>}
     {s>L(2)-0.8&&(s<L(8)||s>L(10)+2.8)&&<NetBall f={f} p={ai} s={0.32}/>}
     {/* 10行：天文台の上の夜空で、大きな写真板がずれて重なる */}
-    {s>L(10)+3.2&&<PlateFan at={[0.6,3.0+0.4*sky10,-6.0]} n={8} w={0.85} k={skyK} glow={skyGlow} step={0.12} spread={0.7}/>}
+    {s>L(10)+3.2&&<PlateFan at={[0.6,3.0+0.4*sky10,-6.0]} rotY={LN.length>10?0.5*Math.sin(Math.PI*ez(f,F(L(11)+0.3),F(L(12)-0.3))*2):0} n={8} w={0.85} k={skyK} glow={skyGlow} step={0.12} spread={0.7}/>}
+    {/* 14行：探していた第9惑星の影（夜空の奥）。行14で消える */}
+    {LN.length>10&&s>L(14)-0.5&&<mesh position={[-6,9,-32]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1.6,32,24]}/><meshStandardMaterial color="#0d1633" transparent opacity={0.85*(1-ez(f,F(L(14)+2.5),F(L(14)+5.0)))} roughness={0.9} depthWrite={false}/></mesh>}
     {/* 広場のまわりの小道と街灯（光だまりつき）・ベンチ */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><ringGeometry args={[3.6,4.2,72]}/><meshStandardMaterial color="#b9b2c4" roughness={0.95}/></mesh>
     <Bench at={STUDENT} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])}/>
@@ -129,7 +140,7 @@ const World:React.FC<{base:number}>=({base})=>{
 
 // ======================= 場面2：天文台のドームの中（8行の後半） =======================
 // 色の組み：壁＝紺／床＝鉄の青灰／主役＝白い望遠鏡／差し色＝赤い作業灯。屋根のすき間から星空。
-const DomeIn:React.FC<{base:number}>=({base})=>{
+export const DomeIn:React.FC<{base:number}>=({base})=>{
   const f=useCurrentFrame();const s=sec(f)+base;
   const L=(n:number)=>LN[n-1].start;
   const shots:Shot[]=[
@@ -149,19 +160,19 @@ const DomeIn:React.FC<{base:number}>=({base})=>{
 
 // ======================= 2Dの札 =======================
 // 図の札：明るいすりガラス＋濃紺の字（黒い板は使わない）
-const paper=(extra:React.CSSProperties={}):React.CSSProperties=>({background:'rgba(255,255,255,.66)',backdropFilter:'blur(14px) saturate(1.1)',WebkitBackdropFilter:'blur(14px)',border:'1.5px solid rgba(255,255,255,.9)',borderRadius:16,boxShadow:'0 10px 30px rgba(20,40,75,.16)',fontFamily:FACT.SANS,color:NAVY,...extra});
-const SUBC='#3d5275';
+export const paper=(extra:React.CSSProperties={}):React.CSSProperties=>({background:'rgba(255,255,255,.66)',backdropFilter:'blur(14px) saturate(1.1)',WebkitBackdropFilter:'blur(14px)',border:'1.5px solid rgba(255,255,255,.9)',borderRadius:16,boxShadow:'0 10px 30px rgba(20,40,75,.16)',fontFamily:FACT.SANS,color:NAVY,...extra});
+export const SUBC='#3d5275';
 // 右の図の列（画面の右4割）。主役の3Dは左1/3、図はこの列に置く
-const COL={left:1150,width:700};
-const io=(t:number,d=10)=>t<0?0:Math.min(1,t/d);
+export const COL={left:1150,width:700};
+export const io=(t:number,d=10)=>t<0?0:Math.min(1,t/d);
 
 // 図を出している間、右の列の背景を少しぼかして薄くする（左の主役はくっきり）
-const Veil:React.FC<{a:number}>=({a})=>a<=0?null:<div style={{position:'absolute',top:0,bottom:0,right:0,width:860,opacity:a,
+export const Veil:React.FC<{a:number}>=({a})=>a<=0?null:<div style={{position:'absolute',top:0,bottom:0,right:0,width:860,opacity:a,
   backdropFilter:'blur(5px)',WebkitBackdropFilter:'blur(5px)',background:'linear-gradient(90deg,rgba(14,26,58,0) 0%,rgba(14,26,58,.30) 22%,rgba(14,26,58,.38) 100%)',
   maskImage:'linear-gradient(90deg,transparent 0%,#000 20%)',WebkitMaskImage:'linear-gradient(90deg,transparent 0%,#000 20%)'}}/>;
 
 // 1行目：答えの1文（右の列）
-const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-40,12);
+export const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-40,12);
   return <div style={{position:'absolute',left:COL.left,width:COL.width,top:190,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
     <div style={{...paper({padding:'26px 40px'})}}>
       <div style={{fontSize:38,fontWeight:900,color:SUBC}}>冥王星の3分の1もある星が</div>
@@ -170,26 +181,26 @@ const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-40,12);
     </div></div>;};
 
 // 2行目：かかった時間（右上）
-const Timer:React.FC<{t:number}>=({t})=>{const a=io(t,8);const k=Math.min(1,Math.max(0,(t-6)/(3.6*FPS)));const m=Math.round(298*(1-Math.pow(1-k,2)));
+export const Timer:React.FC<{t:number}>=({t})=>{const a=io(t,8);const k=Math.min(1,Math.max(0,(t-6)/(3.6*FPS)));const m=Math.round(298*(1-Math.pow(1-k,2)));
   return <div style={{position:'absolute',right:60,top:40,opacity:a,...paper({padding:'14px 26px',textAlign:'center'})}}>
     <div style={{fontSize:24,fontWeight:800,color:SUBC}}>AIがかかった時間</div>
     <div style={{fontSize:76,fontWeight:900,fontVariantNumeric:'tabular-nums',letterSpacing:2}}>{Math.floor(m/60)}<span style={{fontSize:44}}>時間</span>{String(m%60).padStart(2,'0')}<span style={{fontSize:44}}>分</span></div>
   </div>;};
 
 // 6行目：まだ読まれていないデータ（右の列に2枚）
-const Bubbles:React.FC<{t:number}>=({t})=>{const A=[{y:230,at:60,h:'スマホの写真',s:'何千枚も、撮ったまま'},{y:450,at:105,h:'健康診断の記録',s:'毎年、封筒にしまったまま'}];
+export const Bubbles:React.FC<{t:number}>=({t})=>{const A=[{y:230,at:60,h:'スマホの写真',s:'何千枚も、撮ったまま'},{y:450,at:105,h:'健康診断の記録',s:'毎年、封筒にしまったまま'}];
   return <>{A.map((b,i)=>{const a=io(t-b.at,10);return <div key={i} style={{position:'absolute',left:COL.left+40,width:560,top:b.y,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'20px 30px'})}}>
     <div style={{fontSize:46,fontWeight:900}}>{b.h}</div><div style={{fontSize:28,fontWeight:700,color:SUBC,marginTop:6}}>{b.s}</div>
     <div style={{fontSize:22,fontWeight:800,color:'#d9604f',marginTop:8}}>まだ誰も読んでいない</div></div>;})}</>;};
 
 // 定点：積ん読の棚（4段：空・体・過去・あなた）。big 1＝右の列に大きく、0＝左上の角（日付の下）
-const ROWS=['空','体','過去','あなた'];
-const Shelf:React.FC<{t:number,big:number,lit:number}>=({t,big,lit})=>{const a=io(t,12);const sc=0.55+0.45*big;
+export const ROWS=['空','体','過去','あなた'];
+export const Shelf:React.FC<{t:number,big:number,lit:number,filled?:boolean}>=({t,big,lit,filled=false})=>{const a=io(t,12);const sc=0.55+0.45*big;
   const x=36+(COL.left+90-36)*big,y=84+(220-84)*big;
   return <div style={{position:'absolute',left:x,top:y,transform:`scale(${sc})`,transformOrigin:'left top',opacity:a}}>
     <div style={{...paper({padding:'14px 16px 16px',width:440})}}>
       <div style={{fontSize:26,fontWeight:900,marginBottom:8}}>AIが読み直す「積ん読の棚」</div>
-      {ROWS.map((r,i)=>{const on=i===lit;const empty=i===3;
+      {ROWS.map((r,i)=>{const on=i===lit;const empty=i===3&&!filled&&lit!==3;
         return <div key={i} style={{display:'flex',alignItems:'center',gap:12,height:62,borderBottom:'8px solid #8a5a3a',marginTop:i?6:0}}>
           <div style={{width:96,fontSize:28,fontWeight:900,color:on?'#d9604f':NAVY}}>{r}</div>
           <div style={{display:'flex',alignItems:'flex-end',gap:3,height:54}}>
@@ -199,7 +210,7 @@ const Shelf:React.FC<{t:number,big:number,lit:number}>=({t,big,lit})=>{const a=i
     </div></div>;};
 
 // 10行目：ずらして重ねるの説明（右の列）
-const StackNote:React.FC<{t:number}>=({t})=>{const a=io(t,10);
+export const StackNote:React.FC<{t:number}>=({t})=>{const a=io(t,10);
   return <div style={{position:'absolute',left:COL.left,width:COL.width,top:250,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
     <div style={{...paper({padding:'20px 32px'})}}>
       <div style={{fontSize:50,fontWeight:900,lineHeight:1.25}}>何枚もの写真を<br/><span style={{color:'#d9604f'}}>ずらして重ねる</span></div>
@@ -208,11 +219,11 @@ const StackNote:React.FC<{t:number}>=({t})=>{const a=io(t,10);
     </div></div>;};
 
 // 字幕
-const chunks=(text:string)=>{const out:string[]=[];text.split('。').filter(Boolean).forEach(s=>{let cur='';s.split('、').forEach((p,i,a)=>{const piece=p+(i<a.length-1?'、':'');if((cur+piece).length>26&&cur){out.push(cur);cur=piece;}else cur+=piece;});if(cur)out.push(cur);});return out.map(c=>c.replace(/、$/,''));};
-const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text);const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
-const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
-const SRC='Anthropic（2026年12月8日）';
-const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC},2:{kind:'fact',src:SRC},3:{kind:'fact',src:SRC},4:{kind:'fact',src:SRC},5:{kind:'fact',src:SRC},6:null,7:null,
+export const chunks=(text:string)=>{const out:string[]=[];text.split('。').filter(Boolean).forEach(s=>{let cur='';s.split('、').forEach((p,i,a)=>{const piece=p+(i<a.length-1?'、':'');if((cur+piece).length>26&&cur){out.push(cur);cur=piece;}else cur+=piece;});if(cur)out.push(cur);});return out.map(c=>c.replace(/、$/,''));};
+export const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text);const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
+export const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
+export const SRC='Anthropic（2026年12月8日）';
+export const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC},2:{kind:'fact',src:SRC},3:{kind:'fact',src:SRC},4:{kind:'fact',src:SRC},5:{kind:'fact',src:SRC},6:null,7:null,
   8:{kind:'fact',src:SRC+'・第9惑星は2016年に予想された未発見の惑星'},9:{kind:'fact',src:SRC+'（TESS・すばる望遠鏡ほかの公開データ）'},10:{kind:'fact',src:SRC}};
 
 export const Ep21Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
