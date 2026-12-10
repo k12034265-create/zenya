@@ -8,14 +8,15 @@ import {AbsoluteFill,Sequence,Audio,staticFile,useCurrentFrame,Composition,getIn
 import * as THREE from 'three';
 import T from './timeline.json';
 import {DayStage} from '../hyb/World3D';
-import {TOWN,Car,Person,House,Building,Shop,School,Tree,Pine,Bush,Bench,StreetLamp,Road,Mountain,Cloud,Crowd} from '../TownKit';
+import {TOWN,Car,Bus,Person,House,Building,Shop,School,Tree,Pine,Bush,Bench,StreetLamp,Road,Mountain,Cloud,Crowd} from '../TownKit';
 import {Sitter} from '../LifeKit';
-import {Telescope} from '../StoryKit';
+import {Telescope,Satellite} from '../StoryKit';
 import {AiNet2} from '../AiNet2';
 import {RBox,Shade} from '../SoftKit';
-import {GlassPlate,PlateField,PlateFan,Observatory,DomeRoom,PlateCrate} from '../SkyKit';
+import {GlassPlate,PlateField,PlateFan,Observatory,DomeRoom,PlateCrate,NightStage,LampGlow} from '../SkyKit';
 import {DateTag,PersonCard,PaperCard,KindLine,Sub,FACT} from '../FactKit';
 import {BgmTrack} from '../Bgm';
+import {TownDiorama} from '../TownSetKit';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
 
@@ -48,13 +49,17 @@ const NetBall:React.FC<{f:number,p:number[],s:number,power?:number}>=({f,p,s,pow
 // 冬の木（葉の色を枯れ色・常緑を混ぜる）
 const WINTER=['#c9a46a','#b8925c','#d6b98a'];
 
-// ======================= 場面1：冬の昼のキャンパスの芝生（1〜7行） =======================
+// ======================= 場面1：夜の大学と町（屋外。1〜7行・8行の前半・9〜10行） =======================
+// 色の組み：空＝群青→藍／地面＝夜の芝の深緑／主役＝星の写真板（黒に白い点）／差し色＝灯る1点の橙。町は窓明かりと街灯の暖色。
 const STUDENT=[-2.35,0,2.35];
-const Campus:React.FC=()=>{
-  const f=useCurrentFrame();const s=sec(f);
+// 広場のまわりの街灯（左の列はかさが+x、右の列は-xを向く）
+const LAMPS=[[-4.5,0,0.7],[4.5,0,0.7],[-3.6,0,-2.75],[3.6,0,-2.75],[-3.2,0,3.35],[3.2,0,3.35],[0,0,4.65],[2.3,0,-4.25]];
+const lampHead=(q:number[])=>{const k=q[0]<0?1:q[0]>0?-1:1;return [q[0]+0.26*k,1.6,q[2]];};
+const World:React.FC<{base:number}>=({base})=>{
+  const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS; // 全体の秒→この場面のコマ
   const L=(n:number)=>LN[n-1].start;
   const shots:Shot[]=[
-    {t:0,cam:[0.2,10.5,0.9],cam2:[0.2,8.6,0.9],look:[0,0,0],side:1},                          // 遠景：芝生いっぱいの写真板
+    {t:0,cam:[0.2,10.5,0.9],cam2:[0.2,8.6,0.9],look:[0,0,0],side:1},                          // 遠景：夜の芝生いっぱいの写真板
     {t:3.6,cam:[1.0,0.95,1.45],cam2:[0.8,0.78,1.15],look:[0.35,0,0.15],side:1},               // 寄り：1枚の板の星
     {t:L(2),cam:[-1.6,1.7,4.4],cam2:[-1.3,1.7,4.1],look:[-0.6,1.4,-0.3]},                     // 中景：アカツキが来る
     {t:L(2)+2.7,cam:[1.4,1.45,2.1],cam2:[1.2,1.4,1.85],look:[0.25,1.15,0]},                  // 寄り：板が重なる
@@ -63,104 +68,84 @@ const Campus:React.FC=()=>{
     {t:L(4)+3.0,cam:[2.7,1.9,3.7],cam2:[2.45,1.85,3.45],look:[0.2,1.1,0],side:1},            // 中景：重なった板
     {t:L(5),cam:[-0.9,1.05,4.7],cam2:[-1.05,1.0,4.45],look:[-2.3,0.55,2.2],side:1},           // 中景：ベンチの学生
     {t:L(5)+2.8,cam:[-1.8,0.84,3.1],cam2:[-1.85,0.82,3.02],look:[-2.35,0.6,2.3],side:1},       // 寄り：学生の顔
-    {t:L(6),cam:[0.5,6.0,12.0],cam2:[0.5,8.2,15.0],look:[0,0,-6.5],side:1},                  // 遠景：キャンパスと町
-    {t:L(6)+3.6,cam:[3.4,1.6,-7.4],cam2:[2.6,1.6,-7.6],look:[0,0.5,-12.6],side:1},            // 中景：町の家々
-    {t:L(7),cam:[-2.5,7.2,13.5],cam2:[-2.0,6.8,12.8],look:[-0.5,0,-6],side:1},               // 遠景（棚）
+    {t:L(6),cam:[0.5,6.0,12.0],cam2:[0.5,8.2,15.0],look:[0,0,-8.5],side:1},                  // 遠景：夜のキャンパスと町の灯り
+    {t:L(6)+3.6,cam:[3.4,1.5,-8.0],cam2:[2.6,1.5,-8.2],look:[0,0.6,-12.6],side:1},            // 中景：窓の灯る家々と車
+    {t:L(7),cam:[-2.5,7.2,13.5],cam2:[-2.0,6.8,12.8],look:[-0.5,0,-8],side:1},               // 遠景（棚）
     {t:L(7)+3.6,cam:[3.0,1.3,-2.6],cam2:[2.4,1.25,-3.0],look:[0.6,0.9,-6.2]},                // 中景：天文台へ
+    {t:L(8),cam:[-0.6,0.95,-2.3],cam2:[-0.3,1.0,-2.7],look:[0.6,1.75,-6.2]},                    // 中景：天文台の屋根が開く（外から）
+    {t:L(9),cam:[-7.0,3.0,7.0],cam2:[-6.4,3.2,6.4],look:[1.5,4.0,-12]},                      // 遠景：町の上を人工衛星が渡る
+    {t:L(9)+3.4,cam:[-4.5,0.55,-9.65],cam2:[-4.1,0.55,-9.65],look:[0.5,3.4,-15]},             // 中景：町の通りから見上げる
+    {t:L(10),cam:[1.95,0.5,1.95],cam2:[1.9,0.45,1.85],look:[1.6,0,1.3]},                     // 寄り：暗い1枚
+    {t:L(10)+3.8,cam:[0.1,1.4,1.6],cam2:[0.2,1.55,1.2],look:[0.6,3.2,-6],side:1},             // 中景：天文台の上の夜空に板が並ぶ
+    {t:L(10)+7.8,cam:[1.3,3.0,-2.6],cam2:[1.2,3.05,-2.85],look:[0.6,3.4,-6.0],side:1},        // 寄り：重なった板
+    {t:L(10)+11.2,cam:[-3.2,2.0,5.2],cam2:[-2.8,2.1,4.8],look:[0.6,2.8,-6]},                // 遠景：灯る点と町と星空
   ];
   const {cam,look}=shotAt(shots,s);
-  // アカツキ：左から板の上を滑ってきて、重ねた板の上に止まる
-  const aiK=ez(f,(L(2)-0.6)*FPS,(L(2)+1.6)*FPS);
-  const ai=mix([-3.2,0.9,-0.4],[0.25,2.0,-0.5],aiK);
-  const fanK=ez(f,(L(2)+0.6)*FPS,(L(2)+3.4)*FPS);
-  const glow=ez(f,(L(2)+3.0)*FPS,(L(2)+4.0)*FPS);
-  const rise=ez(f,(L(2)+3.6)*FPS,(L(3)+2.5)*FPS);
-  const stand=ez(f,(L(3)+0.4)*FPS,(L(3)+1.2)*FPS)>0.5;
-  const TREES=useMemo(()=>{const a:number[][]=[];for(let i=0;i<18;i++){const ang=i/18*Math.PI*2;const d=5.0+((i*37)%10)/10*1.4;a.push([Math.cos(ang)*d*1.15,0,Math.sin(ang)*d*0.85,i]);}return a.filter(q=>!(q[2]>2.2&&Math.abs(q[0]+2.4)<1.2));},[]);
-  return <DayStage cam={cam} look={look} fov={38} tag="キャンパス" ground="#b7c99a">
+  // アカツキ：左から板の上を滑ってきて、重ねた板の上に止まる（10行では空の板の横へ）
+  const aiK=ez(f,F(L(2)-0.6),F(L(2)+1.6));
+  const sky10=ez(f,F(L(10)+3.0),F(L(10)+5.5));
+  const ai=mix(mix([-3.2,0.9,-0.4],[0.25,2.0,-0.5],aiK),[-1.35,3.7,-6.1],sky10);
+  const fanK=ez(f,F(L(2)+0.6),F(L(2)+3.4));
+  const glow=ez(f,F(L(2)+3.0),F(L(2)+4.0));
+  const rise=ez(f,F(L(2)+3.6),F(L(3)+2.5));
+  const stand=ez(f,F(L(3)+0.4),F(L(3)+1.2))>0.5;
+  const slit=ez(f,F(L(8)+0.4),F(L(8)+3.4));
+  const skyK=ez(f,F(L(10)+4.0),F(L(10)+10.5));
+  const skyGlow=ez(f,F(L(10)+10.0),F(L(10)+12.0));
+  const sat=Math.min(1,Math.max(0,(s-L(9)+0.5)/8.5));
+  const TREES=useMemo(()=>{const a:number[][]=[];for(let i=0;i<18;i++){const ang=i/18*Math.PI*2;const d=5.0+((i*37)%10)/10*1.4;a.push([Math.cos(ang)*d*1.15,0,Math.sin(ang)*d*0.85,i]);}return a.filter(q=>!(q[2]>2.2&&Math.abs(q[0]+2.4)<1.2)&&Math.hypot(q[0]-0.6,q[2]+6.2)>2.2);},[]);
+  const lights=[...LAMPS.map(q=>[...lampHead(q),1,2.6,4.2]),[0.6,1.6,-4.6,1,2.2,3.5]];
+  return <NightStage cam={cam} look={look} fov={38} tag="夜のキャンパスと町" ground="#2c4637" lights={lights}>
     {/* 広場の写真板（中央の4枚ぶんを空けて、そこに重ねた板） */}
     <PlateField cols={12} rows={8} skip={[[5,3],[6,3],[5,4],[6,4]]}/>
-    <PlateFan at={[0.25,0.95+0.25*rise,0]} n={8} w={0.36} k={fanK} glow={glow} spread={0.7}/>
-    {rise>0.05&&<mesh position={[0.25-1.0*rise,1.3+0.7*rise,0.05]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.09+0.05*rise,24,16]}/><meshStandardMaterial color="#f0a24a" emissive="#ff8a2a" emissiveIntensity={0.35} roughness={0.6}/></mesh>}
-    {s>L(2)-0.8&&<NetBall f={f} p={ai} s={0.32}/>}
-    {/* 広場のまわりの小道（石畳の帯）と街灯・ベンチ */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><ringGeometry args={[3.6,4.2,72]}/><meshStandardMaterial color="#e7dccb" roughness={0.95}/></mesh>
+    {s<L(8)&&<PlateFan at={[0.25,0.95+0.25*rise,0]} n={8} w={0.36} k={fanK} glow={glow} spread={0.7}/>}
+    {rise>0.05&&s<L(8)&&<mesh position={[0.25-1.0*rise,1.3+0.7*rise,0.05]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.09+0.05*rise,24,16]}/><meshStandardMaterial color="#f0a24a" emissive="#ff8a2a" emissiveIntensity={0.6} roughness={0.6}/></mesh>}
+    {s>L(2)-0.8&&(s<L(8)||s>L(10)+2.8)&&<NetBall f={f} p={ai} s={0.32}/>}
+    {/* 10行：天文台の上の夜空で、大きな写真板がずれて重なる */}
+    {s>L(10)+3.2&&<PlateFan at={[0.6,1.6+1.8*sky10,-6.0]} n={8} w={0.85} k={skyK} glow={skyGlow} step={0.12} spread={0.85}/>}
+    {/* 広場のまわりの小道と街灯（光だまりつき）・ベンチ */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><ringGeometry args={[3.6,4.2,72]}/><meshStandardMaterial color="#b9b2c4" roughness={0.95}/></mesh>
     <Bench at={STUDENT} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])}/>
-    {!stand&&<Sitter at={[STUDENT[0],0.255,STUDENT[2]+0.02]} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])} s={1.15} cloth="#8e99a6" pants="#3b4252" hair={TOWN.HAIR[0]} arm={1} face="flat" hairStyle="short"/>}
-    {stand&&<Person at={[STUDENT[0]+0.12,0,STUDENT[2]-0.2]} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])} s={1.15} cloth="#8e99a6" pants="#3b4252" hair={TOWN.HAIR[0]} face="open" bag/>}
-    {[[-4.5,0,0.7],[4.5,0,0.7],[-3.6,0,-2.75],[3.6,0,-2.75]].map((q,i)=><StreetLamp key={i} at={q} rotY={q[0]<0?0:Math.PI}/>)}
+    {!stand&&<Sitter at={[STUDENT[0],0.255,STUDENT[2]+0.02]} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])} s={1.15} cloth="#3f6fb5" pants="#2b3242" hair={TOWN.HAIR[0]} arm={1} face="flat" hairStyle="short"/>}
+    {stand&&<Person at={[STUDENT[0]+0.12,0,STUDENT[2]-0.2]} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])} s={1.15} cloth="#3f6fb5" pants="#2b3242" hair={TOWN.HAIR[0]} face="open" bag/>}
+    {LAMPS.map((q,i)=><group key={i}><StreetLamp at={q} rotY={q[0]<0?0:q[0]>0?Math.PI:0} on/><LampGlow at={[lampHead(q)[0],0,q[2]]} h={1.57}/></group>)}
     <Bench at={[2.25,0,2.4]} rotY={Math.atan2(-2.25,-2.4)}/>
-    {/* 奥の天文台と大学の建物 */}
-    <Observatory at={[0.6,0,-6.2]} r={1.25} h={1.05} slit={0.3}/>
-    <Building at={[-4.4,0,-6.6]} w={2.4} d={1.3} h={1.9} floors={4} wall="#efe3cf"/>
-    <Building at={[4.6,0,-6.4]} w={2.2} d={1.3} h={2.2} floors={5} wall="#e9dcc6"/>
+    {/* 奥の天文台と大学の建物（窓が灯る） */}
+    <Observatory at={[0.6,0,-6.2]} r={1.25} h={1.05} slit={0.3+0.7*slit} glow={1}/>
+    <Building at={[-4.4,0,-6.6]} w={2.4} d={1.3} h={1.9} floors={4} wall="#d9cbb3" lit={0.55} glow={1}/>
+    <Building at={[4.6,0,-6.4]} w={2.2} d={1.3} h={2.2} floors={5} wall="#cfc2ad" lit={0.5} glow={1}/>
     <School at={[-1.9,0,-8.6]}/>
     {/* 広場のまわりの小道を、同じ向き（左回り）に間をあけて歩く学生たち。向きは進む向き（円の接線）にそろえる */}
-    {[0,1,2,3,4].map(i=>{const th=f*0.0042+i*Math.PI*2/5;const R=3.9;const x=Math.cos(th)*R,z=Math.sin(th)*R;const dx=-Math.sin(th),dz=Math.cos(th);
-      return <Person key={i} at={[x,0,z]} rotY={Math.atan2(dx,dz)} s={1.1} walk={f*0.2+i} cloth={TOWN.CLOTH[(i*3+1)%8]} hair={TOWN.HAIR[i%4]} skin={TOWN.SKIN[i%3]} face="smile" bag={i===2}/>;})}
-    {/* 町の道を行き来する車（前は+x。左側通行で2車線） */}
-    {[0,1,2].map(i=>{const x=-20+((f*0.03+i*13.3)%40);return <Car key={'c'+i} at={[x,0,-10.95]} rotY={0} dist={f*0.03} color={TOWN.CAR[i%4]}/>;})}
-    {[0,1].map(i=>{const x=20-((f*0.026+i*20)%40);return <Car key={'d'+i} at={[x,0,-10.25]} rotY={Math.PI} dist={f*0.026} color={TOWN.CAR[(i+2)%4]}/>;})}
+    {[0,1,2,3,4].map(i=>{const th=f*0.0042+base*0.126+i*Math.PI*2/5;const R=3.9;const x=Math.cos(th)*R,z=Math.sin(th)*R;const dx=-Math.sin(th),dz=Math.cos(th);
+      return <Person key={i} at={[x,0,z]} rotY={Math.atan2(dx,dz)} s={1.1} walk={f*0.2+i} cloth={['#e0604f','#f2c14e','#5fa8d3','#8c6bc7','#6fbf8a'][i]} hair={TOWN.HAIR[i%4]} skin={TOWN.SKIN[i%3]} face="smile" bag={i===2}/>;})}
     <Crowd n={6} cols={3} at={[-4.6,0,-4.2]} rotY={0.4} s={1.05} seed={3} t={f*0.05}/>
     {TREES.map((q,i)=><group key={i} position={[q[0],0,q[2]]} rotation={[0.012*Math.sin(f*0.06+i),0,0.018*Math.sin(f*0.05+i*1.7)]}>{i%3===0?<Pine at={[0,0,0]} s={0.95}/>:<Tree at={[0,0,0]} seed={i} s={1.0} color={WINTER[i%3]}/>}</group>)}
     {[[-5.6,0,1.8],[5.7,0,1.6],[-5.2,0,-2.6],[5.4,0,-2.4]].map((q,i)=><Bush key={i} at={q} seed={i}/>)}
-    {/* キャンパスの外の町（引いたときに見える家々） */}
-    <Road at={[0,0,-10.6]} len={40} w={1.4}/>
-    {[-9,-6.6,-4.2,-1.8,0.6,3.0,5.4,7.8,10.2].map((x,i)=><House key={i} at={[x,0,-12.6-(i%2)*0.5]} rotY={0} roof={TOWN.ROOF[i%4]} wall={TOWN.WALL[i%4]}/>)}
-    {[-7.8,-3.0,1.8,6.6].map((x,i)=><House key={'b'+i} at={[x,0,-15.2]} rotY={0} roof={TOWN.ROOF[(i+2)%4]} wall={TOWN.WALL[(i+1)%4]}/>)}
-    <Shop at={[-10.6,0,-8.6]} rotY={0.3} color="#4f86c6"/><Shop at={[10.4,0,-8.8]} rotY={-0.3} color="#d9584a"/>
-    <Mountain at={[-16,0,-34]} h={6} r={7}/><Mountain at={[10,0,-38]} h={8} r={8}/>
-    <Cloud at={[-7+f*0.004,8,-20]} s={2.2} seed={1}/><Cloud at={[6+f*0.003,9,-24]} s={2.6} seed={2}/>
-  </DayStage>;};
+    {/* キャンパスの外の町（時間帯つきの町のジオラマ部品） */}
+    <TownDiorama s={s} time="night"/>
+    {/* 人工衛星：町の上の夜空を渡る（9行） */}
+    <Satellite at={mix([-9,6.5,-16],[9,7.5,-16],sat)} rotY={0.4+sat*0.6} s={2.2} tilt={0.3}/>
+  </NightStage>;};
 
-// ======================= 場面2：天文台のドームの中（8〜10行） =======================
-const Dome:React.FC<{base:number}>=({base})=>{
-  const f=useCurrentFrame();const s=sec(f)+base; // base＝この場面の始まりの秒（全体の時計にそろえる）
+// ======================= 場面2：天文台のドームの中（8行の後半） =======================
+// 色の組み：壁＝紺／床＝鉄の青灰／主役＝白い望遠鏡／差し色＝赤い作業灯。屋根のすき間から星空。
+const DomeIn:React.FC<{base:number}>=({base})=>{
+  const f=useCurrentFrame();const s=sec(f)+base;
   const L=(n:number)=>LN[n-1].start;
   const shots:Shot[]=[
-    {t:0,cam:[0.0,0.42,2.35],cam2:[-0.4,0.48,2.1],look:[0,1.35,-1.6]},                        // 中景：開く屋根を見上げる
-    {t:L(8)+3.6,cam:[-0.35,0.7,1.6],cam2:[-0.4,0.69,1.5],look:[-0.85,0.62,0.95]},     // 寄り：見上げる学生
-    {t:L(9),cam:[1.5,1.0,1.5],cam2:[1.4,0.98,1.4],look:[-0.3,0.4,-0.1]},                     // 遠景：ドームの中
-    {t:L(9)+3.4,cam:[-0.25,0.7,2.45],cam2:[-0.2,0.68,2.3],look:[0.7,0.25,1.2]},              // 中景：運び込まれる板
-    {t:L(10),cam:[-0.1,0.6,0.62],cam2:[-0.12,0.56,0.56],look:[-0.21,0.37,0.2]},               // 寄り：台の上の1枚
-    {t:L(10)+3.8,cam:[0.6,0.78,1.45],cam2:[0.5,0.77,1.35],look:[0,0.74,0],side:1},            // 中景：板がそろっていく
-    {t:L(10)+7.8,cam:[0.2,0.8,0.95],cam2:[0.15,0.79,0.88],look:[0,0.74,0],side:1},            // 寄り：重なった板
-    {t:L(10)+11.2,cam:[-0.4,0.92,1.55],cam2:[-0.35,0.9,1.45],look:[0.15,0.8,-0.1],side:1},    // 中景：灯る点とアカツキ
-  ].map(q=>q.t===0?{...q,t:L(8)-0.5}:q);
+    {t:0,cam:[0.35,0.38,2.2],cam2:[0.1,0.42,2.0],look:[0,1.45,-1.4]},                          // 中景：開いた屋根のすき間と星空を見上げる
+    {t:L(8)+6.4,cam:[-0.35,0.7,1.6],cam2:[-0.4,0.69,1.5],look:[-0.85,0.62,0.95]},              // 寄り：見上げる学生
+  ];
   const {cam,look}=shotAt(shots,s);
-  const slit=ez(f,(L(8)+0.4-base)*FPS,(L(8)+4.5-base)*FPS);
-  const cartK=ez(f,(L(9)+0.2-base)*FPS,(L(9)+5.2-base)*FPS);
-  const cart=mix([1.2,0,2.2],[0.55,0,0.95],cartK);
-  const fanK=ez(f,(L(10)+4.0-base)*FPS,(L(10)+10.5-base)*FPS);
-  const glow=ez(f,(L(10)+10.0-base)*FPS,(L(10)+12.0-base)*FPS);
-  const aiP=mix([-0.75,1.15,-0.2],[-0.55,1.12,-0.3],ez(f,(L(10)+1.0-base)*FPS,(L(10)+5.0-base)*FPS));
-  return <DayStage cam={cam} look={look} fov={44} tag="天文台の中" ground="#b7c99a">
-    <DomeRoom R={2.6} H={1.35} slit={slit}/>
-    <Telescope at={[1.15,0,-1.55]} rotY={-0.5} s={1.7} up={0.95}/>
-    {/* 丸い木の台と、宙で重なっていく写真板 */}
-    <group position={[0,0,0.05]}>
-      <Shade w={1.0} d={1.0} at={[0,0,0]} h={0.4} round o={0.3}/>
-      <mesh position={[0,0.17,0]}><cylinderGeometry args={[0.36,0.4,0.34,40]}/><meshStandardMaterial color="#9a6a42" roughness={0.8}/></mesh>
-      <mesh position={[0,0.355,0]}><cylinderGeometry args={[0.5,0.5,0.03,48]}/><meshStandardMaterial color="#c08a58" roughness={0.7}/></mesh>
-      {[0,1,2].map(i=><GlassPlate key={i} at={[-0.25+i*0.04,0.372+i*0.007,0.18]} rotY={0.2*i} w={0.14} seed={90+i}/>)}
-    </group>
-    <PlateFan at={[0,0.74,0.05]} rotY={-0.3} n={10} w={0.17} k={fanK} glow={glow} step={0.05} spread={0.95}/>
-    <NetBall f={f} p={aiP} s={0.13}/>
-    {/* 壁ぎわの写真板の木箱と、壁の時計 */}
-    {[[-2.05,0,-0.9,0.9],[-2.2,0,-0.2,1.3],[-2.1,0,0.5,1.7],[2.05,0,-0.9,-0.9],[2.2,0,-0.2,-1.3]].map((q,i)=><group key={i}><PlateCrate at={[q[0],0,q[2]]} rotY={q[3]} s={0.55} seed={i+1}/><PlateCrate at={[q[0],0.16,q[2]]} rotY={q[3]+0.1} s={0.5} seed={i+7}/></group>)}
-    <group position={[1.75,0.95,-1.85]} rotation={[0,-0.75,0]}>
-      <mesh userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.13,0.13,0.03,32]}/><meshStandardMaterial color="#f7f4ee"/></mesh>
-    </group>
-    {/* 写真板を運び込む台車と人 */}
-    <group position={cart as any} rotation={[0,-0.55,0]}>
-      <RBox w={0.42} h={0.04} d={0.28} r={0.01} at={[0,0.06,0]} color="#7b8794"/>
-      {[[-0.16,-0.1],[0.16,-0.1],[-0.16,0.1],[0.16,0.1]].map((w,i)=><mesh key={i} position={[w[0],0.03,w[1]]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.03,0.03,0.02,16]}/><meshStandardMaterial color="#2b2e34"/></mesh>)}
-      <PlateCrate at={[0,0.1,0]} s={0.6} seed={21}/>
-    </group>
-    <Person at={mix([1.55,0,2.55],[0.9,0,1.3],cartK)} rotY={Math.atan2(-0.65,-1.25)} s={1.15} walk={cartK<1?f*0.25:0} cloth="#7cc47f" pants="#3b4252" hair={TOWN.HAIR[1]} face="smile"/>
-    {/* 見上げる大学院生（ノートPCを抱える代わりにかばん） */}
-    <Person at={[-0.85,0,0.95]} rotY={Math.atan2(0.85,-0.95)} s={1.15} cloth="#8e99a6" pants="#3b4252" hair={TOWN.HAIR[0]} face="open" bag/>
-  </DayStage>;};
+  return <NightStage cam={cam} look={look} fov={44} tag="天文台の中" ground="#2c4637" lights={[[-1.9,0.9,-1.1,2,5,4],[1.6,1.0,0.6,1,6,5],[-1.2,1.1,1.4,1,6,5],[0,1.25,0.4,1,4,4]]}>
+    <DomeRoom R={2.6} H={1.35} slit={1} col={{floor:'#56647c',line:'#6a7a96',wall:'#3e5a92',dome:'#4d68a4',rib:'#8fa3cc'}}/>
+    <Telescope at={[0.2,0,-1.2]} rotY={-0.3} s={1.7} up={0.95}/>
+    {/* 赤い作業灯（壁ぎわ） */}
+    <mesh position={[-2.3,0.9,-1.25]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.05,16,10]}/><meshBasicMaterial color="#ff5a3c" toneMapped={false}/></mesh>
+    <LampGlow at={[-2.0,0,-1.1]} h={0.9} r={0.9} color="#ff6a4a" o={0.45}/>
+    {[[2.05,0,-0.9,-0.9],[2.2,0,-0.2,-1.3]].map((q,i)=><PlateCrate key={i} at={[q[0],0,q[2]]} rotY={q[3]} s={0.55} seed={i+1}/>)}
+    <Person at={[-0.85,0,0.95]} rotY={Math.atan2(0.85,-0.95)} s={1.15} cloth="#3f6fb5" pants="#2b3242" hair={TOWN.HAIR[0]} face="open" bag/>
+  </NightStage>;};
 
 // ======================= 2Dの札 =======================
 // 図の札：明るいすりガラス＋濃紺の字（黒い板は使わない）
@@ -172,7 +157,7 @@ const io=(t:number,d=10)=>t<0?0:Math.min(1,t/d);
 
 // 図を出している間、右の列の背景を少しぼかして薄くする（左の主役はくっきり）
 const Veil:React.FC<{a:number}>=({a})=>a<=0?null:<div style={{position:'absolute',top:0,bottom:0,right:0,width:860,opacity:a,
-  backdropFilter:'blur(5px)',WebkitBackdropFilter:'blur(5px)',background:'linear-gradient(90deg,rgba(240,247,252,0) 0%,rgba(240,247,252,.34) 22%,rgba(240,247,252,.42) 100%)',
+  backdropFilter:'blur(5px)',WebkitBackdropFilter:'blur(5px)',background:'linear-gradient(90deg,rgba(14,26,58,0) 0%,rgba(14,26,58,.30) 22%,rgba(14,26,58,.38) 100%)',
   maskImage:'linear-gradient(90deg,transparent 0%,#000 20%)',WebkitMaskImage:'linear-gradient(90deg,transparent 0%,#000 20%)'}}/>;
 
 // 1行目：答えの1文（右の列）
@@ -231,20 +216,21 @@ const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:
   8:{kind:'fact',src:SRC+'・第9惑星は2016年に予想された未発見の惑星'},9:{kind:'fact',src:SRC+'（TESS・すばる望遠鏡ほかの公開データ）'},10:{kind:'fact',src:SRC}};
 
 export const Ep21Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
-  const domeFrom=S(8)-12;
+  const inFrom=S(8)+Math.round(3.4*FPS),inTo=S(9);
   const shelfT=f-S(7);const big=n===7?1-ez(f,S(8)-24,S(8)-2):0;const lit=n>=8?0:-1;
   // 画面の割合は3通り：情景（3Dだけ）／解説（3D6割＋右の図4割、右をぼかす）／細かいデータ（図だけ全画面、3Dを強くぼかす）
   const full=ez(f,S(4)+18,S(4)+30)*(1-ez(f,S(4)+75,S(4)+90));
   const on=(a:number,b:number)=>ez(f,a,a+12)*(1-ez(f,b-12,b));
   const veil=Math.max(on(S(1)+2,S(2)-2),on(S(5),S(6)-2),on(S(6)+50,S(7)-2),big>0?on(S(7),S(8)-10):0,on(S(10)+88,EP21P_DUR+20));
-  return <AbsoluteFill style={{background:'#e6f3f8'}}>
+  return <AbsoluteFill style={{background:'#14244f'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z21/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <BgmTrack totalFrames={EP21P_DUR}/>
     <AbsoluteFill style={{filter:full>0?`blur(${(full*9).toFixed(2)}px) brightness(${(1+full*0.08).toFixed(3)})`:undefined}}>
-      <Sequence from={0} durationInFrames={domeFrom} layout="none"><AbsoluteFill><Campus/></AbsoluteFill></Sequence>
-      <Sequence from={domeFrom} layout="none"><AbsoluteFill><Dome base={domeFrom/FPS}/></AbsoluteFill></Sequence>
+      <Sequence from={0} durationInFrames={inFrom} layout="none"><AbsoluteFill><World base={0}/></AbsoluteFill></Sequence>
+      <Sequence from={inFrom} durationInFrames={inTo-inFrom} layout="none"><AbsoluteFill><DomeIn base={inFrom/FPS}/></AbsoluteFill></Sequence>
+      <Sequence from={inTo} layout="none"><AbsoluteFill><World base={inTo/FPS}/></AbsoluteFill></Sequence>
     </AbsoluteFill>
-    {full>0&&<AbsoluteFill style={{background:`rgba(238,246,251,${(full*0.35).toFixed(3)})`}}/>}
+    {full>0&&<AbsoluteFill style={{background:`rgba(14,26,58,${(full*0.38).toFixed(3)})`}}/>}
     <Veil a={veil}/>
     <TextRoot>
       {n>=1&&n<=1&&<Hook t={f-S(1)}/>}
