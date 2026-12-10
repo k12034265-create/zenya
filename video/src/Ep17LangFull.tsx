@@ -378,6 +378,14 @@ export const Ep17Thumb:React.FC<{part?:string}>=({part})=><AbsoluteFill style={{
     </g></svg>
   <div style={{position:'absolute',left:0,right:0,bottom:60,height:150,background:'#f7d21e',display:'flex',alignItems:'center',paddingLeft:80,fontFamily:SANS,fontWeight:900,fontSize:96,color:'#1b2230',whiteSpace:'nowrap'}}>人間に残るのは、たった1行</div></>}
 </AbsoluteFill>;
+export const Ep17ShortUi:React.FC<{end?:boolean}>=({end})=><AbsoluteFill style={{background:'transparent'}}>
+  <svg width={1080} height={1920} style={{position:'absolute',left:0,top:0}}><g fontFamily={SANS} fontWeight={900} textAnchor="middle">
+    <text x={540} y={330} fontSize={104} fill="#fff" stroke="#000" strokeWidth={12} paintOrder="stroke">AIどうしの会話が</text>
+    <text x={540} y={480} fontSize={128} fill="#ff2a2a" stroke="#000" strokeWidth={14} paintOrder="stroke">読めなくなる</text>
+    {end&&<><rect x={60} y={1420} width={960} height={250} rx={28} fill="#f7d21e"/>
+    <text x={540} y={1525} fontSize={70} fill="#1b2230">最後に人間に残る1行は？</text>
+    <text x={540} y={1625} fontSize={62} fill="#1b2230">続きは本編で</text></>}
+  </g></svg></AbsoluteFill>;
 export const E17F_ST=ST;
-const Root:React.FC=()=><><Composition id="Ep17LangFull" component={Ep17LangFull} durationInFrames={E17F_DUR} fps={FPS} width={1920} height={1080}/><Composition id="Ep17Thumb" component={Ep17Thumb} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
+const Root:React.FC=()=><><Composition id="Ep17LangFull" component={Ep17LangFull} durationInFrames={E17F_DUR} fps={FPS} width={1920} height={1080}/><Composition id="Ep17ShortUi" component={Ep17ShortUi} durationInFrames={1} fps={FPS} width={1080} height={1920}/><Composition id="Ep17Thumb" component={Ep17Thumb} durationInFrames={1} fps={FPS} width={1920} height={1080}/></>;
 registerRoot(Root);

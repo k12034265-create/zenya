@@ -175,10 +175,10 @@ const S4:React.FC<SP>=({s,cam,opt})=>{const k=Math.min(1,s/4);
     {/* 倉庫・トラック・作業員 */}
     {[[-6.5,-8.5],[-3.6,-8.5],[-0.7,-8.5]].map(([x,z],i)=><Warehouse key={i} at={[x,0.12,z]} w={2.6} d={1.6}/>)}
     {[[-4,-1.6],[-1.2,-1.4],[1.6,4.6],[-1.2,3.7]].map(([x,z],i)=><Truck key={i} at={[x,0.12,z]} rotY={i%2?Math.PI/2:-Math.PI/2} color={i%2?LANG.RED:TOWN.CAR[2]} box={LANG.BOX[(i*3)%8]}/>)}
-    <Crowd n={7} cols={4} gap={0.3} at={[-0.8,0.12,8.5]} seed={6}/>
+    <Crowd n={7} cols={4} gap={0.3} at={[-0.8,0.122,8.5]} seed={6}/>
     {opt?.kids&&<group>
-      {[[1.3,8.0,'#e58b6a','twin','open'],[1.1,8.3,'#4f7fa8','short','happy'],[1.35,8.6,'#e2c169','bob','open'],[0.95,7.85,'#6f9a7a','short','smile'],[1.05,8.75,'#c9b3e6','pony','happy']].map(([x,z,c,h,f],i)=><Person key={i} at={[x as number,0.12,z as number]} rotY={Math.PI/2+0.3-(i%3)*0.3} kid cloth={c as string} hairStyle={h as any} face={f as any} hair={TOWN.HAIR[i%3]}/>)}
-      <Person at={[1.75,0.12,7.7]} rotY={-Math.PI/2-0.5} cloth="#2f5d7c" pants="#3b4252" hairStyle="short" face="smile" wave={0.5}/>
+      {[[1.3,8.0,'#e58b6a','twin','open'],[1.1,8.3,'#4f7fa8','short','happy'],[1.35,8.6,'#e2c169','bob','open'],[0.95,7.85,'#6f9a7a','short','smile'],[1.05,8.75,'#c9b3e6','pony','happy']].map(([x,z,c,h,f],i)=><Person key={i} at={[x as number,0.122,z as number]} rotY={Math.PI/2+0.3-(i%3)*0.3} kid cloth={c as string} hairStyle={h as any} face={f as any} hair={TOWN.HAIR[i%3]}/>)}
+      <Person at={[1.75,0.122,7.7]} rotY={-Math.PI/2-0.5} cloth="#2f5d7c" pants="#3b4252" hairStyle="short" face="smile" wave={0.5}/>
     </group>}
     {/* 機械どうしの言葉：クレーンの上どうし・クレーンと船・トラックを結ぶ光の筋 */}
     {cranes.slice(0,3).map((c,i)=>{const a=top(c),b=top(cranes[i+1]);return <SignalRibbon key={'c'+i} pts={[a,[(a[0]+b[0])/2,a[1]+1.1,(a[2]+b[2])/2],b]} r={0.025} t={s+i} n={6}/>;})}
