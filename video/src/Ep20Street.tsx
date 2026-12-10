@@ -108,9 +108,9 @@ export const StreetScene:React.FC<{walkT?:number,simT?:number,clearNear?:boolean
 
 export const Ep20Street:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;
   return <AbsoluteFill style={{background:'#dfe7ee'}}>
-    <div style={{position:'absolute',inset:0,filter:'blur(0.45px)'}}><ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.2,far:120}}>
+    <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.18}} camera={{fov:44,position:[0,2,8],near:0.2,far:120}}>
       <World s={s}/>
-    </ThreeCanvas></div>
+    </ThreeCanvas>
     <TextRoot>
       {/* 定点：左上のメーター */}
       <div style={{position:'absolute',left:'3%',top:'4%',padding:'10px 18px',borderRadius:8,background:'rgba(255,255,255,0.92)',fontFamily:SANS,fontWeight:800,fontSize:30,color:'#3b3f4a',whiteSpace:'nowrap'}}>
