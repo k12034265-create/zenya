@@ -12,7 +12,7 @@ export const TownDiorama:React.FC<{s:number,time:TimeOfDay}>=({s,time})=>{const 
     {/* 町の道を行き来する車とバス（前は+x。左側通行で2車線）。ライトが灯る */}
     {[0,1,2].map(i=>{const x=-20+((s*0.9+i*13.3)%40);return <Car key={'c'+i} at={[x,0,-10.95]} rotY={0} dist={s*0.9} color={TOWN.CAR[i%5]}/>;})}
     {[0,1].map(i=>{const x=20-((s*0.78+i*20)%40);return <Car key={'d'+i} at={[x,0,-10.25]} rotY={Math.PI} dist={s*0.78} color={TOWN.CAR[(i+2)%5]}/>;})}
-    {(()=>{const x=-20+((s*0.6+7)%40);return <Bus at={[x,0,-10.95]} rotY={0} dist={s*0.6}/>;})()}
+    {(()=>{const x=-20+((s*0.9+6.6)%40);return <Bus at={[x,0,-10.95]} rotY={0} dist={s*0.9}/>;})()}
     {/* キャンパスの外の町：大通り・両わきの横道・窓の灯る家並み・店・遠くのビルの灯り */}
     <Road at={[0,0,-10.6]} len={44} w={1.4}/>
     <Road at={[9.2,0,-1.6]} rotY={Math.PI/2} len={16} w={1.2}/><Road at={[-9.2,0,-1.6]} rotY={Math.PI/2} len={16} w={1.2}/>

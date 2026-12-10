@@ -84,7 +84,7 @@ const World:React.FC<{base:number}>=({base})=>{
   // アカツキ：左から板の上を滑ってきて、重ねた板の上に止まる（10行では空の板の横へ）
   const aiK=ez(f,F(L(2)-0.6),F(L(2)+1.6));
   const sky10=ez(f,F(L(10)+3.0),F(L(10)+5.5));
-  const ai=mix(mix([-3.2,0.9,-0.4],[0.25,2.0,-0.5],aiK),[-1.35,3.7,-6.1],sky10);
+  const ai=mix(mix([-3.2,0.9,-0.4],[0.25,2.0,-0.5],aiK),[-0.9,4.65,-6.1],sky10);
   const fanK=ez(f,F(L(2)+0.6),F(L(2)+3.4));
   const glow=ez(f,F(L(2)+3.0),F(L(2)+4.0));
   const rise=ez(f,F(L(2)+3.6),F(L(3)+2.5));
@@ -102,7 +102,7 @@ const World:React.FC<{base:number}>=({base})=>{
     {rise>0.05&&s<L(8)&&<mesh position={[0.25-1.0*rise,1.3+0.7*rise,0.05]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.09+0.05*rise,24,16]}/><meshStandardMaterial color="#f0a24a" emissive="#ff8a2a" emissiveIntensity={0.6} roughness={0.6}/></mesh>}
     {s>L(2)-0.8&&(s<L(8)||s>L(10)+2.8)&&<NetBall f={f} p={ai} s={0.32}/>}
     {/* 10行：天文台の上の夜空で、大きな写真板がずれて重なる */}
-    {s>L(10)+3.2&&<PlateFan at={[0.6,1.6+1.8*sky10,-6.0]} n={8} w={0.85} k={skyK} glow={skyGlow} step={0.12} spread={0.85}/>}
+    {s>L(10)+3.2&&<PlateFan at={[0.6,3.0+0.4*sky10,-6.0]} n={8} w={0.85} k={skyK} glow={skyGlow} step={0.12} spread={0.7}/>}
     {/* 広場のまわりの小道と街灯（光だまりつき）・ベンチ */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><ringGeometry args={[3.6,4.2,72]}/><meshStandardMaterial color="#b9b2c4" roughness={0.95}/></mesh>
     <Bench at={STUDENT} rotY={Math.atan2(-STUDENT[0],-STUDENT[2])}/>
