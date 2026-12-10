@@ -31,7 +31,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
     const lim=(it:Item,o:Item)=>{const te=it.flat>=0||o.flat>=0?0.012:EPS;return isSurf(o)||isSurf(it)?Math.max(te,0.03):te;};
     const ok=new Set<Item>();const q:Item[]=[];
     const fl=(o:THREE.Object3D|null):boolean=>!!o&&(!!o.userData.float||fl(o.parent));
-    for(const it of items){if(fl(it.m)||it.b.min.y<EPS||big.some(w=>gap(it.b,w)<=0.03)){ok.add(it);q.push(it);}}
+    const wk=(o:THREE.Object3D|null):number=>!o?0:(o.userData.person&&o.userData.walk?o.getWorldScale(new THREE.Vector3()).y:wk(o.parent)); // 歩いている人は、上げた足が床から離れるのを浮きにしない
+    for(const it of items){if(fl(it.m)||it.b.min.y<EPS+0.1*wk(it.m)||big.some(w=>gap(it.b,w)<=0.03)){ok.add(it);q.push(it);}}
     while(q.length){const c=q.pop()!;for(const o of items){if(ok.has(o))continue;if(gap(c.b,o.b)<=lim(c,o)){ok.add(o);q.push(o);}}}
     const left=items.filter(it=>!ok.has(it));const done=new Set<Item>();
     for(const it of left){if(done.has(it))continue;const grp=[it];done.add(it);for(let i=0;i<grp.length;i++)for(const o of left)if(!done.has(o)&&gap(grp[i].b,o.b)<=lim(grp[i],o)){done.add(o);grp.push(o);}
@@ -60,6 +61,24 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
     for(const it of items){if(!it.m.userData.text)continue;const c=[it.b.min,it.b.max];let inside=0,out5=0,front=0;
       for(let k=0;k<8;k++){const v=new THREE.Vector3(c[k&1].x,c[(k>>1)&1].y,c[(k>>2)&1].z).project(camera);if(v.z<1)front++;if(Math.abs(v.x)<=1&&Math.abs(v.y)<=1)inside++;if(Math.abs(v.x)>0.9||Math.abs(v.y)>0.9)out5++;}
       if(front===8&&inside>0&&out5>0)out.push({k:'文字が画面端',d:it.desc});}
+    // 6) 人（userData.person）：向きと位置を [MOT] で出す（check_geom.mjs が2コマの差から進行方向を出す）／体の芯が他の物に食い込む量
+    {const ps:THREE.Object3D[]=[];scene.traverse(o=>{if(!o.userData.person)return;let v=true,p:THREE.Object3D|null=o;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(v)ps.push(o);});
+      const mot:any[]=[],pen:any[]=[];
+      const nameOf=(m:THREE.Object3D)=>{let p:THREE.Object3D|null=m;while(p){if(p.name||p.userData.name)return p.name||p.userData.name;p=p.parent;}return '';};
+      ps.forEach((o,i)=>{const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();o.matrixWorld.decompose(wp,wq,ws);const sc=ws.y;
+        const fw=new THREE.Vector3(0,0,1).applyQuaternion(wq);
+        const c=new THREE.Vector3(wp.x,wp.y+0.35*sc,wp.z).project(camera);const inView=c.z<1&&Math.abs(c.x)<1.15&&Math.abs(c.y)<1.15;
+        mot.push({i,p:[+wp.x.toFixed(3),+wp.y.toFixed(3),+wp.z.toFixed(3)],f:[+fw.x.toFixed(3),+fw.z.toFixed(3)],walk:+(o.userData.walk||0).toFixed(3),inView});
+        if(!inView)return;
+        const hx=0.09*sc,core=new THREE.Box3(new THREE.Vector3(wp.x-hx,wp.y+0.1*sc,wp.z-hx),new THREE.Vector3(wp.x+hx,wp.y+0.6*sc,wp.z+hx));
+        const mine=new Set<THREE.Object3D>();o.traverse(q=>mine.add(q));
+        scene.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||mine.has(m)||m.userData.shadow||m.userData.lintSkip||isGhost(m))return;
+          let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible||p.userData.lintSkip){v=false;break;}p=p.parent;}if(!v)return;
+          if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
+          const z=b.getSize(new THREE.Vector3());const d=[z.x,z.y,z.z].sort((p,q)=>q-p);if((d[0]>9&&d[1]>3)||d[2]<0.003)return; // 床・壁・紙のように薄い面は対象外
+          const dx=Math.min(core.max.x,b.max.x)-Math.max(core.min.x,b.min.x),dy=Math.min(core.max.y,b.max.y)-Math.max(core.min.y,b.min.y),dz=Math.min(core.max.z,b.max.z)-Math.max(core.min.z,b.min.z);
+          const th=0.04*sc;if(dx>th&&dy>th&&dz>th)pen.push({i,who:'人'+i,with:descOf(m,b),part:nameOf(m),depth:[+dx.toFixed(2),+dy.toFixed(2),+dz.toFixed(2)]});});});
+      if(mot.length)console.log('[MOT]'+JSON.stringify({tag,s:+s.toFixed(2),mot,pen}));}
     if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),n:items.length,items:out}));
   },1);
   return null;};
