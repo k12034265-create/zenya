@@ -11,7 +11,7 @@ export const DS={
   // 画像生成の世界（くすんだ青緑＋琥珀）に合わせた色
   ink:'#eef3f6', sub:'#a9b8c4', dim:'#6c7d8a',
   teal:'#4fb3b5', amber:'#f2b35e', red:'#e8685a', green:'#6cc28d', violet:'#9b8cf0',
-  deep0:'#0b1419', deep1:'#13232b', line:'rgba(255,255,255,.14)',
+  deep0:'#1d343e', deep1:'#3d6574', line:'rgba(255,255,255,.14)',
   glowA:'rgba(242,179,94,.35)', glowT:'rgba(79,179,181,.35)',
 };
 

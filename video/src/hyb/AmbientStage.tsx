@@ -14,12 +14,12 @@ export const sceneImageSchema=z.object({
   shade:z.number().default(0.25),                  // 上に重ねる暗さ（文字を読みやすく）
 });
 export const SceneImage:React.FC<z.infer<typeof sceneImageSchema>>=({src,from=[1,0,0],to=[1.12,0,-2],dur,shade=0.25})=>{
-  const f=useCurrentFrame();const {durationInFrames}=useVideoConfig();const D=dur??durationInFrames;
+  const f=useCurrentFrame();const {durationInFrames}=useVideoConfig();const D=dur??durationInFrames;shade=shade*0.6;
   const k=interpolate(f,[0,D],[0,1],{extrapolateRight:'clamp',easing:EZ});
   const s=from[0]+(to[0]-from[0])*k,x=from[1]+(to[1]-from[1])*k,y=from[2]+(to[2]-from[2])*k;
   return <AbsoluteFill style={{overflow:'hidden',background:DS.deep0}}>
-    <Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`translate(${x}%,${y}%) scale(${s})`}}/>
-    <AbsoluteFill style={{background:`linear-gradient(180deg,rgba(5,10,14,${shade*0.6}) 0%,rgba(5,10,14,${shade*0.2}) 40%,rgba(5,10,14,${shade+0.25}) 100%)`}}/>
+    <Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:'cover',filter:'brightness(1.25) saturate(1.05)',transform:`translate(${x}%,${y}%) scale(${s})`}}/>
+    <AbsoluteFill style={{background:`linear-gradient(180deg,rgba(5,10,14,${shade*0.6}) 0%,rgba(5,10,14,${shade*0.2}) 40%,rgba(5,10,14,${shade+0.15}) 100%)`}}/>
     <Grain/>
   </AbsoluteFill>;};
 
@@ -31,7 +31,7 @@ export const Grain:React.FC<{o?:number}>=({o=0.06})=>{const f=useCurrentFrame();
 export const ambientSchema=z.object({hue:z.enum(['teal','amber']).default('teal'),particles:z.number().default(60)});
 export const AmbientStage:React.FC<z.infer<typeof ambientSchema>>=({hue='teal',particles=60})=>{
   const f=useCurrentFrame();const c=hue==='teal'?DS.teal:DS.amber;
-  return <AbsoluteFill style={{background:`radial-gradient(120% 90% at 50% 40%,${DS.deep1} 0%,${DS.deep0} 70%)`,overflow:'hidden'}}>
+  return <AbsoluteFill style={{background:`radial-gradient(130% 100% at 50% 35%,${DS.deep1} 0%,${DS.deep0} 80%)`,overflow:'hidden'}}>
     <AbsoluteFill style={{backgroundImage:`linear-gradient(${DS.line} 1px,transparent 1px),linear-gradient(90deg,${DS.line} 1px,transparent 1px)`,backgroundSize:'96px 96px',backgroundPosition:`${-f*0.4}px ${-f*0.2}px`,opacity:0.35,maskImage:'radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%)'}}/>
     {Array.from({length:particles},(_,i)=>{const sx=random('px'+i)*1920,sy=random('py'+i)*1080,sp=0.15+random('ps'+i)*0.5,r=1+random('pr'+i)*2.2;
       const y=((sy-f*sp)%1080+1080)%1080,x=sx+Math.sin(f/90+i)*8;const tw=0.25+0.35*(0.5+0.5*Math.sin(f/40+i*1.7));
