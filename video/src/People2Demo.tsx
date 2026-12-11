@@ -57,7 +57,7 @@ const OLDNEW:Item[]=[
   ...[0,1,2,3,4].map(i=>({label:'旧',el:(x:number)=><OldPerson at={[x,0,0]} {...([{cloth:'#6fb3d2'},{cloth:'#b79be0',hairStyle:'long',skirt:'#e86a6a'},{cloth:'#e9e4da',old:true},{cloth:'#f3d36b',kid:true},{cloth:'#3f6aa0',pose:'point'}] as any)[i]} t={1}/>})),
   ...[0,1,2,3,4].map(i=>({label:'新',el:(x:number)=>P(x,([{top:'#6fb3d2',hairStyle:'short'},{top:'#b79be0',hairStyle:'long',skirt:'#e86a6a'},{top:'#e9e4da',age:'old',outfit:'cardigan'},{top:'#f3d36b',age:'kid'},{outfit:'suit',pose:'point',hairStyle:'side'}] as Person2Props[])[i])})),
 ];
-const faceItems=(a:number,b:number):Item[]=>FACES2.slice(a,b).map((f,i)=>({label:({smile:'にっこり',happy:'うれしい',open:'大笑い',flat:'まじめ',wink:'ウインク',angry:'怒り',sad:'悲しい',cry:'泣く',surprised:'驚き',laugh:'爆笑',smirk:'にやり',sleepy:'眠い',blush:'照れ',worried:'心配',scared:'こわい',determined:'決意',thinking:'考え中',talk:'話す',proud:'得意',confused:'困惑',shout:'叫ぶ',focus:'集中',relieved:'ほっとする',tired:'疲れ',awe:'見とれる'} as any)[f],
+const faceItems=(a:number,b:number):Item[]=>FACES2.slice(a,b).map((f,i)=>({label:({smile:'にっこり',happy:'うれしい',open:'大笑い',flat:'まじめ',wink:'ウインク',angry:'怒り',sad:'悲しい',cry:'泣く',surprised:'驚き',laugh:'爆笑',smirk:'にやり',sleepy:'眠い',blush:'照れ',worried:'心配',scared:'こわい',determined:'決意',thinking:'考え中',talk:'話す',proud:'得意',confused:'困惑',shout:'叫ぶ',focus:'集中',relieved:'ほっとする',tired:'疲れ',awe:'見とれる',jito:'ジト目',coldSweat:'冷や汗',idea:'ひらめき',blank:'虚無'} as any)[f],
   el:(x:number)=>P(x,{face:f as Face2Kind,hairStyle:(['short','bob','side','pony','curly','bangs','spiky'] as Hair2Style[])[i%7],hair:PPL.HAIR[i%4],skin:PPL.SKIN[i%6],top:PPL.CLOTH[i%12],t:1.37})}));
 const HL:Record<string,string>={short:'短髪',side:'七三',bangs:'ぱっつん',spiky:'つんつん',curly:'くせ毛',afro:'アフロ',buzz:'坊主',bob:'ボブ',long:'ロング',wavy:'ゆるふわ',pony:'ポニーテール',braid:'三つ編み',bun:'おだんご',twin:'ツイン',manbun:'後ろで結ぶ',perm:'パーマ（年配）',receding:'おでこ広め',bald:'はげ'};
 const hairItems=(a:number,b:number):Item[]=>HAIRS2.slice(a,b).map((h,i)=>({label:HL[h],el:(x:number)=><group><Person2 at={[x-0.05,0,0]} rotY={0.6} hairStyle={h as Hair2Style} hair={PPL.HAIR[(i+a)%6]} top={PPL.CLOTH[(i+a+3)%12]} age={h==='perm'||h==='receding'?'old':'adult'}/></group>}));
@@ -192,7 +192,7 @@ const ST:[string,()=>any][]=[
   ['P2-Jobs',()=><Sheet title="職業12人（Geminiの見本と同じ並び）" items={JOBS} gap={0.3}/>],
   ['P2-OldNew',()=><Sheet title="旧（左5人）と改良版（右5人）の並べ比べ" items={OLDNEW} gap={0.27}/>],
   ['P2-Hands',()=><HandSheet/>],
-  ...[0,1,2,3].map(i=>[`P2-Faces${i}`,()=><Sheet title={`表情25種（${i+1}/4）`} items={faceItems(i*7,Math.min(25,i*7+7))} gap={0.22} y={0.56} fov={20} labelY={0.84}/>] as [string,()=>any]),
+  ...[0,1,2,3,4].map(i=>[`P2-Faces${i}`,()=><Sheet title={`表情29種（${i+1}/5）`} items={faceItems(i*6,Math.min(29,i*6+6))} gap={0.22} y={0.56} fov={20} labelY={0.84}/>] as [string,()=>any]),
   ...[0,1,2].map(i=>[`P2-Hair${i}`,()=><Sheet title={`髪型18種（${i+1}/3）`} items={hairItems(i*6,i*6+6)} gap={0.3} y={0.5} fov={20} labelY={0.86}/>] as [string,()=>any]),
   ...[0,1].map(i=>[`P2-Outfit${i}`,()=><Sheet title={`服18種（${i+1}/2）`} items={outfitItems(i*9,i*9+9)} gap={0.28}/>] as [string,()=>any]),
   ['P2-Body',()=><Sheet title="体型4種・背の高さ・年齢5段階" items={BODY} gap={0.28}/>],

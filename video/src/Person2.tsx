@@ -25,8 +25,8 @@ const ez=(x:number)=>{x=clamp(x);return x*x*(3-2*x);};
 // 顔（Face2）：目（光の点つき）・まゆ・口・ほお・涙・汗。look で目線を動かす。t で口が動く（talk・shout）
 // =====================================================================
 export type Face2Kind='none'|'smile'|'happy'|'open'|'flat'|'wink'|'angry'|'sad'|'cry'|'surprised'|'laugh'|'smirk'|'sleepy'|'blush'
-  |'worried'|'scared'|'determined'|'thinking'|'talk'|'proud'|'confused'|'shout'|'focus'|'relieved'|'tired'|'awe';
-export const FACES2:Face2Kind[]=['smile','happy','open','flat','wink','angry','sad','cry','surprised','laugh','smirk','sleepy','blush','worried','scared','determined','thinking','talk','proud','confused','shout','focus','relieved','tired','awe'];
+  |'worried'|'scared'|'determined'|'thinking'|'talk'|'proud'|'confused'|'shout'|'focus'|'relieved'|'tired'|'awe'|'jito'|'coldSweat'|'idea'|'blank';
+export const FACES2:Face2Kind[]=['smile','happy','open','flat','wink','angry','sad','cry','surprised','laugh','smirk','sleepy','blush','worried','scared','determined','thinking','talk','proud','confused','shout','focus','relieved','tired','awe','jito','coldSweat','idea','blank'];
 const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
 export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],brow?:string,skin?:string}>=({kind,H,t=0,look=[0,0],brow='#3a2a22',skin='#f2d3b8'})=>{
   if(kind==='none')return null;
@@ -69,6 +69,10 @@ export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],br
     case 'focus':return <>{[eye(-1,0.85,0.8),eye(1,0.85,0.8),browM(-1,0.2,0.2),browM(1,0.2,0.2),flatMouth(0.12,-0.31)]}</>;
     case 'relieved':return <>{[arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13),browM(-1,-0.3,0.27),browM(1,-0.3,0.27),arc(0,false,-0.3,0.15)]}</>;
     case 'tired':return <>{[lineEye(-1,ey),lineEye(1,ey),bags(-1),bags(1),browM(-1,-0.35,0.25),browM(1,-0.35,0.25),flatMouth(0.14,-0.32,0.1)]}</>;
+    case 'jito':return <>{[eye(-1,0.9,0.55),eye(1,0.9,0.55),browM(-1,0.12,0.3),browM(1,0.12,0.3),flatMouth(0.17,-0.31,0.04)]}</>;
+    case 'coldSweat':return <>{[eye(-1,0.8,1.2),eye(1,0.8,1.2),browM(-1,-0.5,0.3),browM(1,-0.5,0.3),flatMouth(0.2,-0.33,Math.sin(t*14)*0.1),sweat(),<FM key="sw2" a={-0.7} b={0.05} H={H}><mesh scale={[1,1.6,0.5]} {...SK}><sphereGeometry args={[H*0.055,10,8]}/><meshStandardMaterial color="#8fd3f7" roughness={0.2}/></mesh></FM>]}</>;
+    case 'idea':return <>{[eye(-1,1.3,1.3),eye(1,1.3,1.3),browM(-1,0,0.4),browM(1,0,0.4),blobMouth(0.07,-0.31,'#a83c3a',1.1),<FM key="sp" a={0.55} b={0.5} H={H*1.04}><mesh rotation={[0,0,0.5]} scale={[0.35,1.8,0.5]} {...SK}><sphereGeometry args={[H*0.09,8,6]}/><meshStandardMaterial color="#ffd23f" roughness={0.5}/></mesh></FM>]}</>;
+    case 'blank':return <>{[eye(-1,0.45,1),eye(1,0.45,1),flatMouth(0.1,-0.31)]}</>;
     case 'awe':return <>{[eye(-1,1.2,1.2),eye(1,1.2,1.2),browM(-1,-0.1,0.34),browM(1,-0.1,0.34),blobMouth(0.07,-0.31,'#4a2a28',1.2),cheek(-1,'#f4a0a0'),cheek(1,'#f4a0a0')]}</>;
   }
   if(kind==='happy')out.push(arc(-1,true,ey-0.05,0.13),arc(1,true,ey-0.05,0.13));
@@ -108,7 +112,7 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,
       <mesh position={[-H*0.22,H*0.74,H*0.55]} rotation={[0.75,0,0.45]} scale={[1.7,0.5,0.8]} {...SK}><sphereGeometry args={[H*0.32,16,10]}/>{m}</mesh>
       {back(Math.PI*0.3,1.08)}</group>;
     case 'bangs':return <group>{cap(1.08,0.36,0.58)}{back(Math.PI*0.43,1.1)}
-      <mesh position={[0,H*0.6,0]} {...SK}><cylinderGeometry args={[H*0.74,H*0.97,H*0.32,28,1,true,-1.0,2.0]}/>{m}</mesh></group>;
+      <mesh position={[0,H*0.6,0]} {...SK}><cylinderGeometry args={[H*0.74,H*0.97,H*0.32,28,1,true,-1.0,2.0]}/>{m}</mesh>{[-1,1].map(q=><mesh key={q} position={[q*H*0.98,-H*0.55,H*0.05]} {...SK}><capsuleGeometry args={[H*0.16,H*0.95,4,10]}/>{m}</mesh>)}</group>;
     case 'spiky':return <group>{cap(1.06,0.36,0.68,1.1)}{Array.from({length:9},(_,i)=>{const a=(i-4)*0.32,b=0.45+(i%2)*0.25;
       return <mesh key={i} position={[Math.sin(a)*H*0.75,H*(0.7+Math.cos(b)*0.25),Math.cos(a)*H*0.2-H*0.05]} rotation={[-0.4+(i%2)*0.3,0,-a*0.9]} {...SK}><coneGeometry args={[H*0.2,H*0.55,8]}/>{m}</mesh>;})}</group>;
     case 'curly':return <group>{cap(1.05,0.36,0.68,1.1)}{blobs(30,0.26,H*1.05,7,0.05,1.25)}</group>;
@@ -135,6 +139,8 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,
       <mesh position={[0,-H*0.75,-H*0.2]} rotation={[0.3,0,0]} {...SK}><capsuleGeometry args={[H*0.26,H*1.1,6,12]}/>{m}</mesh></group>}
     {style==='bun'&&<mesh position={[0,H*1.0,-H*0.35]} {...SK}><sphereGeometry args={[H*0.42,16,12]}/>{m}</mesh>}
     {style==='short'&&<mesh position={[H*0.1,H*0.7,H*0.5]} rotation={[0.7,0,-0.2]} scale={[1.7,0.5,0.9]} {...SK}><sphereGeometry args={[H*0.3,14,10]}/>{m}</mesh>}
+    {style==='short'&&<mesh position={[-H*0.12,H*1.12,H*0.15]} rotation={[0.2,0,0.55]} {...SK}><capsuleGeometry args={[H*0.055,H*0.3,4,8]}/>{m}</mesh>}
+    {style==='bob'&&[-1,1].map(q=><mesh key={q} position={[q*H*1.02,-H*0.3,-H*0.1]} scale={[0.8,1.5,1.1]} {...SK}><sphereGeometry args={[H*0.3,12,10]}/>{m}</mesh>)}
   </group>;};
 
 // =====================================================================
@@ -147,7 +153,7 @@ export const Hand2:React.FC<{q:number,skin:string,grip?:Grip,k?:number,glove?:st
   const c=glove??skin;const mt=<M c={c} r={0.7}/>;
   const curl=({open:[0.1,0.1,0.1,0.1,0.1],relax:[0.45,0.5,0.55,0.6,0.3],fist:[1.5,1.5,1.5,1.5,0.9],hold:[1.05,1.1,1.15,1.2,0.8],point:[0,1.5,1.5,1.5,0.9],
     thumbsUp:[1.5,1.5,1.5,1.5,-0.6],peace:[0,0,1.5,1.5,0.9],flat:[0,0,0,0,0.05],pinch:[0.9,0.6,0.7,0.8,0.9]} as Record<Grip,number[]>)[grip];
-  const PW=0.038*k,PH=0.036*k,PT=0.017*k,FR=0.0058*k,F1=0.013*k,F2=0.011*k;
+  const PW=0.031*k,PH=0.033*k,PT=0.013*k,FR=0.0046*k,F1=0.0135*k,F2=0.0115*k;
   return <group>
     {/* てのひら（角の丸い板） */}
     <mesh position={[0,-PH*0.5,0]} scale={[PT/PW,PH/PW,1]} {...SK}><sphereGeometry args={[PW*0.55,14,10]}/>{mt}</mesh>
@@ -398,7 +404,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
     const w2=pose==='wave2'&&q>0?Math.sin(t*9)*0.35:0;
     const rx=swing-cq+rb+A[0]+((pose==='typing'||pose==='operate')?o*0.5:0)+tw+wb+pip;
     const rz=q*(0.1+(build==='heavy'?0.08:0)+up+ch+A[1]+w2*0.2);
-    const UA=0.078*BK,FA=0.072*BK;
+    const UA=0.088*BK,FA=0.082*BK;
     return <group key={q} position={[q*SX,SY,0]} rotation={[rx,0,rz]}>
       <mesh position={[0,-UA*0.5,0]} {...SK}><capsuleGeometry args={[0.024*BK*(build==='heavy'?1.12:1),UA*0.75,6,12]}/><M c={sleeveC}/></mesh>
       <mesh position={[-q*0.006,-0.008,0]} {...SK}><sphereGeometry args={[0.026*BK*(build==='heavy'?1.12:1),14,10]}/><M c={sleeveC}/></mesh>
