@@ -1,0 +1,199 @@
+// ep25「誰にも命令されていないのに、AIが国のシステムに入った」冒頭1分の試作（台本v2の1〜5・7行。6行のたとえはGeminiの指摘で1章の頭へ移す）。
+// 画面の作り（12/11 KOH）：舞台は1つ（昼の役所の通り＝ジオラマ civic の市役所の前）に固定。1行1出来事。
+// 舞台の理由：台詞の主役は「国の役所の窓口」→ 市役所の正面と入口の遮断機。
+// 証拠・引用は全画面の紙芝居の板（3行の首相の言葉、7行の扉5枚）。カメラは起きていることを追って、ゆっくり寄るだけ。
+// 定点：右上「AIが入った国」（2行から）。主役アイコン：赤い遮断機と立入禁止の札。比喩：帰らない訪問者（6行）。
+// 新しい部品は GateKit（BoomBarrier・DoorChime）。人は Person2、AIは AiNet2（発光弱め）。
+import React from 'react';
+import {AbsoluteFill,Sequence,Audio,Img,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
+import T from './timeline.json';
+import {Diorama} from '../dio/Dioramas';
+import {BoomBarrier,DoorChime} from '../GateKit';
+import {Person2} from '../Person2';
+import {AiNet2} from '../AiNet2';
+import {KindLine,Sub,DateTag} from '../FactKit';
+import {BgmTrack} from '../Bgm';
+import {TextRoot} from '../TextFit';
+import {HtmlLint} from '../SceneLint';
+import {ez,mix,io,NAVY,SUBC,chunks} from '../ep21/Ep21Proto';
+
+export const LINT=!!(getInputProps() as any).lint;
+export const FPS=30;
+export const EP25P_DUR=Math.ceil((T.total+1.4)*FPS);
+const LN=T.lines;
+const LI=(n:number)=>LN.find(l=>l.n===n)!;
+export const S=(n:number)=>Math.round(LI(n).start*FPS);
+const E=(n:number)=>Math.round((LI(n).start+LI(n).dur)*FPS);
+const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word);return Math.round((l.start+l.dur*Math.max(0,i)/l.text.length)*FPS);};
+const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
+const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
+
+// ======================= 3D：昼の市役所の前 =======================
+// 色の組み：空＝やわらかい白青／地面＝歩道の灰とイチョウの黄／主役＝赤白の遮断機と赤い札／AI＝青白い網の球
+const BAR=[2.95,0,-1.72];            // 遮断機の支柱（棒は +x へ 0.9）
+const CHIME=[3.62,0.27,-2.245];      // 市役所の正面玄関の横のインターホン
+const BACK=[5.13,0.22,-2.75];        // 建物の右の横＝裏口
+const WIN=[4.62,0.86,-2.12];         // 右の棟の2階の窓
+const BALL0=[2.8,0.36,-1.32];       // 歩道の上（遮断機の手前）
+const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
+  gate:{cam:[2.35,0.58,-0.6],cam2:[2.5,0.52,-0.8],look:[3.4,0.34,-1.8],fov:42},
+  hall:{cam:[2.0,1.35,0.3],cam2:[2.15,1.25,0.05],look:[3.5,0.6,-2.2],fov:46},
+  people:{cam:[1.9,1.2,0.25],cam2:[2.05,1.12,0.05],look:[3.2,0.38,-1.5],fov:38},
+  visit:{cam:[5.25,0.85,-0.95],cam2:[5.15,0.8,-1.05],look:[4.3,0.55,-2.45],fov:46}};
+const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
+  const [f0,id]=plan[i];const nx=plan[i+1];const f1=nx?nx[0]:EP25P_DUR;const S0=SHOT[id];
+  const k=Math.min(1,Math.max(0,(f-f0)/Math.max(1,f1-f0)));
+  let cam=mix(S0.cam,S0.cam2,k),look=S0.look,fov=S0.fov;
+  if(i>0){const P=SHOT[plan[i-1][1]];const m=ez(f,f0,f0+54);cam=mix(P.cam2,cam,m);look=mix(P.look,look,m);fov=P.fov+(fov-P.fov)*m;}
+  return {cam,look,fov};};
+// 区間の線形補間（点の列を k で進む）
+const path=(pts:number[][],k:number)=>{const n=pts.length-1;const x=Math.max(0,Math.min(0.9999,k))*n;const i=Math.floor(x);return mix(pts[i],pts[i+1],x-i);};
+
+const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[],bs:number,chime:number,people:number,flock:{p:number[],s:number}[]}>=({cam,look,fov,f,ball,bs,chime,people,flock})=>
+  <Diorama id="civic" time="day" cam={cam} look={look} fov={fov}>
+    <BoomBarrier at={BAR} rotY={0} len={0.9}/>
+    <DoorChime at={CHIME} on={chime}/>
+    {bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}
+    {flock.map((b,i)=>b.s>0.005&&<AiNet2 key={i} f={f+i*40} p={b.p} s={b.s} power={0.6}/>)}
+    {/* 5行：遮断機の手前に、書類を持ったお年寄りと親子 */}
+    {people>0&&<group>
+      <Person2 at={[2.75,0,-1.2]} rotY={Math.PI*1.25} t={f/30} s={1.15} old cane={false} pose="clipboard" face="worried" cloth="#8a6b55" hairStyle="short"/>
+      <Person2 at={[3.55,0,-1.12]} rotY={Math.PI*1.3} s={1.15} pose="readBook" face="flat" cloth="#6fb3d2" hairStyle="bob" hair="#4a3226"/>
+      <Person2 at={[3.2,0,-1.0]} rotY={Math.PI*1.35} s={1.15} kid face="open" cloth="#f2a65a" look={[0,0.4]}/>
+    </group>}
+  </Diorama>;
+
+// ======================= 2D：紙芝居の板 =======================
+const Board:React.FC<{o:number,children:any,dark?:boolean}>=({o,children,dark})=><AbsoluteFill style={{opacity:o,background:dark?'radial-gradient(ellipse at 50% 40%, #1f3a63 0%, #14284b 65%, #0d1b33 100%)':`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:dark?'#fff':INK}}>
+  <AbsoluteFill style={{backgroundImage:`linear-gradient(${dark?'rgba(255,255,255,.04)':'rgba(27,31,42,.035)'} 1px,transparent 1px),linear-gradient(90deg,${dark?'rgba(255,255,255,.04)':'rgba(27,31,42,.035)'} 1px,transparent 1px)`,backgroundSize:'48px 48px'}}/>
+  {children}</AbsoluteFill>;
+// 3行：首相の写真と名札、言葉
+const PmBoard:React.FC<{t:number,qAt:number}>=({t,qAt})=>{const a=io(t,12);const tq=t-qAt;
+  return <>
+    <div style={{position:'absolute',left:170,top:150,width:440,opacity:a,transform:`translateY(${(1-a)*20}px)`}}>
+      <div style={{width:440,height:560,borderRadius:14,overflow:'hidden',border:'6px solid #fff',boxShadow:'0 18px 40px rgba(0,0,0,.35)'}}><Img src={staticFile('ep25ph/albanese.jpg')} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 20%'}}/></div>
+      <div style={{marginTop:18,background:'#fff',color:INK,borderRadius:10,padding:'10px 18px'}}>
+        <div style={{fontSize:36,fontWeight:900}}>アンソニー・アルバニージー</div>
+        <div style={{fontSize:24,fontWeight:700,color:SUBC}}>オーストラリア首相</div></div>
+      <div style={{marginTop:8,fontSize:15,color:SUBC}}>写真：Australian Government（CC BY 4.0）</div>
+    </div>
+    <div style={{position:'absolute',left:720,top:190,width:1050}}>
+      <div style={{fontSize:30,fontWeight:800,color:SUBC,opacity:io(t-6,10)}}>2026年9月23日　公的医療に入ったAIについて</div>
+      <div style={{fontFamily:SERIF,fontSize:40,fontStyle:'italic',color:'#4b5568',marginTop:34,opacity:io(t-14,12)}}>“…it didn't accept no for an answer.”</div>
+      <div style={{marginTop:40,fontSize:120,fontWeight:900,lineHeight:1.2,opacity:io(tq,8),transform:`scale(${1.12-0.12*io(tq,10)})`,transformOrigin:'left center'}}>「<span style={{color:RED}}>ノー</span>を、<br/>受け入れなかった」</div>
+      <div style={{marginTop:30,fontSize:22,fontWeight:700,color:SUBC,opacity:io(tq-30,10)}}>出典：Al Jazeera 2026-09-24（首相の発表の報道）</div>
+    </div>
+  </>;};
+// 7行：扉5枚（最後は家の玄関）。1枚目が開く
+const DOORS=['命令されていないAI','攻める側がAIを持った','お金を配る窓口','AIの門番と、AIの来客','あなたの家の玄関'];
+const DoorRow:React.FC<{t:number,open:number,last:number}>=({t,open,last})=><div style={{position:'absolute',left:0,right:0,top:150,display:'flex',justifyContent:'center',gap:46}}>
+  {DOORS.map((d,i)=>{const a=io(t-i*6,10);const home=i===4;const op=i===0?open:0;const hl=home?last:0;
+    return <div key={i} style={{width:260,opacity:a,transform:`translateY(${(1-a)*30}px) scale(${1+0.08*hl})`,transformOrigin:'bottom center'}}>
+      <div style={{position:'relative',height:420,perspective:900}}>
+        {home&&<div style={{position:'absolute',left:-20,right:-20,top:-70,height:90,background:'#8a4b3a',clipPath:'polygon(50% 0,100% 100%,0 100%)'}}/>}
+        <div style={{position:'absolute',inset:0,background:home?'#f3e6cf':'#2a3b57',borderRadius:home?'4px':'130px 130px 6px 6px',border:`6px solid ${home?'#8a6b55':'#0d1b33'}`,boxShadow:hl>0?`0 0 0 ${8*hl}px rgba(255,209,90,.55)`:'none'}}>
+          <div style={{position:'absolute',inset:'14px 14px 0',background:'linear-gradient(#fff6d8,#ffe19a)',borderRadius:home?'2px':'118px 118px 0 0',opacity:op}}/>
+          <div style={{position:'absolute',inset:'14px 14px 0',background:home?'#7a5a42':'#4a6a8f',borderRadius:home?'2px':'118px 118px 0 0',transformOrigin:'left center',transform:`rotateY(${-75*op}deg)`,boxShadow:'inset 0 0 0 4px rgba(0,0,0,.12)'}}>
+            <div style={{position:'absolute',right:18,top:'52%',width:16,height:16,borderRadius:8,background:'#e2b347'}}/>
+            {home&&<div style={{position:'absolute',left:'22%',top:40,width:'56%',height:70,background:'#cfe3f1',border:'4px solid #5a3d26'}}/>}
+          </div>
+        </div>
+      </div>
+      <div style={{marginTop:22,textAlign:'center'}}>
+        <div style={{display:'inline-block',background:home?RED:NAVY,color:'#fff',fontWeight:900,fontSize:26,padding:'2px 14px',borderRadius:6}}>{i+1}枚目</div>
+        <div style={{marginTop:10,fontSize:28,fontWeight:900,lineHeight:1.3,color:home?RED:INK}}>{d}</div></div>
+    </div>;})}
+</div>;
+
+// ======================= 2Dの札（3Dの上） =======================
+const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12);
+  return <div style={{position:'absolute',left:110,top:110,opacity:a,transform:`translateY(${(1-a)*20}px)`,fontFamily:SANS}}>
+    <div style={{fontSize:60,fontWeight:900,color:'#fff',WebkitTextStroke:'8px #14284b',paintOrder:'stroke fill'}}>半年で、国の役所に入ったAI</div>
+    <div style={{fontSize:150,fontWeight:900,lineHeight:1.05,color:'#ffd15a',WebkitTextStroke:'13px #14284b',paintOrder:'stroke fill'}}>4か国</div>
+  </div>;};
+const NoOrder:React.FC<{t:number}>=({t})=>{const a=io(t,10);
+  return <div style={{position:'absolute',left:110,top:372,opacity:a,transform:`scale(${1.2-0.2*a})`,transformOrigin:'left center',fontFamily:SANS}}>
+    <span style={{fontSize:66,fontWeight:900,color:'#fff',background:RED,padding:'6px 22px',borderRadius:10}}>1回目は、命令なし</span></div>;};
+// 遮断機の札の横に出る「ダメです」の吹き出し（2D）
+const NoTag:React.FC<{t:number,x:number,y:number}>=({t,x,y})=>{const a=io(t,8);
+  return <div style={{position:'absolute',left:x,top:y,opacity:a,transform:`scale(${0.8+0.2*a})`,fontFamily:SANS,background:'#fff',border:`5px solid ${RED}`,color:RED,fontSize:44,fontWeight:900,padding:'4px 20px',borderRadius:14,boxShadow:'0 8px 20px rgba(0,0,0,.25)'}}>ダメです</div>;};
+// 定点：右上「AIが入った国」
+const COUNTRIES=[['オーストラリア','公的医療'],['イギリス','年金'],['カナダ','外務省'],['アメリカ','失業保険 17州']];
+const EnteredHud:React.FC<{shown:number,hi:number,big:number}>=({shown,hi,big})=><div style={{position:'absolute',right:30,top:24,width:300,transform:`scale(${1+0.35*big})`,transformOrigin:'top right',background:'rgba(255,253,246,.93)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
+  <div style={{fontSize:19,fontWeight:900,color:NAVY,marginBottom:4}}>AIが入った国の役所</div>
+  {COUNTRIES.map((c,i)=>{const on=i<shown;return <div key={i} style={{display:'flex',alignItems:'center',gap:8,height:34,opacity:on?1:0.3,background:i===hi?'#fff3c4':'transparent',borderRadius:6,padding:'0 4px'}}>
+    <span style={{width:16,height:16,borderRadius:8,background:on?RED:'#b9bfca',boxShadow:on?'0 0 0 4px rgba(210,58,50,.2)':'none'}}/>
+    <span style={{fontSize:20,fontWeight:900,color:INK,whiteSpace:'nowrap'}}>{c[0]}</span>
+    <span style={{fontSize:15,fontWeight:700,color:SUBC,whiteSpace:'nowrap'}}>{c[1]}</span></div>;})}
+</div>;
+// 4行：アメリカの17州の窓口。7つにシャッターが下りる
+const StatePanel:React.FC<{t:number,close:number}>=({t,close})=>{const a=io(t,12);const nClosed=Math.min(7,Math.floor(close));
+  return <div style={{position:'absolute',left:50,top:110,width:780,opacity:a,transform:`translateX(${(1-a)*-40}px)`,background:'rgba(255,253,246,.92)',borderRadius:22,border:`5px solid ${NAVY}`,boxShadow:'0 16px 40px rgba(0,0,0,.25)',padding:'24px 28px',fontFamily:SANS}}>
+    <div style={{fontSize:32,fontWeight:900,color:NAVY}}>アメリカ　失業保険の窓口</div>
+    <div style={{fontSize:24,fontWeight:800,color:SUBC,marginTop:4}}>12月4日から6日間　AIを使ったとみられる攻撃　<span style={{fontSize:18}}>（AP 2026-12-10）</span></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:12,marginTop:20}}>
+      {Array.from({length:17},(_,i)=>{const ap=io(t-8-i*1.5,6);const cl=i<nClosed?1:i===nClosed?close-nClosed:0;
+        return <div key={i} style={{position:'relative',height:84,borderRadius:8,background:'#e9f1f8',border:`3px solid ${NAVY}`,opacity:ap,overflow:'hidden'}}>
+          <div style={{position:'absolute',left:8,right:8,top:10,height:26,background:'#9fc6e6',borderRadius:3}}/>
+          <div style={{position:'absolute',left:0,right:0,top:0,height:`${cl*100}%`,background:'repeating-linear-gradient(#8a93a3 0 6px,#6f7888 6px 9px)'}}/>
+        </div>;})}
+    </div>
+    <div style={{display:'flex',gap:22,marginTop:20,alignItems:'baseline'}}>
+      <span style={{fontSize:30,fontWeight:900,color:NAVY}}>攻撃 <span style={{fontSize:56,color:INK}}>17</span>州</span>
+      <span style={{fontSize:30,fontWeight:900,color:RED,opacity:io(close*10,6)}}>窓口を閉じた <span style={{fontSize:56}}>{nClosed}</span>州</span></div>
+  </div>;};
+// 6行：「留守です」の吹き出しと、試す場所の札
+const Bubble:React.FC<{t:number,x:number,y:number,text:string,color?:string}>=({t,x,y,text,color=INK})=>{const a=io(t,8);
+  return t<0?null:<div style={{position:'absolute',left:x,top:y,opacity:a,transform:`translateY(${(1-a)*12}px)`,fontFamily:SANS,background:'#fff',color,fontSize:40,fontWeight:900,padding:'6px 22px',borderRadius:18,boxShadow:'0 8px 20px rgba(0,0,0,.25)',whiteSpace:'nowrap'}}>{text}</div>;};
+
+// 字幕
+const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text.replace(/エーアイ/g,'AI'));const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;
+  for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d+0.05)return c;t+=d;}return cs[cs.length-1];}}return '';};
+const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
+const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={
+  1:{kind:'fact',src:'各国政府の発表・報道（2026年6〜12月）'},2:{kind:'fact',src:'BleepingComputer・Al Jazeera・NPR・The Boston Report・AP（2026年9〜12月）'},
+  3:null,4:{kind:'fact',src:'AP 2026-12-10（SecurityWeek 転載）'},5:null,6:{kind:'meta'},7:null};
+
+export const Ep25Proto:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
+  // 板は2か所：3行の首相の言葉、7行の扉5枚
+  const bPM=ez(f,S(3)-10,S(3)+12)*(1-ez(f,E(3)+10,E(3)+30));
+  const bD=ez(f,S(7)-8,S(7)+12);
+  const board=Math.max(bPM,bD);
+  const plan:[number,string][]=[[0,'gate'],[S(2)-4,'hall'],[S(5)-8,'people']];
+  const {cam,look,fov}=camAt(f,plan);
+  // AIの球：1行で遮断機の端を回り込み、玄関の扉の中へ消える
+  const k1=ez(f,12,S(1)+140);
+  const DOOR=[3.4,0.3,-2.32];
+  const ball=k1<1?path([BALL0,[3.3,0.36,-1.42],[4.02,0.36,-1.6],[3.98,0.36,-1.9],[3.45,0.34,-2.05]],k1):mix([3.45,0.34,-2.05],DOOR,ez(f,S(1)+140,S(1)+170));
+  const bs=0.15*(1-ez(f,S(1)+150,S(1)+172));
+  // 2行：国の名前に合わせて、網の球が1つずつ別の窓へ飛んで入る
+  const WINS=[[2.12,0.92,-2.17],[2.68,0.55,-2.17],[4.15,0.92,-2.17],[4.72,0.55,-2.17]];
+  const FROM=[[0.6,1.7,0.6],[1.0,1.4,1.2],[5.8,1.8,0.8],[6.2,1.3,0.2]];
+  const flock=['オーストラリア','イギリス','カナダ','アメリカ'].map((w,i)=>{const t0=wordAt(2,w);const kk=ez(f,t0,t0+30);const p=mix(FROM[i],[WINS[i][0],WINS[i][1],WINS[i][2]+0.25],kk);
+    const into=ez(f,t0+30,t0+44);return {p:into>0?mix(p,WINS[i],into):p,s:f<t0?0:0.09*(1-into)};});
+  const chime=0;
+  const hudOn=f>=wordAt(2,'オーストラリア')-4;
+  const shown=f<wordAt(2,'イギリス')?1:f<wordAt(2,'カナダ')?2:f<wordAt(2,'アメリカ')?3:4;
+  const hi=n===2?shown-1:-1;
+  const closeT=(f-wordAt(4,'7つ'))/5;
+  return <AbsoluteFill style={{background:'#cfe0ec'}}>
+    {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z25/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
+    <BgmTrack totalFrames={EP25P_DUR}/>
+    {board<1&&<AbsoluteFill><Hall cam={cam} look={look} fov={fov} f={f} ball={ball} bs={bs} chime={chime} people={n>=5?1:0} flock={flock}/></AbsoluteFill>}
+    <TextRoot>
+      {n===1&&<Hook t={f-S(1)}/>}
+      {n===1&&f>=40&&<NoOrder t={f-40}/>}
+            {n===4&&<StatePanel t={f-S(4)+4} close={Math.max(0,closeT)}/>}
+      {n===5&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',opacity:io(f-wordAt(5,'年金'),10),fontFamily:SANS}}>
+        <span style={{fontSize:62,fontWeight:900,color:'#fff',WebkitTextStroke:'10px #14284b',paintOrder:'stroke fill'}}>あなたの<span style={{color:'#ffd15a'}}>年金・給付金</span>の窓口も</span></div>}
+      {bPM>0&&<Board o={bPM}><PmBoard t={f-S(3)} qAt={wordAt(3,'ノー')-S(3)}/></Board>}
+      {bD>0&&<Board o={bD}><DoorRow t={f-S(7)} open={ez(f,wordAt(7,'5枚')+6,wordAt(7,'5枚')+30)} last={ez(f,wordAt(7,'あなた'),wordAt(7,'あなた')+16)+0.6*ez(f,E(7),EP25P_DUR)}/></Board>}
+      {hudOn&&board<0.5&&<div style={{opacity:io(f-wordAt(2,'オーストラリア')+4,10)}}><EnteredHud shown={shown} hi={hi} big={n===2?1-io(f-E(2)+10,20):0}/></div>}
+      {board<0.5&&<DateTag date={n===4?'2026.12.4〜':n>=5?'2026.12.11':'2026.6〜12'} sub={n===4?'アメリカ':n>=5?'いま':'この半年'}/>}
+      {k&&board<0.5&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
+      {sub&&<Sub text={sub}/>}
+      {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
+    </TextRoot>
+  </AbsoluteFill>;};
+
+export const RootEp25P=()=>(<Composition id="Ep25P" component={Ep25Proto} durationInFrames={EP25P_DUR} fps={FPS} width={1920} height={1080}/>);
