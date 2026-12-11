@@ -33,8 +33,8 @@ export const ReceptionCounter:React.FC<P&{w?:number,color?:string}>=({at,rotY,w=
   <RBox w={w} h={1.0} d={0.6} r={0.03} at={[0,0,0]} color={color} shadow={false}/>
   <RBox w={w+0.1} h={0.05} d={0.72} r={0.02} at={[0,1.0,0.03]} color={ROOM.WOOD2} shadow={false}/>
   <RBox w={w*0.9} h={0.35} d={0.015} r={0.01} at={[0,0.35,0.305]} color="#6a8fb5" shadow={false}/>
-  <mesh position={[0.6,1.08,0.12]} {...SK}><sphereGeometry args={[0.045,16,10,0,Math.PI*2,0,Math.PI/2]}/>{Mat('#d9b25a',0.4,0.5)}</mesh>
-  <RBox w={0.32} h={0.22} d={0.03} r={0.01} at={[-0.5,1.1,-0.1]} color="#2b2e34" shadow={false}/><RBox w={0.06} h={0.1} d={0.06} r={0.01} at={[-0.5,1.05,-0.1]} color="#4a4f57" shadow={false}/>
+  <mesh position={[0.6,1.05,0.12]} {...SK}><sphereGeometry args={[0.045,16,10,0,Math.PI*2,0,Math.PI/2]}/>{Mat('#d9b25a',0.4,0.5)}</mesh>
+  <RBox w={0.32} h={0.22} d={0.03} r={0.01} at={[-0.5,1.15,-0.1]} color="#2b2e34" shadow={false}/><RBox w={0.06} h={0.1} d={0.06} r={0.01} at={[-0.5,1.05,-0.1]} color="#4a4f57" shadow={false}/>
   </G>;
 // 陳列棚：支柱と板に、色とりどりの箱と缶が並ぶ
 export const StoreShelf:React.FC<P&{w?:number,h?:number,seed?:number,rows?:number}>=({at,rotY,w=1.6,h=1.8,seed=1,rows=4})=><G at={at} rotY={rotY}>
@@ -144,8 +144,46 @@ export const StudyCorner:React.FC<P>=({at,rotY})=><G at={at} rotY={rotY}>
   <RBox w={1.2} h={1.5} d={0.28} r={0.015} at={[0,0,-0.7]} color={ROOM.WOOD2} shadow={false}/>
   {[0.25,0.6,0.95,1.3].map((y,r)=><group key={r}>{Array.from({length:9},(_,i)=><RBox key={i} w={0.07} h={0.2+rnd(r*9+i)*0.08} d={0.2} r={0.004} at={[-0.52+i*0.12,y,-0.66]} color={ROOM.BOOK[(r*3+i)%8]} shadow={false}/>)}</group>)}
   </G>;
+
+// 机の上の一式：モニター（画面は +z 向き）・キーボード・マウス。at は机の天板の上面の中心
+export const DeskSetup:React.FC<P&{screen?:string,laptop?:boolean}>=({at,rotY,screen='#9ccce0',laptop=false})=><G at={at} rotY={rotY}>
+  {!laptop&&<><RBox w={0.5} h={0.3} d={0.025} r={0.01} at={[0,0.12,-0.12]} color="#2b2e34" shadow={false}/><mesh position={[0,0.27,-0.105]} {...SK}><planeGeometry args={[0.46,0.26]}/>{Mat(screen,0.3)}</mesh>
+  <RBox w={0.04} h={0.12} d={0.04} r={0.01} at={[0,0,-0.12]} color="#4a4f57" shadow={false}/><RBox w={0.2} h={0.012} d={0.14} r={0.006} at={[0,0,-0.12]} color="#4a4f57" shadow={false}/></>}
+  <RBox w={0.42} h={0.02} d={0.14} r={0.006} at={[0,0,0.12]} color="#e4e4e8" shadow={false}/>
+  <RBox w={0.06} h={0.025} d={0.1} r={0.012} at={[0.3,0,0.14]} color="#e4e4e8" shadow={false}/>
+  </G>;
+// 仕切り板（キュービクル）：布張りの低い壁
+export const CubiclePanel:React.FC<P&{w?:number,h?:number,color?:string}>=({at,rotY,w=1.4,h=1.25,color='#8aa7c4'})=><G at={at} rotY={rotY}>
+  <RBox w={w} h={h} d={0.05} r={0.012} at={[0,0.05,0]} color={color} shadow={false}/>
+  <RBox w={w+0.02} h={0.03} d={0.07} r={0.01} at={[0,h+0.05,0]} color="#6a6f77" shadow={false}/>
+  {[-1,1].map(q=><RBox key={q} w={0.05} h={0.05} d={0.3} r={0.01} at={[q*w/2,0,0]} color="#6a6f77" shadow={false}/>)}
+  </G>;
+// 複合機（プリンター）：本体・操作パネル・出力トレイ・給紙トレイ
+export const Printer:React.FC<P>=({at,rotY})=><G at={at} rotY={rotY}>
+  <Shade w={0.9} d={0.8} at={[0,0,0]} h={1.0} o={0.26}/>
+  <RBox w={0.7} h={0.9} d={0.6} r={0.03} at={[0,0,0]} color="#dfe2e6" shadow={false}/>
+  <RBox w={0.7} h={0.06} d={0.62} r={0.02} at={[0,0.9,0]} color="#c9ced6" shadow={false}/>
+  <RBox w={0.22} h={0.1} d={0.06} r={0.01} at={[0.2,0.96,0.15]} rotY={0} color="#2b2e34" shadow={false}/>
+  <RBox w={0.5} h={0.02} d={0.2} r={0.006} at={[0,0.5,0.4]} color="#f5f3ee" shadow={false}/>
+  <RBox w={0.5} h={0.04} d={0.02} r={0.006} at={[0,0.7,0.31]} color="#6a6f77" shadow={false}/>
+  </G>;
+// ウォーターサーバー：本体・青いタンク・蛇口・紙コップ
+export const WaterCooler:React.FC<P>=({at,rotY})=><G at={at} rotY={rotY}>
+  <Shade w={0.5} d={0.5} at={[0,0,0]} h={1.2} round o={0.26}/>
+  <RBox w={0.34} h={0.95} d={0.34} r={0.03} at={[0,0,0]} color="#e8ebee" shadow={false}/>
+  <mesh position={[0,1.15,0]} {...SK}><cylinderGeometry args={[0.15,0.15,0.4,20]}/>{Mat('#7fc0e0',0.2)}</mesh><mesh position={[0,1.35,0]} {...SK}><sphereGeometry args={[0.15,16,8,0,Math.PI*2,0,Math.PI/2]}/>{Mat('#7fc0e0',0.2)}</mesh>
+  <RBox w={0.3} h={0.28} d={0.02} r={0.006} at={[0,0.8,0.175]} color="#c9ced6" shadow={false}/>
+  <mesh position={[-0.06,0.88,0.19]} {...SK}><sphereGeometry args={[0.018,10,8]}/>{Mat('#3f8fb5',0.4)}</mesh><mesh position={[0.06,0.88,0.19]} {...SK}><sphereGeometry args={[0.018,10,8]}/>{Mat('#d9423b',0.4)}</mesh>
+  </G>;
+// 書類キャビネット：3段の引き出し
+export const FilingCabinet:React.FC<P&{n?:number,color?:string}>=({at,rotY,n=3,color='#9aa3ab'})=><G at={at} rotY={rotY}>
+  <Shade w={0.55} d={0.65} at={[0,0,0]} h={0.5*n} o={0.26}/>
+  <RBox w={0.45} h={0.42*n+0.04} d={0.55} r={0.015} at={[0,0,0]} color={color} shadow={false}/>
+  {Array.from({length:n},(_,i)=><group key={i}><RBox w={0.4} h={0.36} d={0.01} r={0.006} at={[0,0.04+i*0.42,0.28]} color={color} shadow={false}/><RBox w={0.14} h={0.025} d={0.02} r={0.008} at={[0,0.3+i*0.42,0.295]} color="#3f4a57" shadow={false}/></group>)}
+  </G>;
 export const INTERIOR_PARTS:{n:string,C:React.FC<any>,p?:any,s?:number}[]=[
   {n:'黒板',C:Blackboard,s:0.7},{n:'ロッカー',C:LockerRow,s:0.8},{n:'受付カウンター',C:ReceptionCounter,s:0.8},{n:'陳列棚',C:StoreShelf,s:0.9},{n:'エレベーター',C:ElevatorDoor,s:0.9},
   {n:'実験台',C:LabBench,s:0.9},{n:'顕微鏡',C:Microscope,p:{s:3},s:1.4},{n:'衣装だんす',C:Wardrobe,s:0.9},{n:'ピアノ',C:Piano,s:0.9},{n:'洗濯機',C:WashingMachine,s:1.2},
   {n:'カーテン',C:Curtain,s:0.9},{n:'天井灯',C:CeilingLight,p:{drop:0.2},s:1.6},{n:'スクリーン',C:ProjectorScreen,s:0.8},{n:'改札',C:TicketGate,s:0.9},{n:'エスカレーター',C:Escalator,p:{len:2.6,rise:1.7},s:0.6},
-  {n:'コーヒーマシン',C:CoffeeMachine,p:{s:2.5},s:1.5},{n:'診察台',C:ExamBed,s:0.9},{n:'書斎',C:StudyCorner,s:0.8}];
+  {n:'コーヒーマシン',C:CoffeeMachine,p:{s:2.5},s:1.5},{n:'診察台',C:ExamBed,s:0.9},{n:'書斎',C:StudyCorner,s:0.8},
+  {n:'机の上の一式',C:DeskSetup,s:2.2},{n:'仕切り板',C:CubiclePanel,s:0.9},{n:'複合機',C:Printer,s:1.1},{n:'ウォーターサーバー',C:WaterCooler,s:1.0},{n:'書類キャビネット',C:FilingCabinet,s:1.1}];
