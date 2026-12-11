@@ -14,7 +14,7 @@ import {Sakura} from '../NatureKit';
 import {PowerLine} from '../InfraKit';
 import {Sitter} from '../LifeKit';
 import {Seesaw} from '../WorkKit';
-import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter,HoloSign,ChargeStand,EraCtx,Era,DensityCtx,DigiSign,DronePad,CrowdDot} from './StageKit';
+import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter,HoloSign,ChargeStand,CurveRoad,EraCtx,Era,DensityCtx,DigiSign,DronePad,CrowdDot} from './StageKit';
 import {Observatory} from '../SkyKit';
 import {SolarPanel,Windmill} from '../StoryKit';
 import {Astronaut,Drone} from '../SciKit';
@@ -567,6 +567,8 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.2,-7.4,-9.2][row]+rnd(i)*0.5;return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
     {[[-0.95,1.35,-Math.PI/2,'phone'],[-0.55,1.35,Math.PI/2,'none'],[1.05,-2.95,-Math.PI/2,'think'],[1.45,-2.95,Math.PI/2,'none'],[-1.3,-3.0,Math.PI*0.9,'tablet'],[2.75,0.75,Math.PI,'phoneCall']].map((q:any,i)=><Person key={'tk'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} t={s} face={(['smile','laugh','happy','open'] as any)[i%4]} cloth={TOWN.CLOTH[(i*5+3)%8]} hair={TOWN.HAIR[(i+1)%3]} skin={TOWN.SKIN[(i+2)%3]} hairStyle={i%2?'bob':'short'} bag={i===4}/>)}
     {[0,1,2,3,4,5].map(i=>{const z=[2.75,3.0,-5.6,-5.9,2.75,-5.6][i];const d=i%2?-1:1;return <Walker key={'fw'+i} i={i+1} s={s} dur={20+i*2} from={[-12*d,0,z]} to={[12*d,0,z]}/>;})}
+    {/* 広場の前を曲がる小道（歩行者と配達ロボ用の弧） */}
+    <CurveRoad at={[0,0,-1]} r={3.9} a0={Math.PI+0.9} len={Math.PI-1.8} w={0.6} walk={0.2}/>
     {/* 道と自動運転の丸い車 */}
     <Rd at={[0,0,4.2]} len={50} w={1.5} walk={0.6}/>
     <Traffic s={s} z={4.2} dir={1} n={4} L={36} v={1.6} seed={2} kinds={['pod']}/>

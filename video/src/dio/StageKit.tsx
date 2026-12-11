@@ -825,8 +825,8 @@ export const HoloRing:React.FC<{at?:number[],r?:number,t?:number}>=({at=[0,0,0],
 //  CargoDrone   … 荷物を吊るドローン（SciKit の Drone の下に箱）。宙に浮く印つき
 //  GlowPath     … 地面に引く光の線（円弧）。広場の模様や道のふち
 //  CurvePlanter … 弧を描く低い植え込み（白いふち・芝・低木と花）
-const glassBase=(c:string)=>ctex('fgl2'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,255,255,0.28)');gr.addColorStop(0.5,'rgba(255,255,255,0.02)');gr.addColorStop(1,'rgba(255,255,255,0.18)');g.fillStyle=gr;g.fillRect(0,0,128,128);
-  g.fillStyle='rgba(20,50,80,0.18)';g.fillRect(0,64,128,64);g.fillStyle='rgba(255,255,255,0.22)';g.beginPath();g.moveTo(10,0);g.lineTo(40,0);g.lineTo(0,50);g.lineTo(0,30);g.closePath();g.fill();g.beginPath();g.moveTo(74,64);g.lineTo(104,64);g.lineTo(64,114);g.lineTo(64,94);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,0.6)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(0,0,128,4);g.fillRect(0,64,128,4);});
+const glassBase=(c:string)=>ctex('fgl3'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,255,255,0.28)');gr.addColorStop(0.5,'rgba(255,255,255,0.02)');gr.addColorStop(1,'rgba(255,255,255,0.18)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(20,50,80,0.18)';g.fillRect(0,64,128,64);{const sk=g.createLinearGradient(0,0,0,64);sk.addColorStop(0,'rgba(235,248,255,0.42)');sk.addColorStop(1,'rgba(235,248,255,0)');g.fillStyle=sk;g.fillRect(0,0,128,64);const sk2=g.createLinearGradient(0,64,0,128);sk2.addColorStop(0,'rgba(235,248,255,0.42)');sk2.addColorStop(1,'rgba(235,248,255,0)');g.fillStyle=sk2;g.fillRect(0,64,128,64);}g.fillStyle='rgba(255,255,255,0.6)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(0,0,128,4);g.fillRect(0,64,128,4);});
 const litMask=()=>ctex('flit2',128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);let k=0;for(let y of [16,80])for(let x=4;x<128;x+=16){k++;const r=Math.sin(k*91.7+y)*43758.5;const q=r-Math.floor(r);if(q<0.45){g.fillStyle=q<0.15?'#9fe6ff':'#ffc878';g.fillRect(x,y,10,30);}}});
 const repCache:{[k:string]:THREE.Texture}={};
 const rep=(t:THREE.Texture,rx:number,ry:number,key:string)=>{const k=key+rx+'x'+ry;if(repCache[k])return repCache[k];const c=t.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(rx,ry);c.needsUpdate=true;repCache[k]=c;return c;};
@@ -966,3 +966,13 @@ export const CrowdDot:React.FC<{at?:number[],c?:string,s?:number}>=({at=[0,0,0],
     <mesh position={[0,0.155,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.065,0.18,4,8]}/><M c={c}/></mesh>
     <mesh position={[0,0.34,0]} userData={{allowSink:true}}><sphereGeometry args={[0.055,10,8]}/><M c="#d9b08c"/></mesh>
   </group>;
+
+// 曲がった道（弧）：at は弧の中心、r は道の中心線の半径、a0 から len（ラジアン）。道の面・両わきの歩道・中央の破線。
+// 角度は GlowPath と同じ（x=cosθ, z=-sinθ）。他の面とは 5mm 以上離してある
+export const CurveRoad:React.FC<{at?:number[],r:number,a0:number,len:number,w?:number,walk?:number}>=({at=[0,0,0],r,a0,len,w=1.2,walk=0.4})=>{
+  const n=Math.max(4,Math.round(len*r/0.5));
+  return <group position={at as any}>
+    <mesh position={[0,0.036,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[r-w/2,r+w/2,96,1,a0,len]}/><meshStandardMaterial color="#4b4f57" roughness={0.95}/></mesh>
+    {[-1,1].map(q=><mesh key={q} position={[0,0.042,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[r+q*(w/2+walk)-(q>0?walk:0),r+q*(w/2+walk)+(q<0?walk:0),96,1,a0,len]}/><meshStandardMaterial color="#e6ebe8" roughness={0.7}/></mesh>)}
+    {Array.from({length:n},(_,i)=>{if(i%2)return null;const t=a0+(i+0.5)/n*len;return <mesh key={i} position={[Math.cos(t)*r,0.048,-Math.sin(t)*r]} rotation={[-Math.PI/2,0,t]}><planeGeometry args={[0.04,0.2]}/><meshBasicMaterial color="#f4f1e8"/></mesh>;})}
+  </group>;};
