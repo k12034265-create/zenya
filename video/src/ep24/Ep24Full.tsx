@@ -351,8 +351,8 @@ export const Ep24Full:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;cons
     if(gg.a===6)return <>{[[3.5,0.6,-2.6],[2.6,1.1,-0.4]].map((q,i)=><Person key={i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={i?'point':'none'} cloth="#f4f4f1" hairStyle={i?'pony':'short'} glasses face="smile"/>)}
       <PaperStream from={[3.2,1.0,0.4]} to={[-9,3.2,-12]} t={ss} n={22} arc={2.2} on={ez(f,S(9)-4,S(9)+24)*(1-ez(f,S(10)+4,S(10)+10))} seed={5} size={0.22} speed={0.3}/>
       <PaperStream from={[-9,2.6,-12]} to={[3.0,0.6,-3.9]} t={ss} n={26} arc={2.0} on={ez(f,S(10)-4,S(10)+20)*(1-ez(f,E(10)+20,E(10)+50))} seed={6} size={0.22} speed={0.3}/></>;
-    if(gg.id==='shopstreet')return <><NoticeBoard at={[0,0,0.9]} rotY={0} w={1.3} h={0.9} n={14} strings={0} shown={Math.floor(14*ez(f,S(22),E(22)))}/>
-      <PaperStream from={[0,1.0,0.9]} to={[0,6,-14]} t={ss} n={16} arc={2.5} on={ez(f,S(22),S(22)+40)*(1-ez(f,S(24),S(24)+20))} seed={8} size={0.2} speed={0.25}/></>;
+    if(gg.id==='shopstreet')return <><NoticeBoard at={[1.3,0,-1.2]} rotY={-0.3} w={1.4} h={1.0} n={14} strings={0} shown={Math.floor(14*ez(f,S(22),E(22)))}/>
+      <PaperStream from={[1.3,1.0,-1.2]} to={[0,6,-14]} t={ss} n={16} arc={2.5} on={ez(f,S(22),S(22)+40)*(1-ez(f,S(24),S(24)+20))} seed={8} size={0.2} speed={0.25}/></>;
     if(gg.id==='office')return <PaperStream from={[-4,4,-2]} to={[3,2.4,-4]} t={ss} n={18} arc={1.2} on={ez(f,S(31),S(31)+30)*(1-ez(f,E(31),E(31)+20))} seed={9} size={0.22}/>;
     if(gg.id==='port')return <PaperStream from={[-2,3.2,-5]} to={[6,0.8,-2]} t={ss} n={26} arc={2} on={ez(f,S(47),S(47)+40)} seed={11} size={0.24}/>;
     if(gg.id==='future'){const gr=ez(f,S(69),E(69)+30);return <>
