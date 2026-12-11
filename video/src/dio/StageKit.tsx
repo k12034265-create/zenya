@@ -27,6 +27,8 @@ export {ctex};
 // 時代：'near'＝少し先の未来（既定）、'now'＝今の町。Diorama が配る。JHouse の屋根の太陽光などがこれを見る
 export type Era='now'|'near';
 export const EraCtx=React.createContext<Era>('near');
+// 舞台ごとの未来の物の濃さ（0〜1）。pod＝自動運転の車の割合、solar＝太陽光のまとまり、edge＝車道のふちの光の線を出すか
+export const DensityCtx=React.createContext<{pod:number,solar:number,edge:boolean}>({pod:0.4,solar:0.3,edge:false});
 
 // ---------------- 家 ----------------
 // 寄棟の屋根（四方に傾く）。w×d の箱の上、高さ h。over は軒の出
@@ -42,7 +44,7 @@ const Win:React.FC<{at:number[],w?:number,h?:number,rotY?:number,glow?:number}>=
   <meshStandardMaterial map={winT(glow>0)} roughness={0.4} emissive={glow>0?'#ffc870':'#000000'} emissiveIntensity={1.4*glow}/></mesh>;
 // JHouse：日本の2階建ての家。w 幅・d 奥行き・roof 屋根の色・wall 壁の色。正面(+z)に玄関とひさし、2階にベランダ
 export const JHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,roof?:string,wall?:string,glow?:number,balcony?:boolean,solar?:boolean}>=({at=[0,0,0],rotY=0,w=1.5,d=1.15,roof='#c8644a',wall='#f3e7d6',glow=0,balcony=true,solar})=>{
-  const era=React.useContext(EraCtx);const sol=solar??(era==='near'&&rnd(Math.round(at[0]*13+at[2]*7))<0.5);
+  const era=React.useContext(EraCtx);const dn=React.useContext(DensityCtx);const sol=solar??(era==='near'&&rnd(Math.floor(at[0]/4.5)*7+Math.floor(at[2]/4.5)*13+3)<dn.solar&&rnd(Math.round(at[0]*13+at[2]*7))<0.85);
   const F=0.48,B=0.06;const H=B+F*2;
   const rg=useMemo(()=>hipGeo(w,d,0.42,0.12),[w,d]);const eg=useMemo(()=>hipGeo(w*0.62,0.3,0.12,0.03),[w]);
   const tt=tileTex(roof);
@@ -823,8 +825,8 @@ export const HoloRing:React.FC<{at?:number[],r?:number,t?:number}>=({at=[0,0,0],
 //  CargoDrone   … 荷物を吊るドローン（SciKit の Drone の下に箱）。宙に浮く印つき
 //  GlowPath     … 地面に引く光の線（円弧）。広場の模様や道のふち
 //  CurvePlanter … 弧を描く低い植え込み（白いふち・芝・低木と花）
-const glassBase=(c:string)=>ctex('fgl'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,255,255,0.28)');gr.addColorStop(0.5,'rgba(255,255,255,0.02)');gr.addColorStop(1,'rgba(255,255,255,0.18)');g.fillStyle=gr;g.fillRect(0,0,128,128);
-  g.fillStyle='rgba(20,50,80,0.18)';g.fillRect(0,64,128,64);g.fillStyle='rgba(255,255,255,0.6)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(0,0,128,4);g.fillRect(0,64,128,4);});
+const glassBase=(c:string)=>ctex('fgl2'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,255,255,0.28)');gr.addColorStop(0.5,'rgba(255,255,255,0.02)');gr.addColorStop(1,'rgba(255,255,255,0.18)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(20,50,80,0.18)';g.fillRect(0,64,128,64);g.fillStyle='rgba(255,255,255,0.22)';g.beginPath();g.moveTo(10,0);g.lineTo(40,0);g.lineTo(0,50);g.lineTo(0,30);g.closePath();g.fill();g.beginPath();g.moveTo(74,64);g.lineTo(104,64);g.lineTo(64,114);g.lineTo(64,94);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,0.6)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(0,0,128,4);g.fillRect(0,64,128,4);});
 const litMask=()=>ctex('flit2',128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);let k=0;for(let y of [16,80])for(let x=4;x<128;x+=16){k++;const r=Math.sin(k*91.7+y)*43758.5;const q=r-Math.floor(r);if(q<0.45){g.fillStyle=q<0.15?'#9fe6ff':'#ffc878';g.fillRect(x,y,10,30);}}});
 const repCache:{[k:string]:THREE.Texture}={};
 const rep=(t:THREE.Texture,rx:number,ry:number,key:string)=>{const k=key+rx+'x'+ry;if(repCache[k])return repCache[k];const c=t.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(rx,ry);c.needsUpdate=true;repCache[k]=c;return c;};
@@ -937,4 +939,30 @@ export const ChargeStand:React.FC<{at?:number[],rotY?:number,on?:number}>=({at=[
     <mesh position={[0,0.34,0.056]}><planeGeometry args={[0.09,0.07]}/><M c="#2c5676" r={0.2} e="#6fd6ff" ei={0.3*on}/></mesh>
     <mesh position={[0,0.42,0.056]}><circleGeometry args={[0.012,12]}/><meshBasicMaterial color="#5fe08a" toneMapped={false}/></mesh>
     <mesh position={[0.075,0.2,0.0]} rotation={[0,0,0.2]} userData={{allowSink:true}}><torusGeometry args={[0.06,0.008,6,16,Math.PI*1.3]}/><M c="#2b2e34"/></mesh>
+  </group>;
+
+// ---------------- 少し未来の追加その2（Geminiの指摘：地面に立つ看板・ドローン発着台・歩道のロボ・遠景の人影） ----------------
+//  DigiSign  … 地面に立つ薄いデジタル看板（細い脚・黒い枠・淡い画面）。字は画面に重ねる。前は +z
+//  DronePad  … ドローンの小さな発着台（白い四角い台・丸にH・四隅の小さな灯り）
+//  CrowdDot  … 遠景用の超簡易な人影（丸い頭と胴だけ）。顔なしだが、近くには置かない（z が遠い所だけ）
+export const DigiSign:React.FC<{at?:number[],rotY?:number,color?:string,on?:number}>=({at=[0,0,0],rotY=0,color='#cfeaf0',on=0.5})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={0.3} d={0.14} at={[0,0,0]} h={0.9} o={0.28}/>
+    <RBox w={0.46} h={0.66} d={0.045} r={0.012} at={[0,0.14,0]} color="#2b2f36" shadow={false} sink/>
+    <mesh position={[0,0.47,0.0275]}><planeGeometry args={[0.4,0.6]}/><meshStandardMaterial color={color} roughness={0.3} emissive={color} emissiveIntensity={0.25+0.5*on}/></mesh>
+    <mesh position={[0,0.62,0.0335]}><planeGeometry args={[0.3,0.035]}/><meshBasicMaterial color="#6b7a86" toneMapped={false}/></mesh>
+    <mesh position={[0,0.5,0.0335]}><planeGeometry args={[0.3,0.035]}/><meshBasicMaterial color="#8a98a3" toneMapped={false}/></mesh>
+    <mesh position={[-0.08,0.34,0.0335]}><circleGeometry args={[0.05,16]}/><meshBasicMaterial color="#6b7a86" toneMapped={false}/></mesh>
+    <Strut a={[-0.12,0,-0.01]} b={[-0.12,0.15,-0.01]} r={0.012} color="#3a3f48"/><Strut a={[0.12,0,-0.01]} b={[0.12,0.15,-0.01]} r={0.012} color="#3a3f48"/>
+  </group>;
+export const DronePad:React.FC<{at?:number[],s?:number,on?:number}>=({at=[0,0,0],s=1,on=0.5})=>
+  <group position={at as any} scale={s}>
+    <RBox w={0.5} h={0.03} d={0.5} r={0.01} at={[0,0,0]} color="#e9edf0" shadow={false}/>
+    <mesh position={[0,0.0305,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[0.15,0.18,32]}/><meshBasicMaterial color="#5b6b78"/></mesh>
+    {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,z],i)=><mesh key={i} position={[x*0.2,0.05,z*0.2]}><sphereGeometry args={[0.016,8,6]}/><M c="#ffb347" e="#ffb347" ei={0.4+on}/></mesh>)}
+  </group>;
+export const CrowdDot:React.FC<{at?:number[],c?:string,s?:number}>=({at=[0,0,0],c='#4a6fa5',s=1})=>
+  <group position={at as any} scale={s}>
+    <mesh position={[0,0.155,0]} userData={{allowSink:true}}><capsuleGeometry args={[0.065,0.18,4,8]}/><M c={c}/></mesh>
+    <mesh position={[0,0.34,0]} userData={{allowSink:true}}><sphereGeometry args={[0.055,10,8]}/><M c="#d9b08c"/></mesh>
   </group>;

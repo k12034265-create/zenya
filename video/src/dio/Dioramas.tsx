@@ -14,10 +14,11 @@ import {Sakura} from '../NatureKit';
 import {PowerLine} from '../InfraKit';
 import {Sitter} from '../LifeKit';
 import {Seesaw} from '../WorkKit';
-import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter,HoloSign,ChargeStand,EraCtx,Era} from './StageKit';
+import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter,HoloSign,ChargeStand,EraCtx,Era,DensityCtx,DigiSign,DronePad,CrowdDot} from './StageKit';
 import {Observatory} from '../SkyKit';
 import {SolarPanel,Windmill} from '../StoryKit';
 import {Astronaut,Drone} from '../SciKit';
+import {DeliveryBot} from '../WorkKit';
 import {AiNet2} from '../AiNet2';
 import {VendingMachine,MarketStall} from '../MarketKit';
 import {Model} from '../CC0Kit';
@@ -41,8 +42,8 @@ const WALLS=['#f3e7d6','#efe6d8','#f6efe4','#e8dccb','#f1ece4','#e9e2d6'];
 
 // 道に沿って歩く人。from→to をくり返す（向き＝進む向き）。i で服・髪・顔が変わる
 // 道（少し先の未来では、車道のふちに水色の光の線＝自動運転の道）
-const Rd:React.FC<{len?:number,w?:number,at?:number[],rotY?:number,walk?:number}>=(p)=>{const era=React.useContext(EraCtx);const {len=10,w=1.4,at=[0,0,0],rotY=0}=p;
-  return <group><Road {...p}/>{era==='near'&&<group position={at as any} rotation={[0,rotY,0]}>{[-1,1].map(q=><mesh key={q} position={[0,0.026,q*(w/2-0.05)]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[len,0.045]}/><meshBasicMaterial color="#5fe6ff" toneMapped={false}/></mesh>)}</group>}</group>;};
+const Rd:React.FC<{len?:number,w?:number,at?:number[],rotY?:number,walk?:number}>=(p)=>{const era=React.useContext(EraCtx);const dn=React.useContext(DensityCtx);const {len=10,w=1.4,at=[0,0,0],rotY=0}=p;
+  return <group><Road {...p}/>{era==='near'&&dn.edge&&<group position={at as any} rotation={[0,rotY,0]}>{[-1,1].map(q=><mesh key={q} position={[0,0.026,q*(w/2-0.05)]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[len,0.03]}/><meshBasicMaterial color="#bfeee8" toneMapped={false}/></mesh>)}</group>}</group>;};
 // 団地（少し先の未来では屋上に太陽光パネルの列）
 const Apt:React.FC<any>=(p)=>{const era=React.useContext(EraCtx);const {at=[0,0,0],rotY=0,floors=6}=p;const H=floors*0.36+0.15;
   return <group><Apartment {...p}/>{era==='near'&&<group position={at} rotation={[0,rotY,0]} userData={{float:true}}>{[-0.3,0,0.3].map(z=><group key={z} position={[0,H+0.07,z]} rotation={[-0.35,0,0]}>
@@ -56,8 +57,8 @@ export const Walker:React.FC<{from:number[],to:number[],s:number,dur:number,i:nu
 // 道を走る車（左側通行）。dir=1 は +x へ（道の中心より -z 側）、-1 は -x へ（+z 側）。x は L の幅でくり返す
 export const Traffic:React.FC<{s:number,z:number,dir:1|-1,n?:number,L?:number,x0?:number,v?:number,seed?:number,lane?:number,bus?:boolean,kinds?:string[]}>=({s,z,dir,n=3,L=40,x0=0,v=1.6,seed=0,lane=0.35,bus=false,kinds})=>
   <group>{Array.from({length:n},(_,i)=>{const d=((s*v+i*L/n+seed*3.1)%L);const x=x0+(dir>0?-L/2+d:L/2-d);const zz=z-dir*lane;const rot=dir>0?0:Math.PI;
-    const era=React.useContext(EraCtx);
-    let kind=kinds?kinds[i%kinds.length]:(bus&&i===0?'bus':i%3===2?'van':'car');if(era==='near'&&kind==='car'&&(i+seed)%2===0)kind='pod';
+    const era=React.useContext(EraCtx);const dn=React.useContext(DensityCtx);
+    let kind=kinds?kinds[i%kinds.length]:(bus&&i===0?'bus':i%3===2?'van':'car');if(era==='near'&&kind==='car'&&rnd(i*7+seed*3+1)<dn.pod)kind='pod';
     if(kind==='bus')return <Bus key={i} at={[x,0,zz]} rotY={rot} dist={s*v}/>;
     if(kind==='truck')return <Truck key={i} at={[x,0,zz]} rotY={rot} dist={s*v} color={['#4f86c6','#d9584a','#f2efe8'][i%3]} box={['#e8833a','#4f86c6','#6aa07a','#f2efe8'][(i+seed)%4]}/>;
     if(kind==='pod')return <PodCar key={i} at={[x,0,zz]} rotY={rot} dist={s*v} color={['#f4f6f8','#cfe6f2','#f4f6f8','#f6e7b8'][(i+seed)%4]}/>;
@@ -561,7 +562,9 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
       <AiNet2 f={f} p={[0,2.6,-1]} s={0.55} power={0.8}/></Holo>
     {[[-4.1,-3.4],[4.1,-3.4],[-4.0,1.4],[4.0,1.4],[-1.2,-4.3],[1.2,-4.3]].map((q,i)=><StreetTree key={'pt'+i} at={[q[0],0,q[1]]} s={0.95}/>)}
     {[[-2.9,1.25,Math.PI*0.8],[2.9,1.25,-Math.PI*0.8]].map((q,i)=><group key={'bn'+i}><Bench at={[q[0],0,q[1]]} rotY={q[2]}/><Sitter at={[q[0]-0.15*Math.cos(q[2]),0.27,q[1]+0.15*Math.sin(q[2])-0.05*Math.cos(q[2])]} rotY={q[2]} s={1.15} cloth={TOWN.CLOTH[(i*3+1)%8]} face="smile" seatPose={i?'phone':undefined}/></group>)}
-    {stand.map(([x,z,i])=>{const rot=Math.atan2(0-x,-1-z);const kid=i===1||i===5;return <Person key={'sp'+i} at={[x,0,z]} rotY={rot} s={kid?1.0:1.15} kid={kid} pose={i===0||i===4?'point':undefined} face={(['happy','smile','surprised','laugh'] as any)[i%4]} cloth={TOWN.CLOTH[(i*3+2)%8]} hair={TOWN.HAIR[i%3]} skin={TOWN.SKIN[i%3]}/>;})}
+    {[[-1.9,0.7,0],[-1.4,0.95,1],[-1.65,0.3,2],[1.9,0.6,3],[2.35,0.35,4],[1.7,-0.15,5],[0.4,1.9,6],[0.85,2.15,7],[-0.1,2.2,8],[2.6,-1.9,9],[2.15,-2.3,10],[-2.4,-2.0,11],[-1.9,-2.45,12]].map(([x,z,i])=>{const cx=x<0?(z>1.2?-1.65:z<-1?-2.15:-1.65):(z<-1?2.4:z>1.5?0.5:2.0),cz=z>1.5?2.1:z<-1?-2.2:0.45;const rot=Math.atan2(cx-x,cz-z)+0.0;const kid=i===1||i===7||i===10;return <Person key={'sp'+i} at={[x,0,z]} rotY={rot} s={kid?1.0:1.15} kid={kid} pose={i===0||i===4?'point':undefined} face={(['happy','smile','surprised','laugh'] as any)[i%4]} cloth={TOWN.CLOTH[(i*3+2)%8]} hair={TOWN.HAIR[i%3]} skin={TOWN.SKIN[i%3]}/>;})}
+    {/* 遠くの人影（簡易）：奥の歩道と広場の遠い側 */}
+    {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.2,-7.4,-9.2][row]+rnd(i)*0.5;return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
     {[[-0.95,1.35,-Math.PI/2,'phone'],[-0.55,1.35,Math.PI/2,'none'],[1.05,-2.95,-Math.PI/2,'think'],[1.45,-2.95,Math.PI/2,'none'],[-1.3,-3.0,Math.PI*0.9,'tablet'],[2.75,0.75,Math.PI,'phoneCall']].map((q:any,i)=><Person key={'tk'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} t={s} face={(['smile','laugh','happy','open'] as any)[i%4]} cloth={TOWN.CLOTH[(i*5+3)%8]} hair={TOWN.HAIR[(i+1)%3]} skin={TOWN.SKIN[(i+2)%3]} hairStyle={i%2?'bob':'short'} bag={i===4}/>)}
     {[0,1,2,3,4,5].map(i=>{const z=[2.75,3.0,-5.6,-5.9,2.75,-5.6][i];const d=i%2?-1:1;return <Walker key={'fw'+i} i={i+1} s={s} dur={20+i*2} from={[-12*d,0,z]} to={[12*d,0,z]}/>;})}
     {/* 道と自動運転の丸い車 */}
@@ -601,17 +604,24 @@ const Far:React.FC<{children:any}>=({children})=>{const r=React.useRef<THREE.Gro
 const Drones:React.FC<{c:DioCtx,y?:number,z?:number[],L?:number,n?:number}>=({c,y=3.0,z=[-1,-4],L=26,n=2})=><group>{Array.from({length:n},(_,i)=>{const dir=i%2?-1:1;const x=dir*(-L/2+((c.s*0.9+i*9)%L));return <CargoDrone key={i} at={[x,y+i*0.5,z[i%z.length]]} rotY={dir>0?0:Math.PI} t={c.s} box={['#e0a35a','#f4f6f8','#e8584a'][i%3]}/>;})}</group>;
 const Cars:React.FC<{c:DioCtx,y?:number,z?:number[],L?:number}>=({c,y=5.0,z=[-6,-10],L=34})=><group>{z.map((zz,i)=>{const dir=i%2?-1:1;const x=dir*(-L/2+((c.s*1.3+i*11)%L));return <FlyingCar key={i} at={[x,y+i*0.8,zz]} rotY={dir>0?0:Math.PI} color={['#f4f6f8','#f2c14e','#e8584a'][i%3]} t={c.s+i}/>;})}</group>;
 const Mills:React.FC<{c:DioCtx,pts:number[][],s?:number}>=({c,pts,s=1.6})=><Far>{pts.map((q,i)=><Windmill key={i} at={[q[0],0,q[1]]} rotY={q[2]||0} s={s} t={c.s+i*0.7}/>)}</Far>;
+// 舞台ごとの濃さ（Gemini の指摘：均等に混ぜず偏らせる）。pod＝自動運転車の割合、solar＝太陽光が載る区画の割合、edge＝道の光の線
+const DENSITY:{[id:string]:{pod:number,solar:number,edge:boolean}}={
+  residential:{pod:0.3,solar:0.45,edge:false},shopstreet:{pod:0.15,solar:0.2,edge:false},office:{pod:0.75,solar:0.4,edge:true},campus:{pod:0.4,solar:0.3,edge:false},
+  station:{pod:0.75,solar:0.3,edge:true},civic:{pod:0.5,solar:0.3,edge:false},port:{pod:0.5,solar:0.3,edge:false},country:{pod:0.15,solar:0.25,edge:false},
+  snow:{pod:0.2,solar:0.2,edge:false},seaside:{pod:0.3,solar:0.5,edge:false}};
+// 歩道を走る配達ロボ（左右に往復）
+const SideBot:React.FC<{c:DioCtx,z:number,L?:number,dir?:1|-1,i?:number}>=({c,z,L=16,dir=1,i=0})=>{const d=((c.s*0.45+i*5)%L);const x=dir>0?-L/2+d:L/2-d;return <DeliveryBot at={[x,0.068,z]} rotY={dir>0?Math.PI/2:-Math.PI/2} dist={c.s*0.45}/>;};
 const NEAR:{[id:string]:React.FC<{c:DioCtx}>}={
-  residential:({c})=><group><Drones c={c} y={2.6} z={[-1.0,-5.2]}/><Mills c={c} pts={[[-16,-26],[-10,-28],[9,-27],[15,-25]]}/></group>,
-  shopstreet:({c})=><group><Drones c={c} y={2.4} z={[-3,-8]} n={1}/>{[[-0.95,1.2,1],[0.95,-1.6,-1],[-0.95,-4.4,1],[0.95,-7.2,-1]].map((q,i)=><HoloSign key={i} at={[q[0],1.32,q[1]]} rotY={q[2]*(Math.PI/2-0.6)} w={0.6} h={0.36} t={c.s} color={['#7fdcff','#ffb36b','#9fffc8','#e7a0ff'][i]} on={Math.max(0.6,c.glow)}/>)}</group>,
-  office:({c})=><group><Drones c={c} y={3.2} z={[-2.6,2.6]}/><Cars c={c}/><HoloSign at={[0,1.9,-4.2]} w={1.2} h={0.6} t={c.s} on={Math.max(0.6,c.glow)}/><HoloSign at={[-4.4,1.9,0]} rotY={Math.PI/2} w={1.2} h={0.6} t={c.s} color="#9fffc8" on={Math.max(0.6,c.glow)}/></group>,
-  campus:({c})=><group><Drones c={c} y={3.0} z={[-1.5,-4.5]} n={3}/><HoloSign at={[0,1.55,-0.6]} w={0.9} h={0.5} t={c.s} on={Math.max(0.6,c.glow)}/><Mills c={c} pts={[[-14,-24],[12,-26]]}/></group>,
-  station:({c})=><group><Drones c={c} y={3.2} z={[0.5,-3]}/><Cars c={c} y={5.4} z={[-9,-12]}/><HoloSign at={[2.8,1.7,0.9]} rotY={-0.35} w={1.1} h={0.6} t={c.s} on={Math.max(0.6,c.glow)}/>{[-6.2,-5.6,-5.0].map((x,i)=><ChargeStand key={i} at={[x,0,2.25]} on={1}/>)}</group>,
-  civic:({c})=><group><Drones c={c} y={2.8} z={[-1.8,1.8]}/><HoloSign at={[4.2,1.85,0]} rotY={Math.PI/2} w={1.1} h={0.55} t={c.s} color="#9fffc8" on={Math.max(0.6,c.glow)}/></group>,
-  port:({c})=><group><Drones c={c} y={3.6} z={[-2,1]}/><Mills c={c} pts={[[-12,-20],[-6,-23],[0,-21],[6,-24],[12,-20]]} s={2.0}/></group>,
+  residential:({c})=><group><Drones c={c} y={2.6} z={[-1.0,-5.2]}/><SideBot c={c} z={2.25} L={18}/><DronePad at={[7.2,0,-0.2]}/><Mills c={c} pts={[[-16,-26],[-10,-28],[9,-27],[15,-25]]}/></group>,
+  shopstreet:({c})=><group><Drones c={c} y={2.4} z={[-3,-8]} n={1}/>{[[-1.0,1.5,Math.PI/2-0.7],[1.0,-3.0,-Math.PI/2+0.7],[-1.0,-6.8,Math.PI/2-0.7]].map((q,i)=><DigiSign key={i} at={[q[0],0,q[1]]} rotY={q[2]} color={['#cfeaf0','#f6e6c8','#d6f0dc'][i]} on={Math.max(0.5,c.glow)}/>)}</group>,
+  office:({c})=><group><Drones c={c} y={3.2} z={[-2.6,2.6]}/><SideBot c={c} z={1.15} L={14}/><DigiSign at={[1.6,0,1.45]} rotY={0} on={Math.max(0.5,c.glow)}/><DigiSign at={[-1.7,0,-1.5]} rotY={Math.PI} on={Math.max(0.5,c.glow)}/></group>,
+  campus:({c})=><group><Drones c={c} y={3.0} z={[-1.5,-4.5]} n={3}/><DronePad at={[2.4,0,1.4]}/><DigiSign at={[-2.2,0,0.9]} rotY={0.6} on={Math.max(0.5,c.glow)}/><Mills c={c} pts={[[-14,-24],[12,-26]]}/></group>,
+  station:({c})=><group><Drones c={c} y={3.2} z={[0.5,-3]}/><DigiSign at={[2.5,0,0.9]} rotY={-0.2} on={Math.max(0.5,c.glow)}/>{[-6.2,-5.6,-5.0].map((x,i)=><ChargeStand key={i} at={[x,0,2.25]} on={1}/>)}</group>,
+  civic:({c})=><group><Drones c={c} y={2.8} z={[-1.8,1.8]}/><DigiSign at={[3.6,0,1.3]} rotY={Math.PI/2+0.4} color="#d6f0dc" on={Math.max(0.5,c.glow)}/></group>,
+  port:({c})=><group><Drones c={c} y={3.6} z={[-2,1]}/><DronePad at={[-6.5,0,0.3]} s={1.4}/><Mills c={c} pts={[[-12,-20],[-6,-23],[0,-21],[6,-24],[12,-20]]} s={2.0}/></group>,
   country:({c})=><group><Drones c={c} y={2.2} z={[-3,-6]} n={1}/>{[[-0.9,0],[-3.3,0.14]].map((q,i)=><Drone key={'ag'+i} at={[2.5+Math.sin(c.s*0.35+i*2)*4.5,q[1]+0.75,q[0]]} rotY={Math.cos(c.s*0.35+i*2)>0?Math.PI/2:-Math.PI/2} t={c.s} s={1.4}/>)}<Mills c={c} pts={[[-18,-22],[-12,-25],[14,-24],[20,-21]]}/></group>,
   snow:({c})=><group><Drones c={c} y={3.4} z={[0,-3]} n={1}/><Mills c={c} pts={[[-18,-24],[16,-26]]}/></group>,
-  seaside:({c})=><group><Drones c={c} y={2.8} z={[1.5,-1]}/><Mills c={c} pts={[[14,-14],[19,-17],[24,-15],[-14,24],[-6,27]]} s={1.8}/></group>,
+  seaside:({c})=><group><Drones c={c} y={2.8} z={[1.5,-1]}/><DronePad at={[2.4,0,2.0]}/><Mills c={c} pts={[[14,-14],[19,-17],[24,-15],[-14,24],[-6,27]]} s={1.8}/></group>,
 };
 
 export const DIORAMAS:DioDef[]=[
@@ -669,5 +679,5 @@ export const Diorama:React.FC<{id:string,era?:Era,time?:TimeOfDay,weather?:Weath
   const k=ease(f/Math.max(1,(dur||durationInFrames)-1));
   const vc=V.cam2?lerp3(V.cam,V.cam2,k):V.cam,vl=V.look2?lerp3(V.look,V.look2!,k):V.look;
   return <DioStage time={time} weather={weather} cam={cam||vc} look={look||vl} fov={fov||V.fov} tag={D.ja+' '+time+' '+weather} ground={D.ground} lights={D.lamps} space={D.space}>
-    <EraCtx.Provider value={era}><D.Set c={c}/>{era==='near'&&NEAR[id]&&React.createElement(NEAR[id],{c})}</EraCtx.Provider>{children}
+    <EraCtx.Provider value={era}><DensityCtx.Provider value={DENSITY[id]||{pod:0.4,solar:0.3,edge:false}}><D.Set c={c}/>{era==='near'&&NEAR[id]&&React.createElement(NEAR[id],{c})}</DensityCtx.Provider></EraCtx.Provider>{children}
   </DioStage>;};
