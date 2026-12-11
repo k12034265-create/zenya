@@ -331,7 +331,7 @@ export const Bus:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}
     <RBox w={L} h={H} d={W} r={0.08} at={[0,R*0.6,0]} color={color} shadow={false}/>
     {[-1,1].map(q=><mesh key={q} position={[0,R*0.6+H*0.66,q*(W/2+0.003)]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[L-0.2,0.18]}/><meshStandardMaterial map={winGrid('bus',6,1,'#5a7a94',0)} roughness={0.2}/></mesh>)}
     <mesh position={[L/2+0.003,R*0.6+H*0.62,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[W*0.82,0.24]}/><meshStandardMaterial color="#5a7a94" roughness={0.2}/></mesh>
-    <mesh position={[L*0.3,R*0.6+0.24,W/2+0.006]}><planeGeometry args={[0.2,0.42]}/><meshStandardMaterial color="#d9a441"/></mesh>
+    <mesh position={[L*0.3,R*0.6+0.24,W/2+0.010]}><planeGeometry args={[0.2,0.42]}/><meshStandardMaterial color="#d9a441"/></mesh>
     {[[L*0.33,1],[L*0.33,-1],[-L*0.33,1],[-L*0.33,-1]].map(([x,z],i)=><Wheel key={i} p={[x,R,z*(W/2-0.02)]} r={R} spin={spin}/>)}
   </group>;};
 // 列車（1両）と線路
