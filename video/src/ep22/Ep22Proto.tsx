@@ -4,12 +4,16 @@
 // 2段階：既存の部品で組む（人・木・施設・町）→ 目立つ物を精密版に作り直す（PrizeKit：トロフィー・石の台座・紙の塔・舞う紙・金貨の山）。
 // 時間はすべて useCurrentFrame から。影は形を決めた Shade。
 import React,{useMemo} from 'react';
+import * as THREE from 'three';
 import {AbsoluteFill,Sequence,Audio,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import T from './timeline.json';
 import {TOWN,Person,Bench,StreetLamp,Bush,Crowd} from '../TownKit';
 import {Sitter} from '../LifeKit';
 import {Maple,Ginkgo,Cypress} from '../NatureKit';
-import {Library,Museum,Church,PoliceBox,CityHall} from '../CivicKit';
+import {Library,Museum,Church,PoliceBox,CityHall,GlassOffice} from '../CivicKit';
+import {PillBottle} from '../SciKit';
+import {Gears} from '../AIKit';
+import {AiNet2} from '../AiNet2';
 import {TimeStage,LampGlow} from '../SkyKit';
 import {TownDiorama} from '../TownSetKit';
 import {PrizeTrophy,StonePedestal,PaperTower,FlyingSheets,CoinPile} from '../PrizeKit';
@@ -133,6 +137,131 @@ export const PaperNight:React.FC<{base:number}>=({base})=>{
     <TownDiorama s={s} time="night"/>
   </TimeStage>;};
 
+// ======================= v2：広場に固定、1行に1つの出来事（KOH 2026-12-11「ジオラマ一覧にしない」） =======================
+// 舞台は夕方の大学の広場だけ。カメラは起きていることを追う。行ごとの出来事は 05_冒頭1分_画面で起きること表_v2.md。
+// 3Dの文字札（canvas の板。動かさない）
+const texCache:Record<string,THREE.CanvasTexture>={};
+const labelTex=(text:string,bg='#fbf6ea',fg='#14284b',w=256,h=96)=>{const k=text+bg+fg+w+h;if(texCache[k])return texCache[k];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d')!;
+  g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(6,6,c.width-12,c.height-12);
+  g.fillStyle=fg;g.font=`900 ${Math.round(h*1.1)}px "Noto Sans CJK JP","Noto Sans JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,c.width/2,c.height/2+4);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;texCache[k]=t;return t;};
+const Plate:React.FC<{at:number[],w:number,h:number,text:string,bg?:string,fg?:string,rotY?:number}>=({at,w,h,text,bg,fg,rotY=0})=>
+  <mesh position={at as any} rotation={[0,rotY,0]} userData={{allowSink:true}}><planeGeometry args={[w,h]}/><meshStandardMaterial map={labelTex(text,bg,fg,256,Math.round(256*h/w))} roughness={0.8}/></mesh>;
+// 吊り札（細い棒＋札）：「発見者：？」
+const HangTag:React.FC<{at:number[],text:string,f:number,k:number}>=({at,text,f,k})=>k<=0.01?null:<group position={at as any} scale={k} userData={{float:true,lintSkip:true}}>
+  <mesh position={[0,0.16,0]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.004,0.004,0.32,6]}/><meshStandardMaterial color="#6a5a48"/></mesh>
+  <group rotation={[0,0,0.05*Math.sin(f*0.08)]}><Plate at={[0,-0.06,0]} w={0.42} h={0.16} text={text} bg="#fff6dc" fg="#b23a2e"/></group></group>;
+// せり上がる台座：k 0→1 で地面から出てくる（地面より下は見えない）
+const Rise:React.FC<{at:number[],k:number,children:any}>=({at,k,children})=>k<=0.001?null:<group position={[at[0],(k-1)*0.9,at[2]]}>{children}</group>;
+// 布をかけた台座の上（4人目の候補：まだ見せない）
+const Veiled:React.FC=()=><group>
+  <mesh position={[0,0.22,0]} scale={[1,1.25,1]} userData={{allowSink:true}}><sphereGeometry args={[0.2,24,16,0,Math.PI*2,0,Math.PI*0.62]}/><meshStandardMaterial color="#8c2f3a" roughness={0.85}/></mesh>
+  <mesh position={[0,0.03,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.2,0.26,0.06,24]}/><meshStandardMaterial color="#7a2733" roughness={0.85}/></mesh></group>;
+const PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37];
+const CANDX=[-1.5,-0.5,0.5,1.5];const CANDZ=1.75;
+export const Plaza2:React.FC<{base:number}>=({base})=>{
+  const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS;
+  const tw=[1.95,0,-1.35];const TOWER_H=7.0;
+  // カメラはほぼ固定（KOH「露骨なカメラワークはやめて、情報が命」）。場面の切り替えはカットで、1ショットの中はゆっくり寄るだけ
+  const MAIN={cam:[0,1.45,5.0],cam2:[0,1.4,4.6],look:[0,0.85,0]};
+  const TOWER={cam:[-1.4,2.6,10.4],cam2:[-1.3,2.6,9.9],look:[0.9,2.6,-1.4]};
+  const shots:Shot[]=[
+    {t:0,cam:[0.25,0.7,3.0],cam2:[0.2,0.68,2.75],look:[0,1.25,0],side:1},   // 1：トロフィーの寄り（右に答えの札）
+    {t:L(2),...MAIN,side:1},                                                // 2：広場のトロフィーとアカツキ
+    {t:L(3),...TOWER,side:1},                                               // 3：紙の塔が伸びる（右にカウンター）
+    {t:L(4),...TOWER},                                                      // 4・5：板の後ろ（3Dは止める）
+    {t:L(6),...MAIN},                                                       // 6：台座が2つせり上がる
+    {t:L(7),cam:[0,1.6,6.2],cam2:[0,1.5,5.6],look:[0,0.7,0.8]},             // 7：手前に4つの台座
+    {t:L(8),cam:[0,6.0,6.4],cam2:[0,5.8,6.0],look:[0,0,0.9]},               // 8：上から、石畳に素数が灯る
+    {t:L(9),...TOWER,side:1},                                               // 9：塔の上から紙が舞い降りる
+  ];
+  const {cam,look}=shotAt(shots,s);
+  // 2行：歩いてきて止まる
+  const walkM=ez(f,F(L(2)-0.2),F(L(2)+1.8));const mpos=mix([-3.3,0,1.4],MATH,walkM);const walking=walkM>0.01&&walkM<0.99;
+  const reach=ez(f,F(L(2)+1.7),F(L(2)+2.5));
+  const aiIn=ez(f,F(L(2)-0.2),F(L(2)+2.0));
+  const aiP=[1.05,1.45+0.04*Math.sin(f*0.05),-0.25];
+  // 3行：紙が噴き出して塔になる
+  const grow=ez(f,F(L(3)+0.3),F(L(3)+6.8));
+  // 6行：台座2つ、7行：台座4つ（1つずつ）
+  const r6=[ez(f,F(L(6)+0.6),F(L(6)+1.6)),ez(f,F(L(6)+2.4),F(L(6)+3.4))];
+  const tag6=ez(f,F(L(6)+4.0),F(L(6)+4.8));
+  const r7=CANDX.map((_,i)=>ez(f,F(L(7)+2.6+i*0.55),F(L(7)+3.4+i*0.55)));
+  const lit7=CANDX.map((_,i)=>ez(f,F(L(7)+3.4+i*0.55),F(L(7)+3.8+i*0.55)));
+  // 8行：素数が1つずつ灯る
+  const pk=Math.max(0,Math.min(PRIMES.length,(s-L(8)-0.6)/0.42));
+  // 9行：4枚の紙が塔のてっぺんから舞い降りる
+  const fall=[0,1,2,3].map(i=>ez(f,F(L(9)+0.8+i*0.5),F(L(9)+4.4+i*0.5)));
+  // 1行：金貨がこぼれる（宙の金貨は落ちている間だけ）
+  const coinT=s-1.6;
+  const TREES=useMemo(()=>{const a:number[][]=[];for(let i=0;i<16;i++){const ang=i/16*Math.PI*2+0.2;const d=5.2+((i*37)%10)/10*0.9;a.push([Math.cos(ang)*d*1.2,0,Math.sin(ang)*d*0.75-0.6,i]);}
+    return a.filter(q=>q[2]<1.6&&!(Math.abs(q[0]-4.0)<1.6&&Math.abs(q[2]+3.6)<1.2));},[]);
+  return <TimeStage time="golden" cam={cam} look={look} fov={38} tag="夕方の大学の広場v2" ground="#9db56b">
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.012,0]} userData={{lintSkip:true}}><circleGeometry args={[3.4,72]}/><meshStandardMaterial color="#d9cdb4" roughness={0.95}/></mesh>
+    <pointLight position={[0.5,1.9,1.7]} intensity={6} distance={4.5} decay={1.2} color="#fff1cc"/>
+    <pointLight position={[0.3,0.95,1.3]} intensity={3} distance={2.5} decay={1.2} color="#ffe6b0"/>
+    <StonePedestal at={[0,0,0]} w={0.62} h={0.62}><PrizeTrophy s={1} shade={false}/></StonePedestal>
+    <CoinPile at={[0.62,0,0.5]} r={0.2} n={34}/>
+    <CoinPile at={[-0.55,0,-0.62]} r={0.16} n={24} seed={5}/>
+    {coinT>0&&coinT<3.2&&[0,1,2,3,4,5].map(i=>{const tt=coinT-i*0.35;if(tt<0||tt>0.9)return null;const k=tt/0.9;const sx=i%2?1:-1;
+      return <mesh key={i} position={[sx*(0.2+0.3*k),1.45-1.4*k*k,0.25+0.2*k]} rotation={[tt*9,0,tt*5]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.045,0.045,0.01,20]}/><meshStandardMaterial color="#e2b347" metalness={0.35} roughness={0.3} emissive="#e2b347" emissiveIntensity={0.2}/></mesh>;})}
+    {/* アカツキ（AI）：トロフィーの横に浮かぶ（人や物を歩かせて入れない） */}
+    <NetBall f={f} p={aiP} s={0.2}/>
+    {/* 3行：紙の塔（アカツキから紙が噴き出す） */}
+    {grow>0.001&&<PaperTower at={tw} h={TOWER_H} w={1.3} grow={grow} ledges={[0.3,0.62]}/>}
+    {s>L(3)&&s<L(4)+0.5&&<FlyingSheets at={[1.3,1.2,-0.6]} n={22} t={s} spread={0.7} rise={TOWER_H*grow}/>}
+    {/* 6行：薬と車の部品の台座 */}
+    <Rise at={[-1.25,0,-0.35]} k={r6[0]}><StonePedestal w={0.34} h={0.45}><group scale={2.6}><PillBottle open={false}/></group></StonePedestal><HangTag at={[0.24,0.62,0.16]} text="発見者：？" f={f} k={tag6}/></Rise>
+    <Rise at={[1.25,0,-0.35]} k={r6[1]}><StonePedestal w={0.34} h={0.45}><group scale={0.42} position={[0,0,0]}><Gears t={s}/></group></StonePedestal><HangTag at={[-0.24,0.62,0.16]} text="発見者：？" f={f} k={tag6}/></Rise>
+    {/* 7行：持ち主の候補の台座4つ（4つ目は布がかかったまま） */}
+    {CANDX.map((x,i)=><Rise key={i} at={[x,0,CANDZ]} k={r7[i]}><StonePedestal w={0.4} h={0.5} color={i===3?'#c9bfa8':'#d6ccb8'}>
+      {i===3?<Veiled/>:i===1?<group position={[0,0.3,0]} userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>:i===0?<Person at={[0,0,0]} s={0.55} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face="smile"/>:<group scale={0.22}><GlassOffice at={[0,0,0]} h={2.4}/></group>}
+    </StonePedestal><Plate at={[0,0.27,0.225]} w={0.34} h={0.12} text={['人間','AI','会社','？？？'][i]} fg={i===3?'#b23a2e':'#14284b'}/>
+      {lit7[i]>0&&<pointLight position={[0,1.6,0.4]} intensity={3*lit7[i]} distance={2.2} decay={1.2} color="#fff4d0"/>}</Rise>)}
+    {/* 8行：石畳に素数が灯る（手前からトロフィーへ） */}
+    {s>L(8)&&PRIMES.map((p,i)=>{if(i>=pk)return null;const a=Math.min(1,pk-i);const th=-Math.PI/2+(i-5.5)*0.2;const R=2.6-0.08*i;
+      return <group key={i} position={[Math.cos(th+Math.PI)*0+Math.sin(i*0.55)*1.9,0.004,2.9-i*0.2]} userData={{lintSkip:true}}>
+        <mesh rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[0.22,28]}/><meshBasicMaterial color="#ffd36a" transparent opacity={0.9*a} toneMapped={false}/></mesh>
+        <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.002,0]} userData={{lintSkip:true}}><planeGeometry args={[0.38,0.29]}/><meshBasicMaterial map={labelTex(String(p),'#ffd36a','#5a3a10',128,96)} transparent opacity={a} toneMapped={false}/></mesh></group>;})}
+    {/* 9行：塔のてっぺんから4枚の紙が舞い降りて、トロフィーの前に重なる */}
+    {fall.map((k,i)=>k<=0?null:<mesh key={i} position={[mix([tw[0],TOWER_H+0.2],[0.15+i*0.04,0.006+i*0.002],k)[0]+0.5*Math.sin(k*9+i)*(1-k),mix([TOWER_H+0.2],[0.006+i*0.002],k)[0],mix([tw[2]],[0.9+i*0.03],k)[0]]}
+      rotation={k<1?[k*7+i,k*5,k*3]:[-Math.PI/2,0,0.2*i]} userData={k<1?{float:true,lintSkip:true}:{allowSink:true,lintSkip:true}}><planeGeometry args={[0.21,0.29]}/><meshStandardMaterial color="#fbf8f0" side={THREE.DoubleSide} roughness={0.9}/></mesh>)}
+    {/* 見物の人たち・家族・お年寄り */}
+    <Crowd n={8} cols={4} at={[-0.4,0,-2.4]} rotY={0} s={1.05} seed={7} t={f*0.05}/>
+    <Bench at={[3.0,0,0.3]} rotY={-Math.PI/2}/>
+    <PoliceBox at={[-3.4,0,-1.6]} rotY={0.6} glow={0.4}/>
+    <Museum at={[-3.6,0,-5.6]} rotY={0.25}/>
+    <CityHall at={[4.0,0,-3.6]} rotY={-0.5} hour={4}/>
+    <Church at={[0.2,0,-6.6]}/>
+    <Library at={[-6.4,0,-4.8]} rotY={0.6}/>
+    {TREES.map((q,i)=><group key={i} position={[q[0],0,q[2]]} rotation={[0.01*Math.sin(f*0.06+i),0,0.015*Math.sin(f*0.05+i*1.7)]}>
+      {i%4===0?<Cypress at={[0,0,0]} s={0.9}/>:i%2?<Maple at={[0,0,0]} s={0.95} seed={i}/>:<Ginkgo at={[0,0,0]} s={0.95} seed={i}/>}</group>)}
+    <TownDiorama s={s} time="golden"/>
+  </TimeStage>;};
+
+// 1行目の答え（右の列）：年号が1859→2026へ回る→167年→100万ドル→受け取った人0人のハンコ
+const Hook2:React.FC<{t:number}>=({t})=>{const a=io(t-2,10);const yk=Math.min(1,Math.max(0,(t-6)/40));const y=Math.round(1859+167*(1-Math.pow(1-yk,3)));
+  const b=io(t-70,10),st=io(t-170,6);
+  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:150,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
+    <div style={{...paper({padding:'22px 38px'})}}>
+      <div style={{display:'flex',alignItems:'baseline',gap:16}}><span style={{fontSize:64,fontWeight:900,fontVariantNumeric:'tabular-nums',color:NAVY}}>{y}年</span>
+        <span style={{fontSize:36,fontWeight:900,color:'#d9604f',opacity:io(t-48,8)}}>167年かかった</span></div>
+      <div style={{fontSize:120,fontWeight:900,lineHeight:1.05,marginTop:8,color:'#b8862e',opacity:b,transform:`scale(${0.9+0.1*b})`,transformOrigin:'left'}}>100万ドル</div>
+      <div style={{position:'relative',height:84,marginTop:8}}>
+        <div style={{position:'absolute',left:0,top:0,fontSize:56,fontWeight:900,opacity:st,transform:`scale(${1.6-0.6*st}) rotate(${-4*st}deg)`,transformOrigin:'left center',border:'5px solid #d9604f',color:'#d9604f',padding:'0 16px',borderRadius:10}}>受け取った人：0人</div></div>
+    </div></div>;};
+// 3行目：行数のカウンターと高さのものさし（右の列）
+const Counter3:React.FC<{t:number}>=({t})=>{const a=io(t,10);const k=Math.min(1,Math.max(0,(t-10)/190));const v=Math.round(17400000*(1-Math.pow(1-k,2)));const h=Math.round(30*k);
+  return <div style={{position:'absolute',left:COL.left+20,width:640,top:170,opacity:a,...paper({padding:'22px 34px'})}}>
+    <div style={{fontSize:28,fontWeight:800,color:SUBC}}>証明の長さ</div>
+    <div style={{fontSize:78,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{v.toLocaleString('ja-JP')}<span style={{fontSize:40}}>行</span></div>
+    <div style={{display:'flex',alignItems:'flex-end',gap:18,marginTop:12}}>
+      <div style={{width:26,height:170,background:'rgba(20,40,75,.12)',borderRadius:6,position:'relative'}}><div style={{position:'absolute',bottom:0,left:0,right:0,height:`${k*100}%`,background:'#e2b347',borderRadius:6}}/></div>
+      <div><div style={{fontSize:30,fontWeight:800,color:SUBC}}>紙に刷ると</div><div style={{fontSize:72,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>約{h}<span style={{fontSize:40}}>m</span></div>
+        <div style={{fontSize:30,fontWeight:900,color:'#d9604f',opacity:io(t-150,10)}}>10階建てのビルほど</div></div></div>
+    <div style={{fontSize:20,fontWeight:700,color:'#7a8296',marginTop:10}}>試算：1ページ50行・紙1枚0.09mmで計算</div>
+  </div>;};
+
 // ======================= 2Dの札 =======================
 // 1行目：答えの1文（右の列）
 const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-150,12);
@@ -191,42 +320,106 @@ const Doors:React.FC<{t:number}>=({t})=>{const a=io(t,10);
       </div>;})}
     </div></div>;};
 
+
+// ======================= 紙芝居の板（大事な情報は3Dにせず、全画面の板で見せる。KOH 2026-12-11） =======================
+// 板は右から引き入れ、次の板が来ると左へ抜ける（紙芝居の「抜き」）。下の帯（出典・字幕）と左上の日付は板の外に残す。
+const BOARD={left:90,right:90,top:96,bottom:200};
+const Board:React.FC<{f:number,a:number,b:number,children:any,bg?:string}>=({f,a,b,children,bg='#fbf6ea'})=>{
+  if(f<a-2||f>b+12)return null;const kin=ez(f,a,a+10),kout=ez(f,b,b+10);const x=(1-kin)*1920-kout*1920;
+  return <div style={{position:'absolute',left:BOARD.left,right:BOARD.right,top:BOARD.top,bottom:BOARD.bottom,transform:`translateX(${x}px)`,background:bg,borderRadius:18,border:`10px solid ${NAVY}`,boxShadow:'0 18px 50px rgba(0,0,0,.35)',overflow:'hidden'}}>
+    <div style={{position:'absolute',inset:0,backgroundImage:'repeating-linear-gradient(0deg,rgba(120,100,70,.035) 0 2px,transparent 2px 6px)'}}/>
+    {children}</div>;};
+const Tag:React.FC<{c:string,children:any}>=({c,children})=><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'4px 14px',borderRadius:6}}>{children}</span>;
+// 板A：BBCの取材（テレビとマイクの絵＋所長の名札）
+const BoardBBC:React.FC<{t:number}>=({t})=>{const a=io(t-8,10),b=io(t-40,12);
+  return <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 70px',gap:60}}>
+    <svg width="560" height="440" viewBox="0 0 560 440" style={{flex:'none',opacity:a}}>
+      <rect x="20" y="20" width="520" height="320" rx="24" fill="#1d2b4a"/><rect x="44" y="44" width="472" height="272" rx="12" fill="#e9eef7"/>
+      <rect x="64" y="64" width="120" height="44" rx="6" fill="#b3262e"/><text x="124" y="96" fontSize="30" fontWeight="900" fill="#fff" textAnchor="middle" fontFamily="sans-serif">BBC</text>
+      <circle cx="300" cy="190" r="56" fill="#c9b49a"/><rect x="226" y="246" width="148" height="70" rx="30" fill="#3b4a6b"/>
+      <rect x="240" y="350" width="80" height="20" rx="6" fill="#1d2b4a"/><rect x="180" y="370" width="200" height="14" rx="7" fill="#1d2b4a"/>
+      <g transform={`translate(430 250) rotate(-18)`}><rect x="-18" y="0" width="36" height="120" rx="12" fill="#2b2f3a"/><circle cx="0" cy="-10" r="34" fill="#5a6378"/></g>
+    </svg>
+    <div style={{flex:1,opacity:a,transform:`translateY(${(1-a)*20}px)`}}>
+      <div style={{display:'flex',gap:12}}><Tag c="#b3262e">イギリスの放送局 BBC</Tag><Tag c={NAVY}>2026年12月2日</Tag></div>
+      <div style={{display:'flex',alignItems:'center',gap:22,marginTop:28}}>
+        <div style={{width:110,height:110,borderRadius:'50%',background:'#d8cdb8',display:'flex',alignItems:'center',justifyContent:'center',fontSize:56,fontWeight:900,color:NAVY,flex:'none'}}>ブ</div>
+        <div><div style={{fontSize:30,fontWeight:800,color:SUBC}}>クレイ数学研究所 所長</div><div style={{fontSize:54,fontWeight:900,color:NAVY}}>マーティン・ブリッドソン</div></div></div>
+      <div style={{fontSize:52,fontWeight:900,color:NAVY,lineHeight:1.35,marginTop:34,opacity:b}}>AIと組んだ証明に<br/>100万ドルを払うかは<span style={{color:'#d9604f'}}>未定</span></div>
+    </div></div>;};
+// 板B：所長の言葉（引用の板）
+const BoardQuote:React.FC<{t:number}>=({t})=>{const a=io(t-4,10),b=io(t-60,12);
+  return <div style={{position:'absolute',inset:0,padding:'60px 110px',display:'flex',flexDirection:'column',justifyContent:'center',opacity:a}}>
+    <div style={{fontSize:200,lineHeight:0.6,color:'#e2b347',fontFamily:'serif',fontWeight:900}}>“</div>
+    <div style={{fontSize:40,fontWeight:700,color:'#7a8296',fontStyle:'italic'}}>The rules were drawn up in a pre-AI era. We haven't decided.</div>
+    <div style={{fontSize:82,fontWeight:900,color:NAVY,lineHeight:1.3,marginTop:26}}>賞の規則は、<span style={{color:'#d9604f'}}>AI以前</span>の時代に作られた。</div>
+    <div style={{fontSize:82,fontWeight:900,color:NAVY,lineHeight:1.3,opacity:b}}>まだ、決めていない。</div>
+    <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:24,textAlign:'right'}}>― クレイ数学研究所 所長（BBCの取材に、要約の訳）</div>
+  </div>;};
+// 板C：懸賞つきの7つの問題＝7つの扉（開いたのは1つ）
+const BoardDoors:React.FC<{t:number}>=({t})=>{const a=io(t,8);
+  return <div style={{position:'absolute',inset:0,padding:'44px 60px',opacity:a}}>
+    <div style={{fontSize:46,fontWeight:900,color:NAVY,textAlign:'center'}}>100万ドルの懸賞つき「7つの問題」<span style={{fontSize:30,color:SUBC}}>（2000年）</span></div>
+    <div style={{display:'flex',justifyContent:'center',gap:30,marginTop:44}}>
+      {DOORS.map(([nm,open],i)=>{const hi=i===0&&t>50;const b=io(t-6-i*4,8);return <div key={i} style={{width:190,textAlign:'center',opacity:b,transform:`translateY(${(1-b)*30}px)`}}>
+        <div style={{height:300,borderRadius:'90px 90px 8px 8px',background:open?'#fff4d6':hi?'#e2b347':'#5d7aa6',border:`6px solid ${NAVY}`,position:'relative',boxShadow:hi?'0 0 40px rgba(226,179,71,.95)':undefined,overflow:'hidden'}}>
+          {open?<div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,#fffbe8,#ffe9a8)'}}/>:<div style={{position:'absolute',right:24,top:150,width:20,height:20,borderRadius:'50%',background:'#f3d27a'}}/>}
+          {open?<div style={{position:'absolute',left:0,top:0,bottom:0,width:60,background:'#5d7aa6',transform:'skewY(-8deg)',transformOrigin:'left'}}/>:null}
+        </div>
+        <div style={{fontSize:i===2?24:28,fontWeight:900,color:hi?'#b8862e':NAVY,marginTop:14,lineHeight:1.25,height:72}}>{nm}</div>
+        {open?<div style={{fontSize:22,fontWeight:800,color:'#2f7d5b'}}>解決（2003年）<br/>賞は辞退</div>:i===0?<div style={{fontSize:22,fontWeight:800,color:'#d9604f',opacity:io(t-50,8)}}>1859年の予想</div>:null}
+      </div>;})}
+    </div></div>;};
+// 板D：アルポゲの4ページのメモ（紙の絵＋1文目）
+const BoardMemo:React.FC<{t:number}>=({t})=>{const a=io(t,10),b=io(t-24,14);
+  return <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 80px',gap:70,opacity:a}}>
+    <div style={{position:'relative',width:440,height:560,flex:'none'}}>
+      {[3,2,1,0].map(i=><div key={i} style={{position:'absolute',left:i*16,top:i*14,width:380,height:500,background:'#fff',border:'3px solid #c9c2b2',borderRadius:6,boxShadow:'0 6px 16px rgba(0,0,0,.12)',transform:`rotate(${(i-1.5)*2}deg)`}}>
+        {i===0&&<div style={{padding:'40px 34px'}}><div style={{height:16,width:'70%',background:NAVY,borderRadius:4}}/>
+          {Array.from({length:12},(_,j)=><div key={j} style={{height:9,width:`${[96,90,84,94,70,92,88,60,95,85,90,50][j]}%`,background:j===0?'#e2b347':'#d8d2c4',borderRadius:4,marginTop:j?14:30}}/>)}</div>}</div>)}
+      <div style={{position:'absolute',right:-10,bottom:-6,background:NAVY,color:'#fff',fontWeight:900,fontSize:30,padding:'6px 16px',borderRadius:8}}>4ページ</div>
+    </div>
+    <div style={{flex:1}}>
+      <div style={{display:'flex',gap:12}}><Tag c={NAVY}>2026年11月20日</Tag><Tag c="#2f7d5b">本人のサイト</Tag></div>
+      <div style={{fontSize:34,fontWeight:800,color:SUBC,marginTop:24}}>レヴェント・アルポゲのメモ　1文目（訳）</div>
+      <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.3,marginTop:14,opacity:b}}>「Claudeと一緒に、<br/>証明を<span style={{color:'#d9604f'}}>見つけたと思う</span>」</div>
+    </div></div>;};
+
 // 字幕
 const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text);const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
 const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
 const SRC1='クレイ数学研究所・各社報道（2026年11〜12月）';
-const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC1},2:{kind:'fact',src:'アルポゲのメモ（2026年11月20日）'},4:{kind:'fact',src:'BBC（2026年12月2日）'},5:{kind:'fact',src:'BBC（2026年12月2日）'},6:{kind:'pred'},7:null,
+const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC1},2:{kind:'fact',src:'アルポゲのメモ（2026年11月20日）'},3:{kind:'fact',src:'アルポゲの公開したコード（約1,740万行）・高さは試算'},4:{kind:'fact',src:'BBC（2026年12月2日）'},5:{kind:'fact',src:'BBC（2026年12月2日）'},6:{kind:'pred'},7:null,
   8:{kind:'fact',src:'クレイ数学研究所「ミレニアム懸賞問題」（2000年）'},9:{kind:'fact',src:'アルポゲのメモ（2026年11月20日、日本語訳）'}};
-const DATE:Record<number,[string,string]>={1:['2026.12.11','いま'],2:['2026.11.20','証明のメモ'],4:['2026.12.2','BBCの取材'],5:['2026.12.2','BBCの取材'],6:['2036?','予測'],7:['2026.12.11','いま'],8:['1859','リーマンの論文'],9:['2026.11.20','証明のメモ']};
+const DATE:Record<number,[string,string]>={1:['2026.12.11','いま'],2:['2026.11.20','証明のメモ'],3:['2026.11.20','証明のメモ'],4:['2026.12.2','BBCの取材'],5:['2026.12.2','BBCの取材'],6:['2036?','予測'],7:['2026.12.11','いま'],8:['1859','リーマンの論文'],9:['2026.11.20','証明のメモ']};
 
+// 行の中で、ある語から始まる字幕のかたまりの開始コマ（板の切り替えを声に合わせる）
+const chunkStart=(n:number,word:string)=>{const l=LI(n);const cs=chunks(l.text);const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){if(c.includes(word))return Math.round(t*FPS);t+=l.dur*c.length/tot;}return Math.round(l.start*FPS);};
 export const Ep22Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
-  const night=S(8);
-  // 7行：候補は右の列に大きく出て、8行の前に右上の角へ縮む（定点）
-  const big=n===7?1-ez(f,S(8)-22,S(8)-2):0;
-  const full=ez(f,S(4)+12,S(4)+24)*(1-ez(f,S(5)-12,S(5)));
+  // 紙芝居の板の時間（板が画面を覆っている間は3Dを止める）
+  const c8=chunkStart(8,'100万ドル'),c9=chunkStart(9,'1文目');
+  const KB=[[S(4)+4,S(5)-2],[S(5)-2,S(6)-6],[c8-4,S(9)-4],[c9-4,EP22P_DUR+20]];
+  const covered=KB.some(([a,b])=>f>=a+12&&f<b);
   const on=(a:number,b:number)=>ez(f,a,a+12)*(1-ez(f,b-12,b));
-  const veil=Math.max(on(S(1)+2,S(2)-2),on(S(2)+4,S(4)),on(S(5),S(6)-2),on(S(6)+10,S(7)-2),big>0?on(S(7),S(8)-10):0,on(S(8)+168,S(9)-2),on(S(9)+20,EP22P_DUR+20));
+  const veil=Math.max(on(S(1)+2,S(2)-2),on(S(2)+4,S(3)),on(S(3)+4,S(4)),on(S(9)+20,c9-4));
+  const dim=Math.max(...KB.map(([a,b])=>ez(f,a,a+10)*(1-ez(f,b,b+10))));
   const d=n?DATE[n]:DATE[1];
   return <AbsoluteFill style={{background:'#14244f'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z22/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <BgmTrack totalFrames={EP22P_DUR}/>
-    <AbsoluteFill style={{filter:full>0?`blur(${(full*9).toFixed(2)}px) brightness(${(1+full*0.08).toFixed(3)})`:undefined}}>
-      <Sequence from={0} durationInFrames={night} layout="none"><AbsoluteFill><Plaza base={0}/></AbsoluteFill></Sequence>
-      <Sequence from={night} layout="none"><AbsoluteFill><PaperNight base={night/FPS}/></AbsoluteFill></Sequence>
-    </AbsoluteFill>
-    {full>0&&<AbsoluteFill style={{background:`rgba(14,26,58,${(full*0.38).toFixed(3)})`}}/>}
+    {!covered&&<AbsoluteFill><Plaza2 base={0}/></AbsoluteFill>}
     <Veil a={veil}/>
+    {dim>0&&<AbsoluteFill style={{background:`rgba(20,36,79,${(dim*0.85).toFixed(3)})`}}/>}
     <TextRoot>
-      {n===1&&<Hook t={f-S(1)}/>}
-      {n===2&&<Duo t={f-S(2)-4}/>}
-      {n===4&&<div style={{opacity:Math.min(1,full*1.4)}}>
-        <PaperCard t={f-S(4)-16} kind="記事" from="BBC（イギリスの放送局）" date="2026年12月2日" title="クレイ数学研究所の所長が取材に答える" authors="所長 マーティン・ブリッドソン（数学者）" gist="AIと組んだ証明に、賞金を払うかは未定" y={230}/></div>}
-      {n===5&&<Quote t={f-S(5)-6}/>}
-      {n===6&&<Bubbles t={f-S(6)-10}/>}
-      {n>=7&&<Owners t={f-S(7)} big={big} lit={-1}/>}
-      {n===8&&f>S(8)+170&&<Doors t={f-S(8)-170}/>}
-      {n===9&&f<S(9)+186&&<div style={{transform:'translateY(60px)'}}><PersonCard t={f-S(9)-20} name="レヴェント・アルポゲ" role="数学者（AIの会社アンソロピック）" note="リーマン予想の証明をClaudeと発表"/></div>}
-      {n===9&&f>=S(9)+186&&<PaperCard t={f-S(9)-186} kind="メモ" from="アルポゲ本人のサイト" date="2026年11月20日" title="「Claudeと一緒に、証明を見つけたと思う」" authors="4ページのメモの1文目（日本語訳）" gist="1,700万行の証明のコードつき" x={COL.left+COL.width/2} w={COL.width} y={250}/>}
+      {n===1&&<Hook2 t={f-S(1)}/>}
+      {n===2&&<Duo t={f-S(2)-30}/>}
+      {n===3&&<Counter3 t={f-S(3)}/>}
+      <Board f={f} a={KB[0][0]} b={KB[0][1]}><BoardBBC t={f-KB[0][0]}/></Board>
+      <Board f={f} a={KB[1][0]} b={KB[1][1]} bg="#fff8e6"><BoardQuote t={f-KB[1][0]}/></Board>
+      <Board f={f} a={KB[2][0]} b={KB[2][1]} bg="#eef3fb"><BoardDoors t={f-KB[2][0]}/></Board>
+      {n===9&&f<c9-4&&<div style={{transform:'translateY(60px)'}}><PersonCard t={f-S(9)-20} name="レヴェント・アルポゲ" role="数学者（AIの会社アンソロピック）" note="リーマン予想の証明をClaudeと発表"/></div>}
+      <Board f={f} a={KB[3][0]} b={KB[3][1]}><BoardMemo t={f-KB[3][0]}/></Board>
+      {f>S(7)+Math.round(6.2*FPS)&&dim<0.5&&<Owners t={f-S(7)-Math.round(6.2*FPS)} big={0} lit={-1}/>}
       <DateTag date={d[0]} sub={d[1]}/>
       {k&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
       {sub&&<Sub text={sub}/>}
