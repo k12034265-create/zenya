@@ -28,12 +28,34 @@ export const FloorPatch:React.FC<P&{w:number,d:number,kind?:'carpet'|'wood'|'til
   const tex=kind==='wood'?woodTex(Math.max(1,Math.round(w/1.6))):kind==='carpetBlue'?carpetTex('#6f8aa3','#7a95ae',Math.round(w/1.2)):kind==='carpetGreen'?carpetTex('#7fa58b','#89b095',Math.round(w/1.2)):carpetTex('#8d9298','#979ca3',Math.round(w/1.2));
   return <mesh position={[at[0],at[1]+0.004,at[2]]} rotation={[-Math.PI/2,0,rotY]}><planeGeometry args={[w,d]}/><meshStandardMaterial map={tex} roughness={0.95}/></mesh>;};
 // 窓の壁：床近くから天井近くまでの大きなガラス（外は街並みの絵）・黒い細い枠・巻き上げブラインド。at は壁の内側の面
+// 窓の外の奥行き用：透明な街並みの層（L=0 遠い・L=2 近い）。空は別の板
+const cityLayerTex=(seed:number,L:number)=>ctex('cityL'+seed+'_'+L,1024,512,g=>{
+  g.clearRect(0,0,1024,512);
+  const cols=['#aebfd0','#8ea3b9','#6f879f'];const hs:[number,number][]=[[130,300],[100,230],[70,170]];
+  let x=-20,i=0;while(x<1050){const w=46+rnd(seed*7+L*50+i)*(60+L*18);const h=hs[L][0]+rnd(seed*11+L*50+i)*(hs[L][1]-hs[L][0]);
+    g.fillStyle=cols[L];g.fillRect(x,512-h,w,h);g.fillStyle=L===0?'#d3e0ec':L===1?'#c3d3e2':'#b4c7d9';
+    for(let yy=512-h+12;yy<500;yy+=16)for(let xx=x+6;xx<x+w-8;xx+=13)if(rnd(xx*3.1+yy*7.7+seed)>0.35)g.fillRect(xx,yy,6,8);
+    x+=w+(rnd(seed*3+L*20+i)*10);i++;}
+});
+const skyTex=()=>ctex('skyg',16,256,g=>{const sg=g.createLinearGradient(0,0,0,256);sg.addColorStop(0,'#7fb8e8');sg.addColorStop(0.65,'#cfe6f5');sg.addColorStop(1,'#eef5f8');g.fillStyle=sg;g.fillRect(0,0,16,256);});
+// 窓の壁：床近くから天井近くまでの大きなガラス。外は空と3層の街並み（カメラが動くと奥行きでずれる）・黒い細い枠・巻き上げブラインド。at は壁の内側の面
 export const WindowWall:React.FC<P&{w?:number,h?:number,n?:number,blind?:number,seed?:number}>=({at,rotY,w=6,h=2.5,n=2,blind=0.25,seed=1})=><G at={at} rotY={rotY} float>
-  <mesh position={[0,0.45+h/2,0.012]}><planeGeometry args={[w,h]}/><meshBasicMaterial map={cityTex(seed)} toneMapped={false}/></mesh>
+  <mesh position={[0,3.4,-7-seed*0.05]}><planeGeometry args={[w*3.2,12]}/><meshBasicMaterial map={skyTex()} toneMapped={false}/></mesh>
+  {[0,1,2].map(L=>{const sc=[1.9,1.5,1.2][L];const zz=[-4.6,-2.7,-1.1][L]-seed*0.04;const ph=[5.4,4.2,3.2][L];
+    return <mesh key={L} position={[0,ph/2-0.1,zz]}><planeGeometry args={[w*sc,ph]}/><meshBasicMaterial map={cityLayerTex(seed,L)} transparent toneMapped={false} depthWrite={false}/></mesh>;})}
   {Array.from({length:n+1},(_,i)=><RBox key={i} w={0.06} h={h-0.06} d={0.07} r={0.01} at={[-w/2+i*w/n,0.48,0.04]} color="#2f3338" shadow={false}/>)}
   <RBox w={w+0.06} h={0.06} d={0.07} r={0.01} at={[0,0.45+h-0.03,0.04]} color="#2f3338" shadow={false}/><RBox w={w+0.06} h={0.06} d={0.08} r={0.01} at={[0,0.42,0.04]} color="#2f3338" shadow={false}/>
   <RBox w={w} h={0.04} d={0.2} r={0.01} at={[0,0.38,0.1]} color="#e9e6df" shadow={false}/>
   {Array.from({length:n},(_,i)=><RBox key={i} w={w/n-0.12} h={h*blind} d={0.02} r={0.004} at={[-w/2+(i+0.5)*w/n,0.45+h-h*blind,0.09]} color="#eceae4" shadow={false}/>)}
+  </G>;
+// 天井の照明：長い蛍光灯のバー（吊りボルトつき）とダクト。天井は外してあるので、空中に浮かせる。at は列の中心、y は天井の高さ
+export const CeilingLights:React.FC<P&{len?:number,rows?:number,gap?:number}>=({at=[0,3.05,0],rotY,len=7,rows=2,gap=3.9})=><G at={at} rotY={rotY} float>
+  {Array.from({length:rows},(_,r)=>{const z=(r-(rows-1)/2)*gap;return <group key={r} position={[0,0,z]}>
+    <RBox w={len} h={0.05} d={0.18} r={0.012} at={[0,-0.05,0]} color="#f7f6f1" shadow={false}/>
+    <mesh position={[0,-0.078,0]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><planeGeometry args={[len-0.1,0.12]}/><meshBasicMaterial color="#fffdf2" toneMapped={false}/></mesh>
+    {[-1,1].map(s=><RBox key={s} w={0.02} h={0.3} d={0.02} r={0.004} at={[s*(len/2-0.3),0.0,0]} color="#8a8f96" shadow={false}/>)}
+  </group>;})}
+  <RBox w={len+0.8} h={0.1} d={0.14} r={0.01} at={[0,0.22,0]} color="#aab0b8" shadow={false}/>
   </G>;
 // 壁面の収納棚：白い扉が並ぶ（上段は小さな扉）。奥行き0.45
 export const WallCabinets:React.FC<P&{w?:number,h?:number,n?:number,color?:string,upper?:boolean}>=({at,rotY,w=4,h=1.1,n=5,color='#f2f1ed',upper=true})=><G at={at} rotY={rotY}>
@@ -131,4 +153,4 @@ export const Microwave:React.FC<P>=({at,rotY})=><G at={at} rotY={rotY}>
   </G>;
 export const OFFICE_PARTS:{n:string,C:React.FC<any>,p?:any,s?:number}[]=[
   {n:'窓の壁',C:WindowWall,p:{w:3,n:2,h:2.4},s:0.5},{n:'収納棚の壁',C:WallCabinets,p:{w:3.5,n:4},s:0.55},{n:'木のルーバー壁',C:SlatWall,p:{w:2},s:0.7},{n:'アクセント壁',C:AccentWall,p:{w:1.6,h:2.4},s:0.7},{n:'柱とテレビ',C:PillarTV,s:0.6},
-  {n:'ベンチ型の机',C:BenchDesk,p:{w:2.6,d:1.4},s:0.8},{n:'吊り下げ照明',C:Pendant,s:2.2},{n:'バースツール',C:BarStool,s:1.4},{n:'パントリーの島',C:KitchenIsland,p:{w:2},s:0.8},{n:'ポスターの額',C:PosterFrame,s:1.2},{n:'案内板',C:SignPlate,s:1.4},{n:'電子レンジ',C:Microwave,s:2.2},{n:'机の上の小物',C:DeskClutter,p:{seed:3},s:5}];
+  {n:'ベンチ型の机',C:BenchDesk,p:{w:2.6,d:1.4},s:0.8},{n:'吊り下げ照明',C:Pendant,s:2.2},{n:'バースツール',C:BarStool,s:1.4},{n:'パントリーの島',C:KitchenIsland,p:{w:2},s:0.8},{n:'天井の照明',C:CeilingLights,p:{len:3,rows:1},s:1.4},{n:'ポスターの額',C:PosterFrame,s:1.2},{n:'案内板',C:SignPlate,s:1.4},{n:'電子レンジ',C:Microwave,s:2.2},{n:'机の上の小物',C:DeskClutter,p:{seed:3},s:5}];
