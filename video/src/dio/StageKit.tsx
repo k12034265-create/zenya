@@ -331,7 +331,7 @@ import {Building} from '../TownKit';
 export const BigHospital:React.FC<{at?:number[],rotY?:number,glow?:number}>=({at=[0,0,0],rotY=0,glow=0})=>
   <group position={at as any} rotation={[0,rotY,0]}>
     <Building at={[-0.6,0,-0.2]} w={3.0} d={1.5} h={2.3} floors={6} wall="#f6f4ef" lit={0.35} glow={glow} entrance={false}/>
-    <Building at={[1.75,0,0.1]} w={1.8} d={1.4} h={1.0} floors={2} wall="#eef2f2" lit={0.4} glow={glow} entrance={false}/>
+    <Building at={[1.86,0,0.1]} w={1.8} d={1.4} h={1.0} floors={2} wall="#eef2f2" lit={0.4} glow={glow} entrance={false}/>
     {/* 緑の看板（白い十字ではなく無地の丸） */}
     <group position={[-0.6,2.0,0.55+0.012]}><RBox w={0.5} h={0.36} d={0.02} r={0.04} at={[0,-0.18,0]} color="#2f9a6a" shadow={false} sink/>
       <mesh position={[0,0,0.013]}><circleGeometry args={[0.1,24]}/><M c="#ffffff"/></mesh></group>
@@ -340,8 +340,8 @@ export const BigHospital:React.FC<{at?:number[],rotY?:number,glow?:number}>=({at
     <RBox w={1.2} h={0.04} d={0.5} r={0.01} at={[-0.6,0.36,0.78]} color="#d9dde2" shadow={false} sink/>
     {[-1.1,-0.1].map(x=><Strut key={x} a={[x,0,0.98]} b={[x,0.36,0.98]} r={0.012} color="#9aa1ac"/>)}
     {/* 救急の車寄せ（外来棟の横） */}
-    <RBox w={1.0} h={0.04} d={0.8} r={0.01} at={[1.75,0.88,1.2]} color="#d9483d" shadow={false} sink/>
-    {[1.3,2.2].map(x=><Strut key={x} a={[x,0,1.55]} b={[x,0.88,1.55]} r={0.014} color="#c9ced4"/>)}
+    <RBox w={1.0} h={0.04} d={0.8} r={0.01} at={[1.86,0.88,1.2]} color="#d9483d" shadow={false} sink/>
+    {[1.41,2.31].map(x=><Strut key={x} a={[x,0,1.55]} b={[x,0.88,1.55]} r={0.014} color="#c9ced4"/>)}
   </group>;
 // ベビーカー（押す人は Person の pose なしで後ろに立たせる）。前は +x
 export const Stroller:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}>=({at=[0,0,0],rotY=0,color='#e8a0b4',dist=0})=>{const r=0.035;
@@ -404,7 +404,7 @@ export const Forklift:React.FC<{at?:number[],rotY?:number,lift?:number,load?:str
   return <group position={at as any} rotation={[0,rotY,0]} userData={{float:true}}>
     <Shade w={0.6} d={0.34} at={[0,0,0]} h={0.3} o={0.3}/>
     {[[0.12,1],[0.12,-1],[-0.14,1],[-0.14,-1]].map(([x,z],i)=><group key={i} position={[x,r,z*0.13]} rotation={[0,0,-dist/r]}><mesh rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[r,r,0.04,14]}/><M c="#2b2e34"/></mesh></group>)}
-    <RBox w={0.42} h={0.14} d={0.26} r={0.03} at={[-0.02,0.04,0]} color="#f2b32e" shadow={false}/>
+    <RBox w={0.42} h={0.14} d={0.26} r={0.03} at={[-0.02,0.04,0]} color="#f2b32e" shadow={false} sink/>
     <RBox w={0.12} h={0.1} d={0.24} r={0.03} at={[-0.18,0.18,0]} color="#3a3f47" shadow={false} sink/>
     {[[0.1,1],[0.1,-1],[-0.12,1],[-0.12,-1]].map(([x,z],i)=><Strut key={'c'+i} a={[x,0.18,z*0.1]} b={[x,0.46,z*0.1]} r={0.008} color="#2b2e34"/>)}
     <RBox w={0.26} h={0.02} d={0.24} r={0.005} at={[-0.01,0.46,0]} color="#2b2e34" shadow={false} sink/>

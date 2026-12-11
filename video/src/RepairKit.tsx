@@ -1,0 +1,109 @@
+// RepairKit：「修理」の回（ep23 超知能が最初に直す世界の仕組み）で作った部品。目録で「気象・観測・荷札」を探して無かった物だけ。
+//  WeatherStation … 気象台：格子の鉄塔の上にレーダーのドーム（多面体の白い球）、手すりの台、風速計（3つの椀が t で回る）、
+//                   矢羽根の風見、白いよろい戸の百葉箱、コンクリの土台。高さ約1.75（人 s≈1.15 の約2.5倍）
+//  RepairTag      … 赤い修理札（荷札）：角を落とした赤い札・真ちゅうの丸い金具・吊りひも。swing で振れる、drop 0〜1 で上から下りる。
+//                   数字・文字は札の板（canvas の平面、num）で。札の大きさ s=1 で縦0.34
+//  TagString      … 2本の柱の間に張った綱（たるみ）。修理札を並べて吊るす（締めの「5枚の札」用）
+//  CapeMound      … 海に突き出た小さな岬：岩の土台＋芝の上面＋木の柵。気象台を載せる台
+// どれも at は底（吊る物は吊り元）。正面は +z。
+import React,{useMemo} from 'react';
+import * as THREE from 'three';
+import {RBox,Shade} from './SoftKit';
+
+const WHITE='#f1f0ea',STEEL='#d9dcdf',CONC='#b9b6ae',RED='#d23a32',REDD='#a6262a',BRASS='#d9b25a';
+
+// 気象台
+export const WeatherStation:React.FC<{at?:number[],rotY?:number,s?:number,t?:number}>=({at=[0,0,0],rotY=0,s=1,t=0})=>{
+  const dome=useMemo(()=>new THREE.IcosahedronGeometry(0.34,2),[]);
+  const legs=[[-1,-1],[1,-1],[1,1],[-1,1]];const H=0.95,B=0.26,T=0.17;
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={0.9} d={0.8} at={[0,0,0]} h={1.6} o={0.3}/>
+    <RBox w={0.72} h={0.08} d={0.62} r={0.015} at={[0,0,0]} color={CONC} shadow={false}/>
+    {/* 格子の鉄塔：4本の脚と、横と斜めの材 */}
+    {legs.map(([a,b],i)=>{const p0=new THREE.Vector3(a*B,0.08,b*B),p1=new THREE.Vector3(a*T,0.08+H,b*T);const m=p0.clone().add(p1).multiplyScalar(0.5);const d=p1.clone().sub(p0);
+      const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+      return <mesh key={i} position={m} quaternion={q}><cylinderGeometry args={[0.017,0.019,d.length(),8]}/><meshStandardMaterial color={STEEL} roughness={0.5} metalness={0.3}/></mesh>;})}
+    {[0.3,0.6].map((y,j)=>{const w=B+(T-B)*(y/H);return legs.map(([a,b],i)=>{const [c,d]=legs[(i+1)%4];const p0=new THREE.Vector3(a*w,0.08+y,b*w),p1=new THREE.Vector3(c*w,0.08+y,d*w);
+      const m=p0.clone().add(p1).multiplyScalar(0.5);const v=p1.clone().sub(p0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
+      return <mesh key={j+'_'+i} position={m} quaternion={q}><cylinderGeometry args={[0.009,0.009,v.length(),6]}/><meshStandardMaterial color={STEEL} roughness={0.5} metalness={0.3}/></mesh>;});})}
+    {legs.map(([a,b],i)=>{const [c,d]=legs[(i+1)%4];const p0=new THREE.Vector3(a*B,0.1,b*B),p1=new THREE.Vector3(c*(B+(T-B)*0.3/H),0.08+0.3,d*(B+(T-B)*0.3/H));
+      const m=p0.clone().add(p1).multiplyScalar(0.5);const v=p1.clone().sub(p0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());
+      return <mesh key={'x'+i} position={m} quaternion={q}><cylinderGeometry args={[0.008,0.008,v.length(),6]}/><meshStandardMaterial color={STEEL} roughness={0.5} metalness={0.3}/></mesh>;})}
+    {/* 上の台と手すり */}
+    <RBox w={0.5} h={0.04} d={0.5} r={0.01} at={[0,0.08+H,0]} color={WHITE} shadow={false}/>
+    {legs.map(([a,b],i)=>{const [c,d]=legs[(i+1)%4];const mx=(a+c)/2*0.24,mz=(b+d)/2*0.24;const horiz=a!==c;
+      return <group key={'r'+i}>
+        <mesh position={[mx,0.08+H+0.27,mz]} rotation={[0,horiz?0:Math.PI/2,Math.PI/2]}><cylinderGeometry args={[0.007,0.007,0.48,6]}/><meshStandardMaterial color={STEEL}/></mesh>
+        <mesh position={[a*0.24,0.08+H+0.2,b*0.24]}><cylinderGeometry args={[0.007,0.007,0.16,6]}/><meshStandardMaterial color={STEEL}/></mesh></group>;})}
+    {/* レーダーのドーム（多面体の白い球）と台 */}
+    <mesh position={[0,0.08+H+0.17,0]}><cylinderGeometry args={[0.13,0.16,0.1,16]}/><meshStandardMaterial color={WHITE} roughness={0.6}/></mesh>
+    <mesh geometry={dome} position={[0,0.08+H+0.48,0]}><meshStandardMaterial color="#f6f5f0" roughness={0.55} flatShading/></mesh>
+    {/* 風速計（3つの椀が回る）と風見：台の右の腕の先 */}
+    <mesh position={[0.36,0.08+H+0.04,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.012,0.012,0.24,8]}/><meshStandardMaterial color={STEEL} metalness={0.3}/></mesh>
+    <mesh position={[0.48,0.08+H+0.22,0]}><cylinderGeometry args={[0.01,0.012,0.36,8]}/><meshStandardMaterial color={WHITE}/></mesh>
+    <group position={[0.48,0.08+H+0.42,0]} rotation={[0,t*6,0]}>
+      {[0,1,2].map(i=>{const a=i/3*Math.PI*2;return <group key={i} rotation={[0,a,0]}>
+        <mesh position={[0.06,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.005,0.005,0.12,6]}/><meshStandardMaterial color="#555"/></mesh>
+        <mesh position={[0.125,0,0]} rotation={[0,0,Math.PI/2]}><sphereGeometry args={[0.032,14,10,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#2b2e34" side={THREE.DoubleSide} roughness={0.5}/></mesh></group>;})}
+    </group>
+    <group position={[0.48,0.08+H+0.52,0]} rotation={[0,0.4+0.15*Math.sin(t*0.7),0]}>
+      <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.006,0.006,0.3,6]}/><meshStandardMaterial color="#555"/></mesh>
+      <mesh position={[-0.15,0,0]}><boxGeometry args={[0.07,0.06,0.006]}/><meshStandardMaterial color={WHITE}/></mesh>
+      <mesh position={[0.16,0,0]} rotation={[0,0,-Math.PI/2]}><coneGeometry args={[0.018,0.05,8]}/><meshStandardMaterial color="#555"/></mesh>
+    </group>
+    {/* 百葉箱（白いよろい戸の箱・4本脚）：塔の右前 */}
+    <group position={[0.58,0,0.32]}>
+      {[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b],i)=><mesh key={i} position={[a*0.09,0.17,b*0.07]}><boxGeometry args={[0.022,0.34,0.022]}/><meshStandardMaterial color={WHITE}/></mesh>)}
+      <RBox w={0.26} h={0.24} d={0.2} r={0.008} at={[0,0.32,0]} color={WHITE} shadow={false}/>
+      {[0,1,2,3,4,5].map(i=><mesh key={i} position={[0,0.35+i*0.035,0.101]} rotation={[-0.5,0,0]}><boxGeometry args={[0.22,0.024,0.004]}/><meshStandardMaterial color="#e3e1d9"/></mesh>)}
+      <mesh position={[0,0.5725,0]} rotation={[0,0,0]}><boxGeometry args={[0.3,0.025,0.24]}/><meshStandardMaterial color={WHITE}/></mesh>
+    </group>
+  </group>;};
+
+// 札の板（数字・文字）。動かさない（札ごと揺れるときは揺れの角度を小さく）
+const tagCache:Record<string,THREE.CanvasTexture>={};
+const tagTex=(num:string,stamp:boolean)=>{const k=num+stamp;if(tagCache[k])return tagCache[k];const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d')!;
+  g.fillStyle='#fff6e8';g.font='900 200px "Noto Sans CJK JP","Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num,128,214);
+  if(stamp){g.strokeStyle='#fff6e8';g.lineWidth=12;g.beginPath();g.arc(128,214,108,0,Math.PI*2);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;tagCache[k]=t;return t;};
+// 修理札
+export const RepairTag:React.FC<{at?:number[],s?:number,num?:string,swing?:number,drop?:number,cord?:number,stamp?:boolean,rotY?:number}>=({at=[0,0,0],s=1,num='',swing=0,drop=1,cord=0.12,stamp=false,rotY=0})=>{
+  const W=0.22,H=0.34,C=0.06;
+  const shape=useMemo(()=>{const p=new THREE.Shape();p.moveTo(-W/2+C,0);p.lineTo(W/2-C,0);p.lineTo(W/2,-C);p.lineTo(W/2,-H);p.lineTo(-W/2,-H);p.lineTo(-W/2,-C);p.closePath();
+    const h=new THREE.Path();h.absarc(0,-0.055,0.022,0,Math.PI*2,true);p.holes.push(h);return p;},[]);
+  const geo=useMemo(()=>new THREE.ExtrudeGeometry(shape,{depth:0.012,bevelEnabled:true,bevelThickness:0.003,bevelSize:0.003,bevelSegments:2}),[shape]);
+  if(drop<=0.001)return null;
+  const y=(1-drop)*0.5;
+  return <group position={[at[0],at[1]+y,at[2]]} rotation={[0,rotY,0]} scale={s} userData={{float:true,lintSkip:true}}>
+    {/* 吊りひも */}
+    <mesh position={[0,-cord/2,0]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.004,0.004,cord,6]}/><meshStandardMaterial color="#efe6cf" roughness={0.9}/></mesh>
+    <group position={[0,-cord,0]} rotation={[0,0,swing]}>
+      <mesh geometry={geo} position={[0,0,-0.006]} userData={{float:true,lintSkip:true}}><meshStandardMaterial color={RED} roughness={0.6}/></mesh>
+      {/* 真ちゅうの金具 */}
+      <mesh position={[0,-0.055,0.009]} userData={{float:true,lintSkip:true}}><torusGeometry args={[0.028,0.008,10,24]}/><meshStandardMaterial color={BRASS} metalness={0.5} roughness={0.35} emissive={BRASS} emissiveIntensity={0.1}/></mesh>
+      {num&&<mesh position={[0,-0.205,0.0095]} userData={{float:true,lintSkip:true}}><planeGeometry args={[0.18,0.27]}/><meshStandardMaterial map={tagTex(num,stamp)} transparent roughness={0.7}/></mesh>}
+    </group>
+  </group>;};
+
+// 柱の間に張った綱（たるみ）
+export const TagString:React.FC<{a:number[],b:number[],sag?:number}>=({a,b,sag=0.12})=>{
+  const geo=useMemo(()=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const M=A.clone().add(B).multiplyScalar(0.5);M.y-=sag;
+    return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A,M,B),32,0.006,6,false);},[a.join(),b.join(),sag]);
+  return <mesh geometry={geo} userData={{float:true,lintSkip:true}}><meshStandardMaterial color="#efe6cf" roughness={0.9}/></mesh>;};
+// 綱の上の点（0〜1）
+export const stringPoint=(a:number[],b:number[],sag:number,k:number)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2-sag,(a[2]+b[2])/2];const u=1-k;
+  return [0,1,2].map(i=>u*u*a[i]+2*u*k*m[i]+k*k*b[i]);};
+
+// 小さな岬：岩の土台＋芝の上面＋木の柵
+export const CapeMound:React.FC<{at?:number[],w?:number,d?:number,h?:number,seed?:number}>=({at=[0,0,0],w=2.2,d=1.8,h=0.5,seed=1})=>{
+  const rocks=useMemo(()=>Array.from({length:9},(_,i)=>{const a=i/9*Math.PI*2+seed;return [Math.cos(a)*w*0.52,Math.sin(a)*d*0.52,0.18+((i*37+seed)%7)/30];}),[w,d,seed]);
+  return <group position={at as any}>
+    <mesh position={[0,h/2-0.2,0]} scale={[w/2,1,d/2]} userData={{allowSink:true}}><cylinderGeometry args={[0.95,1.05,h+0.4,28]}/><meshStandardMaterial color="#8f8a80" roughness={0.95}/></mesh>
+    <mesh position={[0,h+0.005,0]} scale={[w/2,1,d/2]} userData={{allowSink:true}}><cylinderGeometry args={[0.97,0.97,0.03,28]}/><meshStandardMaterial color="#7da35a" roughness={0.95}/></mesh>
+    {rocks.map((r,i)=><mesh key={i} position={[r[0],r[2]*0.6,r[1]]} userData={{allowSink:true}}><dodecahedronGeometry args={[r[2],0]}/><meshStandardMaterial color="#77736b" roughness={0.95} flatShading/></mesh>)}
+    {/* 柵：岬の手前の縁に沿って */}
+    {Array.from({length:7},(_,i)=>{const a=Math.PI*0.15+i/6*Math.PI*0.7;return <mesh key={i} position={[Math.cos(a)*w*0.42,h+0.1,Math.sin(a)*d*0.42]}><cylinderGeometry args={[0.018,0.02,0.2,8]}/><meshStandardMaterial color="#8a7458" roughness={0.9}/></mesh>;})}
+    {Array.from({length:6},(_,i)=>{const a0=Math.PI*0.15+i/6*Math.PI*0.7,a1=Math.PI*0.15+(i+1)/6*Math.PI*0.7;const p0=[Math.cos(a0)*w*0.42,Math.sin(a0)*d*0.42],p1=[Math.cos(a1)*w*0.42,Math.sin(a1)*d*0.42];
+      const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
+      return [0.08,0.17].map(y=><mesh key={i+'_'+y} position={[(p0[0]+p1[0])/2,h+y,(p0[1]+p1[1])/2]} rotation={[0,-ang,Math.PI/2]}><cylinderGeometry args={[0.01,0.01,L,6]}/><meshStandardMaterial color="#8a7458" roughness={0.9}/></mesh>);})}
+  </group>;};
