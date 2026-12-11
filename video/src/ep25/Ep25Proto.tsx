@@ -53,8 +53,8 @@ const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[
   <Diorama id="civic" time="day" cam={cam} look={look} fov={fov}>
     <BoomBarrier at={BAR} rotY={0} len={0.9}/>
     <DoorChime at={CHIME} on={chime}/>
-    {bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}
-    {flock.map((b,i)=>b.s>0.005&&<AiNet2 key={i} f={f+i*40} p={b.p} s={b.s} power={0.6}/>)}
+    <group userData={{float:true,lintSkip:true}}>{bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}
+    {flock.map((b,i)=>b.s>0.005&&<AiNet2 key={i} f={f+i*40} p={b.p} s={b.s} power={0.6}/>)}</group>
     {/* 5行：遮断機の手前に、書類を持ったお年寄りと親子 */}
     {people>0&&<group>
       <Person2 at={[2.75,0,-1.2]} rotY={Math.PI*1.25} t={f/30} s={1.15} old cane={false} pose="clipboard" face="worried" cloth="#8a6b55" hairStyle="short"/>
@@ -80,7 +80,7 @@ const PmBoard:React.FC<{t:number,qAt:number}>=({t,qAt})=>{const a=io(t,12);const
     <div style={{position:'absolute',left:720,top:190,width:1050}}>
       <div style={{fontSize:30,fontWeight:800,color:SUBC,opacity:io(t-6,10)}}>2026年9月23日　公的医療に入ったAIについて</div>
       <div style={{fontFamily:SERIF,fontSize:40,fontStyle:'italic',color:'#4b5568',marginTop:34,opacity:io(t-14,12)}}>“…it didn't accept no for an answer.”</div>
-      <div style={{marginTop:40,fontSize:120,fontWeight:900,lineHeight:1.2,opacity:io(tq,8),transform:`scale(${1.12-0.12*io(tq,10)})`,transformOrigin:'left center'}}>「<span style={{color:RED}}>ノー</span>を、<br/>受け入れなかった」</div>
+      <div style={{marginTop:40,fontSize:104,fontWeight:900,lineHeight:1.2,opacity:io(tq,8),transform:`scale(${1.12-0.12*io(tq,10)})`,transformOrigin:'left center'}}>「<span style={{color:RED}}>ノー</span>を、<br/>受け入れなかった」</div>
       <div style={{marginTop:30,fontSize:22,fontWeight:700,color:SUBC,opacity:io(tq-30,10)}}>出典：Al Jazeera 2026-09-24（首相の発表の報道）</div>
     </div>
   </>;};
