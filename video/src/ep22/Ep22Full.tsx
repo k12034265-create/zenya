@@ -3,6 +3,7 @@
 // 冒頭と1章＝大学の広場（夕方→夜）／2章＝駅前の朝と交番／3章＝役所の通り（くもりの昼）／4章＝田舎の丘のデータセンター（昼）／
 // 5章＝大学の雨上がり→港の夕方／結び＝夕方の広場→夜の交番。
 import React from 'react';
+import * as THREE from 'three';
 import {AbsoluteFill,Sequence,Audio,Img,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import TF from './timeline_full.json';
 import {Plaza2,Hook2,Duo,Counter3,Board,Tag,BoardBBC,BoardQuote,BoardDoors,BoardMemo} from './Ep22Proto';
@@ -17,6 +18,14 @@ import {DateTag,KindLine,Sub} from '../FactKit';
 import {BgmTrack} from '../Bgm';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
+import {DayStage} from '../hyb/World3D';
+import {RoomShell,Desk,OfficeChair,Plant,DESK_TOP} from '../RoomKit';
+import {CHAIR_SEAT,PERSON_S} from '../LifeKit';
+import {ServerHall} from '../InfraKit';
+import {LabBench,Microscope,Blackboard,DeskSetup} from '../InteriorKit';
+import {CeilingLights} from '../OfficeKit';
+import {Conveyor} from '../DKit2';
+import {RobotArm} from '../DKit3';
 import {shotAt,Shot,ez,NetBall,paper,SUBC,COL,io,Veil,NAVY,chunks} from '../ep21/Ep21Proto';
 
 export const LINT=!!(getInputProps() as any).lint;
@@ -87,20 +96,69 @@ const CivicScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(23);const s=
   </Diorama>;};
 
 // 4章：田舎の丘の上のデータセンター（昼）
-const CountryScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(30);const s=f/FPS+b;const F=(t:number)=>(t-b)*FPS;
+// 4章：会社のAI研究所の中（左＝ガラスの向こうのサーバー室、右＝自動の実験台とベルト、右の壁＝黒板の前の数学者たち、手前＝賞金の金貨）
+const LW=16,LD=10,LH=3.4;
+// 関節で曲がる部品（ロボットの腕）：関節どうしの重なりは作りどおりなので、めり込み検査から外す
+const Jointed:React.FC<{children:any}>=({children})=>{const r=React.useRef<THREE.Group>(null);
+  React.useLayoutEffect(()=>{r.current?.traverse(o=>{o.userData.allowSink=true;});});return <group ref={r}>{children}</group>;};
+const LabRoom:React.FC<{s:number}>=({s})=>{
+  const arm=(ph:number)=>{const k=Math.max(0,Math.min(1,(s-ST(35)-0.5)/1.5));const w=s*0.9+ph;return {a1:0.5*Math.sin(w)*k,a2:0.55+0.25*Math.sin(w*1.3)*k,a3:-1.1+0.3*Math.sin(w*0.8+1)*k};};
+  const belt=Math.max(0,Math.min(1,(s-ST(36)-0.3)/1.0));const bx=(i:number)=>((s*0.35+i*0.7)%3.4)-1.7;
+  const scr=ez(s*FPS,ST(37)*FPS,ST(37)*FPS+20);
+  const rackOn=Math.min(1,Math.max(0.25,(s-ST(31))/3));const gap=ez(s*FPS,ST('37b')*FPS,ST('37b')*FPS+30)*(1-ez(s*FPS,ST('37c')*FPS,ST('37c')*FPS+20));
+  return <group>
+    <RoomShell w={LW} d={LD} h={LH} open={['front']} floor="tile" lights={false} wall="#eef1f4"/>
+    <mesh rotation={[Math.PI/2,0,0]} position={[0,LH,3]}><planeGeometry args={[LW,LD+6]}/><meshStandardMaterial color="#f3f4f2" emissive="#e9ebe8" emissiveIntensity={0.55} side={THREE.DoubleSide}/></mesh>
+    <CeilingLights at={[2.6,LH-0.05,-0.5]} len={9} rows={2} gap={3.6}/>
+    {/* 左：サーバー室（ガラスの仕切りの向こう） */}
+    <group position={[-4.4,0,-1.9]}><ServerHall rows={2} racks={6} t={s} crac={false} air={0}/></group>
+    {/* ラックの列ごとの明かり：37bで片方の列だけ暗くなる（計算代を払える所だけが光る） */}
+    <pointLight position={[-4.4,1.6,-3.0]} intensity={(1.6+0.8*rackOn)} distance={4.5} color="#9fd0ff"/>
+    <pointLight position={[-4.4,1.6,-0.8]} intensity={(1.6+0.8*rackOn)*(1-0.85*gap)} distance={4.5} color="#9fd0ff"/>
+    <mesh position={[-1.25,LH/2,-1.9]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[6.2,LH]}/><meshPhysicalMaterial color="#d7ecf7" transparent opacity={0.16} roughness={0.05}/></mesh>
+    {[-4.95,1.15].map(z=><mesh key={z} position={[-1.25,LH/2,z]}><boxGeometry args={[0.08,LH,0.08]}/><meshStandardMaterial color="#9aa3ab"/></mesh>)}
+    <mesh position={[-1.25,2.35,-1.9]}><boxGeometry args={[0.06,0.05,6.2]}/><meshStandardMaterial color="#9aa3ab"/></mesh>
+    {/* 奥の壁の大きな画面（37で「〇〇社のAIが見つけました」） */}
+    <mesh position={[0.6,2.05,-LD/2+0.04]}><boxGeometry args={[2.3,1.25,0.06]}/><meshStandardMaterial color="#222831"/></mesh>
+    <mesh position={[0.6,2.05,-LD/2+0.075]}><planeGeometry args={[2.16,1.12]}/><meshStandardMaterial color={scr>0.5?'#f4f1e6':'#20344f'} emissive={scr>0.5?'#f4f1e6':'#2a5a8a'} emissiveIntensity={0.25+0.25*scr}/></mesh>
+    {/* 右：自動の実験台とロボットの腕 */}
+    {[2.4,5.4].map((x,i)=>{const a=arm(i*1.7);return <group key={x}>
+      <LabBench at={[x,0,-LD/2+0.5]} w={2.6}/>
+      <Jointed><RobotArm p={[x-0.75,0.945,-LD/2+0.45]} s={0.26} c={i?'#3f8fb5':'#e08a3a'} {...a}/></Jointed>
+      <group userData={{float:true}}><Microscope at={[x+0.95,0.945,-LD/2+0.45]}/></group>
+    </group>;})}
+    {/* 右の壁ぎわ：ベルト。36で薬の箱と電池の箱が流れてくる */}
+    <Conveyor p={[LW/2-0.9,0,-1.3]} rot={Math.PI/2} len={4.2} s={0.9} n={0} f={s*30*belt}/>
+    {belt>0&&[0,1,2,3,4].map(i=>{const z=-1.3+bx(i);const med=i%2===0;return <group key={i} position={[LW/2-0.9,0.9*0.62+0.09,z]}>
+      <mesh><boxGeometry args={[0.32,0.18,0.24]}/><meshStandardMaterial color={med?'#f6f6f2':'#2f7d5b'}/></mesh>
+      <mesh position={[0,0,0.121]}><planeGeometry args={[0.2,0.05]}/><meshStandardMaterial color={med?'#d9423b':'#e6c24a'}/></mesh></group>;})}
+    {/* 右の壁：黒板の前の数学者と、白衣の研究者 */}
+    <Blackboard at={[LW/2-0.04,0,2.2]} rotY={-Math.PI/2} w={2.8} lines={5}/>
+    <Person at={[6.55,0,1.45]} rotY={-Math.PI/2-0.35} s={PERSON_S} cloth="#5b6f8f" pants="#2f3a4f" skin={TOWN.SKIN[1]} hair={TOWN.HAIR[0]} glasses face="flat" pose="think" t={s}/>
+    <Person at={[6.35,0,3.0]} rotY={-Math.PI/2+0.45} s={PERSON_S} cloth="#c9a46a" pants="#3b4252" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[2]} hairStyle="bob" face="flat" pose="point" t={s}/>
+    <Person at={[3.75,0,-3.6]} rotY={-0.35} s={PERSON_S} cloth="#f4f4f2" pants="#4a4f57" skin={TOWN.SKIN[2]} hair={TOWN.HAIR[1]} face="flat" pose="tablet" t={s}/>
+    {/* 中央：机で画面を見る人 */}
+    <Desk at={[2.2,0,0.4]} w={1.6} d={0.8}/><DeskSetup at={[2.2,DESK_TOP,0.6]} rotY={Math.PI} screen="#9ccce0"/>
+    <OfficeChair at={[2.2,0,-0.3]} rotY={0} color="#d9dde2"/>
+    <Sitter at={[2.2,CHAIR_SEAT,-0.3]} rotY={0} s={PERSON_S} cloth="#8fae96" pants="#3b4252" skin={TOWN.SKIN[0]} hair={TOWN.HAIR[3]} face="flat" seatPose="type" t={s}/>
+    {/* 手前：賞金の100万ドル（小さな台の上の金貨） */}
+    <StonePedestal at={[-0.6,0,3.6]} w={0.5} h={0.55}><CoinPile r={0.16} n={26} seed={9}/></StonePedestal>
+    <Plant at={[-0.6,0,-4.4]} s={1.4} seed={2}/>
+  </group>;};
+const LabScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(30);const s=f/FPS+b;
+  const WIDE={cam:[3.4,2.3,8.6],cam2:[3.0,2.3,8.4],look:[0.6,1.2,-2.2]};
   const shots:Shot[]=[
-    {t:0,cam:[4.0,1.7,0.8],cam2:[3.8,1.72,0.7],look:[1.0,0.7,-8.0]},
-    {t:ST(31)-b,cam:[3.2,1.2,-3.8],cam2:[3.0,1.25,-3.9],look:[1.0,0.9,-8.2]},               // 建物に寄る
-    {t:ST(32)-b,cam:[5.3,0.8,3.0],cam2:[5.2,0.82,2.95],look:[2.0,0.5,-6.0]},             // 手前の金貨の山と奥の建物
-    {t:ST(35)-b,cam:[4.0,1.7,0.8],cam2:[3.7,1.75,0.65],look:[1.0,0.7,-8.0]},
-    {t:ST('37b')-b,cam:[6.6,2.6,5.2],cam2:[6.3,2.7,5.0],look:[0.5,0.8,-8.5]},              // 遠くから
+    {t:0,...WIDE},
+    {t:ST(31)-b,cam:[-0.6,1.7,3.6],cam2:[-0.8,1.7,3.4],look:[-4.4,1.0,-1.9]},              // ガラス越しのサーバー室
+    {t:ST(32)-b,cam:[1.2,1.2,5.8],cam2:[1.1,1.2,5.65],look:[-3.6,0.8,-1.0]},             // 手前の金貨と奥のサーバー
+    {t:ST(35)-b,cam:[3.7,1.75,0.4],cam2:[3.5,1.75,0.3],look:[3.6,1.0,-LD/2+0.5]},          // 実験台のロボットの腕
+    {t:ST(36)-b,cam:[4.6,1.6,2.0],cam2:[4.7,1.6,1.8],look:[LW/2-0.9,0.7,-1.3]},            // ベルトの薬と電池
+    {t:ST(37)-b,cam:[1.4,1.65,2.6],cam2:[1.3,1.65,2.4],look:[0.6,1.8,-LD/2]},              // 奥の画面
+    {t:ST('37b')-b,cam:[0.2,2.2,4.2],cam2:[0.0,2.2,4.0],look:[-4.4,1.0,-1.9]},             // サーバーの列
+    {t:ST(38)-b,cam:[3.4,1.6,2.6],cam2:[3.55,1.6,2.45],look:[LW/2-0.4,1.25,2.2]},         // 黒板の前の数学者
   ];
   const {cam,look}=shotAt(shots,s-b);
-  const swell=1+0.05*ez(f,F(ST(38)+0.4),F(ST(38)+2.4));
-  return <Diorama id="country" time="day" weather="clear" cam={cam} look={look} fov={44}>
-    <group position={[1.0,0,-8.2]} scale={[swell,swell,swell]}><DataHall t={s} lights={Math.min(1,Math.max(0.15,(s-ST(31))/4))}/></group>
-    <CoinPile at={[4.35,0,2.25]} r={0.22} n={30} seed={9}/>
-  </Diorama>;};
+  return <DayStage cam={cam} look={look} fov={50} tag="ep22 研究所" ground="#cfd5da"><LabRoom s={s}/></DayStage>;};
 
 // 5章前半：大学の雨上がり（傘の人・読む人）
 const CampusScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(39);const s=f/FPS+b;
@@ -428,7 +486,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
     </Plaza2></AbsoluteFill>}
     {scene(SF(16),SF(23),<StationScene/>)}
     {scene(SF(23),SF(30),<CivicScene/>)}
-    {scene(SF(30),SF(39),<CountryScene/>)}
+    {scene(SF(30),SF(39),<LabScene/>)}
     {scene(SF(39),SF(44),<CampusScene/>)}
     {scene(SF(44),SF(51),<PortScene/>)}
     <Veil a={veil}/>
