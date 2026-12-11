@@ -167,3 +167,36 @@ export const WeatherBoard:React.FC<{at?:number[],rotY?:number,w?:number,leg?:num
     <mesh position={[0,leg+0.06+h/2,0.051]}><planeGeometry args={[w,h]}/><meshStandardMaterial color="#1b2029" roughness={0.3}/></mesh>
     {on>0.001&&<mesh position={[0,leg+0.06+h/2,0.053]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4} transparent opacity={on}/></mesh>}
   </group>;};
+
+// ---- 12/11 v4（KOH「札でなく実物を並べて」）で追加 ----
+// NumPlate   … 地面に立てる小さな番号の看板（1本脚・紺の板に白い数字）。num='1'〜'5' や '?'。at は脚の下、正面 +z。高さ約0.5
+// CoveredCrate … 布をかぶせた箱（中身はまだ見せない物）。えんじの布・すその広がり・十字のひも・前に大きな「？」。glow 0〜1 で「？」が光る。at は底
+const plateCache:Record<string,THREE.CanvasTexture>={};
+const plateTex=(num:string)=>{if(plateCache[num])return plateCache[num];const c=document.createElement('canvas');c.width=256;c.height=200;const g=c.getContext('2d')!;
+  g.fillStyle='#1d3557';g.fillRect(0,0,256,200);g.strokeStyle='#f1f0ea';g.lineWidth=10;g.strokeRect(10,10,236,180);
+  g.fillStyle='#fff6e8';g.font='900 150px "Noto Sans CJK JP","Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num,128,108);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;plateCache[num]=t;return t;};
+export const NumPlate:React.FC<{at?:number[],rotY?:number,s?:number,num?:string}>=({at=[0,0,0],rotY=0,s=1,num='1'})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <RBox w={0.1} h={0.03} d={0.08} r={0.008} at={[0,0,0]} color={CONC} shadow={false}/>
+    <mesh position={[0,0.03+0.17,0]}><cylinderGeometry args={[0.012,0.012,0.34,10]}/><meshStandardMaterial color="#4a4f57" roughness={0.6}/></mesh>
+    <RBox w={0.36} h={0.28} d={0.025} r={0.01} at={[0,0.22,0.02]} color="#1d3557" shadow={false}/>
+    <mesh position={[0,0.36,0.0335]}><planeGeometry args={[0.34,0.265]}/><meshStandardMaterial map={plateTex(num)} roughness={0.7}/></mesh>
+  </group>;
+const qTex=(()=>{let t:THREE.CanvasTexture|null=null;return ()=>{if(t)return t;const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d')!;
+  g.fillStyle='#fff6e8';g.font='900 210px "Noto Sans CJK JP","Noto Sans JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('？',128,136);
+  t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};})();
+export const CoveredCrate:React.FC<{at?:number[],rotY?:number,s?:number,glow?:number}>=({at=[0,0,0],rotY=0,s=1,glow=0})=>{
+  const W=0.7,H=0.62,D=0.6;
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={W*1.3} d={D*1.3} at={[0,0,0]} h={0.6} o={0.3}/>
+    {/* すその広がり（布が床に落ちる所） */}
+    <RBox w={W+0.1} h={0.08} d={D+0.1} r={0.03} at={[0,0,0]} color="#6e1f24" shadow={false}/>
+    <RBox w={W+0.03} h={H-0.08} d={D+0.03} r={0.05} at={[0,0.06,0]} color="#8a2a30" shadow={false} sink/>
+    {/* 上の丸み（布のたるみ） */}
+    <RBox w={W-0.06} h={0.07} d={D-0.06} r={0.03} at={[0,H-0.04,0]} color="#7d252b" shadow={false} sink/>
+    {/* 十字のひも */}
+    <RBox w={W+0.05} h={0.03} d={0.035} r={0.01} at={[0,H-0.02,0]} color="#d9b25a" shadow={false} sink/>
+    <RBox w={0.035} h={0.03} d={D+0.05} r={0.01} at={[0,H-0.02,0]} color="#d9b25a" shadow={false} sink/>
+    <mesh position={[0,H*0.5,D/2+0.02]}><planeGeometry args={[0.46,0.46]}/><meshStandardMaterial map={qTex()} transparent roughness={0.7} emissive="#ffe08a" emissiveMap={qTex()} emissiveIntensity={0.15+0.9*glow}/></mesh>
+  </group>;};

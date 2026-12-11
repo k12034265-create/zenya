@@ -3,15 +3,17 @@
 // 論文＝空から降りる大きな紙、1,320項目＝台船の小さなコンテナが金色に灯る、毎朝の天気＝岸壁の表示板、5つ＝綱に吊った修理札。
 // カメラは同じ港の中を、行の変わり目に2秒かけてゆっくり移る（回り込み・場所の飛びはしない）。
 // 舞台：港町（ジオラマ12種の port）の朝。雨が上がる→岬の気象台に赤い修理札。見本は ep23/見本 S01。
-// 新しい部品は RepairKit（WeatherStation・RepairTag・CapeMound）。それ以外は既存のキット。
+// 新しい部品は RepairKit（WeatherStation・CapeMound・PaperSheet・WeatherBoard・NumPlate・CoveredCrate）。v4で札をやめ、沖の桟橋に実物の模型を並べる。
 import React from 'react';
 import {AbsoluteFill,Sequence,Audio,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import T from './timeline.json';
 import {Diorama} from '../dio/Dioramas';
 import {TrafficLight,Tree} from '../TownKit';
-import {TowerLine} from '../InfraKit';
+import {TowerLine,TransmissionTower} from '../InfraKit';
+import {PillBottle} from '../SciKit';
+import {Pier} from '../dio/StageKit';
 import {BigHospital} from '../dio/StageKit';
-import {WeatherStation,RepairTag,CapeMound,PaperSheet,WeatherBoard,TagString,stringPoint} from '../RepairKit';
+import {WeatherStation,CapeMound,PaperSheet,WeatherBoard,NumPlate,CoveredCrate} from '../RepairKit';
 import {ClockPole} from '../dio/StageKit';
 import {KindLine,Sub,DateTag} from '../FactKit';
 import {BgmTrack} from '../Bgm';
@@ -44,34 +46,40 @@ const HOSP=[6.6,0,10.8];             // 病院
 export const PAPER_AT=[4.1,2.15,-6.9];        // 降りてくる論文の紙（気象台の左）
 export const WBOARD=[9.7,0,0.9];           // 岸壁の端の天気の表示板
 export const ROPE_A=[2.2,3.3,-1.5],ROPE_B=[9.3,3.3,-1.5],ROPE_SAG=0.3; // 5枚の札の綱
-type SceneP={weather:'rain'|'clear',cam:number[],look:number[],fov:number,tags:number[],paper:number,five:number[],glow5:number,hour:number,screen:number,stamp:boolean};
-const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,five,glow5,hour,screen,stamp})=>{
+type SceneP={weather:'rain'|'clear',cam:number[],look:number[],fov:number,tags:number[],paper:number,glow5:number,hour:number,screen:number};
+// v4（KOH「札でなく実物を並べて」）：沖の桟橋に、直す順番に実物の模型が並ぶ（カメラから見て左が1）
+export const PIER_Z=-2.9,SLOT_X=[9.2,7.75,6.3,4.85,3.4];
+const ROWCAM=[11.1,1.95,-7.1];
+const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,glow5,hour,screen})=>{
   const f=useCurrentFrame();const s=f/FPS;
   return <Diorama id="port" time="morning" weather={weather} cam={cam} look={look} fov={fov}>
     {/* 岬と気象台（見本の右の手前） */}
     <CapeMound at={[ST[0],-0.05,ST[2]]} w={2.6} h={0.55} d={2.0}/>
     <WeatherStation at={ST} s={1.35} rotY={-0.6} t={s}/>
-    <RepairTag at={T1} rotY={face(T1)} s={2.4} num="1" drop={tags[0]} stamp={stamp} swing={0.05*Math.sin(s*1.7)} cord={0.14}/>
     {/* 町：交差点の信号・丘の鉄塔・病院（2行で札が下がる） */}
     <TrafficLight at={TL} rotY={Math.PI} state={2} h={1.4}/>
-    <RepairTag at={[TL[0],1.5,TL[2]-0.08]} rotY={face(TL)} s={2.0} num="2" drop={tags[1]} swing={0.06*Math.sin(s*1.9+1)}/>
     <mesh position={[0,-0.6,17]} scale={[26,3.4,5]} userData={{allowSink:true}}><sphereGeometry args={[1,40,20]}/><meshStandardMaterial color="#7fa35e" roughness={0.95}/></mesh>
     {[-12,-8,-4,4,9,13].map((x,i)=><Tree key={i} at={[x,1.6+0.4*Math.cos(x*0.3),14.2+(i%2)*0.8]} s={1.6}/>)}
     <TowerLine at={[TOWERS_AT[0],2.2,TOWERS_AT[2]]} rotY={Math.PI/2} n={4} gap={7} h={4.2}/>
-    <RepairTag at={[3.5,2.2+3.4,TOWERS_AT[2]-0.3]} rotY={face([3.5,0,15])} s={4.6} num="3" drop={tags[2]} swing={0.04*Math.sin(s*1.3+2)} cord={0.2}/>
     <BigHospital at={HOSP} rotY={Math.PI} glow={weather==='rain'?0.6:0.2}/>
-    <RepairTag at={[HOSP[0]-0.4,2.45,HOSP[2]-1.0]} rotY={face(HOSP)} s={3.4} num="4" drop={tags[3]} swing={0.05*Math.sin(s*1.5+3)}/>
     {/* 3行：論文の紙が空から降りてくる */}
     <PaperSheet at={PAPER_AT} rotY={face(PAPER_AT,[7.6,2.6,-10.2])} w={1.7} drop={paper} sway={0} title="Probabilistic weather forecasting with machine learning" authors="Price, Sanchez-Gonzalez, Alet, … Willson" foot="Nature  2024.12.4"/>
     {/* 5行：岸壁の端の天気の表示板 */}
     <WeatherBoard at={WBOARD} rotY={face(WBOARD,[12.9,2.4,-3.3])} w={2.3} leg={1.0} on={screen}/>
-    {/* 6・7行：綱に吊った5枚の札、7行で5枚目が揺れ、時計の針が回る */}
-    {five[0]>0&&<>
-      {[ROPE_A,ROPE_B].map((q,i)=><mesh key={i} position={[q[0],q[1]/2,q[2]]}><cylinderGeometry args={[0.03,0.035,q[1],10]}/><meshStandardMaterial color="#4a4f57" roughness={0.6}/></mesh>)}
-      <TagString a={ROPE_A} b={ROPE_B} sag={ROPE_SAG}/>
-      {[0,1,2,3,4].map(i=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-(i+1)/6);/* カメラから見て左が1 */return <RepairTag key={i} at={p} rotY={face(p,[11.0,3.4,-8.6])} s={3.0} num={i<4?String(i+1):'?'} drop={five[i]} swing={0} cord={0.05}/>;})}
-      {(()=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-5/6);const fc=face(p,[11.0,3.4,-8.6]);return glow5>0&&<mesh position={[p[0]-Math.sin(fc)*0.06,p[1]-0.55,p[2]-Math.cos(fc)*0.06]} rotation={[0,fc,0]} userData={{float:true,lintSkip:true}}><circleGeometry args={[0.62,40]}/><meshBasicMaterial color="#ffe08a" transparent opacity={0.25+0.45*glow5} depthWrite={false}/></mesh>;})()}
-    </>}
+    {/* 順番待ちの桟橋：岸壁から渡り板、沖に平行な桟橋。言葉に合わせて実物の模型が下から伸びて並ぶ */}
+    <group position={[9.9,0,-1.62]}><Pier len={0.8} w={0.5}/></group>
+    <group position={[9.95,0,PIER_Z]} rotation={[0,Math.PI/2,0]}><Pier len={7.2} w={1.6}/></group>
+    {SLOT_X.map((x,i)=>{const k=i<4?tags[i]:tags[4];if(k<=0.001)return null;const fc=face([x,0,PIER_Z],ROWCAM);
+      return <group key={i}>
+        <group position={[x,0.2,PIER_Z+0.08]} scale={[1,Math.max(0.001,k),1]}>
+          {i===0&&<WeatherStation at={[0,0,0]} s={0.85} rotY={fc} t={0}/>}
+          {i===1&&<TrafficLight at={[0,0,0]} rotY={fc} state={2} h={1.55}/>}
+          {i===2&&<group scale={0.34}><TransmissionTower at={[0,0,0]} rotY={fc}/></group>}
+          {i===3&&<group scale={10}><PillBottle at={[0,0,0]} rotY={fc} open={false}/></group>}
+          {i===4&&<CoveredCrate at={[0,0,0]} rotY={Math.PI} s={1.5} glow={glow5}/>}
+        </group>
+        {k>0.6&&<NumPlate at={[x+Math.sin(fc)*(i===4?0.82:0.62),0.2,PIER_Z+0.08+Math.cos(fc)*(i===4?0.82:0.62)]} rotY={fc} s={1.3} num={i<4?String(i+1):'?'}/>}
+      </group>;})}
     <ClockPole at={[10.3,0,-0.9]} rotY={-0.9} hour={hour}/>
   </Diorama>;};
 
@@ -87,31 +95,26 @@ const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-90,12);
       <span style={{fontSize:34,fontWeight:800,color:SUBC}}>スパコンで数時間 →</span>
       <span style={{fontSize:80,fontWeight:900,color:RED,display:'inline-block',opacity:c,transform:`scale(${1.4-0.4*c})`}}>8分</span>
     </div></div>;};
-// 2行目：順番待ちの列（左上に小さく、言葉に合わせて1つずつ）
-const QUEUE=['天気','信号','電線','薬'];
-const Queue:React.FC<{t:number,on:number[]}>=({t,on})=>
-  <div style={{position:'absolute',right:110,top:110,display:'flex',gap:16,alignItems:'flex-end'}}>
-    <div style={{fontSize:34,fontWeight:900,color:'#fff',WebkitTextStroke:'6px #14284b',paintOrder:'stroke fill',marginRight:8,opacity:io(t,10)}}>修理の順番待ち</div>
-    {QUEUE.map((q,i)=>{const a=on[i];return a<=0?null:<div key={i} style={{opacity:a,transform:`translateY(${(1-a)*-40}px)`}}><MiniTag n={i+1} label={q}/></div>;})}
+// 2行目：桟橋に並ぶ実物に「修理の順番待ち」の見出しだけ（右上）
+const Queue:React.FC<{t:number}>=({t})=>
+  <div style={{position:'absolute',right:110,top:110,opacity:io(t,10)}}>
+    <div style={{fontSize:48,fontWeight:900,color:'#fff',WebkitTextStroke:'8px #14284b',paintOrder:'stroke fill'}}>修理の順番待ち</div>
   </div>;
-// 2Dの修理札（定点と同じ形）
-const MiniTag:React.FC<{n:number,label:string,w?:number,stamp?:boolean,swing?:number,dim?:boolean}>=({n,label,w=110,stamp,swing=0,dim})=>{const h=w*1.5;
-  return <div style={{width:w,display:'flex',flexDirection:'column',alignItems:'center',transform:`rotate(${swing}deg)`,transformOrigin:'50% 0'}}>
-    <div style={{width:2,height:w*0.22,background:'#efe6cf'}}/>
-    <svg width={w} height={h} viewBox="0 0 100 150" style={{filter:'drop-shadow(0 6px 10px rgba(0,0,0,.3))'}}>
-      <path d="M22 0 H78 L100 22 V150 H0 V22 Z" fill={dim?'#b9878a':RED} stroke="#a6262a" strokeWidth="3"/>
-      <circle cx="50" cy="20" r="9" fill="none" stroke="#d9b25a" strokeWidth="5"/>
-      <text x="50" y="98" fontSize="62" fontWeight="900" fill="#fff6e8" textAnchor="middle" fontFamily="'Noto Sans CJK JP','Noto Sans JP',sans-serif">{n}</text>
-      {stamp&&<circle cx="50" cy="78" r="34" fill="none" stroke="#fff6e8" strokeWidth="4" opacity="0.9"/>}
-    </svg>
-    {w>=60&&<div style={{marginTop:6,fontSize:w*0.3,fontWeight:900,color:'#fff',WebkitTextStroke:`${w*0.05}px #14284b`,paintOrder:'stroke fill',whiteSpace:'nowrap'}}>{label}</div>}
-  </div>;};
-
+// 定点の小さな絵（天気・信号・鉄塔・薬・布の箱）
+const Icon:React.FC<{i:number,w:number}>=({i,w})=><svg width={w} height={w} viewBox="0 0 100 100">
+  {i===0&&<><circle cx="40" cy="40" r="18" fill="#ffc83d"/>{[0,1,2,3,4,5,6,7].map(k=><line key={k} x1={40+Math.cos(k*0.785)*24} y1={40+Math.sin(k*0.785)*24} x2={40+Math.cos(k*0.785)*31} y2={40+Math.sin(k*0.785)*31} stroke="#ffc83d" strokeWidth="6" strokeLinecap="round"/>)}<path d="M38 82 a16 16 0 0 1 8-30 a20 20 0 0 1 38 6 a12 12 0 0 1 0 24 Z" fill="#fff" stroke="#9aa8b8" strokeWidth="4"/></>}
+  {i===1&&<><rect x="44" y="60" width="12" height="38" fill="#4a4f57"/><rect x="14" y="18" width="72" height="34" rx="10" fill="#2f3540"/>{['#3ec46a','#f2c14e','#e0483d'].map((c,k)=><circle key={k} cx={30+k*20} cy="35" r="9" fill={c} opacity={k===2?1:0.45}/>)}</>}
+  {i===2&&<g stroke="#5b6573" strokeWidth="5" fill="none" strokeLinejoin="round"><path d="M30 96 L46 12 L54 12 L70 96"/><path d="M38 60 L62 60 M34 78 L66 78 M42 40 L58 40"/><path d="M38 60 L66 78 M62 60 L34 78"/><path d="M16 30 L84 30 M22 46 L78 46"/></g>}
+  {i===3&&<><rect x="28" y="26" width="44" height="66" rx="8" fill="#e8892e"/><rect x="24" y="12" width="52" height="16" rx="4" fill="#f4f2ec" stroke="#c9c4b8" strokeWidth="3"/><rect x="34" y="46" width="32" height="26" fill="#f4f2ec"/><path d="M50 50 v18 M41 59 h18" stroke="#d23a32" strokeWidth="5"/></>}
+  {i===4&&<><rect x="16" y="30" width="68" height="64" rx="10" fill="#8a2a30"/><path d="M16 50 H84 M50 30 V94" stroke="#d9b25a" strokeWidth="5"/><text x="50" y="80" fontSize="52" fontWeight="900" fill="#fff6e8" textAnchor="middle" fontFamily="'Noto Sans CJK JP','Noto Sans JP',sans-serif">？</text></>}
+</svg>;
 const FIVE=['天気','信号','電線','薬','？'];
 // 定点：右上の「修理の順番」5枚（6行の後から）
 export const QueueHud:React.FC<{t:number,now?:number}>=({t,now=-1})=>{const a=io(t,12);
   return <div style={{position:'absolute',right:34,top:22,opacity:a,display:'flex',gap:6,background:'rgba(255,253,246,.9)',borderRadius:12,padding:'6px 12px 4px'}}>
-    {FIVE.map((q,i)=><div key={i} style={{opacity:i===now||now<0?1:0.75}}><MiniTag n={i+1} label={q} w={46}/></div>)}
+    {FIVE.map((q,i)=><div key={i} style={{opacity:i===now||now<0?1:0.75,display:'flex',flexDirection:'column',alignItems:'center',width:62}}>
+      <div style={{fontSize:18,fontWeight:900,color:'#fff',background:'#1d3557',borderRadius:6,padding:'0 7px'}}>{i<4?i+1:'？'}</div>
+      <Icon i={i} w={50}/><div style={{fontSize:17,fontWeight:900,color:NAVY,whiteSpace:'nowrap'}}>{q}</div></div>)}
   </div>;};
 
 // 題の札（8行）
@@ -137,7 +140,7 @@ const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>=
   paper:{cam:[8.0,2.75,-10.6],cam2:[7.6,2.6,-10.2],look:[5.6,1.9,-6.0],fov:40},
   barge:{cam:[10.8,4.9,-9.4],cam2:[10.4,4.6,-9.0],look:[6.4,0.1,-3.7],fov:42},
   board:{cam:[13.2,2.5,-3.6],cam2:[12.9,2.4,-3.3],look:[9.4,1.5,0.9],fov:40},
-  rope:{cam:[11.4,3.6,-9.0],cam2:[11.0,3.4,-8.6],look:[5.4,2.1,-1.5],fov:42},
+  row:{cam:[11.5,2.0,-7.5],cam2:ROWCAM,look:[6.1,0.8,-2.8],fov:36},
   end:{cam:[15.4,6.4,-14.6],cam2:[14.0,5.8,-13.2],look:[-0.8,0.8,2.6],fov:42}};
 const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
   const [f0,id]=plan[i];const nx=plan[i+1];const f1=nx?nx[0]:EP23P_DUR;const S0=SHOT[id];
@@ -149,15 +152,14 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
 export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
   // 雨が上がる：1行の「15日」の少し前に、雨の舞台から晴れの舞台へ重ねて切り替える
   const clearAt=wordAt(1,'15日')-6;const fade=ez(f,clearAt,clearAt+24);
-  const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+12),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+14),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+14),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+14)];
-  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'rope'],[S(7)-12,'end']];
+  const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+14),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+16),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+16),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+16),ez(f,S(5)+20,S(5)+40)];
+  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'row'],[S(7)-12,'end']];
   const {cam,look,fov}=camAt(f,plan);
   const paper=ez(f,S(3)+6,S(3)+46);
-  const five=[0,1,2,3,4].map(i=>ez(f,S(5)+10+i*14,S(5)+26+i*14));
-  const t7=f-S(6);const glow5=t7>0?0.5+0.5*Math.sin(t7*0.18):0; /* 5枚目は揺らさず、うしろの光を明滅 */
+  const t7=f-S(6);const glow5=t7>0?0.5+0.5*Math.sin(t7*0.18):0; /* 5つ目の箱の「？」がゆっくり明滅 */
   const hour=10+Math.max(0,t7-10)/90*12;
   const screen=ez(f,S(4)+6,S(4)+30);
-  const P={cam,look,fov,tags,paper,five,glow5,hour,screen,stamp:f>=S(7)};
+  const P={cam,look,fov,tags,paper,glow5,hour,screen};
   const d=n?DATE[n]:DATE[1];
   return <AbsoluteFill style={{background:'#8da3b8'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z23/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
@@ -166,7 +168,7 @@ export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f)
     {fade>0&&<AbsoluteFill style={{opacity:fade}}><PortScene weather="clear" {...P}/></AbsoluteFill>}
     <TextRoot>
       {n===1&&f<S(2)-4&&<Hook t={f-S(1)}/>}
-      {n===2&&<Queue t={f-S(2)} on={tags}/>}
+      {n===2&&<Queue t={f-S(2)}/>}
       {n===3&&<Card t={f-S(3)-30} x={110} y={150}><div style={{display:'flex',gap:12}}><Pill c={NAVY}>2024年12月4日</Pill><Pill c="#2f7d5b">科学誌ネイチャー</Pill></div>
         <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:18}}>グーグル・ディープマインド</div>
         <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.15}}>予報のAI<span style={{color:'#b8862e'}}>「GenCast」</span></div></Card>}
