@@ -1,5 +1,7 @@
 // ep23「超知能が、最初に直す“世界の仕組み”」冒頭1分の試作（台本v1の1〜8行）。
-// 方針：重要な情報は全画面の紙芝居の板、3Dの舞台は背景（カメラはほぼ固定でゆっくり寄るだけ、人の演技なし）。KOH 2026-12-11。
+// v2（KOH 12/11「紙芝居じゃん」）：全画面の板をやめ、港の3Dを1分通しで映したまま、情報を港の中の物で見せる。
+// 論文＝空から降りる大きな紙、1,320項目＝台船の小さなコンテナが金色に灯る、毎朝の天気＝岸壁の表示板、5つ＝綱に吊った修理札。
+// カメラは同じ港の中を、行の変わり目に2秒かけてゆっくり移る（回り込み・場所の飛びはしない）。
 // 舞台：港町（ジオラマ12種の port）の朝。雨が上がる→岬の気象台に赤い修理札。見本は ep23/見本 S01。
 // 新しい部品は RepairKit（WeatherStation・RepairTag・CapeMound）。それ以外は既存のキット。
 import React from 'react';
@@ -9,7 +11,8 @@ import {Diorama} from '../dio/Dioramas';
 import {TrafficLight,Tree} from '../TownKit';
 import {TowerLine} from '../InfraKit';
 import {BigHospital} from '../dio/StageKit';
-import {WeatherStation,RepairTag,CapeMound} from '../RepairKit';
+import {WeatherStation,RepairTag,CapeMound,PaperSheet,ContainerBarge,WeatherBoard,TagString,stringPoint} from '../RepairKit';
+import {ClockPole} from '../dio/StageKit';
 import {KindLine,Sub,DateTag} from '../FactKit';
 import {BgmTrack} from '../Bgm';
 import {TextRoot} from '../TextFit';
@@ -38,14 +41,20 @@ const ST=[5.6,0.5,-6.4];            // 岬の上の気象台
 const TL=[1.6,0,2.45];               // 交差点の信号（道の手前の歩道）
 const TOWERS_AT=[0,0,15.5];          // 丘の上の鉄塔の列（x方向に並ぶ）
 const HOSP=[6.6,0,10.8];             // 病院
-const PortScene:React.FC<{weather:'rain'|'clear',k:number,tags:number[],f0?:number}>=({weather,k,tags})=>{
+export const BARGE=[6.6,0,-3.75];          // 台船（1,320個のコンテナ）
+export const PAPER_AT=[4.1,2.15,-6.9];        // 降りてくる論文の紙（気象台の左）
+export const WBOARD=[9.7,0,0.9];           // 岸壁の端の天気の表示板
+export const ROPE_A=[2.2,3.3,-1.5],ROPE_B=[9.3,3.3,-1.5],ROPE_SAG=0.3; // 5枚の札の綱
+const COLS=44,ROWS=30,WIN=1283;
+const LOSE=(()=>{const s=new Set<number>();let x=7;while(s.size<1320-WIN){x=(x*48271)%2147483647;s.add(x%1320);}return s;})();
+type SceneP={weather:'rain'|'clear',cam:number[],look:number[],fov:number,tags:number[],paper:number,lit:number,five:number[],swing5:number,hour:number,stamp:boolean};
+const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,lit,five,swing5,hour,stamp})=>{
   const f=useCurrentFrame();const s=f/FPS;
-  const cam=mix(CAM0,CAM1,k),look=LOOK;
-  return <Diorama id="port" time="morning" weather={weather} cam={cam} look={look} fov={40}>
+  return <Diorama id="port" time="morning" weather={weather} cam={cam} look={look} fov={fov}>
     {/* 岬と気象台（見本の右の手前） */}
     <CapeMound at={[ST[0],-0.05,ST[2]]} w={2.6} h={0.55} d={2.0}/>
     <WeatherStation at={ST} s={1.35} rotY={-0.6} t={s}/>
-    <RepairTag at={T1} rotY={face(T1)} s={2.4} num="1" drop={tags[0]} swing={0.05*Math.sin(s*1.7)} cord={0.14}/>
+    <RepairTag at={T1} rotY={face(T1)} s={2.4} num="1" drop={tags[0]} stamp={stamp} swing={0.05*Math.sin(s*1.7)} cord={0.14}/>
     {/* 町：交差点の信号・丘の鉄塔・病院（2行で札が下がる） */}
     <TrafficLight at={TL} rotY={Math.PI} state={2} h={1.4}/>
     <RepairTag at={[TL[0],1.5,TL[2]-0.08]} rotY={face(TL)} s={2.0} num="2" drop={tags[1]} swing={0.06*Math.sin(s*1.9+1)}/>
@@ -55,6 +64,19 @@ const PortScene:React.FC<{weather:'rain'|'clear',k:number,tags:number[],f0?:numb
     <RepairTag at={[3.5,2.2+3.4,TOWERS_AT[2]-0.3]} rotY={face([3.5,0,15])} s={4.6} num="3" drop={tags[2]} swing={0.04*Math.sin(s*1.3+2)} cord={0.2}/>
     <BigHospital at={HOSP} rotY={Math.PI} glow={weather==='rain'?0.6:0.2}/>
     <RepairTag at={[HOSP[0]-0.4,2.45,HOSP[2]-1.0]} rotY={face(HOSP)} s={3.4} num="4" drop={tags[3]} swing={0.05*Math.sin(s*1.5+3)}/>
+    {/* 3行：論文の紙が空から降りてくる */}
+    <PaperSheet at={PAPER_AT} rotY={face(PAPER_AT,[7.6,2.6,-10.2])} w={1.7} drop={paper} sway={Math.sin(s*1.1)} title="Probabilistic weather forecasting with machine learning" authors="Price, Sanchez-Gonzalez, Alet, … Willson" foot="Nature  2024.12.4"/>
+    {/* 4行：台船の1,320個のコンテナが金色に灯る */}
+    <ContainerBarge at={BARGE} cols={COLS} rows={ROWS} gap={0.09} lit={lit} lose={LOSE} bob={s*1.2}/>
+    {/* 5行：岸壁の端の天気の表示板 */}
+    <WeatherBoard at={WBOARD} rotY={face(WBOARD,[12.9,2.4,-3.3])} w={2.3} leg={1.0}/>
+    {/* 6・7行：綱に吊った5枚の札、7行で5枚目が揺れ、時計の針が回る */}
+    {five[0]>0&&<>
+      {[ROPE_A,ROPE_B].map((q,i)=><mesh key={i} position={[q[0],q[1]/2,q[2]]}><cylinderGeometry args={[0.03,0.035,q[1],10]}/><meshStandardMaterial color="#4a4f57" roughness={0.6}/></mesh>)}
+      <TagString a={ROPE_A} b={ROPE_B} sag={ROPE_SAG}/>
+      {[0,1,2,3,4].map(i=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-(i+1)/6);/* カメラから見て左が1 */return <RepairTag key={i} at={p} rotY={face(p,[11.0,3.4,-8.6])} s={3.0} num={i<4?String(i+1):'?'} drop={five[i]} swing={i===4?swing5:0.03*Math.sin(s*1.4+i)} cord={0.05}/>;})}
+    </>}
+    <ClockPole at={[10.3,0,-0.9]} rotY={-0.9} hour={hour}/>
   </Diorama>;};
 
 // ======================= 2Dの札 =======================
@@ -89,87 +111,7 @@ const MiniTag:React.FC<{n:number,label:string,w?:number,stamp?:boolean,swing?:nu
     {w>=60&&<div style={{marginTop:6,fontSize:w*0.3,fontWeight:900,color:'#fff',WebkitTextStroke:`${w*0.05}px #14284b`,paintOrder:'stroke fill',whiteSpace:'nowrap'}}>{label}</div>}
   </div>;};
 
-// ======================= 紙芝居の板 =======================
-const BOARD={left:90,right:90,top:96,bottom:210};
-const Board:React.FC<{f:number,a:number,b:number,children:any,bg?:string}>=({f,a,b,children,bg=PAPER})=>{
-  if(f<a-2||f>b+12)return null;const kin=ez(f,a,a+10),kout=ez(f,b,b+10);const x=(1-kin)*1920-kout*1920;
-  return <div style={{position:'absolute',left:BOARD.left,right:BOARD.right,top:BOARD.top,bottom:BOARD.bottom,transform:`translateX(${x}px)`,background:bg,borderRadius:18,border:`10px solid ${NAVY}`,boxShadow:'0 18px 50px rgba(0,0,0,.35)',overflow:'hidden'}}>
-    <div style={{position:'absolute',inset:0,backgroundImage:'repeating-linear-gradient(0deg,rgba(120,100,70,.035) 0 2px,transparent 2px 6px)'}}/>
-    {children}</div>;};
-const Tag:React.FC<{c:string,children:any}>=({c,children})=><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'4px 14px',borderRadius:6,whiteSpace:'nowrap'}}>{children}</span>;
-
-// 板A（3行）：論文の1ページ目（自前で描いた紙。雑誌の誌面のまねはしない）
-const BoardPaper:React.FC<{t:number}>=({t})=>{const a=io(t-6,10),b=io(t-60,12),c=io(t-150,12);
-  return <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 80px',gap:70}}>
-    <div style={{width:520,height:640,flex:'none',background:'#fff',border:'3px solid #c9c2b2',borderRadius:6,boxShadow:'0 10px 26px rgba(0,0,0,.18)',padding:'40px 38px',opacity:a,transform:`rotate(-2deg) translateY(${(1-a)*30}px)`}}>
-      <div style={{fontSize:18,fontWeight:800,color:'#7a8296',letterSpacing:2}}>ARTICLE</div>
-      <div style={{fontSize:34,fontWeight:900,color:'#1b1f2a',lineHeight:1.25,marginTop:12,fontFamily:'serif'}}>Probabilistic weather forecasting with machine learning</div>
-      <div style={{fontSize:17,color:'#5a6378',marginTop:14}}>Ilan Price, Alvaro Sanchez-Gonzalez, Ferran Alet, … Matthew Willson</div>
-      <div style={{height:3,background:'#e2b347',marginTop:22,width:'40%'}}/>
-      {Array.from({length:14},(_,j)=><div key={j} style={{height:9,width:`${[96,90,94,84,92,70,95,88,93,60,91,86,94,72][j]}%`,background:'#ddd7c9',borderRadius:4,marginTop:j?13:24}}/>)}
-    </div>
-    <div style={{flex:1}}>
-      <div style={{display:'flex',gap:12,opacity:a}}><Tag c={NAVY}>2024年12月4日</Tag><Tag c="#2f7d5b">科学誌ネイチャー</Tag></div>
-      <div style={{fontSize:34,fontWeight:800,color:SUBC,marginTop:26,opacity:b}}>グーグル・ディープマインド</div>
-      <div style={{fontSize:92,fontWeight:900,color:NAVY,lineHeight:1.15,marginTop:6,opacity:b}}>予報のAI<br/><span style={{color:'#b8862e'}}>「GenCast」</span></div>
-      <div style={{fontSize:40,fontWeight:900,color:NAVY,marginTop:26,opacity:c}}>15日先の予報を <span style={{color:RED}}>1枚のチップで約8分</span></div>
-    </div></div>;};
-// 板B（4行）：1,320の項目が1つずつ埋まる（勝った項目＝金、負けた項目＝灰）
-const COLS=44,ROWS=30,WIN=1283;
-const BoardGrid:React.FC<{t:number}>=({t})=>{const k=Math.min(1,Math.max(0,(t-40)/150));const filled=Math.round(1320*k);const wins=Math.round(WIN*k);
-  const loseSet=React.useMemo(()=>{const s=new Set<number>();let x=7;while(s.size<1320-WIN){x=(x*48271)%2147483647;s.add(x%1320);}return s;},[]);
-  const pct=Math.round(972*k)/10; // 0→97.2 を単調に数える（比で出すと数字が上下にぶれる）
-  return <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 70px',gap:60}}>
-    <div style={{flex:'none'}}>
-      <div style={{fontSize:30,fontWeight:900,color:NAVY,marginBottom:12}}>比べた項目：1,320（気温・風・気圧…×何日先）</div>
-      <svg width={COLS*17} height={ROWS*17}>{Array.from({length:1320},(_,i)=>{const on=i<filled;const lose=loseSet.has(i);
-        return <rect key={i} x={(i%COLS)*17} y={Math.floor(i/COLS)*17} width={14} height={14} rx={3} fill={!on?'#e7e1d3':lose?'#9aa3b2':GOLD}/>;})}</svg>
-    </div>
-    <div style={{flex:1}}>
-      <div style={{fontSize:30,fontWeight:800,color:SUBC}}>世界一とされてきた</div>
-      <div style={{fontSize:40,fontWeight:900,color:NAVY}}>ヨーロッパの予報（ENS）に</div>
-      <div style={{fontSize:150,fontWeight:900,color:'#b8862e',lineHeight:1.1,fontVariantNumeric:'tabular-nums',marginTop:16}}>{pct.toFixed(1)}<span style={{fontSize:70}}>%</span></div>
-      <div style={{fontSize:44,fontWeight:900,color:NAVY}}>の項目で上回った</div>
-      <div style={{display:'flex',gap:22,marginTop:22,fontSize:26,fontWeight:800,color:SUBC}}>
-        <span><span style={{display:'inline-block',width:20,height:20,background:GOLD,borderRadius:4,marginRight:8}}/>AIが上</span>
-        <span><span style={{display:'inline-block',width:20,height:20,background:'#9aa3b2',borderRadius:4,marginRight:8}}/>従来が上</span></div>
-    </div></div>;};
-// 板C（5行）：あなたのスマホの天気→元になる予報の札
-const BoardPhone:React.FC<{t:number}>=({t})=>{const a=io(t,10),b=io(t-100,14),c=io(t-170,12);
-  const hours=['6時','9時','12時','15時','18時'];
-  return <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 110px',gap:90}}>
-    <div style={{width:360,height:640,flex:'none',background:'#1d2433',borderRadius:54,padding:16,boxShadow:'0 16px 40px rgba(0,0,0,.35)',opacity:a,transform:`translateY(${(1-a)*40}px)`}}>
-      <div style={{width:'100%',height:'100%',borderRadius:40,background:'linear-gradient(180deg,#7fb6e8,#cfe6fb)',padding:'50px 28px',boxSizing:'border-box',textAlign:'center'}}>
-        <div style={{fontSize:30,fontWeight:800,color:'#fff'}}>あなたの町</div>
-        <svg width="150" height="120" viewBox="0 0 150 120" style={{marginTop:18}}><circle cx="62" cy="52" r="34" fill="#ffd15a"/><g fill="#fff"><circle cx="78" cy="78" r="22"/><circle cx="104" cy="70" r="26"/><circle cx="124" cy="84" r="18"/><rect x="72" y="80" width="64" height="22" rx="11"/></g></svg>
-        <div style={{fontSize:96,fontWeight:900,color:'#fff',lineHeight:1}}>18°</div>
-        <div style={{display:'flex',justifyContent:'space-between',marginTop:46}}>{hours.map((h,i)=><div key={i} style={{fontSize:20,fontWeight:800,color:'#24405e',whiteSpace:'nowrap',textAlign:'center'}}>{h}<div style={{width:30,height:30,borderRadius:'50%',background:i===3?'#9aa3b2':'#ffd15a',margin:'8px auto 0'}}/></div>)}</div>
-      </div></div>
-    <div style={{flex:1}}>
-      <div style={{fontSize:40,fontWeight:900,color:SUBC,opacity:a}}>毎朝見る天気の、元になる世界の予報</div>
-      <div style={{marginTop:30,opacity:b,transform:`translateY(${(1-b)*40}px)`,background:'#fff',borderRadius:16,border:`4px solid ${NAVY}`,padding:'26px 34px'}}>
-        <div style={{display:'flex',gap:12}}><Tag c={NAVY}>ヨーロッパ中期予報センター</Tag></div>
-        <div style={{fontSize:52,fontWeight:900,color:NAVY,marginTop:18,lineHeight:1.3}}>2025年2月から<br/><span style={{color:'#b8862e'}}>AIの予報</span>を正式に使い始めた</div>
-        <div style={{fontSize:40,fontWeight:900,color:NAVY,marginTop:12,opacity:c}}>7月には、50通りの予報もAIで</div>
-      </div></div></div>;};
-// 板D（6・7行）：修理札が5枚並ぶ→5枚目だけ揺れ、うしろに時計塔の影（針が1周）
 const FIVE=['天気','信号','電線','薬','？'];
-const BoardFive:React.FC<{t:number,t7:number}>=({t,t7})=>{const sw=t7>0?Math.sin(t7*0.22)*8*Math.exp(-Math.max(0,t7-40)/60):0;const hand=Math.max(0,t7-10)/90*360;
-  return <div style={{position:'absolute',inset:0,background:'linear-gradient(180deg,#f7efdc,#efe2c2)'}}>
-    <div style={{position:'absolute',left:0,right:0,top:50,textAlign:'center',fontSize:48,fontWeight:900,color:NAVY,opacity:io(t,10)}}>超知能が直す「世界の仕組み」　<span style={{color:RED}}>早い順に5つ</span></div>
-    {/* 綱 */}
-    <svg style={{position:'absolute',left:0,top:150}} width="1740" height="80"><path d="M80 10 Q870 70 1660 10" stroke="#a89474" strokeWidth="5" fill="none"/></svg>
-    {/* 時計塔の影（7行） */}
-    <div style={{position:'absolute',left:1468,top:455,width:173,height:300,opacity:io(t7,14)*0.9}}>
-      <svg width="173" height="300" viewBox="0 0 300 520"><path d="M110 520 V170 L150 90 L190 170 V520 Z" fill="#cdbf9f"/><rect x="60" y="300" width="180" height="220" fill="#cdbf9f"/>
-        <circle cx="150" cy="215" r="34" fill="#f7efdc" stroke="#9c8c6a" strokeWidth="4"/>
-        <line x1="150" y1="215" x2={150+26*Math.sin(hand*Math.PI/180)} y2={215-26*Math.cos(hand*Math.PI/180)} stroke={NAVY} strokeWidth="5" strokeLinecap="round"/>
-        <line x1="150" y1="215" x2={150+18*Math.sin(hand/12*Math.PI/180)} y2={215-18*Math.cos(hand/12*Math.PI/180)} stroke={NAVY} strokeWidth="6" strokeLinecap="round"/></svg></div>
-    {FIVE.map((q,i)=>{const a=io(t-14-i*16,10);const x=150+i*330;const y=165+Math.sin((i+0.5)/5*Math.PI)*45;
-      return <div key={i} style={{position:'absolute',left:x,top:y,opacity:a,transform:`translateY(${(1-a)*-60}px)`}}>
-        <MiniTag n={i+1} label={q} w={170} swing={i===4?sw:0} dim={i===4&&t7<=0}/></div>;})}
-  </div>;};
-
 // 定点：右上の「修理の順番」5枚（6行の後から）
 export const QueueHud:React.FC<{t:number,now?:number}>=({t,now=-1})=>{const a=io(t,12);
   return <div style={{position:'absolute',right:34,top:22,opacity:a,display:'flex',gap:6,background:'rgba(255,253,246,.9)',borderRadius:12,padding:'6px 12px 4px'}}>
@@ -193,54 +135,71 @@ const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={
   5:{kind:'fact',src:'ECMWF（2025年2月 AIFS Single・7月 AIFS ENS を正式運用）'},6:null,7:null,8:null};
 const DATE:Record<number,[string,string]>={1:['2026.12.11','いま'],2:['2026.12.11','いま'],3:['2024.12.4','論文'],4:['2024.12.4','論文'],5:['2025.2','正式運用'],6:['2026.12.11','いま'],7:['2026.12.11','いま'],8:['2026.12.11','いま']};
 
+// カメラの置き場（同じ港の中）。行の変わり目に2秒かけて移る
+const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
+  wide:{cam:CAM0,cam2:CAM1,look:LOOK,fov:40},
+  paper:{cam:[8.0,2.75,-10.6],cam2:[7.6,2.6,-10.2],look:[5.6,1.9,-6.0],fov:40},
+  barge:{cam:[10.8,4.9,-9.4],cam2:[10.4,4.6,-9.0],look:[6.4,0.1,-3.7],fov:42},
+  board:{cam:[13.2,2.5,-3.6],cam2:[12.9,2.4,-3.3],look:[9.4,1.5,0.9],fov:40},
+  rope:{cam:[11.4,3.6,-9.0],cam2:[11.0,3.4,-8.6],look:[5.4,2.1,-1.5],fov:42},
+  end:{cam:[15.4,6.4,-14.6],cam2:[14.0,5.8,-13.2],look:[-0.8,0.8,2.6],fov:42}};
+const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
+  const [f0,id]=plan[i];const nx=plan[i+1];const f1=nx?nx[0]:EP23P_DUR;const S0=SHOT[id];
+  const k=Math.min(1,Math.max(0,(f-f0)/Math.max(1,f1-f0)));
+  let cam=mix(S0.cam,S0.cam2,k),look=S0.look,fov=S0.fov;
+  if(i>0){const P=SHOT[plan[i-1][1]];const pc=P.cam2;const m=ez(f,f0,f0+60);cam=mix(pc,cam,m);look=mix(P.look,look,m);fov=P.fov+(fov-P.fov)*m;}
+  return {cam,look,fov};};
+
 export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
-  // 雨が上がる：1行の「天気予報です」の直後に、雨の舞台から晴れの舞台へ重ねて切り替える
+  // 雨が上がる：1行の「15日」の少し前に、雨の舞台から晴れの舞台へ重ねて切り替える
   const clearAt=wordAt(1,'15日')-6;const fade=ez(f,clearAt,clearAt+24);
-  const push=ez(f,0,S(3));
-  // 札が下がる時刻：1は「天気予報」、2〜4は「信号」「電線」「薬」
   const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+12),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+14),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+14),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+14)];
-  // 紙芝居の板の時間（板が画面を覆う間は3Dを止める）
-  const KB=[[S(3)-6,S(4)-6],[S(4)-6,S(5)-6],[S(5)-6,S(6)-6],[S(6)-6,S(8)-6]];
-  const covered=f>=KB[0][0]+12&&f<KB[3][1];
-  const end=S(8)-6;const tk=ez(f,end,EP23P_DUR);
+  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'barge'],[S(5)-20,'board'],[S(6)-20,'rope'],[S(8)-12,'end']];
+  const {cam,look,fov}=camAt(f,plan);
+  const paper=ez(f,S(3)+6,S(3)+46);
+  const lit=Math.min(1,Math.max(0,(f-S(4)-30)/150));
+  const pct=Math.round(972*lit)/10;
+  const five=[0,1,2,3,4].map(i=>ez(f,S(6)+10+i*14,S(6)+26+i*14));
+  const t7=f-S(7);const swing5=t7>0?Math.sin(t7*0.22)*0.22*Math.exp(-Math.max(0,t7-40)/70):0;
+  const hour=10+Math.max(0,t7-10)/90*12;
+  const P={cam,look,fov,tags,paper,lit,five,swing5,hour,stamp:f>=S(8)};
   const d=n?DATE[n]:DATE[1];
   return <AbsoluteFill style={{background:'#8da3b8'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z23/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <BgmTrack totalFrames={EP23P_DUR}/>
-    {/* 1・2行：雨→晴れの港町 */}
-    {f<KB[0][0]+12&&<>
-      {fade<1&&<AbsoluteFill><PortScene weather="rain" k={push} tags={tags}/></AbsoluteFill>}
-      {fade>0&&<AbsoluteFill style={{opacity:fade}}><PortScene weather="clear" k={push} tags={tags}/></AbsoluteFill>}
-    </>}
-    {/* 8行：晴れの港町に戻って題 */}
-    {f>=end-12&&<AbsoluteFill><Sequence from={0}><PortEnd k={tk}/></Sequence></AbsoluteFill>}
+    {fade<1&&<AbsoluteFill><PortScene weather="rain" {...P}/></AbsoluteFill>}
+    {fade>0&&<AbsoluteFill style={{opacity:fade}}><PortScene weather="clear" {...P}/></AbsoluteFill>}
     <TextRoot>
       {n===1&&f<S(2)-4&&<Hook t={f-S(1)}/>}
       {n===2&&<Queue t={f-S(2)} on={tags}/>}
-      <Board f={f} a={KB[0][0]} b={KB[0][1]}><BoardPaper t={f-KB[0][0]}/></Board>
-      <Board f={f} a={KB[1][0]} b={KB[1][1]} bg="#fffaf0"><BoardGrid t={f-KB[1][0]}/></Board>
-      <Board f={f} a={KB[2][0]} b={KB[2][1]} bg="#eef3fb"><BoardPhone t={f-KB[2][0]}/></Board>
-      <Board f={f} a={KB[3][0]} b={KB[3][1]}><BoardFive t={f-KB[3][0]} t7={f-S(7)}/></Board>
+      {n===3&&<Card t={f-S(3)-30} x={110} y={150}><div style={{display:'flex',gap:12}}><Pill c={NAVY}>2024年12月4日</Pill><Pill c="#2f7d5b">科学誌ネイチャー</Pill></div>
+        <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:18}}>グーグル・ディープマインド</div>
+        <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.15}}>予報のAI<span style={{color:'#b8862e'}}>「GenCast」</span></div>
+        <div style={{fontSize:36,fontWeight:900,color:NAVY,marginTop:10,opacity:io(f-S(3)-120,12)}}>15日先の予報を <span style={{color:RED}}>1枚のチップで約8分</span></div></Card>}
+      {n===4&&<Card t={f-S(4)-10} x={110} y={140}>
+        <div style={{fontSize:30,fontWeight:800,color:SUBC}}>世界一とされてきたヨーロッパの予報と</div>
+        <div style={{fontSize:34,fontWeight:900,color:NAVY}}>1,320項目で比べて</div>
+        <div style={{fontSize:140,fontWeight:900,color:'#b8862e',lineHeight:1.05,fontVariantNumeric:'tabular-nums'}}>{pct.toFixed(1)}<span style={{fontSize:64}}>%</span></div>
+        <div style={{fontSize:40,fontWeight:900,color:NAVY}}>でAIが上回った</div>
+        <div style={{display:'flex',gap:20,marginTop:12,fontSize:24,fontWeight:800,color:SUBC}}><span><Dot c={GOLD}/>AIが上</span><span><Dot c="#aeb4be"/>従来が上</span></div></Card>}
+      {n===5&&<Card t={f-S(5)-40} x={110} y={150}><div style={{display:'flex'}}><Pill c={NAVY}>ヨーロッパ中期予報センター</Pill></div>
+        <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:16}}>毎朝見る天気の、元になる予報</div>
+        <div style={{fontSize:56,fontWeight:900,color:NAVY,lineHeight:1.3,marginTop:6}}>2025年2月から<br/><span style={{color:'#b8862e'}}>AIの予報</span>を正式に</div>
+        <div style={{fontSize:34,fontWeight:900,color:NAVY,marginTop:10,opacity:io(f-S(5)-200,12)}}>7月には、50通りの予報もAIで</div></Card>}
+      {(n===6||n===7)&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',opacity:io(f-S(6),12)}}>
+        <span style={{fontSize:58,fontWeight:900,color:'#fff',WebkitTextStroke:'10px #14284b',paintOrder:'stroke fill'}}>超知能が直す「世界の仕組み」　<span style={{color:'#ffd15a'}}>早い順に5つ</span></span></div>}
       {f>=S(8)-6&&<QueueHud t={f-S(8)+6}/>}
       {n===8&&<TitleCard t={f-S(8)}/>}
-      {!covered&&n!==8&&<DateTag date={d[0]} sub={d[1]}/>}
-      {covered&&<DateTag date={d[0]} sub={d[1]}/>}
+      {n!==8&&<DateTag date={d[0]} sub={d[1]}/>}
       {k&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>
   </AbsoluteFill>;};
-// 8行の港町（晴れ）：見本と同じ向きで少し引いた所から、ゆっくり寄る
-const PortEnd:React.FC<{k:number}>=({k})=>{const f=useCurrentFrame();const s=f/FPS;
-  return <Diorama id="port" time="morning" weather="clear" cam={mix([15.4,6.4,-14.6],[14.0,5.8,-13.2],k)} look={[-0.8,0.8,2.6]} fov={42}>
-    <CapeMound at={[ST[0],-0.05,ST[2]]} w={2.6} h={0.55} d={2.0}/>
-    <WeatherStation at={ST} s={1.35} rotY={-0.6} t={s}/>
-    <RepairTag at={T1} rotY={face(T1,[14,5.8,-13.2])} s={2.4} num="1" stamp swing={0.05*Math.sin(s*1.7)} cord={0.14}/>
-    <TrafficLight at={TL} rotY={Math.PI} state={0} h={1.4}/>
-    <mesh position={[0,-0.6,17]} scale={[26,3.4,5]} userData={{allowSink:true}}><sphereGeometry args={[1,40,20]}/><meshStandardMaterial color="#7fa35e" roughness={0.95}/></mesh>
-    {[-12,-8,-4,4,9,13].map((x,i)=><Tree key={i} at={[x,1.6+0.4*Math.cos(x*0.3),14.2+(i%2)*0.8]} s={1.6}/>)}
-    <TowerLine at={[TOWERS_AT[0],2.2,TOWERS_AT[2]]} rotY={Math.PI/2} n={4} gap={7} h={4.2}/>
-    <BigHospital at={HOSP} rotY={Math.PI} glow={0.2}/>
-  </Diorama>;};
+// 3D の横に出す情報の札（左上、物を隠さない大きさ）
+const Card:React.FC<{t:number,x:number,y:number,children:any}>=({t,x,y,children})=>{const a=io(t,12);
+  return <div style={{position:'absolute',left:x,top:y,maxWidth:820,opacity:a,transform:`translateX(${(1-a)*-40}px)`,background:'rgba(255,253,246,.95)',borderRadius:18,border:`5px solid ${NAVY}`,padding:'24px 34px',boxShadow:'0 14px 36px rgba(0,0,0,.28)'}}>{children}</div>;};
+const Pill:React.FC<{c:string,children:any}>=({c,children})=><span style={{background:c,color:'#fff',fontWeight:900,fontSize:24,padding:'4px 14px',borderRadius:6,whiteSpace:'nowrap'}}>{children}</span>;
+const Dot:React.FC<{c:string}>=({c})=><span style={{display:'inline-block',width:20,height:20,background:c,borderRadius:4,marginRight:8,verticalAlign:'-3px'}}/>;
 
 export const RootEp23P=()=>(<Composition id="Ep23P" component={Ep23Proto} durationInFrames={EP23P_DUR} fps={FPS} width={1920} height={1080}/>);

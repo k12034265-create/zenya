@@ -5,6 +5,9 @@
 //                   数字・文字は札の板（canvas の平面、num）で。札の大きさ s=1 で縦0.34
 //  TagString      … 2本の柱の間に張った綱（たるみ）。修理札を並べて吊るす（締めの「5枚の札」用）
 //  CapeMound      … 海に突き出た小さな岬：岩の土台＋芝の上面＋木の柵。気象台を載せる台
+//  PaperSheet     … 空から降りてくる大きな1枚の紙（論文の1ページ目など）。lines で題・著者・日付を canvas に描く。drop 0〜1、sway で揺れる
+//  ContainerBarge … 平らな台船に小さなコンテナを cols×rows 並べる（1,320個など）。lit 0〜1 で端から金色に灯り、lose の番号は灰色のまま
+//  WeatherBoard   … 岸壁の大きな表示板（2本脚）：天気の画面（町・晴れマーク・気温・時刻ごとの天気）を canvas に描く。glow で明るく
 // どれも at は底（吊る物は吊り元）。正面は +z。
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
@@ -106,4 +109,60 @@ export const CapeMound:React.FC<{at?:number[],w?:number,d?:number,h?:number,seed
     {Array.from({length:6},(_,i)=>{const a0=Math.PI*0.15+i/6*Math.PI*0.7,a1=Math.PI*0.15+(i+1)/6*Math.PI*0.7;const p0=[Math.cos(a0)*w*0.42,Math.sin(a0)*d*0.42],p1=[Math.cos(a1)*w*0.42,Math.sin(a1)*d*0.42];
       const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);const ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);
       return [0.08,0.17].map(y=><mesh key={i+'_'+y} position={[(p0[0]+p1[0])/2,h+y,(p0[1]+p1[1])/2]} rotation={[0,-ang,Math.PI/2]}><cylinderGeometry args={[0.01,0.01,L,6]}/><meshStandardMaterial color="#8a7458" roughness={0.9}/></mesh>);})}
+  </group>;};
+
+// ---- 大きな紙（論文の1ページ目など）。at は紙の中心、正面は +z ----
+const paperCache:Record<string,THREE.CanvasTexture>={};
+const paperTex=(key:string,head:string,title:string,authors:string,foot:string)=>{if(paperCache[key])return paperCache[key];
+  const c=document.createElement('canvas');c.width=1024;c.height=1350;const g=c.getContext('2d')!;
+  g.fillStyle='#fffdf8';g.fillRect(0,0,1024,1350);g.strokeStyle='#d8d1c0';g.lineWidth=10;g.strokeRect(5,5,1014,1340);
+  g.fillStyle='#7a8296';g.font='800 34px "Noto Sans JP",sans-serif';g.fillText(head,80,120);
+  g.fillStyle='#1b1f2a';g.font='700 74px "Noto Serif JP",serif';
+  const words=title.split(' ');let line='',y=230;for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>860){g.fillText(line,80,y);y+=92;line=w;}else line=t;}g.fillText(line,80,y);
+  g.fillStyle='#5a6378';g.font='500 32px "Noto Sans JP",sans-serif';g.fillText(authors,80,y+80);
+  g.fillStyle='#e2b347';g.fillRect(80,y+120,360,8);
+  const L=[96,90,94,84,92,70,95,88,93,60,91,86,94,72,90,80];g.fillStyle='#ddd7c9';
+  L.forEach((w,i)=>{const yy=y+180+i*40;if(yy<1220)g.fillRect(80,yy,8.6*w,16);});
+  g.fillStyle='#2f7d5b';g.font='800 36px "Noto Sans JP",sans-serif';g.fillText(foot,80,1290);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;paperCache[key]=t;return t;};
+export const PaperSheet:React.FC<{at?:number[],rotY?:number,w?:number,drop?:number,sway?:number,head?:string,title?:string,authors?:string,foot?:string}>=({at=[0,0,0],rotY=0,w=1.1,drop=1,sway=0,head='ARTICLE',title='',authors='',foot=''})=>{
+  if(drop<=0.001)return null;const h=w*1350/1024;const y=(1-drop)*3.2;
+  return <group position={[at[0],at[1]+y,at[2]]} rotation={[0.04*sway,rotY+0.06*sway,0.03*sway-(1-drop)*0.5]} userData={{float:true,lintSkip:true}}>
+    <mesh userData={{float:true,lintSkip:true}}><planeGeometry args={[w,h]}/><meshStandardMaterial map={paperTex(head+title,head,title,authors,foot)} roughness={0.85} side={THREE.DoubleSide} emissive="#ffffff" emissiveIntensity={0.08}/></mesh>
+    <mesh position={[0.02,-0.02,-0.01]} userData={{float:true,lintSkip:true}}><planeGeometry args={[w,h]}/><meshBasicMaterial color="#000" transparent opacity={0.12}/></mesh>
+  </group>;};
+
+// ---- 台船と小さなコンテナ（cols×rows）。at は台船の底の中心、長い辺が x ----
+export const ContainerBarge:React.FC<{at?:number[],rotY?:number,cols?:number,rows?:number,gap?:number,lit?:number,lose?:Set<number>,bob?:number}>=({at=[0,0,0],rotY=0,cols=44,rows=30,gap=0.09,lit=0,lose,bob=0})=>{
+  const n=cols*rows;const ref=React.useRef<THREE.InstancedMesh>(null);
+  const W=cols*gap+0.2,D=rows*gap+0.2;
+  const geo=useMemo(()=>new THREE.BoxGeometry(gap*0.82,gap*0.5,gap*0.62),[gap]);
+  const base=useMemo(()=>{const cs=['#6f8aa6','#8f6f63','#7c8f72','#9a8d6a','#6d7686'];return Array.from({length:n},(_,i)=>new THREE.Color(cs[(i*7+Math.floor(i/cols)*3)%5]));},[n,cols]);
+  const gold=useMemo(()=>new THREE.Color('#f2c24a'),[]),grey=useMemo(()=>new THREE.Color('#aeb4be'),[]);
+  const on=Math.round(n*lit);
+  React.useLayoutEffect(()=>{const m=ref.current;if(!m)return;const o=new THREE.Object3D();
+    for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols);o.position.set((c-(cols-1)/2)*gap,0.12+gap*0.25,(r-(rows-1)/2)*gap);o.updateMatrix();m.setMatrixAt(i,o.matrix);
+      m.setColorAt(i,i<on?(lose&&lose.has(i)?grey:gold):base[i]);}
+    m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;},[n,cols,rows,gap,on,lose,base,gold,grey]);
+  return <group position={[at[0],at[1]+Math.sin(bob)*0.008,at[2]]} rotation={[0,rotY,0]} userData={{float:true}}>
+    <RBox w={W} h={0.12} d={D} r={0.03} at={[0,-0.02,0]} color="#3d4652" shadow={false} sink/>
+    <RBox w={W-0.06} h={0.02} d={D-0.06} r={0.01} at={[0,0.1,0]} color="#59636f" shadow={false} sink/>
+    <instancedMesh ref={ref} args={[geo,undefined as any,n]} userData={{lintSkip:true}}><meshStandardMaterial roughness={0.55} emissive="#f2c24a" emissiveIntensity={0.0}/></instancedMesh>
+  </group>;};
+
+// ---- 岸壁の大きな表示板：天気の画面。at は脚の底の中心、正面は +z ----
+const boardCache:Record<string,THREE.CanvasTexture>={};
+const weatherTex=(town:string,temp:string)=>{const k=town+temp;if(boardCache[k])return boardCache[k];const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d')!;
+  const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#5d9fdd');gr.addColorStop(1,'#cfe6fb');g.fillStyle=gr;g.fillRect(0,0,1280,720);
+  g.fillStyle='#fff';g.font='800 64px "Noto Sans JP",sans-serif';g.fillText(town,70,110);g.font='900 230px "Noto Sans JP",sans-serif';g.fillText(temp,640,330);
+  g.fillStyle='#ffd15a';g.beginPath();g.arc(330,250,100,0,Math.PI*2);g.fill();g.fillStyle='#fff';[[390,320,64],[470,300,76],[540,340,52]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();});g.fillRect(380,320,190,70);
+  const hrs=['6時','9時','12時','15時','18時'];hrs.forEach((h,i)=>{const x=150+i*240;g.fillStyle='#24405e';g.font='800 48px "Noto Sans JP",sans-serif';g.textAlign='center';g.fillText(h,x,560);g.fillStyle=i===3?'#8f98a8':'#ffc93a';g.beginPath();g.arc(x,630,38,0,Math.PI*2);g.fill();g.textAlign='left';});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;boardCache[k]=t;return t;};
+export const WeatherBoard:React.FC<{at?:number[],rotY?:number,w?:number,leg?:number,town?:string,temp?:string,glow?:number}>=({at=[0,0,0],rotY=0,w=2.2,leg=1.0,town='あなたの町',temp='18°',glow=0.35})=>{const h=w*9/16;
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={w*0.9} d={0.3} at={[0,0,0]} h={leg+h} o={0.25}/>
+    {[-1,1].map(q=><group key={q}><mesh position={[q*w*0.36,leg/2+0.05,0]}><boxGeometry args={[0.07,leg+0.1,0.07]}/><meshStandardMaterial color="#3b3f4a" roughness={0.6}/></mesh>
+      <mesh position={[q*w*0.36,0.02,0]}><boxGeometry args={[0.2,0.04,0.2]}/><meshStandardMaterial color="#3b3f4a"/></mesh></group>)}
+    <RBox w={w+0.12} h={h+0.12} d={0.1} r={0.03} at={[0,leg,0]} color="#2a2f38" shadow={false}/>
+    <mesh position={[0,leg+0.06+h/2,0.052]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4}/></mesh>
   </group>;};
