@@ -363,8 +363,8 @@ export const BoardBBC:React.FC<{t:number}>=({t})=>{const a=io(t-8,10),b=io(t-40,
       <div style={{fontFamily:'Georgia,serif',fontSize:34,fontWeight:700,color:'#1d2b4a',lineHeight:1.3,marginTop:20}}>“AI-assisted mathematician's $1m prize claim leaves institute undecided”</div>
       <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:8}}>（AIと組んだ数学者の100万ドルの請求、研究所は決めかねる）</div>
       <div style={{display:'flex',alignItems:'center',gap:20,marginTop:26}}>
-        <div style={{width:96,height:96,borderRadius:'50%',background:'#d8cdb8',display:'flex',alignItems:'center',justifyContent:'center',fontSize:48,fontWeight:900,color:NAVY,flex:'none'}}>ブ</div>
-        <div><div style={{fontSize:28,fontWeight:800,color:SUBC}}>取材に答えた クレイ数学研究所 所長</div><div style={{fontSize:48,fontWeight:900,color:NAVY}}>マーティン・ブリッドソン</div></div></div>
+        <div style={{width:150,height:190,borderRadius:10,overflow:'hidden',border:'5px solid #fff',boxShadow:'0 4px 12px rgba(0,0,0,.22)',flex:'none',background:'#d8cdb8'}}><img src={staticFile('ep22ph/bridson.jpg')} style={{width:'100%',height:'100%',objectFit:'cover',transform:'scale(2.05)',transformOrigin:'50% 24%'}}/></div>
+        <div><div style={{fontSize:28,fontWeight:800,color:SUBC}}>取材に答えた クレイ数学研究所 所長</div><div style={{fontSize:48,fontWeight:900,color:NAVY}}>マーティン・ブリッドソン</div><div style={{fontSize:16,color:'#7a8296',marginTop:4}}>写真：Duncan.Hull / Wikimedia Commons（CC BY-SA 4.0）</div></div></div>
       <div style={{fontSize:44,fontWeight:900,color:NAVY,lineHeight:1.35,marginTop:22,opacity:b}}>100万ドルを払うかは<span style={{color:'#d9604f'}}>未定</span></div>
     </div></div>;};
 // 板B：所長の言葉（引用の板）
