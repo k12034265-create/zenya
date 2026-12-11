@@ -186,7 +186,7 @@ export const V:React.FC<{i:number}>=({i})=>{const f=useCurrentFrame();
       <div style={{fontSize:104,marginTop:30,letterSpacing:4,opacity:ease(f,6,18),transform:`translateY(${ease(f,6,18,20,0)}px)`}}>AI企業が、<span style={{color:GOLD}}>自分のAIを止めた</span></div></div></AbsoluteFill>;
   }return null;};
 
-export const SFX:{[i:number]:[string,number,number][]}={1:[['sting',0,.35]],3:[['stamp',36,.3]],5:[['ding',70,.22]],6:[['type',6,.12]],7:[['whoosh',0,.3]],8:[['pop',20,.12]],9:[['stamp',110,.28]],10:[['pop',6,.2]],13:[['heart',0,.35]],14:[['riser',0,.22]]};
+export const SFX:{[i:number]:[string,number,number][]}={3:[['stamp',36,.3]],5:[['ding',70,.22]],6:[['type',6,.12]],7:[['whoosh',0,.3]],8:[['pop',20,.12]],9:[['stamp',110,.28]],10:[['pop',6,.2]],13:[['heart',0,.35]],14:[['riser',0,.22]]};
 
 export const Sk1:React.FC=()=>{let at=0;const T=durSk1();
   return <AbsoluteFill style={{background:'#04060f'}}>
