@@ -241,7 +241,7 @@ const V:React.FC<{r:Row;d:number}>=({r,d})=>{const f=useCurrentFrame();const id=
   return <AbsoluteFill style={{background:'#03050c'}}><Orb f={f}/></AbsoluteFill>;};
 
 const ChTag:React.FC<{ch:string}>=({ch})=>{const f=useCurrentFrame();const n=CHN[ch];if(!n)return null;return <div style={{position:'absolute',left:352,top:38,height:44,display:'flex',alignItems:'center',fontFamily:SANS,fontWeight:800,fontSize:24,color:'#fff',background:'rgba(8,12,26,.8)',padding:'0 18px',borderLeft:`4px solid ${GOLD}`,letterSpacing:2,zIndex:31}}>{n}</div>;};
-const SFX3:{[id:string]:[string,number,number][]}={pre3:[['stamp',60,.25]],three2:[['pop',20,.15]],rsi0:[['whoosh',0,.2]],law1:[['sting',0,.2]],see0:[['noti',0,.25]],see4:[['heart',0,.3]],uk2:[['glitch',20,.2]],con0:[['sting',0,.25]],ed3:[['stamp',40,.3]],ed4:[['ding',10,.25]]};
+const SFX3:{[id:string]:[string,number,number][]}={pre3:[['stamp',60,.25]],three2:[['pop',20,.15]],rsi0:[['whoosh',0,.2]],see0:[['noti',0,.25]],see4:[['heart',0,.3]],uk2:[['glitch',20,.2]],ed3:[['stamp',40,.3]],ed4:[['ding',10,.25]]};
 const OPENS=['three','rsi0','law0','see0','oa0','con0','sure0','ed0'];
 export const Sk3:React.FC=()=>{let at=0;const T=durSk3();
   return <AbsoluteFill style={{background:'#04060f'}}>
