@@ -14,7 +14,9 @@ export const bgmVolume = (t: number, totalSec: number) => {
   return base * tail;
 };
 
-export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string}> = ({totalFrames, fps = 30, src = BGM_FILE}) => {
+// duck：一瞬だけ音を引く区間（秒）[[始め, 終わり], ...]。ホラーの「一瞬の無音」用（KOH 12/5）。前後0.3秒でなめらかに戻す
+const duckK = (t: number, duck: number[][]) => duck.reduce((m, [a, b]) => Math.min(m, t < a - 0.3 || t > b + 0.3 ? 1 : t < a ? (a - t) / 0.3 : t > b ? (t - b) / 0.3 : 0), 1);
+export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string; duck?: number[][]}> = ({totalFrames, fps = 30, src = BGM_FILE, duck = []}) => {
   const seg = Math.floor(BGM_SEC * fps);
   const totalSec = totalFrames / fps;
   const n = Math.ceil(totalFrames / seg);
@@ -22,7 +24,7 @@ export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string
     <>
       {Array.from({length: n}, (_, k) => (
         <Sequence key={'bgm' + k} from={k * seg} durationInFrames={seg} layout="none">
-          <Audio src={staticFile(src)} volume={(fr: number) => bgmVolume((fr + k * seg) / fps, totalSec)} />
+          <Audio src={staticFile(src)} volume={(fr: number) => bgmVolume((fr + k * seg) / fps, totalSec) * duckK((fr + k * seg) / fps, duck)} />
         </Sequence>
       ))}
     </>
