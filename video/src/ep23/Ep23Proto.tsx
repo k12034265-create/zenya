@@ -78,7 +78,7 @@ const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,glow5,hour,sc
           {i===3&&<group scale={10}><PillBottle at={[0,0,0]} rotY={fc} open={false}/></group>}
           {i===4&&<CoveredCrate at={[0,0,0]} rotY={Math.PI} s={1.5} glow={glow5}/>}
         </group>
-        {k>0.6&&<NumPlate at={[x+Math.sin(fc)*(i===4?0.82:0.62),0.2,PIER_Z+0.08+Math.cos(fc)*(i===4?0.82:0.62)]} rotY={fc} s={1.3} num={i<4?String(i+1):'?'}/>}
+        {k>0.6&&<NumPlate at={[x+Math.sin(fc)*(i===4?0.82:i===3?0.95:0.62),0.2,PIER_Z+0.08+Math.cos(fc)*(i===4?0.82:i===3?0.95:0.62)]} rotY={fc} s={0.95} num={i<4?String(i+1):'?'}/>}
       </group>;})}
     <ClockPole at={[10.3,0,-0.9]} rotY={-0.9} hour={hour}/>
   </Diorama>;};
@@ -140,7 +140,11 @@ const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>=
   paper:{cam:[8.0,2.75,-10.6],cam2:[7.6,2.6,-10.2],look:[5.6,1.9,-6.0],fov:40},
   barge:{cam:[10.8,4.9,-9.4],cam2:[10.4,4.6,-9.0],look:[6.4,0.1,-3.7],fov:42},
   board:{cam:[13.2,2.5,-3.6],cam2:[12.9,2.4,-3.3],look:[9.4,1.5,0.9],fov:40},
-  row:{cam:[11.5,2.0,-7.5],cam2:ROWCAM,look:[6.1,0.8,-2.8],fov:36},
+  row:{cam:[11.5,1.8,-7.0],cam2:[10.9,1.7,-6.4],look:[6.3,0.85,-2.8],fov:32},
+  i2:{cam:[9.9,1.0,-5.5],cam2:[9.6,1.0,-5.1],look:[7.75,0.8,-2.8],fov:36},
+  i3:{cam:[8.3,1.0,-5.5],cam2:[8.0,1.0,-5.1],look:[6.3,0.9,-2.8],fov:36},
+  i4:{cam:[7.2,1.0,-5.4],cam2:[6.9,1.0,-5.0],look:[4.85,0.85,-2.8],fov:36},
+  i5:{cam:[5.7,1.1,-5.3],cam2:[5.4,1.1,-4.9],look:[3.4,0.8,-2.8],fov:36},
   end:{cam:[15.4,6.4,-14.6],cam2:[14.0,5.8,-13.2],look:[-0.8,0.8,2.6],fov:42}};
 const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
   const [f0,id]=plan[i];const nx=plan[i+1];const f1=nx?nx[0]:EP23P_DUR;const S0=SHOT[id];
@@ -153,7 +157,7 @@ export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f)
   // 雨が上がる：1行の「15日」の少し前に、雨の舞台から晴れの舞台へ重ねて切り替える
   const clearAt=wordAt(1,'15日')-6;const fade=ez(f,clearAt,clearAt+24);
   const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+14),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+16),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+16),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+16),ez(f,S(5)+20,S(5)+40)];
-  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'row'],[S(7)-12,'end']];
+  const plan:[number,string][]=[[0,'wide'],[wordAt(2,'信号')-52,'i2'],[wordAt(2,'電線')-52,'i3'],[wordAt(2,'薬')-52,'i4'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'row'],[S(6)-40,'i5'],[S(7)-12,'end']];
   const {cam,look,fov}=camAt(f,plan);
   const paper=ez(f,S(3)+6,S(3)+46);
   const t7=f-S(6);const glow5=t7>0?0.5+0.5*Math.sin(t7*0.18):0; /* 5つ目の箱の「？」がゆっくり明滅 */
