@@ -252,7 +252,7 @@ export const CoolingTower:React.FC<{at?:number[],rotY?:number,t?:number,speed?:n
     {/* はしごと手すり：横の面につく */}
     {[-0.18,0.18].map(x=><mesh key={x} position={[W/2-0.35+x,BASIN+H/2+0.1,W/2+0.06]}><boxGeometry args={[0.03,H+0.2,0.03]}/><meshStandardMaterial color={INFRA.STEEL2}/></mesh>)}
     {Array.from({length:7},(_,i)=><mesh key={'r'+i} position={[W/2-0.35,BASIN+0.25+i*0.24,W/2+0.06]}><boxGeometry args={[0.36,0.02,0.02]}/><meshStandardMaterial color={INFRA.STEEL2}/></mesh>)}
-    {[-1,1].map(s=><mesh key={'b'+s} position={[W/2-0.35+s*0.18,BASIN+H/2+0.1,W/2+0.03]}><boxGeometry args={[0.03,0.03,0.06]}/><meshStandardMaterial color={INFRA.STEEL2}/></mesh>)}
+    {[-1,1].map(s=><mesh key={'b'+s} position={[W/2-0.35+s*0.18,BASIN+H/2+0.1,W/2+0.035]}><boxGeometry args={[0.03,0.03,0.05]}/><meshStandardMaterial color={INFRA.STEEL2}/></mesh>)}
     {/* 管 */}
     <Pipe pts={[[-W/2-0.07,0.14,-0.4],[-W/2-0.5,0.14,-0.4],[-W/2-0.5,0.14,-1.4]]} r={0.08} color={INFRA.COLD} flange/>
     <Pipe pts={[[-W/2-0.004,BASIN+H-0.25,0.4],[-W/2-0.8,BASIN+H-0.25,0.4],[-W/2-0.8,0,0.4]]} r={0.08} color={INFRA.WARM} flange/>

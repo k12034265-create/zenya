@@ -489,6 +489,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
       <ChapterTitle t={t(23)} no="2人目の候補" title="AI"/>
       <ChapterTitle t={t(30)} no="3人目の候補" title="会社"/>
       <ChapterTitle t={t(39)} no="最後の候補" title="？？？"/>
+      <ChapterTitle t={t(44)} no="この先の未来" title="説明係の時代"/>
       {/* 右上の定点：持ち主の候補 */}
       {f>SF(7)+Math.round(6.2*FPS)&&dim<0.5&&!at(54)&&<OwnersF t={f-SF(7)-Math.round(6.2*FPS)} open={ch<=1?0:ch===2?1:ch===3?2:ch===4?3:s>=ST(40)?4:3} lit={ch>=2&&ch<=5?ch-2:-1}
         q={[...(s>ST(22)?[0]:[]),...(s>ST(29)?[1]:[]),...(s>ST(38)?[2]:[]),...(s>ST(51)&&s<ST(52)?[3]:[])]}/>}
