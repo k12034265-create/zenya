@@ -75,8 +75,8 @@ export const CityHall:React.FC<P&{hour?:number}>=({at=[0,0,0],rotY=0,glow=0,hour
   <Facade w={0.6} h={1.2} at={[0,0.95,0.55+0.004]} cols={2} rows={3} wall="#d9cdb8" lit={0.7} seed={9} glow={glow}/>
   <mesh position={[0,2.5+0.22,0.05]}><coneGeometry args={[0.6,0.44,4]}/><meshStandardMaterial color="#4f6a7e" roughness={0.6}/></mesh>
   <group position={[0,2.1,0.55+0.004]}><mesh><circleGeometry args={[0.2,32]}/><meshStandardMaterial color="#fbfaf6" emissive={glow>0?'#fff2d0':'#000'} emissiveIntensity={0.6*glow}/></mesh>
-    <group position={[0,0,0.004]} rotation={[0,0,ha]}><mesh position={[0,0.05,0]}><planeGeometry args={[0.022,0.11]}/><meshStandardMaterial color="#2b2e34"/></mesh></group>
-    <mesh position={[0,0.065,0.008]}><planeGeometry args={[0.014,0.15]}/><meshStandardMaterial color="#2b2e34"/></mesh></group>
+    <group position={[0,0,0.004]} rotation={[0,0,ha]}><mesh position={[0,0.05,0]} userData={{allowSink:true}}><planeGeometry args={[0.022,0.11]}/><meshStandardMaterial color="#2b2e34"/></mesh></group>
+    <mesh position={[0,0.065,0.008]} userData={{allowSink:true}}><planeGeometry args={[0.014,0.15]}/><meshStandardMaterial color="#2b2e34"/></mesh></group>
   <Door at={[0,0,0.55+0.004]} w={0.4} h={0.36} glow={glow}/>
   <Steps w={1.0} at={[0,0,0.55]}/>
   {/* 旗ざお（旗は無地の色） */}

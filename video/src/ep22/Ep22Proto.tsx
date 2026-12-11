@@ -155,24 +155,25 @@ const HangTag:React.FC<{at:number[],text:string,f:number,k:number}>=({at,text,f,
 const Rise:React.FC<{at:number[],k:number,children:any}>=({at,k,children})=>k<=0.001?null:<group position={[at[0],(k-1)*0.9,at[2]]}>{children}</group>;
 // 布をかけた台座の上（4人目の候補：まだ見せない）
 const Veiled:React.FC=()=><group>
-  <mesh position={[0,0.22,0]} scale={[1,1.25,1]} userData={{allowSink:true}}><sphereGeometry args={[0.2,24,16,0,Math.PI*2,0,Math.PI*0.62]}/><meshStandardMaterial color="#8c2f3a" roughness={0.85}/></mesh>
+  <mesh position={[0,0.15,0]} scale={[1,1.25,1]} userData={{allowSink:true}}><sphereGeometry args={[0.2,24,16,0,Math.PI*2,0,Math.PI*0.62]}/><meshStandardMaterial color="#8c2f3a" roughness={0.85}/></mesh>
   <mesh position={[0,0.03,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.2,0.26,0.06,24]}/><meshStandardMaterial color="#7a2733" roughness={0.85}/></mesh></group>;
 const PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37];
 const CANDX=[-1.5,-0.5,0.5,1.5];const CANDZ=1.75;
 export const Plaza2:React.FC<{base:number}>=({base})=>{
   const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS;
   const tw=[1.95,0,-1.35];const TOWER_H=7.0;
-  // カメラはほぼ固定（KOH「露骨なカメラワークはやめて、情報が命」）。場面の切り替えはカットで、1ショットの中はゆっくり寄るだけ
-  const MAIN={cam:[0,1.45,5.0],cam2:[0,1.4,4.6],look:[0,0.85,0]};
-  const TOWER={cam:[-1.4,2.6,10.4],cam2:[-1.3,2.6,9.9],look:[0.9,2.6,-1.4]};
+  // カメラは露骨に動かさない（KOH「露骨なカメラワークはやめて、情報が命」）：大きな回り込み・急なクレーン・場所の移動はしない。
+  // 1カットの中はゆっくり横に流れる・寄る・物の変化を少し追う。切り替えはカット
+  const MAIN={cam:[-0.6,1.45,5.0],cam2:[0.4,1.38,4.5],look:[0,0.85,0]};
+  const TOWER={cam:[-1.9,2.5,10.4],cam2:[-1.0,2.7,9.8],look:[0.9,2.6,-1.4]};
   const shots:Shot[]=[
-    {t:0,cam:[0.25,0.7,3.0],cam2:[0.2,0.68,2.75],look:[0,1.25,0],side:1},   // 1：トロフィーの寄り（右に答えの札）
+    {t:0,cam:[0.6,0.7,3.0],cam2:[-0.1,0.68,2.75],look:[0,1.25,0],side:1},   // 1：トロフィーの寄り（右に答えの札）
     {t:L(2),...MAIN,side:1},                                                // 2：広場のトロフィーとアカツキ
-    {t:L(3),...TOWER,side:1},                                               // 3：紙の塔が伸びる（右にカウンター）
+    {t:L(3),...TOWER,look:[0.9,1.6,-1.4],look2:[0.9,3.0,-1.4],side:1},                                               // 3：紙の塔が伸びる（右にカウンター）
     {t:L(4),...TOWER},                                                      // 4・5：板の後ろ（3Dは止める）
     {t:L(6),...MAIN},                                                       // 6：台座が2つせり上がる
-    {t:L(7),cam:[0,1.6,6.2],cam2:[0,1.5,5.6],look:[0,0.7,0.8]},             // 7：手前に4つの台座
-    {t:L(8),cam:[0,6.0,6.4],cam2:[0,5.8,6.0],look:[0,0,0.9]},               // 8：上から、石畳に素数が灯る
+    {t:L(7),cam:[0.7,1.6,6.2],cam2:[-0.3,1.5,5.6],look:[0,0.7,0.8]},             // 7：手前に4つの台座
+    {t:L(8),cam:[-0.5,6.0,6.4],cam2:[0.4,5.7,5.9],look:[0,0,0.9]},               // 8：上から、石畳に素数が灯る
     {t:L(9),...TOWER,side:1},                                               // 9：塔の上から紙が舞い降りる
   ];
   const {cam,look}=shotAt(shots,s);
@@ -205,7 +206,9 @@ export const Plaza2:React.FC<{base:number}>=({base})=>{
     <CoinPile at={[-0.55,0,-0.62]} r={0.16} n={24} seed={5}/>
     {coinT>0&&coinT<3.2&&[0,1,2,3,4,5].map(i=>{const tt=coinT-i*0.35;if(tt<0||tt>0.9)return null;const k=tt/0.9;const sx=i%2?1:-1;
       return <mesh key={i} position={[sx*(0.2+0.3*k),1.45-1.4*k*k,0.25+0.2*k]} rotation={[tt*9,0,tt*5]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.045,0.045,0.01,20]}/><meshStandardMaterial color="#e2b347" metalness={0.35} roughness={0.3} emissive="#e2b347" emissiveIntensity={0.2}/></mesh>;})}
-    {/* アカツキ（AI）：トロフィーの横に浮かぶ（人や物を歩かせて入れない） */}
+    {/* 数学者：トロフィーの左に立って見上げている（歩いて入る・手をのばすなどの目立つ演技はしない） */}
+    <Person at={[-1.0,0,0.45]} rotY={Math.atan2(1.0,-0.45)} s={1.15} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face="open"/>
+    {/* アカツキ（AI）：トロフィーの右に浮かぶ */}
     <NetBall f={f} p={aiP} s={0.2}/>
     {/* 3行：紙の塔（アカツキから紙が噴き出す） */}
     {grow>0.001&&<PaperTower at={tw} h={TOWER_H} w={1.3} grow={grow} ledges={[0.3,0.62]}/>}
@@ -216,7 +219,7 @@ export const Plaza2:React.FC<{base:number}>=({base})=>{
     {/* 7行：持ち主の候補の台座4つ（4つ目は布がかかったまま） */}
     {CANDX.map((x,i)=><Rise key={i} at={[x,0,CANDZ]} k={r7[i]}><StonePedestal w={0.4} h={0.5} color={i===3?'#c9bfa8':'#d6ccb8'}>
       {i===3?<Veiled/>:i===1?<group position={[0,0.3,0]} userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>:i===0?<Person at={[0,0,0]} s={0.55} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face="smile"/>:<group scale={0.22}><GlassOffice at={[0,0,0]} h={2.4}/></group>}
-    </StonePedestal><Plate at={[0,0.27,0.225]} w={0.34} h={0.12} text={['人間','AI','会社','？？？'][i]} fg={i===3?'#b23a2e':'#14284b'}/>
+    </StonePedestal><Plate at={[0,0.27,0.2015]} w={0.34} h={0.12} text={['人間','AI','会社','？？？'][i]} fg={i===3?'#b23a2e':'#14284b'}/>
       {lit7[i]>0&&<pointLight position={[0,1.6,0.4]} intensity={3*lit7[i]} distance={2.2} decay={1.2} color="#fff4d0"/>}</Rise>)}
     {/* 8行：石畳に素数が灯る（手前からトロフィーへ） */}
     {s>L(8)&&PRIMES.map((p,i)=>{if(i>=pk)return null;const a=Math.min(1,pk-i);const th=-Math.PI/2+(i-5.5)*0.2;const R=2.6-0.08*i;
@@ -228,10 +231,15 @@ export const Plaza2:React.FC<{base:number}>=({base})=>{
       rotation={k<1?[k*7+i,k*5,k*3]:[-Math.PI/2,0,0.2*i]} userData={k<1?{float:true,lintSkip:true}:{allowSink:true,lintSkip:true}}><planeGeometry args={[0.21,0.29]}/><meshStandardMaterial color="#fbf8f0" side={THREE.DoubleSide} roughness={0.9}/></mesh>)}
     {/* 見物の人たち・家族・お年寄り */}
     <Crowd n={8} cols={4} at={[-0.4,0,-2.4]} rotY={0} s={1.05} seed={7} t={f*0.05}/>
+    {/* 見物の家族とお年寄り（立って見ているだけ）、ベンチで本を読む学生 */}
+    <Person at={[-2.75,0,2.4]} rotY={Math.atan2(2.75,-2.4)} s={1.12} cloth="#5fa8d3" pants="#34425a" hair={TOWN.HAIR[0]} skirt="#3f5f8a" hairStyle="long" face={s>L(7)?'surprised':'smile'}/>
+    <Person at={[-2.35,0,2.65]} rotY={Math.atan2(2.35,-2.65)} s={1.12} kid cloth="#f2c14e" hair={TOWN.HAIR[2]} face="happy"/>
+    <Person at={[2.8,0,2.4]} rotY={Math.atan2(-2.8,-2.4)} s={1.12} old bag cloth="#7f8fa6" face="flat"/>
+    <Sitter at={[3.0,0.255,0.3]} rotY={-Math.PI/2} s={1.1} cloth="#8c6bc7" pants="#2b3242" hair={TOWN.HAIR[3]} seatPose="book" face="flat"/>
     <Bench at={[3.0,0,0.3]} rotY={-Math.PI/2}/>
     <PoliceBox at={[-3.4,0,-1.6]} rotY={0.6} glow={0.4}/>
     <Museum at={[-3.6,0,-5.6]} rotY={0.25}/>
-    <CityHall at={[4.0,0,-3.6]} rotY={-0.5} hour={4}/>
+    <CityHall at={[4.0,0,-3.6]} rotY={-0.5}/>
     <Church at={[0.2,0,-6.6]}/>
     <Library at={[-6.4,0,-4.8]} rotY={0.6}/>
     {TREES.map((q,i)=><group key={i} position={[q[0],0,q[2]]} rotation={[0.01*Math.sin(f*0.06+i),0,0.015*Math.sin(f*0.05+i*1.7)]}>
@@ -308,7 +316,7 @@ const Owners:React.FC<{t:number,big:number,lit:number}>=({t,big,lit})=>{const a=
     </div></div>;};
 
 // 8行目：7つの扉（懸賞つきの7問。開いたのは1つ）
-const DOORS=[['リーマン予想',0],['P対NP問題',0],['ナビエ–ストークス方程式',0],['ヤン–ミルズ理論',0],['ホッジ予想',0],['BSD予想',0],['ポアンカレ予想',1]] as const;
+const DOORS=[['リーマン\n予想',0],['P対NP\n問題',0],['ナビエ–\nストークス',0],['ヤン–\nミルズ',0],['ホッジ\n予想',0],['BSD\n予想',0],['ポアンカレ\n予想',1]] as const;
 const Doors:React.FC<{t:number}>=({t})=>{const a=io(t,10);
   return <div style={{position:'absolute',left:COL.left,width:COL.width,top:200,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'22px 28px'})}}>
     <div style={{fontSize:30,fontWeight:900}}>100万ドルの懸賞つき「7つの問題」（2000年）</div>
@@ -366,7 +374,7 @@ const BoardDoors:React.FC<{t:number}>=({t})=>{const a=io(t,8);
           {open?<div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,#fffbe8,#ffe9a8)'}}/>:<div style={{position:'absolute',right:24,top:150,width:20,height:20,borderRadius:'50%',background:'#f3d27a'}}/>}
           {open?<div style={{position:'absolute',left:0,top:0,bottom:0,width:60,background:'#5d7aa6',transform:'skewY(-8deg)',transformOrigin:'left'}}/>:null}
         </div>
-        <div style={{fontSize:i===2?24:28,fontWeight:900,color:hi?'#b8862e':NAVY,marginTop:14,lineHeight:1.25,height:72}}>{nm}</div>
+        <div style={{fontSize:28,fontWeight:900,color:hi?'#b8862e':NAVY,marginTop:14,lineHeight:1.25,height:72,whiteSpace:'pre-line'}}>{nm}</div>
         {open?<div style={{fontSize:22,fontWeight:800,color:'#2f7d5b'}}>解決（2003年）<br/>賞は辞退</div>:i===0?<div style={{fontSize:22,fontWeight:800,color:'#d9604f',opacity:io(t-50,8)}}>1859年の予想</div>:null}
       </div>;})}
     </div></div>;};
