@@ -6,7 +6,7 @@ import React from 'react';
 import * as THREE from 'three';
 import {AbsoluteFill,Sequence,Audio,Img,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import TF from './timeline_full.json';
-import {Plaza2,Hook2,Duo,Counter3,Board,Tag,BoardBBC,BoardQuote,BoardDoors,BoardMemo} from './Ep22Proto';
+import {CARD_TOP,Plaza2,Hook2,Duo,Counter3,Board,Tag,BoardBBC,BoardQuote,BoardDoors,BoardMemo} from './Ep22Proto';
 import {Diorama} from '../dio/Dioramas';
 import {PoliceBox} from '../CivicKit';
 import {NoticeBoard} from '../WorkKit';
@@ -183,6 +183,12 @@ const PortScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(44);const s=f
   return <Diorama id="port" time="evening" weather="clear" cam={cam} look={look} fov={48}/>;};
 
 // ======================= 2D：右の列の札 =======================
+// 事実・予測・たとえの札：要点カードの上辺タブ（Geminiの案Aに沿う）。出てから3.4秒でフェードアウト
+const KIND_C={fact:['実際にあったこと','#22c55e','#0d2b1d','#d1fae5'],pred:['予測','#a855f7','#241238','#ede0fb'],meta:['たとえ','#f97316','#331a08','#fde4cf']} as any;
+const KindTab:React.FC<{kind:'fact'|'pred'|'meta',src?:string,t:number}>=({kind,src='',t})=>{const L=KIND_C[kind];const a=io(t,6)*(1-io(t-102,9));if(a<=0.001)return null;
+  return <div style={{position:'absolute',left:COL.left,top:CARD_TOP-58,height:58,maxWidth:COL.width,display:'flex',alignItems:'center',gap:14,padding:'0 18px 0 0',background:L[2],borderRadius:'10px 10px 0 0',borderLeft:`8px solid ${L[1]}`,opacity:a,transform:`translateY(${(1-a)*10}px)`,fontFamily:'"Noto Sans JP",sans-serif',boxShadow:'0 2px 8px rgba(0,0,0,.25)'}}>
+    <span style={{marginLeft:12,color:L[1],fontWeight:900,fontSize:34,whiteSpace:'nowrap'}}>{L[0]}</span>
+    {src&&<span style={{color:L[3],fontWeight:600,fontSize:23,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}</div>;};
 const Card:React.FC<{t:number,top?:number,w?:number,children:any,left?:number}>=({t,top=170,w=COL.width,children,left=COL.left})=>{const a=io(t,10);
   return <div style={{position:'absolute',left,width:w,top,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'24px 34px'})}}>{children}</div>;};
 const Small:React.FC<{children:any,c?:string}>=({children,c=SUBC})=><div style={{fontSize:28,fontWeight:800,color:c}}>{children}</div>;
@@ -192,7 +198,7 @@ const Photo:React.FC<{src?:string,name:string,size?:number}>=({src,name,size=150
   {src?<Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:name.slice(0,1)}</div>;
 // 実在の人：顔写真（ない人は頭文字）＋名前・肩書き＋本人の言葉
 const PersonQ:React.FC<{t:number,src?:string,name:string,role:string,quote?:string,en?:string,credit?:string}>=({t,src,name,role,quote,en,credit})=>
-  <Card t={t} top={150}>
+  <Card t={t} top={CARD_TOP}>
     <div style={{display:'flex',gap:24,alignItems:'center'}}><Photo src={src} name={name}/>
       <div><div style={{fontSize:24,fontWeight:800,color:SUBC}}>{role}</div><div style={{fontSize:46,fontWeight:900,color:NAVY,lineHeight:1.15}}>{name}</div></div></div>
     {quote&&<div style={{fontSize:36,fontWeight:900,color:NAVY,marginTop:18,lineHeight:1.35,opacity:io(t-20,10)}}>「{quote}」</div>}
@@ -240,7 +246,7 @@ const BQuiz:React.FC<{t:number,ans:number}>=({t,ans})=>{const C=[['A','1つ'],['
     {ans>0&&<div style={{fontSize:40,fontWeight:900,color:RED,marginTop:30,opacity:ans}}>正解は C、5つ</div>}</BoardCenter>;};
 // 13：5つの主張の年表（右の列）
 const CLAIMS=[['11/20','リーマン予想','Claude','#ffd36a','外部が確認中'],['11/23','VP対VNP','Claude','#9fd0ff','投稿'],['12/2','不変部分空間問題','Claude','#9fd0ff','反例を発表'],['12/4','4次元ポアンカレ予想','OpenAI','#9fd0ff','外部が一部確認'],['12/7','abc予想ほか8問','Claude','#ff8a6a','本人の主張・証明なし']];
-const Claims:React.FC<{t:number,base:number}>=({t,base})=><Card t={t} top={130} w={720} left={1140}>
+const Claims:React.FC<{t:number,base:number}>=({t,base})=><Card t={t} top={CARD_TOP} w={720} left={1140}>
   <Small>3週間で5つ（AIが関わった大問題の主張）</Small>
   {CLAIMS.map((c,i)=>{const a=io(t-base-i*72,8);return <div key={i} style={{display:'flex',alignItems:'center',gap:14,marginTop:12,opacity:a,transform:`translateY(${(1-a)*-14}px)`}}>
     <span style={{width:92,fontSize:30,fontWeight:900,color:NAVY,fontVariantNumeric:'tabular-nums'}}>{c[0]}</span>
@@ -257,7 +263,7 @@ const BRules:React.FC<{t:number}>=({t})=><BoardCenter>
   <div style={{fontSize:30,fontWeight:800,color:RED,marginTop:30,opacity:io(t-120,10)}}>規則の中に「AI」「コンピューター」の言葉はない</div></BoardCenter>;
 // 18：年号（2026→2027 論文→2029）
 const Years:React.FC<{t:number}>=({t})=>{const k=Math.min(1,Math.max(0,(t-10)/120));
-  return <Card t={t} top={170}><Small>受け取れるのは、早くても（試算）</Small>
+  return <Card t={t} top={CARD_TOP}><Small>受け取れるのは、早くても（試算）</Small>
     <div style={{display:'flex',alignItems:'flex-end',gap:16,marginTop:14}}>{[['2026','いま'],['2027','論文が載る'],['2029','2年の検証']].map(([y,n],i)=>{const a=k*3>i?1:0.2;
       return <div key={i} style={{flex:1,opacity:a,textAlign:'center'}}><div style={{fontSize:i===2?78:56,fontWeight:900,color:i===2?RED:NAVY}}>{y}</div><div style={{fontSize:22,fontWeight:800,color:SUBC}}>{n}</div></div>;})}</div>
     <div style={{height:8,background:'rgba(20,40,75,.15)',borderRadius:4,marginTop:12}}><div style={{height:8,width:`${k*100}%`,background:RED,borderRadius:4}}/></div></Card>;};
@@ -273,22 +279,22 @@ const BPalladium:React.FC<{t:number}>=({t})=><BoardCenter>
     {[['AIで証明を見つける','🔍'],['磨いて、説明する','✍']].map(([x,ic],i)=><React.Fragment key={i}>{i>0&&<div style={{fontSize:80,color:RED,fontWeight:900,opacity:io(t-50,8)}}>→</div>}
       <div style={{flex:1,background:'#fff',border:`5px solid ${NAVY}`,borderRadius:20,padding:'30px 34px',opacity:io(t-14-i*40,8)}}><div style={{fontSize:60}}>{ic}</div><div style={{fontSize:50,fontWeight:900,color:NAVY}}>{x}</div></div></React.Fragment>)}
   </div><div style={{fontSize:26,fontWeight:800,color:SUBC,marginTop:24}}>論考の要旨（筆者の予想）</div></BoardCenter>;
-const Mapper:React.FC<{t:number}>=({t})=><Card t={t} top={220}><div style={{display:'flex',alignItems:'center',gap:20}}>
+const Mapper:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',alignItems:'center',gap:20}}>
   <div style={{textAlign:'center'}}><div style={{fontSize:70}}>⛰</div><Big size={44}>登る人</Big></div>
   <div style={{fontSize:70,fontWeight:900,color:RED,opacity:io(t-30,8)}}>→</div>
   <div style={{textAlign:'center',opacity:io(t-40,8)}}><div style={{fontSize:70}}>🗺</div><Big size={44} c={RED}>地図にする人</Big></div></div></Card>;
-const FirstWho:React.FC<{t:number}>=({t})=><Card t={t} top={230}><Small>賞を受けるのは</Small>
+const FirstWho:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Small>賞を受けるのは</Small>
   <div style={{fontSize:40,fontWeight:900,color:'#8a93a6',textDecoration:'line-through',marginTop:8}}>最初に解いた人</div>
   <Big c={RED} size={58}>最初に分かるようにした人</Big></Card>;
 // 22b：2030年代の数学の授業（時間割の棒）
 const Lesson:React.FC<{t:number}>=({t})=>{const k=Math.min(1,Math.max(0,(t-20)/60));
-  return <Card t={t} top={160}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div><Small>2030年代の数学の授業（50分）</Small>
+  return <Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div><Small>2030年代の数学の授業（50分）</Small>
     {[['いま',[['問題を解く',0.8,NAVY],['説明',0.2,RED]]],['2030年代',[['問題を解く',0.8-0.55*k,NAVY],['AIの証明を読んで説明',0.2+0.55*k,RED]]]].map(([lab,parts]:any,i)=>
       <div key={i} style={{marginTop:16}}><div style={{fontSize:26,fontWeight:900,color:NAVY}}>{lab}</div>
         <div style={{display:'flex',height:56,borderRadius:8,overflow:'hidden',marginTop:6}}>{parts.map(([n,w,c]:any,j:number)=><div key={j} style={{width:`${w*100}%`,background:c,color:'#fff',fontSize:22,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap',overflow:'hidden'}}>{w>0.18?n:''}</div>)}</div></div>)}
     <div style={{fontSize:24,fontWeight:800,color:SUBC,marginTop:12}}>「どこがすごいか」を説明する時間が主役に</div></Card>;};
 const Hanamaru:React.FC<{t:number}>=({t})=>{const a=io(t-6,12);
-  return <Card t={t} top={190}><div style={{display:'flex',alignItems:'center',gap:24}}>
+  return <Card t={t} top={CARD_TOP}><div style={{display:'flex',alignItems:'center',gap:24}}>
     <svg width="170" height="170" viewBox="0 0 170 170" style={{flex:'none'}}><path d={`M85 20 A65 65 0 1 1 84 20`} fill="none" stroke={RED} strokeWidth="10" strokeDasharray="420" strokeDashoffset={420*(1-a)} strokeLinecap="round"/>
       <text x="85" y="105" textAnchor="middle" fontSize="54" fontWeight="900" fill={RED} opacity={a}>100</text></svg>
     <div><Small>点数になるのは</Small><Big size={52}>答えを<span style={{color:RED}}>人に渡す力</span></Big></div></div></Card>;};
@@ -300,19 +306,19 @@ const BUSPTO:React.FC<{t:number}>=({t})=><BoardCenter>
     <div style={{flex:1,background:'#fff',border:`5px solid ${RED}`,borderRadius:18,padding:'24px 30px',opacity:io(t-40,8),position:'relative'}}><div style={{fontSize:30,fontWeight:900,color:RED}}>AI</div><div style={{fontSize:56,fontWeight:900,color:NAVY}}>道具</div>
       <div style={{position:'absolute',right:20,top:20,border:`6px solid ${RED}`,color:RED,fontSize:40,fontWeight:900,padding:'0 12px',borderRadius:8,transform:`rotate(-8deg) scale(${1.6-0.6*io(t-70,6)})`,opacity:io(t-70,6)}}>人間のみ</div></div></div>
   <div style={{fontFamily:'Georgia,serif',fontStyle:'italic',fontSize:26,color:'#5a6378',marginTop:24}}>“only natural persons can be named as inventors”（指針の趣旨）</div></BoardCenter>;
-const Plan2050:React.FC<{t:number}>=({t})=><Card t={t} top={150}>
+const Plan2050:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}>
   <div style={{display:'flex',gap:24,alignItems:'center'}}><Photo name="北野" size={120}/>
     <div><div style={{fontSize:24,fontWeight:800,color:SUBC}}>ソニーCSL 北野宏明さん（2021年の論文で提案）</div><div style={{fontSize:40,fontWeight:900,color:NAVY}}>ノーベル・チューリング・チャレンジ</div></div></div>
   <div style={{display:'flex',alignItems:'baseline',gap:16,marginTop:14,opacity:io(t-30,8)}}><span style={{fontSize:96,fontWeight:900,color:RED}}>2050</span><span style={{fontSize:30,fontWeight:900,color:NAVY}}>年までに、ノーベル賞級の発見を<br/>自分でするAI科学者を作る</span></div></Card>;
-const Form:React.FC<{t:number}>=({t})=><Card t={t} top={170} w={640} left={1180}>
+const Form:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP} w={640} left={1180}>
   <div style={{fontSize:30,fontWeight:900,color:NAVY,borderBottom:`3px solid ${NAVY}`,paddingBottom:8}}>受付票　〇〇賞</div>
   {[['発見者の氏名','人間の名前'],['所属',''],['国籍','']].map(([k,v],i)=><div key={i} style={{display:'flex',gap:16,marginTop:16,alignItems:'center'}}>
     <div style={{width:180,fontSize:26,fontWeight:800,color:SUBC}}>{k}</div><div style={{flex:1,height:50,borderBottom:`3px solid ${i===0?RED:'#b8b0a0'}`,fontSize:24,color:'#9aa',fontWeight:700}}>{v}</div></div>)}
   <div style={{fontSize:30,fontWeight:900,color:RED,marginTop:18,opacity:io(t-30,8)}}>AIを書く欄が、ない</div></Card>;
-const Team:React.FC<{t:number}>=({t})=><Card t={t} top={170}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2030年代</Tag></div>
+const Team:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2030年代</Tag></div>
   <Small>表彰台の名前の欄</Small><div style={{fontSize:52,fontWeight:900,color:NAVY,marginTop:10}}>人の名前 ＋ <span style={{color:BLUE}}>AIの商品名</span></div>
   <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10,opacity:io(t-60,8)}}>「人間とAIのチーム」に初めての賞</div></Card>;
-const Spend:React.FC<{t:number}>=({t})=><Card t={t} top={230}><Big size={56}>賞金を、何に使う？</Big>
+const Spend:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Big size={56}>賞金を、何に使う？</Big>
   <div style={{fontSize:34,fontWeight:800,color:SUBC,marginTop:10,opacity:io(t-30,8)}}>計算代？ 寄付？ それとも…</div></Card>;
 // 29b：ネイチャー
 const BNature:React.FC<{t:number}>=({t})=><BoardCenter>
@@ -320,7 +326,7 @@ const BNature:React.FC<{t:number}>=({t})=><BoardCenter>
   <div style={{fontSize:40,fontWeight:800,color:SUBC,marginTop:28,opacity:io(t-20,8)}}>著者には、中身への責任があるから</div>
   <div style={{background:'#fff',border:'3px solid #c9c2b2',borderRadius:10,padding:'24px 30px',marginTop:30,fontFamily:'Georgia,serif',fontSize:30,color:NAVY,opacity:io(t-40,8)}}>
     Authors: <b>L. Alpöge</b>{t>60?<span style={{color:RED}}>, <span style={{textDecoration:'line-through'}}>Claude</span></span>:null}</div></BoardCenter>;
-const Authors:React.FC<{t:number}>=({t})=><Card t={t} top={190}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2040年代</Tag></div>
+const Authors:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2040年代</Tag></div>
   <Small>論文の著者欄</Small><div style={{fontFamily:'Georgia,serif',fontSize:40,color:NAVY,marginTop:12}}>A. Tanaka, B. Smith,{' '}<span style={{display:'inline-block',width:150,borderBottom:`4px dashed ${RED}`,opacity:io(t-40,10)}}>&nbsp;</span></div>
   <div style={{fontSize:30,fontWeight:900,color:RED,marginTop:12,opacity:io(t-60,8)}}>AIの著者が、初めて認められる</div></Card>;
 // 31：NPR（1万のAI・88時間・計算代）
@@ -332,7 +338,7 @@ const BNPR:React.FC<{t:number}>=({t})=>{const k=Math.min(1,Math.max(0,(t-90)/40)
     <div style={{marginTop:26,opacity:io(t-80,8)}}>
       {[['賞金',1,GOLD,'100万ドル'],['計算代（見積もり）',10,RED,'600万〜1,000万ドル']].map(([n,v,c,lab]:any,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:18,marginTop:12}}>
         <div style={{width:280,fontSize:30,fontWeight:900,color:NAVY}}>{n}</div><div style={{height:54,width:`${(i?k:1)*v*6}%`,background:c,borderRadius:6}}/><div style={{fontSize:34,fontWeight:900,color:c}}>{lab}</div></div>)}</div></BoardCenter>;};
-const NoPrize:React.FC<{t:number}>=({t})=><Card t={t} top={230}><Small>OpenAIは</Small><Big size={54}>懸賞金は<span style={{color:RED}}>受け取らない</span></Big>
+const NoPrize:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Small>OpenAIは</Small><Big size={54}>懸賞金は<span style={{color:RED}}>受け取らない</span></Big>
   <div style={{fontSize:24,fontWeight:800,color:SUBC,marginTop:8}}>（スミソニアン誌、2026年9月）</div></Card>;
 // 33：手柄の争い
 const BCredit:React.FC<{t:number}>=({t})=><BoardCenter>
@@ -344,7 +350,7 @@ const BCredit:React.FC<{t:number}>=({t})=><BoardCenter>
     <div style={{flex:1,background:'#fff',border:`5px solid ${RED}`,borderRadius:18,padding:'24px 30px',opacity:io(t-70,8)}}><Tag c={RED}>OpenAI</Tag>
       <div style={{fontSize:60,fontWeight:900,color:NAVY,marginTop:30}}>否定</div></div></div>
   <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:22,opacity:io(t-110,8)}}>フィールズ賞の受賞者25人は「AI企業と数学界の目標がずれている」と声明</div></BoardCenter>;
-const AutoLab:React.FC<{t:number}>=({t})=><Card t={t} top={190}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
+const AutoLab:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
   <Small>発見が世の中に出る形</Small><div style={{display:'flex',alignItems:'center',gap:16,marginTop:10}}>
     <span style={{fontSize:36,fontWeight:900,color:'#8a93a6'}}>論文</span><span style={{fontSize:50,color:RED,fontWeight:900}}>→</span><Big size={54} c={RED}>会社の発表</Big></div></Card>;
 const Ad:React.FC<{t:number}>=({t})=>{const a=io(t,10);
@@ -353,14 +359,14 @@ const Ad:React.FC<{t:number}>=({t})=>{const a=io(t,10);
       <div style={{fontSize:26,fontWeight:800,opacity:0.8}}>新しい薬・新しい電池</div>
       <div style={{fontSize:60,fontWeight:900,lineHeight:1.25,marginTop:8}}>「〇〇社のAIが<br/>見つけました」</div>
       <div style={{fontSize:20,fontWeight:700,opacity:0.7,marginTop:14}}>※ 架空の広告のイメージです</div></div></div>;};
-const Gap:React.FC<{t:number}>=({t})=><Card t={t} top={190}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
+const Gap:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
   <Small>科学の最前線に立てるのは</Small><Big size={58}>計算代を払える<span style={{color:RED}}>数社</span>だけ</Big></Card>;
 const BRank:React.FC<{t:number}>=({t})=>{const D=[['A社',92],['B社',71],['C社',40],['D社',12],['E社',5]];
   return <BoardCenter><Head tags={[['#7a4fc0','このチャンネルの予測'],['#8a93a6','架空の会社A〜Eのイメージ']]}>発見の数ランキング（会社ごと）</Head>
     <div style={{marginTop:26}}>{D.map(([n,v]:any,i)=>{const k=Math.min(1,Math.max(0,(t-14-i*10)/24));return <div key={i} style={{display:'flex',alignItems:'center',gap:20,marginTop:14}}>
       <div style={{width:110,fontSize:40,fontWeight:900,color:NAVY}}>{n}</div><div style={{height:56,width:`${v*0.8*k}%`,background:i<2?RED:'#8aa0c2',borderRadius:6}}/>
       <div style={{fontSize:36,fontWeight:900,color:NAVY,opacity:k}}>{v}件</div></div>;})}</div></BoardCenter>;};
-const OneLine:React.FC<{t:number}>=({t})=><Card t={t} top={230}><Small>会社にとって大事なのは</Small>
+const OneLine:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Small>会社にとって大事なのは</Small>
   <div style={{display:'flex',alignItems:'baseline',gap:18}}><span style={{fontSize:40,fontWeight:900,color:'#8a93a6',textDecoration:'line-through'}}>100万ドル</span><Big size={54} c={RED}>広告の一文</Big></div></Card>;
 // 41：ルビンスタインの解説
 const BRubin:React.FC<{t:number}>=({t})=>{const p=Math.round(164+101*Math.min(1,Math.max(0,(t-60)/60)));const ln=Math.max(0,Math.min(1,(t-200)/90));
@@ -376,22 +382,22 @@ const BTao:React.FC<{t:number}>=({t})=><div style={{position:'absolute',inset:0,
   <div style={{flex:1}}><div style={{display:'flex',gap:12}}><Tag c={NAVY}>2026年8月</Tag><Tag c={GREEN}>フィールズ賞</Tag></div>
     <div style={{fontSize:56,fontWeight:900,color:NAVY,marginTop:14}}>テレンス・タオ</div>
     <div style={{fontSize:64,fontWeight:900,color:NAVY,lineHeight:1.35,marginTop:22,opacity:io(t-20,10)}}>「誰も説明できない証明は、<span style={{color:RED}}>未完成</span>とみなすべきだ」</div></div></div>;
-const Explainer:React.FC<{t:number}>=({t})=><Card t={t} top={170}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2030年代</Tag></div>
+const Explainer:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag><Tag c={NAVY}>2030年代</Tag></div>
   <Small>いちばん増える仕事</Small><Big size={76} c={RED}>説明係</Big><div style={{fontSize:30,fontWeight:800,color:SUBC}}>AIの答えを、人間の言葉に戻す</div></Card>;
-const Three:React.FC<{t:number,base:number[]}>=({t,base})=><Card t={t} top={150}>
+const Three:React.FC<{t:number,base:number[]}>=({t,base})=><Card t={t} top={CARD_TOP}>
   {[['💊','薬が効く理由','医者に'],['🌉','橋が崩れない理由','町に'],['⚖','AIの判決の理由','裁判所で']].map(([ic,x,to],i)=>{const a=io(t-base[i],8);
     return <div key={i} style={{display:'flex',alignItems:'center',gap:18,marginTop:i?18:0,opacity:a}}><span style={{fontSize:54}}>{ic}</span><div><div style={{fontSize:22,fontWeight:800,color:SUBC}}>{to}説明する</div><Big size={44}>{x}</Big></div></div>;})}</Card>;
-const Exam:React.FC<{t:number}>=({t})=><Card t={t} top={210}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
+const Exam:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><PredTag>このチャンネルの予測</PredTag></div>
   <div style={{border:`5px double ${NAVY}`,borderRadius:12,padding:'18px 24px',marginTop:12,textAlign:'center'}}><div style={{fontSize:28,fontWeight:800,color:SUBC}}>第1回</div><Big size={54}>説明係 資格試験</Big></div></Card>;
-const Unknown:React.FC<{t:number}>=({t})=><Card t={t} top={170}>
+const Unknown:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}>
   {[['💊','この薬が効く'],['🌉','この橋は崩れない'],['💸','この送金は安全']].map(([ic,x],i)=>{const a=io(t-10-i*16,6);
     return <div key={i} style={{display:'flex',alignItems:'center',gap:16,marginTop:i?14:0,opacity:a}}><span style={{fontSize:46}}>{ic}</span><div style={{flex:1}}><div style={{fontSize:34,fontWeight:900,color:NAVY}}>{x}<span style={{color:GREEN}}>（正しい）</span></div>
       <div style={{fontSize:30,fontWeight:900,color:RED}}>理由：不明</div></div></div>;})}</Card>;
 const Age:React.FC<{t:number}>=({t})=>{const k=Math.min(1,Math.max(0,(t-14)/70));const y=Math.round(2026+24*k),a=Math.round(30+24*k);
-  return <Card t={t} top={200}><Small>あなたが今30歳なら</Small><div style={{display:'flex',alignItems:'baseline',gap:24,marginTop:8}}>
+  return <Card t={t} top={CARD_TOP}><Small>あなたが今30歳なら</Small><div style={{display:'flex',alignItems:'baseline',gap:24,marginTop:8}}>
     <span style={{fontSize:80,fontWeight:900,color:NAVY,fontVariantNumeric:'tabular-nums'}}>{y}年</span><span style={{fontSize:80,fontWeight:900,color:RED,fontVariantNumeric:'tabular-nums'}}>{a}歳</span></div>
     <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:6,opacity:io(t-120,8)}}>「人類の大発見」…発見した人の顔は？</div></Card>;};
-const You:React.FC<{t:number}>=({t})=><Card t={t} top={230}><Small>5人目の候補は</Small><Big size={96} c={RED}>あなた</Big></Card>;
+const You:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Small>5人目の候補は</Small><Big size={96} c={RED}>あなた</Big></Card>;
 const Subscribe:React.FC<{t:number}>=({t})=>{const a=io(t,10);const p=io(t-60,6);
   return <div style={{position:'absolute',left:0,right:0,top:380,display:'flex',justifyContent:'center',opacity:a}}>
     <div style={{background:p>0.5?'#606060':'#cc0000',color:'#fff',fontSize:64,fontWeight:900,padding:'20px 60px',borderRadius:14,transform:`scale(${1-0.06*Math.sin(Math.min(1,p)*Math.PI)})`,boxShadow:'0 10px 30px rgba(0,0,0,.35)'}}>{p>0.5?'登録済み':'チャンネル登録'}</div>
@@ -405,13 +411,13 @@ const BLaw:React.FC<{t:number}>=({t})=><BoardCenter>
   <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:24,opacity:io(t-100,8)}}>では、100万ドルを「拾った」のは、誰？</div></BoardCenter>;
 const Zero:React.FC<{t:number}>=({t})=>{const st=io(t-30,6);return <div style={{position:'absolute',left:0,right:0,top:300,display:'flex',justifyContent:'center'}}>
   <div style={{fontSize:96,fontWeight:900,opacity:st,transform:`scale(${1.6-0.6*st}) rotate(${-4*st}deg)`,border:`8px solid ${RED}`,color:RED,padding:'0 30px',borderRadius:14,background:'rgba(255,250,240,.85)'}}>受け取った人：0人</div></div>;};
-const LeanDef:React.FC<{t:number}>=({t})=><Card t={t} top={170}><div style={{display:'flex',gap:10}}><Tag c={GREEN}>Lean（リーン）</Tag></div>
+const LeanDef:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><div style={{display:'flex',gap:10}}><Tag c={GREEN}>Lean（リーン）</Tag></div>
   <Big size={44}>コンピューターが1行ずつ正しさを確かめられる言葉</Big>
   <div style={{display:'flex',alignItems:'baseline',gap:14,marginTop:16,opacity:io(t-60,8)}}><span style={{fontSize:30,fontWeight:800,color:SUBC}}>証明の本体</span><span style={{fontSize:80,fontWeight:900,color:NAVY}}>1,740万行</span></div>
   <div style={{fontSize:32,fontWeight:900,color:GREEN,marginTop:6,opacity:io(t-180,8)}}>機械の確認：通った ✓</div></Card>;
-const Pace:React.FC<{t:number}>=({t})=><Card t={t} top={220}><Small>大問題の答えが</Small><Big size={62}>週に<span style={{color:RED}}>1回</span>のペース</Big>
+const Pace:React.FC<{t:number}>=({t})=><Card t={t} top={CARD_TOP}><Small>大問題の答えが</Small><Big size={62}>週に<span style={{color:RED}}>1回</span>のペース</Big>
   <div style={{fontSize:32,fontWeight:900,color:NAVY,marginTop:8,opacity:io(t-80,8)}}>受け取り手は、まだ<span style={{color:RED}}>どれも決まっていない</span></div></Card>;
-const Cand:React.FC<{t:number,no:string,name:string,c?:string}>=({t,no,name,c=NAVY})=><Card t={t} top={220} w={520} left={1300}><Small>{no}の候補</Small><Big size={86} c={c}>{name}</Big></Card>;
+const Cand:React.FC<{t:number,no:string,name:string,c?:string}>=({t,no,name,c=NAVY})=><Card t={t} top={CARD_TOP} w={520} left={1300}><Small>{no}の候補</Small><Big size={86} c={c}>{name}</Big></Card>;
 
 // ======================= 行ごとの表示（事実／予測・出典・日付） =======================
 type M={k?:'fact'|'pred'|'meta',src?:string,d:[string,string]};
@@ -552,7 +558,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
       {f>SF(7)+Math.round(6.2*FPS)&&dim<0.5&&!at(54)&&<OwnersF t={f-SF(7)-Math.round(6.2*FPS)} open={ch<=1?0:ch===2?1:ch===3?2:ch===4?3:s>=ST(40)?4:3} lit={ch>=2&&ch<=5?ch-2:-1}
         q={[...(s>ST(22)?[0]:[]),...(s>ST(29)?[1]:[]),...(s>ST(38)?[2]:[]),...(s>ST(51)&&s<ST(52)?[3]:[])]}/>}
       {m.d[0]&&<DateTag date={m.d[0]} sub={m.d[1]}/>}
-      {m.k&&dim<0.5&&<KindLine kind={m.k} src={m.src} t={t(id)+3}/>}
+      {m.k&&dim<0.5&&<KindTab kind={m.k} src={m.src} t={t(id)+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>

@@ -259,7 +259,7 @@ export const Plaza2:React.FC<{base:number,Lt?:(n:number|string)=>number,time?:Ti
 // 1行目の答え（右の列）：年号が1859→2026へ回る→167年→100万ドル→受け取った人0人のハンコ
 export const Hook2:React.FC<{t:number}>=({t})=>{const a=io(t-2,10);const yk=Math.min(1,Math.max(0,(t-6)/40));const y=Math.round(1859+167*(1-Math.pow(1-yk,3)));
   const b=io(t-70,10),st=io(t-170,6);
-  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:150,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
+  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:CARD_TOP,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
     <div style={{...paper({padding:'22px 38px'})}}>
       <div style={{display:'flex',alignItems:'baseline',gap:16}}><span style={{fontSize:64,fontWeight:900,fontVariantNumeric:'tabular-nums',color:NAVY}}>{y}年</span>
         <span style={{fontSize:36,fontWeight:900,color:'#d9604f',opacity:io(t-48,8)}}>167年かかった</span></div>
@@ -269,7 +269,7 @@ export const Hook2:React.FC<{t:number}>=({t})=>{const a=io(t-2,10);const yk=Math
     </div></div>;};
 // 3行目：行数のカウンターと高さのものさし（右の列）
 export const Counter3:React.FC<{t:number}>=({t})=>{const a=io(t,10);const k=Math.min(1,Math.max(0,(t-10)/190));const v=Math.round(17400000*(1-Math.pow(1-k,2)));const h=Math.round(30*k);
-  return <div style={{position:'absolute',left:COL.left+20,width:640,top:170,opacity:a,...paper({padding:'22px 34px'})}}>
+  return <div style={{position:'absolute',left:COL.left+20,width:640,top:CARD_TOP,opacity:a,...paper({padding:'22px 34px'})}}>
     <div style={{fontSize:28,fontWeight:800,color:SUBC}}>証明の長さ</div>
     <div style={{fontSize:78,fontWeight:900,fontVariantNumeric:'tabular-nums'}}>{v.toLocaleString('ja-JP')}<span style={{fontSize:40}}>行</span></div>
     <div style={{display:'flex',alignItems:'flex-end',gap:18,marginTop:12}}>
@@ -282,7 +282,7 @@ export const Counter3:React.FC<{t:number}>=({t})=>{const a=io(t,10);const k=Math
 // ======================= 2Dの札 =======================
 // 1行目：答えの1文（右の列）
 const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-150,12);
-  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:170,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
+  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:CARD_TOP,opacity:a,transform:`translateX(${(1-a)*24}px)`}}>
     <div style={{...paper({padding:'24px 40px'})}}>
       <div style={{fontSize:36,fontWeight:900,color:SUBC}}>167年の難問が解けて3週間</div>
       <div style={{fontSize:118,fontWeight:900,lineHeight:1.05,marginTop:10,color:'#b8862e'}}>100万ドル</div>
@@ -291,7 +291,7 @@ const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12),b=io(t-150,12);
 
 // 2行目：ふたり組（右の列）
 export const Duo:React.FC<{t:number}>=({t})=>{const a=io(t,10);
-  return <div style={{position:'absolute',left:COL.left+30,width:620,top:230,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'22px 34px',textAlign:'center'})}}>
+  return <div style={{position:'absolute',left:COL.left+30,width:620,top:CARD_TOP,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'22px 34px',textAlign:'center'})}}>
     <div style={{fontSize:28,fontWeight:800,color:SUBC}}>解いたのは</div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:26,marginTop:8}}>
       <div style={{fontSize:66,fontWeight:900}}>人間</div><div style={{fontSize:56,fontWeight:900,color:'#d9604f'}}>＋</div><div style={{fontSize:66,fontWeight:900,color:'#3a6fc0'}}>AI</div></div>
@@ -299,7 +299,7 @@ export const Duo:React.FC<{t:number}>=({t})=>{const a=io(t,10);
 
 // 5行目：所長の言葉（右の列）
 const Quote:React.FC<{t:number}>=({t})=>{const a=io(t,10);
-  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:190,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'26px 36px'})}}>
+  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:CARD_TOP,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'26px 36px'})}}>
     <div style={{fontSize:24,fontWeight:800,color:SUBC}}>クレイ数学研究所 所長（BBCの取材に）</div>
     <div style={{fontSize:30,fontWeight:700,color:'#5a6378',fontStyle:'italic',marginTop:12,lineHeight:1.35}}>“drawn up in a pre-AI era”<br/>“We haven't decided”</div>
     <div style={{fontSize:50,fontWeight:900,lineHeight:1.3,marginTop:14}}>規則は<span style={{color:'#d9604f'}}>AI以前</span>に作られた。<br/>まだ決めていない</div>
@@ -327,7 +327,7 @@ export const Owners:React.FC<{t:number,big:number,lit:number}>=({t,big,lit})=>{c
 // 8行目：7つの扉（懸賞つきの7問。開いたのは1つ）
 const DOORS=[['リーマン\n予想',0],['P対NP\n問題',0],['ナビエ–\nストークス',0],['ヤン–\nミルズ',0],['ホッジ\n予想',0],['BSD\n予想',0],['ポアンカレ\n予想',1]] as const;
 const Doors:React.FC<{t:number}>=({t})=>{const a=io(t,10);
-  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:200,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'22px 28px'})}}>
+  return <div style={{position:'absolute',left:COL.left,width:COL.width,top:CARD_TOP,opacity:a,transform:`translateX(${(1-a)*24}px)`,...paper({padding:'22px 28px'})}}>
     <div style={{fontSize:30,fontWeight:900}}>100万ドルの懸賞つき「7つの問題」（2000年）</div>
     <div style={{display:'flex',flexDirection:'column',gap:7,marginTop:12}}>
       {DOORS.map(([nm,open],i)=>{const hi=i===0&&t>60;const b=io(t-8-i*5,8);return <div key={i} style={{display:'flex',alignItems:'center',gap:14,height:52,opacity:b}}>
@@ -340,6 +340,7 @@ const Doors:React.FC<{t:number}>=({t})=>{const a=io(t,10);
 
 // ======================= 紙芝居の板（大事な情報は3Dにせず、全画面の板で見せる。KOH 2026-12-11） =======================
 // 板は右から引き入れ、次の板が来ると左へ抜ける（紙芝居の「抜き」）。下の帯（出典・字幕）と左上の日付は板の外に残す。
+export const CARD_TOP=192;
 export const BOARD={left:90,right:90,top:96,bottom:200};
 export const Board:React.FC<{f:number,a:number,b:number,children:any,bg?:string}>=({f,a,b,children,bg='#fbf6ea'})=>{
   if(f<a-2||f>b+12)return null;const kin=ez(f,a,a+10),kout=ez(f,b,b+10);const x=(1-kin)*1920-kout*1920;
