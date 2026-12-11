@@ -8,10 +8,13 @@
 //                   ledges で途中の段（人が立てる張り出し）を作る。頂上の高さ h
 //  FlyingSheets  … 舞い上がる紙：n 枚が回りながら上へ（宙に浮く映像なので検査の対象外）
 //  CoinPile      … 金貨の山：平らに積んだ山＋縁に立てかけた数枚
+//  DataHall      … データセンターの建物（外観）：DKit/InfraKit の DataCenter はラックの列（中身）なので、外から見た建物を新しく作った。
+//                   銀の縦ルーバーの壁・黒いガラスの窓の帯（中に小さな光の粒＝動くAI）・屋上の冷却塔3基（湯気）・横の室外機・入口。lights 0〜1 で光の粒が増える
 // どれも at は底の中心。正面は +z。文字は入れない（言葉は2Dで重ねる）。
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {RBox,Shade} from './SoftKit';
+import {CoolingTower,OutdoorUnit} from './InfraKit';
 
 const GOLD='#e2b347',GOLD2='#f3d27a',GOLDD='#b8862e',RED='#d23a3a',REDD='#a82a2e';
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -119,4 +122,29 @@ export const CoinPile:React.FC<{at?:number[],r?:number,n?:number,seed?:number}>=
     <mesh geometry={mound}><Gold c={GOLDD} r={0.35}/></mesh>
     {C.map((c,i)=><Coin key={i} at={[c[0],c[1]+0.004,c[2]]} rot={[c[3],0,c[4]]} r={0.04}/>)}
     {[0,1,2].map(i=>{const a=i*2.1+seed;return <Coin key={'s'+i} at={[Math.cos(a)*r*1.05,0.04,Math.sin(a)*r*1.05]} rot={[Math.PI/2-0.35,a,0]} r={0.04}/>;})}
+  </group>;};
+
+// ---------- データセンターの建物（外観） ----------
+// DataHall：データセンターの建物（外観）：銀の縦ルーバー・窓の帯の光の粒（lights 0〜1）・屋上の冷却塔3基と湯気・横の室外機。W=4.4 D=2.0 H=1.05
+export const DataHall:React.FC<{at?:number[],rotY?:number,t?:number,lights?:number}>=({at=[0,0,0],rotY=0,t=0,lights=1})=>{
+  const W=4.4,D=2.0,H=1.05,P=0.06;
+  const dots=useMemo(()=>Array.from({length:96},(_,i)=>({x:-W/2+0.18+(i%32)*((W-0.36)/31),y:P+0.5+Math.floor(i/32)*0.1,r:rnd(i*3.1),c:rnd(i*7.7)})),[]);
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={W+0.6} d={D+0.6} at={[0,0,0]} h={H} o={0.28}/>
+    <RBox w={W+0.24} h={P} d={D+0.24} r={0.015} at={[0,0,0]} color="#b9b4aa" shadow={false}/>
+    <RBox w={W} h={H} d={D} r={0.03} at={[0,P,0]} color="#dfe3e8" rough={0.45} shadow={false}/>
+    {/* 屋根のふち */}
+    <RBox w={W+0.06} h={0.05} d={D+0.06} r={0.01} at={[0,P+H,0]} color="#9aa3ad" shadow={false}/>
+    {/* 正面と背面の縦ルーバー */}
+    {[1,-1].map(sd=>Array.from({length:24},(_,i)=><mesh key={sd+'f'+i} position={[-W/2+0.1+i*((W-0.2)/23),P+H*0.5,sd*(D/2+0.012)]}><boxGeometry args={[0.035,H*0.92,0.03]}/><meshStandardMaterial color="#b8c0c9" metalness={0.5} roughness={0.35}/></mesh>))}
+    {/* 窓の帯（黒いガラス）と光の粒 */}
+    <mesh position={[0,P+0.6,D/2+0.032]}><planeGeometry args={[W-0.2,0.34]}/><meshStandardMaterial color="#1c2733" roughness={0.15} metalness={0.4}/></mesh>
+    {dots.map((d,i)=>d.r>lights?null:<mesh key={i} position={[d.x,d.y,D/2+0.036]}><planeGeometry args={[0.028,0.028]}/><meshBasicMaterial color={d.c>0.75?'#7dffa8':'#8fd0ff'} toneMapped={false}/></mesh>)}
+    {/* 入口（ガラスの扉とひさし） */}
+    <mesh position={[W/2-0.6,P+0.2,D/2+0.034]}><planeGeometry args={[0.4,0.4]}/><meshStandardMaterial color="#9fc1d8" roughness={0.1} metalness={0.3}/></mesh>
+    <RBox w={0.6} h={0.03} d={0.25} r={0.008} at={[W/2-0.6,P+0.42,D/2+0.12]} color="#9aa3ad" shadow={false}/>
+    {/* 屋上の冷却塔（湯気） */}
+    {[-1.3,0,1.3].map((x,i)=><group key={i} position={[x,P+H+0.05,-0.15]} scale={0.3}><CoolingTower at={[0,0,0]} t={t+i*0.7} steam={1}/></group>)}
+    {/* 横の室外機 */}
+    {[0.45,-0.45].map((z,i)=><group key={i} position={[-W/2-0.42,0,z]} rotation={[0,Math.PI/2,0]} scale={0.42}><OutdoorUnit at={[0,0,0]} fans={2} t={t+i}/></group>)}
   </group>;};

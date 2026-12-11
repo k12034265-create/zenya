@@ -160,7 +160,7 @@ export const Veiled:React.FC=()=><group>
 export const PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37];
 export const CANDX=[-1.5,-0.5,0.5,1.5];const CANDZ=1.75;
 // 本番（Ep22Full）からも使う：Lt＝行の開始秒（本番の時間割）、time＝時間帯、more＝後ろに足すショット、children＝場面に足す物、lights＝夜の灯り
-export const Plaza2:React.FC<{base:number,Lt?:(n:number|string)=>number,time?:TimeOfDay,more?:Shot[],lights?:number[][],children?:any}>=({base,Lt,time='golden',more=[],lights=[],children})=>{
+export const Plaza2:React.FC<{base:number,Lt?:(n:number|string)=>number,time?:TimeOfDay,more?:Shot[],lights?:number[][],children?:any,unveil?:number,fifth?:number,tag15?:number}>=({base,Lt,time='golden',more=[],lights=[],children,unveil=0,fifth=0,tag15=0})=>{
   const L=(n:number|string)=>Lt?Lt(n):LI(Number(n)).start;
   const f=useCurrentFrame();const s=sec(f)+base;const F=(t:number)=>(t-base)*FPS;
   const tw=[1.95,0,-1.35];const TOWER_H=7.0;
@@ -221,11 +221,16 @@ export const Plaza2:React.FC<{base:number,Lt?:(n:number|string)=>number,time?:Ti
     <Rise at={[1.25,0,-0.35]} k={r6[1]}><StonePedestal w={0.34} h={0.45}><group scale={0.42} position={[0,0,0]}><Gears t={s}/></group></StonePedestal><HangTag at={[-0.24,0.62,0.16]} text="発見者：？" f={f} k={tag6}/></Rise>
     {/* 7行：持ち主の候補の台座4つ（4つ目は布がかかったまま） */}
     {CANDX.map((x,i)=><Rise key={i} at={[x,0,CANDZ]} k={r7[i]}><StonePedestal w={0.4} h={0.5} color={i===3?'#c9bfa8':'#d6ccb8'}>
-      {i===3?<Veiled/>:i===1?<group position={[0,0.3,0]} userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>:i===0?<Person at={[0,0,0]} s={0.55} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face="smile"/>:<group scale={0.22}><GlassOffice at={[0,0,0]} h={2.4}/></group>}
-    </StonePedestal><Plate at={[0,0.27,0.2015]} w={0.34} h={0.12} text={['人間','AI','会社','？？？'][i]} fg={i===3?'#b23a2e':'#14284b'}/>
+      {i===3?(unveil>0.5?<Person at={[0,0,0]} s={0.55} cloth="#5f7fb0" pants="#2b3242" hair={TOWN.HAIR[2]} hairStyle="long" pose="readBook" face="smile"/>:<group scale={[1,1-unveil*0.9,1]}><Veiled/></group>):i===1?<group position={[0,0.3,0]} userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>:i===0?<Person at={[0,0,0]} s={0.55} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face="smile"/>:<group scale={0.22}><GlassOffice at={[0,0,0]} h={2.4}/></group>}
+    </StonePedestal><Plate at={[0,0.27,0.2015]} w={0.34} h={0.12} text={['人間','AI','会社',unveil>0.5?'読む人':'？？？'][i]} fg={i===3?'#b23a2e':'#14284b'}/>
       {lit7[i]>0&&<pointLight position={[0,1.6,0.4]} intensity={3*lit7[i]} distance={2.2} decay={1.2} color="#fff4d0"/>}</Rise>)}
+    {/* 結び：5つ目の空の台座（あなた） */}
+    <Rise at={[2.5,0,CANDZ]} k={fifth}><StonePedestal w={0.4} h={0.5} color="#e6dcc4"/><Plate at={[0,0.27,0.2015]} w={0.34} h={0.12} text="あなた" fg="#b23a2e"/>
+      {fifth>0.5&&<pointLight position={[0,1.6,0.4]} intensity={3} distance={2.2} decay={1.2} color="#fff4d0"/>}</Rise>
+    {/* 1章の終わり：トロフィーの台座に「落とし物」の荷札 */}
+    <HangTag at={[0.36,0.5,0.34]} text="落とし物" f={f} k={tag15}/>
     {/* 8行：石畳に素数が灯る（手前からトロフィーへ） */}
-    {s>L(8)&&PRIMES.map((p,i)=>{if(i>=pk)return null;const a=Math.min(1,pk-i);const th=-Math.PI/2+(i-5.5)*0.2;const R=2.6-0.08*i;
+    {s>L(8)&&s<L(10)&&PRIMES.map((p,i)=>{if(i>=pk)return null;const a=Math.min(1,pk-i);const th=-Math.PI/2+(i-5.5)*0.2;const R=2.6-0.08*i;
       return <group key={i} position={[Math.cos(th+Math.PI)*0+Math.sin(i*0.55)*1.9,0.004,2.9-i*0.2]} userData={{lintSkip:true}}>
         <mesh rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[0.22,28]}/><meshBasicMaterial color="#ffd36a" transparent opacity={0.9*a} toneMapped={false}/></mesh>
         <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.002,0]} userData={{lintSkip:true}}><planeGeometry args={[0.38,0.29]}/><meshBasicMaterial map={labelTex(String(p),'#ffd36a','#5a3a10',128,96)} transparent opacity={a} toneMapped={false}/></mesh></group>;})}
