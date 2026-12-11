@@ -7,7 +7,7 @@
 //  CapeMound      … 海に突き出た小さな岬：岩の土台＋芝の上面＋木の柵。気象台を載せる台
 //  PaperSheet     … 空から降りてくる大きな1枚の紙（論文の1ページ目など）。lines で題・著者・日付を canvas に描く。drop 0〜1、sway で揺れる
 //  ContainerBarge … 平らな台船に小さなコンテナを cols×rows 並べる（1,320個など）。lit 0〜1 で端から金色に灯り、lose の番号は灰色のまま
-//  WeatherBoard   … 岸壁の大きな表示板（2本脚）：天気の画面（町・晴れマーク・気温・時刻ごとの天気）を canvas に描く。glow で明るく
+//  WeatherBoard   … 岸壁の大きな表示板（2本脚）：天気の画面（町・晴れマーク・気温・時刻ごとの天気）を canvas に描く。glow で明るく、on 0〜1 で画面が点く（0は消えた黒い画面）
 // どれも at は底（吊る物は吊り元）。正面は +z。
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
@@ -127,7 +127,7 @@ const paperTex=(key:string,head:string,title:string,authors:string,foot:string)=
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;paperCache[key]=t;return t;};
 export const PaperSheet:React.FC<{at?:number[],rotY?:number,w?:number,drop?:number,sway?:number,head?:string,title?:string,authors?:string,foot?:string}>=({at=[0,0,0],rotY=0,w=1.1,drop=1,sway=0,head='ARTICLE',title='',authors='',foot=''})=>{
   if(drop<=0.001)return null;const h=w*1350/1024;const y=(1-drop)*3.2;
-  return <group position={[at[0],at[1]+y,at[2]]} rotation={[0.04*sway,rotY+0.06*sway,0.03*sway-(1-drop)*0.5]} userData={{float:true,lintSkip:true}}>
+  return <group position={[at[0],at[1]+y,at[2]]} rotation={[0.04*sway,rotY+0.06*sway,0.03*sway]} userData={{float:true,lintSkip:true}}>
     <mesh userData={{float:true,lintSkip:true}}><planeGeometry args={[w,h]}/><meshStandardMaterial map={paperTex(head+title,head,title,authors,foot)} roughness={0.85} side={THREE.DoubleSide} emissive="#ffffff" emissiveIntensity={0.08}/></mesh>
     <mesh position={[0.02,-0.02,-0.01]} userData={{float:true,lintSkip:true}}><planeGeometry args={[w,h]}/><meshBasicMaterial color="#000" transparent opacity={0.12}/></mesh>
   </group>;};
@@ -158,11 +158,12 @@ const weatherTex=(town:string,temp:string)=>{const k=town+temp;if(boardCache[k])
   g.fillStyle='#ffd15a';g.beginPath();g.arc(330,250,100,0,Math.PI*2);g.fill();g.fillStyle='#fff';[[390,320,64],[470,300,76],[540,340,52]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();});g.fillRect(380,320,190,70);
   const hrs=['6時','9時','12時','15時','18時'];hrs.forEach((h,i)=>{const x=150+i*240;g.fillStyle='#24405e';g.font='800 48px "Noto Sans JP",sans-serif';g.textAlign='center';g.fillText(h,x,560);g.fillStyle=i===3?'#8f98a8':'#ffc93a';g.beginPath();g.arc(x,630,38,0,Math.PI*2);g.fill();g.textAlign='left';});
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;boardCache[k]=t;return t;};
-export const WeatherBoard:React.FC<{at?:number[],rotY?:number,w?:number,leg?:number,town?:string,temp?:string,glow?:number}>=({at=[0,0,0],rotY=0,w=2.2,leg=1.0,town='あなたの町',temp='18°',glow=0.35})=>{const h=w*9/16;
+export const WeatherBoard:React.FC<{at?:number[],rotY?:number,w?:number,leg?:number,town?:string,temp?:string,glow?:number,on?:number}>=({at=[0,0,0],rotY=0,w=2.2,leg=1.0,town='あなたの町',temp='18°',glow=0.35,on=1})=>{const h=w*9/16;
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*0.9} d={0.3} at={[0,0,0]} h={leg+h} o={0.25}/>
     {[-1,1].map(q=><group key={q}><mesh position={[q*w*0.36,leg/2+0.05,0]}><boxGeometry args={[0.07,leg+0.1,0.07]}/><meshStandardMaterial color="#3b3f4a" roughness={0.6}/></mesh>
       <mesh position={[q*w*0.36,0.02,0]}><boxGeometry args={[0.2,0.04,0.2]}/><meshStandardMaterial color="#3b3f4a"/></mesh></group>)}
     <RBox w={w+0.12} h={h+0.12} d={0.1} r={0.03} at={[0,leg,0]} color="#2a2f38" shadow={false}/>
-    <mesh position={[0,leg+0.06+h/2,0.052]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4}/></mesh>
+    <mesh position={[0,leg+0.06+h/2,0.051]}><planeGeometry args={[w,h]}/><meshStandardMaterial color="#1b2029" roughness={0.3}/></mesh>
+    {on>0.001&&<mesh position={[0,leg+0.06+h/2,0.053]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4} transparent opacity={on}/></mesh>}
   </group>;};

@@ -11,7 +11,7 @@ import {Diorama} from '../dio/Dioramas';
 import {TrafficLight,Tree} from '../TownKit';
 import {TowerLine} from '../InfraKit';
 import {BigHospital} from '../dio/StageKit';
-import {WeatherStation,RepairTag,CapeMound,PaperSheet,ContainerBarge,WeatherBoard,TagString,stringPoint} from '../RepairKit';
+import {WeatherStation,RepairTag,CapeMound,PaperSheet,WeatherBoard,TagString,stringPoint} from '../RepairKit';
 import {ClockPole} from '../dio/StageKit';
 import {KindLine,Sub,DateTag} from '../FactKit';
 import {BgmTrack} from '../Bgm';
@@ -41,14 +41,11 @@ const ST=[5.6,0.5,-6.4];            // 岬の上の気象台
 const TL=[1.6,0,2.45];               // 交差点の信号（道の手前の歩道）
 const TOWERS_AT=[0,0,15.5];          // 丘の上の鉄塔の列（x方向に並ぶ）
 const HOSP=[6.6,0,10.8];             // 病院
-export const BARGE=[6.6,0,-3.75];          // 台船（1,320個のコンテナ）
 export const PAPER_AT=[4.1,2.15,-6.9];        // 降りてくる論文の紙（気象台の左）
 export const WBOARD=[9.7,0,0.9];           // 岸壁の端の天気の表示板
 export const ROPE_A=[2.2,3.3,-1.5],ROPE_B=[9.3,3.3,-1.5],ROPE_SAG=0.3; // 5枚の札の綱
-const COLS=44,ROWS=30,WIN=1283;
-const LOSE=(()=>{const s=new Set<number>();let x=7;while(s.size<1320-WIN){x=(x*48271)%2147483647;s.add(x%1320);}return s;})();
-type SceneP={weather:'rain'|'clear',cam:number[],look:number[],fov:number,tags:number[],paper:number,lit:number,five:number[],swing5:number,hour:number,stamp:boolean};
-const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,lit,five,swing5,hour,stamp})=>{
+type SceneP={weather:'rain'|'clear',cam:number[],look:number[],fov:number,tags:number[],paper:number,five:number[],glow5:number,hour:number,screen:number,stamp:boolean};
+const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,five,glow5,hour,screen,stamp})=>{
   const f=useCurrentFrame();const s=f/FPS;
   return <Diorama id="port" time="morning" weather={weather} cam={cam} look={look} fov={fov}>
     {/* 岬と気象台（見本の右の手前） */}
@@ -65,16 +62,15 @@ const PortScene:React.FC<SceneP>=({weather,cam,look,fov,tags,paper,lit,five,swin
     <BigHospital at={HOSP} rotY={Math.PI} glow={weather==='rain'?0.6:0.2}/>
     <RepairTag at={[HOSP[0]-0.4,2.45,HOSP[2]-1.0]} rotY={face(HOSP)} s={3.4} num="4" drop={tags[3]} swing={0.05*Math.sin(s*1.5+3)}/>
     {/* 3行：論文の紙が空から降りてくる */}
-    <PaperSheet at={PAPER_AT} rotY={face(PAPER_AT,[7.6,2.6,-10.2])} w={1.7} drop={paper} sway={Math.sin(s*1.1)} title="Probabilistic weather forecasting with machine learning" authors="Price, Sanchez-Gonzalez, Alet, … Willson" foot="Nature  2024.12.4"/>
-    {/* 4行：台船の1,320個のコンテナが金色に灯る */}
-    <ContainerBarge at={BARGE} cols={COLS} rows={ROWS} gap={0.09} lit={lit} lose={LOSE} bob={s*1.2}/>
+    <PaperSheet at={PAPER_AT} rotY={face(PAPER_AT,[7.6,2.6,-10.2])} w={1.7} drop={paper} sway={0} title="Probabilistic weather forecasting with machine learning" authors="Price, Sanchez-Gonzalez, Alet, … Willson" foot="Nature  2024.12.4"/>
     {/* 5行：岸壁の端の天気の表示板 */}
-    <WeatherBoard at={WBOARD} rotY={face(WBOARD,[12.9,2.4,-3.3])} w={2.3} leg={1.0}/>
+    <WeatherBoard at={WBOARD} rotY={face(WBOARD,[12.9,2.4,-3.3])} w={2.3} leg={1.0} on={screen}/>
     {/* 6・7行：綱に吊った5枚の札、7行で5枚目が揺れ、時計の針が回る */}
     {five[0]>0&&<>
       {[ROPE_A,ROPE_B].map((q,i)=><mesh key={i} position={[q[0],q[1]/2,q[2]]}><cylinderGeometry args={[0.03,0.035,q[1],10]}/><meshStandardMaterial color="#4a4f57" roughness={0.6}/></mesh>)}
       <TagString a={ROPE_A} b={ROPE_B} sag={ROPE_SAG}/>
-      {[0,1,2,3,4].map(i=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-(i+1)/6);/* カメラから見て左が1 */return <RepairTag key={i} at={p} rotY={face(p,[11.0,3.4,-8.6])} s={3.0} num={i<4?String(i+1):'?'} drop={five[i]} swing={i===4?swing5:0.03*Math.sin(s*1.4+i)} cord={0.05}/>;})}
+      {[0,1,2,3,4].map(i=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-(i+1)/6);/* カメラから見て左が1 */return <RepairTag key={i} at={p} rotY={face(p,[11.0,3.4,-8.6])} s={3.0} num={i<4?String(i+1):'?'} drop={five[i]} swing={0} cord={0.05}/>;})}
+      {(()=>{const p=stringPoint(ROPE_A,ROPE_B,ROPE_SAG,1-5/6);const fc=face(p,[11.0,3.4,-8.6]);return glow5>0&&<mesh position={[p[0]-Math.sin(fc)*0.06,p[1]-0.55,p[2]-Math.cos(fc)*0.06]} rotation={[0,fc,0]} userData={{float:true,lintSkip:true}}><circleGeometry args={[0.62,40]}/><meshBasicMaterial color="#ffe08a" transparent opacity={0.25+0.45*glow5} depthWrite={false}/></mesh>;})()}
     </>}
     <ClockPole at={[10.3,0,-0.9]} rotY={-0.9} hour={hour}/>
   </Diorama>;};
@@ -131,9 +127,9 @@ const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<
 const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
 const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={
   1:{kind:'fact',src:'グーグル・ディープマインド GenCast（2024年12月4日）'},2:null,
-  3:{kind:'fact',src:'Price ほか, Nature（2024年12月4日オンライン）'},4:{kind:'fact',src:'同上（ECMWF の ENS と比べた 1,320項目）'},
-  5:{kind:'fact',src:'ECMWF（2025年2月 AIFS Single・7月 AIFS ENS を正式運用）'},6:null,7:null,8:null};
-const DATE:Record<number,[string,string]>={1:['2026.12.11','いま'],2:['2026.12.11','いま'],3:['2024.12.4','論文'],4:['2024.12.4','論文'],5:['2025.2','正式運用'],6:['2026.12.11','いま'],7:['2026.12.11','いま'],8:['2026.12.11','いま']};
+  3:{kind:'fact',src:'Price ほか, Nature（2024年12月4日オンライン）'},
+  4:{kind:'fact',src:'ECMWF（2025年2月 AIFS Single を正式運用）'},5:null,6:null,7:null};
+const DATE:Record<number,[string,string]>={1:['2026.12.11','いま'],2:['2026.12.11','いま'],3:['2024.12.4','論文'],4:['2025.2','正式運用'],5:['2026.12.11','いま'],6:['2026.12.11','いま'],7:['2026.12.11','いま']};
 
 // カメラの置き場（同じ港の中）。行の変わり目に2秒かけて移る
 const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
@@ -154,15 +150,14 @@ export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f)
   // 雨が上がる：1行の「15日」の少し前に、雨の舞台から晴れの舞台へ重ねて切り替える
   const clearAt=wordAt(1,'15日')-6;const fade=ez(f,clearAt,clearAt+24);
   const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+12),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+14),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+14),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+14)];
-  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'barge'],[S(5)-20,'board'],[S(6)-20,'rope'],[S(8)-12,'end']];
+  const plan:[number,string][]=[[0,'wide'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'rope'],[S(7)-12,'end']];
   const {cam,look,fov}=camAt(f,plan);
   const paper=ez(f,S(3)+6,S(3)+46);
-  const lit=Math.min(1,Math.max(0,(f-S(4)-30)/150));
-  const pct=Math.round(972*lit)/10;
-  const five=[0,1,2,3,4].map(i=>ez(f,S(6)+10+i*14,S(6)+26+i*14));
-  const t7=f-S(7);const swing5=t7>0?Math.sin(t7*0.22)*0.22*Math.exp(-Math.max(0,t7-40)/70):0;
+  const five=[0,1,2,3,4].map(i=>ez(f,S(5)+10+i*14,S(5)+26+i*14));
+  const t7=f-S(6);const glow5=t7>0?0.5+0.5*Math.sin(t7*0.18):0; /* 5枚目は揺らさず、うしろの光を明滅 */
   const hour=10+Math.max(0,t7-10)/90*12;
-  const P={cam,look,fov,tags,paper,lit,five,swing5,hour,stamp:f>=S(8)};
+  const screen=ez(f,S(4)+6,S(4)+30);
+  const P={cam,look,fov,tags,paper,five,glow5,hour,screen,stamp:f>=S(7)};
   const d=n?DATE[n]:DATE[1];
   return <AbsoluteFill style={{background:'#8da3b8'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z23/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
@@ -174,22 +169,13 @@ export const Ep23Proto:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f)
       {n===2&&<Queue t={f-S(2)} on={tags}/>}
       {n===3&&<Card t={f-S(3)-30} x={110} y={150}><div style={{display:'flex',gap:12}}><Pill c={NAVY}>2024年12月4日</Pill><Pill c="#2f7d5b">科学誌ネイチャー</Pill></div>
         <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:18}}>グーグル・ディープマインド</div>
-        <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.15}}>予報のAI<span style={{color:'#b8862e'}}>「GenCast」</span></div>
-        <div style={{fontSize:36,fontWeight:900,color:NAVY,marginTop:10,opacity:io(f-S(3)-120,12)}}>15日先の予報を <span style={{color:RED}}>1枚のチップで約8分</span></div></Card>}
-      {n===4&&<Card t={f-S(4)-10} x={110} y={140}>
-        <div style={{fontSize:30,fontWeight:800,color:SUBC}}>世界一とされてきたヨーロッパの予報と</div>
-        <div style={{fontSize:34,fontWeight:900,color:NAVY}}>1,320項目で比べて</div>
-        <div style={{fontSize:140,fontWeight:900,color:'#b8862e',lineHeight:1.05,fontVariantNumeric:'tabular-nums'}}>{pct.toFixed(1)}<span style={{fontSize:64}}>%</span></div>
-        <div style={{fontSize:40,fontWeight:900,color:NAVY}}>でAIが上回った</div>
-        <div style={{display:'flex',gap:20,marginTop:12,fontSize:24,fontWeight:800,color:SUBC}}><span><Dot c={GOLD}/>AIが上</span><span><Dot c="#aeb4be"/>従来が上</span></div></Card>}
-      {n===5&&<Card t={f-S(5)-40} x={110} y={150}><div style={{display:'flex'}}><Pill c={NAVY}>ヨーロッパ中期予報センター</Pill></div>
-        <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:16}}>毎朝見る天気の、元になる予報</div>
-        <div style={{fontSize:56,fontWeight:900,color:NAVY,lineHeight:1.3,marginTop:6}}>2025年2月から<br/><span style={{color:'#b8862e'}}>AIの予報</span>を正式に</div>
-        <div style={{fontSize:34,fontWeight:900,color:NAVY,marginTop:10,opacity:io(f-S(5)-200,12)}}>7月には、50通りの予報もAIで</div></Card>}
-      {(n===6||n===7)&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',opacity:io(f-S(6),12)}}>
+        <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.15}}>予報のAI<span style={{color:'#b8862e'}}>「GenCast」</span></div></Card>}
+      {n===4&&<Card t={f-S(4)-40} x={110} y={150}><div style={{display:'flex'}}><Pill c={NAVY}>ヨーロッパ中期予報センター</Pill></div>
+        <div style={{fontSize:56,fontWeight:900,color:NAVY,lineHeight:1.3,marginTop:12}}>2025年2月から<br/><span style={{color:'#b8862e'}}>AIの予報</span>を正式に</div></Card>}
+      {(n===5||n===6)&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',opacity:io(f-S(5),12)}}>
         <span style={{fontSize:58,fontWeight:900,color:'#fff',WebkitTextStroke:'10px #14284b',paintOrder:'stroke fill'}}>超知能が直す「世界の仕組み」　<span style={{color:'#ffd15a'}}>早い順に5つ</span></span></div>}
-      {f>=S(8)-6&&<QueueHud t={f-S(8)+6}/>}
-      {n===8&&<TitleCard t={f-S(8)}/>}
+      {f>=S(7)-6&&<QueueHud t={f-S(7)+6}/>}
+      {n===7&&<TitleCard t={f-S(7)}/>}
       {n!==8&&<DateTag date={d[0]} sub={d[1]}/>}
       {k&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
       {sub&&<Sub text={sub}/>}
