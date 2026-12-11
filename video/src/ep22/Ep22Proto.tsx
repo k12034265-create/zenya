@@ -72,7 +72,7 @@ export const Plaza:React.FC<{base:number}>=({base})=>{
     <CoinPile at={[0.62,0,0.5]} r={0.2} n={34}/>
     <CoinPile at={[-0.55,0,-0.62]} r={0.16} n={24} seed={5}/>
     {/* 数学者（ツイードの上着・眼鏡）：トロフィーを指さして手をのばす */}
-    <Person at={MATH} rotY={Math.atan2(-MATH[0],-MATH[2])} s={1.15} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face={s>L(4)?'flat':'open'} pose={reach>0.05?'point':'none'} blend={reach}/>
+    <Person at={MATH} rotY={Math.atan2(-MATH[0],-MATH[2])} s={1.15} cloth="#8a6a4a" pants="#3b3a44" hair={TOWN.HAIR[1]} glasses face={s>L(4)?'flat':'open'} pose={reach>0.05?'point':'none'}/>
     {/* アカツキ（AI）：右から寄ってきて止まる */}
     {s>L(2)-1.0&&<NetBall f={f} p={ai} s={0.26}/>}
     {/* 見物の人たち（後ろの列はトロフィーの方を向く） */}
@@ -128,8 +128,8 @@ export const PaperNight:React.FC<{base:number}>=({base})=>{
     <FlyingSheets at={[2.2,top-0.6,-1.6]} n={26} t={s} spread={1.4} rise={2.6}/>
     {/* 見上げる人たち・階段で読む人 */}
     <Person at={[0.6,0,1.2]} rotY={Math.atan2(1.6,-2.8)} s={1.15} cloth="#3f6fb5" pants="#2b3242" hair={TOWN.HAIR[0]} face="surprised" glasses/>
-    <Person at={[1.3,0,1.75]} rotY={Math.atan2(0.9,-3.3)} s={1.12} cloth="#c76b5a" skirt="#3b3a52" hairStyle="long" hair={TOWN.HAIR[1]} face="open" pose="phone" blend={1}/>
-    <Person at={[3.6,0,0.9]} rotY={Math.atan2(-1.4,-2.5)} s={1.12} cloth="#6fbf8a" hair={TOWN.HAIR[2]} face="flat" pose="think" blend={1}/>
+    <Person at={[1.3,0,1.75]} rotY={Math.atan2(0.9,-3.3)} s={1.12} cloth="#c76b5a" skirt="#3b3a52" hairStyle="long" hair={TOWN.HAIR[1]} face="open" pose="phone"/>
+    <Person at={[3.6,0,0.9]} rotY={Math.atan2(-1.4,-2.5)} s={1.12} cloth="#6fbf8a" hair={TOWN.HAIR[2]} face="flat" pose="think"/>
     <Sitter at={[-2.2,0.255,1.2]} rotY={0.3} s={1.1} cloth="#8c6bc7" pants="#2b3242" hair={TOWN.HAIR[3]} seatPose="book" face="flat"/>
     <Bench at={[-2.2,0,1.2]} rotY={0.3}/>
     {LAMP2.map((q,i)=><group key={i}><StreetLamp at={q} rotY={q[0]<0?0:Math.PI} on/><LampGlow at={[q[0]+0.26*(q[0]<0?1:-1),0,q[2]]} h={1.57}/></group>)}

@@ -168,7 +168,7 @@ export const VendingMachine:React.FC<{at?:number[],rotY?:number,color?:string,li
     </group>;}))}
     {/* ボタンの列と、お金の口 */}
     <RBox w={0.16} h={0.95} d={0.03} r={0.02} at={[0.39,0.75,D/2]} color="#2f3238" shadow={false} sink/>
-    {[0,1,2,3,4].map(i=><mesh key={i} position={[0.39,0.85+i*0.17,D/2+0.035]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.025,0.025,0.02,12]}/><M c={i%2?'#f2c14e':'#e8ecef'}/></mesh>)}
+    {[0,1,2,3,4].map(i=><mesh key={i} position={[0.39,0.85+i*0.17,D/2+0.012]} rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[0.025,0.025,0.02,12]}/><M c={i%2?'#f2c14e':'#e8ecef'}/></mesh>)}
     <RBox w={0.62} h={0.24} d={0.05} r={0.02} at={[-0.1,0.18,D/2]} color="#2f3238" shadow={false} sink/>
   </group>;};
 // レジ：台の上のレジ（画面・キー・お金の引き出し）。open 0〜1 で引き出しが出る
