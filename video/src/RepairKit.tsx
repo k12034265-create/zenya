@@ -200,3 +200,51 @@ export const CoveredCrate:React.FC<{at?:number[],rotY?:number,s?:number,glow?:nu
     <RBox w={0.035} h={0.03} d={D+0.05} r={0.01} at={[0,H-0.02,0]} color="#d9b25a" shadow={false} sink/>
     <mesh position={[0,H*0.5,D/2+0.02]}><planeGeometry args={[0.46,0.46]}/><meshStandardMaterial map={qTex()} transparent roughness={0.7} emissive="#ffe08a" emissiveMap={qTex()} emissiveIntensity={0.15+0.9*glow}/></mesh>
   </group>;};
+
+// ---- 12/11 本番 章1〜2 で追加（KOH「話に沿った3D」）----
+// TextSign     … 文字を書いた看板。pole=true で1本脚、false で宙づり。text は \n で改行、k 0〜1 で下から現れる。正面 +z
+// RecordShelf  … 資料棚：段ごとに薄い冊子がぎっしり。fill 0〜1 で左から右へ並んでいく（40年分の記録など）
+// Chip         … 1枚の計算チップ：台の上の黒い基板と金の中身、脚。at は台の底
+// GasLampSignal… 1868年のガス灯の信号：柱・腕木・ガス灯。flash 0〜1 でぼんと光る
+const signCache:Record<string,THREE.CanvasTexture>={};
+const signTex=(text:string,bg:string,fg:string,size:number,w:number,h:number)=>{const k=[text,bg,fg,size,w,h].join('|');if(signCache[k])return signCache[k];
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d')!;g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.globalAlpha=0.85;g.lineWidth=Math.max(6,w/60);g.strokeRect(g.lineWidth,g.lineWidth,w-2*g.lineWidth,h-2*g.lineWidth);g.globalAlpha=1;
+  g.fillStyle=fg;g.font=`900 ${size}px "Noto Sans CJK JP","Noto Sans JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';const ls=text.split('\n');const lh=size*1.18;ls.forEach((l,i)=>g.fillText(l,w/2,h/2+(i-(ls.length-1)/2)*lh));
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;signCache[k]=t;return t;};
+export const TextSign:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,text:string,bg?:string,fg?:string,size?:number,pole?:number,k?:number,glow?:number}>=({at=[0,0,0],rotY=0,w=1.2,h=0.7,text,bg='#1d3557',fg='#fff6e8',size=96,pole=0.6,k=1,glow=0})=>{
+  if(k<=0.001)return null;const px=Math.round(w*400),py=Math.round(h*400);
+  return <group position={at as any} rotation={[0,rotY,0]} scale={[1,Math.max(0.001,k),1]}>
+    {pole>0&&<mesh position={[0,pole/2,0]}><cylinderGeometry args={[0.018,0.018,pole,10]}/><meshStandardMaterial color="#4a4f57" roughness={0.6}/></mesh>}
+    {pole>0&&<RBox w={0.14} h={0.03} d={0.1} r={0.008} at={[0,0,0]} color={CONC} shadow={false}/>}
+    <RBox w={w+0.06} h={h+0.06} d={0.035} r={0.012} at={[0,pole,0]} color="#2a2f38" shadow={false}/>
+    <mesh position={[0,pole+h/2+0.03,0.0185]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={signTex(text,bg,fg,size,px,py)} roughness={0.7} emissive={glow>0?fg:'#000'} emissiveMap={glow>0?signTex(text,bg,fg,size,px,py):undefined} emissiveIntensity={glow}/></mesh>
+  </group>;};
+export const RecordShelf:React.FC<{at?:number[],rotY?:number,cols?:number,rows?:number,fill?:number}>=({at=[0,0,0],rotY=0,cols=20,rows=4,fill=1})=>{
+  const W=cols*0.1+0.16,H=rows*0.42+0.12;const n=Math.floor(cols*rows*Math.min(1,Math.max(0,fill)));const COL=['#c0523f','#d9a441','#4f86c6','#6aa07a','#8b6bb0','#e8e1cf'];
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={W*1.1} d={0.7} at={[0,0,0]} h={H} o={0.3}/>
+    <RBox w={W} h={0.06} d={0.5} r={0.01} at={[0,0,0]} color="#7a5a3e" shadow={false}/>
+    {[-1,1].map(s=><RBox key={s} w={0.06} h={H} d={0.5} r={0.01} at={[s*(W/2-0.03),0,0]} color="#7a5a3e" shadow={false}/>)}
+    {Array.from({length:rows+1},(_,r)=><RBox key={r} w={W} h={0.04} d={0.5} r={0.008} at={[0,0.06+r*0.42,0]} color="#8a6a4a" shadow={false}/>)}
+    <RBox w={W} h={H} d={0.03} r={0.005} at={[0,0,-0.235]} color="#6a4c34" shadow={false}/>
+    {Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;const hh=0.3+((i*7)%5)*0.015;
+      return <mesh key={i} position={[-(cols*0.1)/2+0.05+c*0.1,0.1+r*0.42+hh/2+0.02,0.0]} userData={{allowSink:true}}><boxGeometry args={[0.085,hh,0.36]}/><meshStandardMaterial color={COL[(i*5+r)%6]} roughness={0.75}/></mesh>;})}
+  </group>;};
+export const Chip:React.FC<{at?:number[],rotY?:number,s?:number}>=({at=[0,0,0],rotY=0,s=1})=>
+  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+    <Shade w={0.9} d={0.9} at={[0,0,0]} h={0.5} o={0.3}/>
+    <RBox w={0.8} h={0.5} d={0.8} r={0.02} at={[0,0,0]} color="#f1f0ea" shadow={false}/>
+    <RBox w={0.6} h={0.06} d={0.6} r={0.01} at={[0,0.5,0]} color="#1f2430" shadow={false}/>
+    <RBox w={0.34} h={0.03} d={0.34} r={0.006} at={[0,0.56,0]} color={BRASS} shadow={false}/>
+    {Array.from({length:8},(_,i)=>[-1,1].map(q=><RBox key={i+'_'+q} w={0.05} h={0.03} d={0.07} r={0.004} at={[-0.245+i*0.07,0.5,q*0.33]} color={STEEL} shadow={false}/>))}
+  </group>;
+export const GasLampSignal:React.FC<{at?:number[],rotY?:number,flash?:number,arm?:number}>=({at=[0,0,0],rotY=0,flash=0,arm=0})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={0.5} d={0.5} at={[0,0,0]} h={1.6} o={0.3} round/>
+    <mesh position={[0,0.8,0]}><cylinderGeometry args={[0.05,0.07,1.6,12]}/><meshStandardMaterial color="#2f3a33" roughness={0.6}/></mesh>
+    <RBox w={0.22} h={0.1} d={0.22} r={0.02} at={[0,0,0]} color="#2f3a33" shadow={false}/>
+    <group position={[0,1.35,0]} rotation={[0,0,-arm]} userData={{float:true,lintSkip:true}}><RBox w={0.6} h={0.07} d={0.04} r={0.01} at={[0.3,0,0]} color={RED} shadow={false}/></group>
+    <mesh position={[0,1.7,0]}><boxGeometry args={[0.22,0.3,0.22]}/><meshStandardMaterial color="#e8d9a0" emissive="#ffcf66" emissiveIntensity={0.5+1.5*flash} transparent opacity={0.9}/></mesh>
+    <mesh position={[0,1.58,0]}><boxGeometry args={[0.28,0.04,0.28]}/><meshStandardMaterial color="#2f3a33"/></mesh>
+    {flash>0.01&&<mesh position={[0,1.7,0]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.2+0.9*flash,18,12]}/><meshBasicMaterial color="#ffd36a" transparent opacity={0.55*(1-flash*0.5)} depthWrite={false}/></mesh>}
+  </group>;
