@@ -45,7 +45,7 @@ const NightBits:React.FC<{f:number,c13:number}>=({f,c13})=>{const s=f/FPS;const 
     {s>ST(10)&&k10>0&&<pointLight position={[tw[0],0.5+k10*6,tw[2]+1.4]} intensity={4} distance={4} decay={1.3} color="#7dffa8"/>}
     {/* 13行：5つの主張＝5本の小さな紙の塔が日付の順に建つ */}
     {[3.0,3.45,3.9,4.35,4.8].map((x,i)=>r13[i]<=0.001?null:<group key={i} position={[x,0,-0.95]} scale={[1,r13[i],1]}>
-      {Array.from({length:6+i},(_,j)=><mesh key={j} position={[0,0.03+j*0.06,0]} rotation={[0,(j*0.37)%0.3-0.15,0]}><boxGeometry args={[0.3,0.055,0.38]}/><meshStandardMaterial color={j%2?'#f6f2e8':'#fbf8f0'} roughness={0.9}/></mesh>)}
+      {Array.from({length:6+i},(_,j)=><mesh key={j} position={[0,0.0325+j*0.06,0]} rotation={[0,(j*0.37)%0.3-0.15,0]}><boxGeometry args={[0.3,0.065,0.38]}/><meshStandardMaterial color={j%2?'#f6f2e8':'#fbf8f0'} roughness={0.9}/></mesh>)}
       <mesh position={[0,0.06*(6+i)+0.08,0]} userData={{lintSkip:true,float:true}}><sphereGeometry args={[0.05,16,12]}/><meshBasicMaterial color={i===0?'#ffd36a':i===4?'#ff8a6a':'#9fd0ff'} toneMapped={false}/></mesh></group>)}
   </group>;};
 
@@ -82,7 +82,7 @@ const CivicScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(23);const s=
   const ai=ez(f,F(ST(23)+0.3),F(ST(23)+1.5));const tilt=ez(f,F(ST(29)+0.4),F(ST(29)+1.4))*(1-ez(f,F(ST(29)+3.2),F(ST(29)+4.2)));
   const pod=ez(f,F(ST(28)+0.5),F(ST(28)+1.6));
   return <Diorama id="civic" time="day" weather="cloudy" cam={cam} look={look} fov={50}>
-    {ai>0&&<group position={[2.75,1.05+0.03*Math.sin(f*0.06),-1.55]} rotation={[0,0,0.35*tilt]} scale={ai}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>}
+    {ai>0&&<group position={[2.55,1.2+0.03*Math.sin(f*0.06)-0.12*tilt,-1.4]} scale={ai}><NetBall f={f} p={[0,0,0]} s={0.16}/></group>}
     {pod>0.001&&<group position={[3.0,(pod-1)*1.1,-1.85]}><group scale={0.8}><Podium at={[0,0,0]} rotY={0} mic={false}/></group></group>}
   </Diorama>;};
 
@@ -314,7 +314,7 @@ const BRubin:React.FC<{t:number}>=({t})=>{const p=Math.round(164+101*Math.min(1,
         <div style={{fontSize:54,fontWeight:900,color:'#8a93a6',textDecoration:'line-through'}}>1,740万行</div><div style={{fontSize:84,fontWeight:900,color:RED,opacity:ln}}>7万6,000行</div></div></div></BoardCenter>;};
 // 42：タオ（写真＋引用）
 const BTao:React.FC<{t:number}>=({t})=><div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',padding:'0 80px',gap:60}}>
-  <div style={{textAlign:'center'}}><Photo src="ep22ph/tao.jpg" name="タオ" size={320}/><div style={{fontSize:15,color:'#7a8296',marginTop:8}}>写真：Wikimedia Commons（IPAM, 2026）</div></div>
+  <div style={{textAlign:'center'}}><Photo src="ep22ph/tao.jpg" name="タオ" size={320}/><div style={{fontSize:15,color:'#7a8296',marginTop:8}}>写真：IPAM / Wikimedia Commons（CC BY 4.0）</div></div>
   <div style={{flex:1}}><div style={{display:'flex',gap:12}}><Tag c={NAVY}>2026年8月</Tag><Tag c={GREEN}>フィールズ賞</Tag></div>
     <div style={{fontSize:56,fontWeight:900,color:NAVY,marginTop:14}}>テレンス・タオ</div>
     <div style={{fontSize:64,fontWeight:900,color:NAVY,lineHeight:1.35,marginTop:22,opacity:io(t-20,10)}}>「誰も説明できない証明は、<span style={{color:RED}}>未完成</span>とみなすべきだ」</div></div></div>;
@@ -423,7 +423,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
     <BgmTrack totalFrames={EP22_DUR}/>
     {showPlaza&&<AbsoluteFill><Plaza2 base={0} Lt={(n)=>ST(n)} time={pTime as any} more={more} lights={pTime==='night'?nightLights:[]} unveil={unveil} fifth={fifth} tag15={tag15}>
       {pTime==='night'&&!ending&&<NightBits f={f} c13={c13}/>}
-      {s>=ST(55)&&<group position={[-2.75,0,-1.0]}><StonePedestal w={0.3} h={0.32}><PrizeTrophy s={0.38} shade={false}/></StonePedestal><NetBall f={f} p={[0.3,0.55+0.02*Math.sin(f*0.05),0.1]} s={0.07}/>
+      {s>=ST(55)&&<group position={[-2.55,0,-0.7]}><StonePedestal w={0.3} h={0.32}><PrizeTrophy s={0.38} shade={false}/></StonePedestal><NetBall f={f} p={[0.3,0.55+0.02*Math.sin(f*0.05),0.1]} s={0.07}/>
         <pointLight position={[0.3,0.9,0.7]} intensity={2.5} distance={2.2} decay={1.2} color="#fff0c8"/></group>}
     </Plaza2></AbsoluteFill>}
     {scene(SF(16),SF(23),<StationScene/>)}
@@ -446,7 +446,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
       {at(22)&&<FirstWho t={t(22)}/>}
       {at('22b')&&<Lesson t={t('22b')}/>}
       {at('22c')&&<Hanamaru t={t('22c')}/>}
-      {at(25)&&<PersonQ t={t(25)} src="ep22ph/yaghi.jpg" name="オマール・ヤギー" role="2025年 ノーベル化学賞" quote="手柄は、AIを作った人に行くだろう" credit="Christopher Michel / Wikimedia Commons"/>}
+      {at(25)&&<PersonQ t={t(25)} src="ep22ph/yaghi.jpg" name="オマール・ヤギー" role="2025年 ノーベル化学賞" quote="手柄は、AIを作った人に行くだろう" credit="Christopher Michel / Wikimedia Commons（CC BY-SA 2.0 DE）"/>}
       {at(26)&&<Plan2050 t={t(26)}/>}
       {at(27)&&<Form t={t(27)}/>}
       {at(28)&&<Team t={t(28)}/>}

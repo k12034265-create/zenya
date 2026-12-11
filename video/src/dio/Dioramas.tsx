@@ -342,7 +342,7 @@ const PortSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     <Tugboat at={[9-((s*0.5)%26),0.02,-6.2]} rotY={Math.PI} bob={s*2}/>
     <Tugboat at={[-12+((s*0.4)%26),0.02,-9.0]} bob={s*2+1} s={0.9}/>
     {[[-6.2,1],[-3,2],[0.4,3],[3.6,4],[6.6,5]].map(([x,sd])=><ContainerStack key={sd} at={[x,0,1.5]} nx={4} nz={4} ny={3} seed={sd}/>)}
-    {(()=>{const d=(s*0.9)%16;return <group><Forklift at={[-8+d,0,0.6]} dist={s*0.9} load="#e8833a" lift={0.2}/><Forklift at={[8-((s*0.7+6)%16),0,0.35]} rotY={Math.PI} dist={s*0.7}/></group>;})()}
+    {(()=>{const d=(s*0.9)%16;return <group><Forklift at={[-8+d,0,0.8]} dist={s*0.9} load="#e8833a" lift={0.2}/><Forklift at={[8-((s*0.7+6)%16),0,0.5]} rotY={Math.PI} dist={s*0.7}/></group>;})()}
     {[[-1.0,0.0,0.6,'point'],[-0.6,-0.2,-2.4,'none'],[2.6,0.0,2.4,'tablet'],[5.0,0.5,-1.6,'none']].map((q:any,i)=><Worker key={i} at={[q[0],0,q[1]]} rotY={q[2]} pose={q[3]} face={i%2?'happy':'smile'} skin={TOWN.SKIN[i%3]} vest={i===2?'#f2d23a':'#f08a24'}/>)}
     {[0,1].map(i=><group key={'ww'+i}>{(()=>{const d=(s*0.55+i*7)%14;const x=i?7-d:-7+d;return <Worker at={[x,0,i?-1.25:-1.05]} rotY={i?-Math.PI/2:Math.PI/2} walk={s*7} skin={TOWN.SKIN[(i+1)%3]}/>;})()}</group>)}
     {/* 通りとトラック */}

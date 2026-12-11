@@ -146,5 +146,5 @@ export const DataHall:React.FC<{at?:number[],rotY?:number,t?:number,lights?:numb
     {/* 屋上の冷却塔（湯気） */}
     {[-1.3,0,1.3].map((x,i)=><group key={i} position={[x,P+H+0.05,-0.15]} scale={0.3}><CoolingTower at={[0,0,0]} t={t+i*0.7} steam={1}/></group>)}
     {/* 横の室外機 */}
-    {[0.45,-0.45].map((z,i)=><group key={i} position={[-W/2-0.42,0,z]} rotation={[0,Math.PI/2,0]} scale={0.42}><OutdoorUnit at={[0,0,0]} fans={2} t={t+i}/></group>)}
+    {[0.45,-0.45].map((z,i)=><group key={i} position={[-W/2-0.42,0,z]} rotation={[0,Math.PI/2,0]} scale={0.42}><OutdoorUnit at={[0,0,0]} fans={2} t={t+i} pipes={false}/></group>)}
   </group>;};
