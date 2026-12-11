@@ -77,7 +77,7 @@ const CivicScene:React.FC=()=>{const f=useCurrentFrame();const b=ST(23);const s=
     {t:ST(25)-b,cam:[2.4,3.2,1.1],cam2:[2.5,3.25,1.0],look:[3.4,1.6,-2.8]},
     {t:ST(28)-b,cam:[3.35,2.6,0.45],cam2:[3.4,2.55,0.35],look:[3.0,0.6,-1.85]},
     {t:ST('29b')-b,cam:[2.5,3.1,1.0],cam2:[2.4,3.15,1.05],look:[3.2,1.1,-2.4]},
-  ];
+  ].sort((p,q)=>p.t-q.t);
   const {cam,look}=shotAt(shots,s-b);
   const ai=ez(f,F(ST(23)+0.3),F(ST(23)+1.5));const tilt=ez(f,F(ST(29)+0.4),F(ST(29)+1.4))*(1-ez(f,F(ST(29)+3.2),F(ST(29)+4.2)));
   const pod=ez(f,F(ST(28)+0.5),F(ST(28)+1.6));
@@ -388,7 +388,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
   const c8=chunkStart('8','100万ドル'),c9=chunkStart('9','1文目'),c13=chunkStart('13','正解');
   // 紙芝居の板の区間（a〜b、板が覆っている間は3Dを止める）
   const KB:[number,number,string][]=[[SF(4)+4,SF(5)-2,'bbc'],[SF(5)-2,SF(6)-6,'quote'],[c8-4,SF(9)-4,'doors'],[c9-4,SF(10)-4,'memo'],
-    [SF(11)+6,SF(12)-4,'trav'],[SF(12)-4,c13+40,'quiz'],[SF(17)+6,SF(18)-4,'rules'],[SF(20)+30,SF(21)-4,'pall'],[SF(24)+6,SF(25)-4,'uspto'],
+    [SF(11)+6,SF(12)-4,'trav'],[SF(12)-4,c13+40,'quiz'],[SF(17)+6,SF(18)-4,'rules'],[SF(20)+30,SF(21)-4,'pall'],[SF(24)+6,SF('29b')-4,'uspto'],
     [SF('29b')+6,SF('29c')-4,'nature'],[SF(31)+6,SF(32)-4,'npr'],[SF(33)+6,SF(35)-4,'credit'],[SF('37c')+4,SF(38)-4,'rank'],
     [SF(41)+6,SF(42)-2,'rubin'],[SF(42)-2,SF(43)-4,'tao'],[SF(55)+6,SF(56)-4,'law']];
   const covered=KB.some(([a,b])=>f>=a+12&&f<b);
@@ -396,7 +396,7 @@ export const Ep22Full:React.FC=()=>{const f=useCurrentFrame();const id=idAt(f);c
   const on=(a:number,b:number)=>ez(f,a,a+12)*(1-ez(f,b-12,b));
   // 右の列の札を出している間は、右側をぼかす
   const RIGHT=[[SF(1)+2,SF(2)-2],[SF(2)+4,SF(3)],[SF(3)+4,SF(4)],[SF(10)+6,SF(11)],[c13+40,SF(15)+Math.round(5*FPS)],[SF(15)+Math.round(5*FPS),SF(16)],
-    [SF(18)+4,SF(20)],[SF(21)+4,SF(23)],[SF(25)+4,SF(29)+60],[SF(29)+60,SF('29b')],[SF('29c')+4,SF(30)],[SF(32)+4,SF(33)],[SF(35)+4,SF('37c')],[SF(38)+4,SF(39)],
+    [SF(18)+4,SF(20)],[SF(21)+4,SF(23)],[SF(25)+4,SF(29)+60],[SF(29)+60,SF(30)],[SF('29c')+4,SF(25)],[SF(32)+4,SF(33)],[SF(35)+4,SF('37c')],[SF(38)+4,SF(39)],
     [SF(44)+4,SF(46)],[SF(47)+4,SF(48)],[SF(49)+4,SF(51)],[SF(53)+4,SF(54)],[SF(56)+30,EP22_DUR]];
   const veil=Math.max(0,...RIGHT.map(([a,b])=>on(a,b)));
   const ch=s<ST(16)?1:s<ST(23)?2:s<ST(30)?3:s<ST(39)?4:s<ST(51)?5:6;
