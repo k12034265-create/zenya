@@ -16,6 +16,7 @@ import {RBox,Shade} from '../SoftKit';
 import {TOWN,Person,Car} from '../TownKit';
 import {Strut} from '../InfraKit';
 import {Sitter} from '../LifeKit';
+import {Drone as DroneS} from '../SciKit';
 
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const M:React.FC<{c:string,r?:number,m?:number,e?:string,ei?:number}>=({c,r=0.8,m=0,e,ei=0})=><meshStandardMaterial color={c} roughness={r} metalness={m} emissive={e||'#000000'} emissiveIntensity={ei}/>;
@@ -760,14 +761,14 @@ export const BigEarth:React.FC<{at?:number[],r?:number,spin?:number}>=({at=[0,0,
 //  Monorail    … 丸い先頭のモノレール（n 両、白と水色）。前は +x。SkyRail の上に置く
 //  FlyingCar   … 空飛ぶ車（丸いカプセル・ガラスの屋根・下の水色の光）。前は +x、宙に浮く印つき
 //  HoloRing    … 広場の光の輪（足もとの丸い台と、浮かぶ薄い輪）。宙に浮く印つき
-export const FutureTower:React.FC<{at?:number[],h?:number,w?:number,twist?:number,glow?:number,glass?:string,garden?:number[]}>=({at=[0,0,0],h=14,w=1.3,twist=0.04,glow=0,glass='#7fc4e0',garden=[4,9]})=>{const F=0.3;
+export const FutureTower:React.FC<{at?:number[],h?:number,w?:number,twist?:number,glow?:number,glass?:string,garden?:number[]}>=({at=[0,0,0],h=14,w=1.3,twist=0.04,glow=0,glass='#7fc4e0',garden=[4,9]})=>{const F=0.3,G=3;const n=Math.ceil(h/G);
   return <group position={at as any}>
     <Shade w={w*1.4} d={w*1.4} at={[0,0,0]} h={h*F} o={0.3}/>
-    {Array.from({length:h},(_,i)=>{const k=1-0.25*(i/h);return <group key={i} position={[0,i*F,0]} rotation={[0,i*twist,0]}>
-      <RBox w={w*k} h={F} d={w*k} r={0.08*k} at={[0,0,0]} color={glass} rough={0.15} shadow={false} sink/>
-      <RBox w={w*k+0.05} h={0.022} d={w*k+0.05} r={0.04} at={[0,-0.011,0]} color="#f4f6f8" shadow={false} sink/>
-      {glow>0&&<mesh position={[0,0.13,0]}><boxGeometry args={[w*k+0.005,0.03,w*k+0.005]}/><meshBasicMaterial color="#9fe6ff" transparent opacity={0.35*glow}/></mesh>}
-      {garden.includes(i)&&[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,z],j)=><mesh key={j} position={[x*(w*k/2-0.05),0.16,z*(w*k/2-0.05)]} userData={{allowSink:true}}><icosahedronGeometry args={[0.13,1]}/><M c="#5aa05a"/></mesh>)}
+    {Array.from({length:n},(_,j)=>{const i=j*G;const k=1-0.25*(i/h);const fl=Math.min(G,h-i);const W=w*k;return <group key={j} position={[0,i*F,0]} rotation={[0,i*twist,0]}>
+      <mesh position={[0,fl*F/2,0]} userData={{allowSink:true}}><boxGeometry args={[W,fl*F,W]}/><GlassMat c={glass} rx={W/0.4} ry={fl/2} glow={glow}/></mesh>
+      <RBox w={W+0.07} h={0.045} d={W+0.07} r={0.02} at={[0,-0.0225,0]} color="#f4f6f8" shadow={false} sink/>
+      {j===n-1&&<RBox w={W+0.07} h={0.06} d={W+0.07} r={0.02} at={[0,fl*F-0.03,0]} color="#f4f6f8" shadow={false} sink/>}
+      {garden.some(g=>g>=i&&g<i+G)&&[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,z],q)=><mesh key={q} position={[x*(W/2-0.02),0.08,z*(W/2-0.02)]} userData={{allowSink:true}}><icosahedronGeometry args={[0.12,1]}/><M c="#5aa05a"/></mesh>)}
     </group>;})}
     <Strut a={[0,h*F,0]} b={[0,h*F+0.8,0]} r={0.03} color="#d9dde2"/>
     <mesh position={[0,h*F+0.82,0]}><sphereGeometry args={[0.05,10,8]}/><M c="#ff5a3c" e="#ff5a3c" ei={0.8}/></mesh>
@@ -805,3 +806,108 @@ export const HoloRing:React.FC<{at?:number[],r?:number,t?:number}>=({at=[0,0,0],
     <mesh position={[0,0.081,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[r*0.75,r*0.85,48]}/><meshBasicMaterial color="#6fd6ff"/></mesh>
     <group userData={{float:true,lintSkip:true}}>{[0,1].map(i=><mesh key={i} position={[0,0.9+i*0.5+Math.sin(t+i)*0.05,0]} rotation={[Math.PI/2+0.1*Math.sin(t*0.7+i),0,t*0.3*(i?-1:1)]} userData={{lintSkip:true}}><torusGeometry args={[r*(0.95-i*0.2),0.015,8,64]}/><meshBasicMaterial color="#8fe0ff" transparent opacity={0.7}/></mesh>)}</group>
   </group>;
+
+// ---------------- 未来都市の追加（2026-12-11 KOH「未来都市いいね、作っておいて」） ----------------
+//  TerraceRing  … 丸い段々のガラスの建物（階ごとに少し内へ下がる・白い床のふち・ふちに植え込み・屋上の木）。glow で夜に窓が灯る
+//  SpiralTower  … らせんのタワー（細くなるガラスの円柱に白いらせんの帯と緑のらせん・頂上の輪とアンテナ）
+//  GeoDome      … 骨組みのあるガラスのドーム（三角の骨組み・低い台・入口）
+//  PodCar       … 自動運転の丸い小型車（運転席なし・ぐるりとガラス・前と後ろの光の帯）。前は +x
+//  CargoDrone   … 荷物を吊るドローン（SciKit の Drone の下に箱）。宙に浮く印つき
+//  GlowPath     … 地面に引く光の線（円弧）。広場の模様や道のふち
+//  CurvePlanter … 弧を描く低い植え込み（白いふち・芝・低木と花）
+const glassBase=(c:string)=>ctex('fgl'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,255,255,0.28)');gr.addColorStop(0.5,'rgba(255,255,255,0.02)');gr.addColorStop(1,'rgba(255,255,255,0.18)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(20,50,80,0.18)';g.fillRect(0,64,128,64);g.fillStyle='rgba(255,255,255,0.6)';for(let x=0;x<128;x+=16)g.fillRect(x,0,2,128);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(0,0,128,4);g.fillRect(0,64,128,4);});
+const litMask=()=>ctex('flit2',128,128,g=>{g.fillStyle='#000';g.fillRect(0,0,128,128);let k=0;for(let y of [16,80])for(let x=4;x<128;x+=16){k++;const r=Math.sin(k*91.7+y)*43758.5;const q=r-Math.floor(r);if(q<0.45){g.fillStyle=q<0.15?'#9fe6ff':'#ffc878';g.fillRect(x,y,10,30);}}});
+const repCache:{[k:string]:THREE.Texture}={};
+const rep=(t:THREE.Texture,rx:number,ry:number,key:string)=>{const k=key+rx+'x'+ry;if(repCache[k])return repCache[k];const c=t.clone();c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(rx,ry);c.needsUpdate=true;repCache[k]=c;return c;};
+const GlassMat:React.FC<{c:string,rx:number,ry:number,glow:number}>=({c,rx,ry,glow})=>{const R=Math.max(1,Math.round(rx)),Y=Math.max(1,Math.round(ry*2)/2);
+  return <meshStandardMaterial map={rep(glassBase(c),R,Y,'g'+c)} roughness={0.18} metalness={0.15} emissive={glow>0?'#ffffff':'#000000'} emissiveMap={glow>0?rep(litMask(),R,Y,'l2'):null} emissiveIntensity={1.1*glow}/>;};
+const Shrubs:React.FC<{r:number,y:number,n:number,size?:number,seed?:number}>=({r,y,n,size=0.08,seed=0})=><group>{Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+rnd(i+seed)*0.2;const k=0.8+rnd(i*3+seed)*0.5;
+  return <mesh key={i} position={[Math.cos(a)*r,y+size*k*0.6,Math.sin(a)*r]} scale={k} userData={{allowSink:true}}><icosahedronGeometry args={[size,1]}/><M c={['#5aa05a','#6db45f','#4f9650','#7cc06a'][(i+seed)%4]}/></mesh>;})}</group>;
+
+// 丸い段々のガラスの建物。r は1階の半径、floors 階数、F 1階の高さ
+export const TerraceRing:React.FC<{at?:number[],r?:number,floors?:number,F?:number,step?:number,glass?:string,glow?:number,seed?:number}>=({at=[0,0,0],r=2.0,floors=4,F=0.42,step=0.22,glass='#8fc6e2',glow=0,seed=0})=>
+  <group position={at as any}>
+    <Shade w={r*2.2} d={r*2.2} at={[0,0,0]} h={floors*F} o={0.3}/>
+    {Array.from({length:floors},(_,i)=>{const ri=r-i*step;const y=i*F;
+      return <group key={i}>
+        <mesh position={[0,y+0.035,0]} userData={{allowSink:true}}><cylinderGeometry args={[ri+0.06,ri+0.06,0.07,56]}/><M c="#f4f6f8" r={0.5}/></mesh>
+        <mesh position={[0,y+0.07+(F-0.07)/2,0]} userData={{allowSink:true}}><cylinderGeometry args={[ri-0.18,ri-0.18,F-0.07,56,1,true]}/><GlassMat c={glass} rx={(ri*2*Math.PI)/0.45} ry={1} glow={glow}/></mesh>
+        {i>0&&<Shrubs r={ri-0.04} y={y+0.07} n={Math.round(ri*9)} seed={seed+i*5}/>}
+      </group>;})}
+    <mesh position={[0,floors*F+0.035,0]} userData={{allowSink:true}}><cylinderGeometry args={[r-(floors-1)*step+0.06,r-(floors-1)*step+0.06,0.07,56]}/><M c="#f4f6f8" r={0.5}/></mesh>
+    <mesh position={[0,floors*F+0.076,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[r-(floors-1)*step-0.1,48]}/><M c="#7cbf6a" r={1}/></mesh>
+    <Shrubs r={r-(floors-1)*step-0.12} y={floors*F+0.07} n={Math.round((r-(floors-1)*step)*9)} seed={seed+99}/>
+    {[0,1,2].map(k=>{const a=k*2.1+seed;const q=(r-(floors-1)*step)*0.45;return <group key={k} position={[Math.cos(a)*q,floors*F+0.07,Math.sin(a)*q]}>
+      <mesh position={[0,0.12,0]} userData={{allowSink:true}}><cylinderGeometry args={[0.02,0.025,0.24,8]}/><M c="#7a5a3c"/></mesh>
+      <mesh position={[0,0.3,0]} userData={{allowSink:true}}><icosahedronGeometry args={[0.16,1]}/><M c="#5aa05a"/></mesh></group>;})}
+  </group>;
+
+// らせんのタワー。h 高さ、r 下の半径
+export const SpiralTower:React.FC<{at?:number[],h?:number,r?:number,glass?:string,glow?:number,turns?:number}>=({at=[0,0,0],h=8,r=0.9,glass='#7fb8e6',glow=0,turns=3.2})=>{
+  const top=r*0.62;const rad=(y:number)=>r+(top-r)*(y/h);
+  const [ribbon,green]=useMemo(()=>{const mk=(off:number,out:number)=>{const p:THREE.Vector3[]=[];for(let i=0;i<=200;i++){const u=i/200;const y=0.3+u*(h-0.6);const a=u*turns*Math.PI*2+off;const q=rad(y)+out;p.push(new THREE.Vector3(Math.cos(a)*q,y,Math.sin(a)*q));}return new THREE.CatmullRomCurve3(p);};
+    return [new THREE.TubeGeometry(mk(0,0.05),300,0.045,8,false),mk(Math.PI,0.0)];},[h,r,turns]);
+  return <group position={at as any}>
+    <Shade w={r*2.4} d={r*2.4} at={[0,0,0]} h={h} o={0.3}/>
+    <mesh position={[0,0.06,0]} userData={{allowSink:true}}><cylinderGeometry args={[r+0.15,r+0.2,0.12,48]}/><M c="#eef1f4" r={0.5}/></mesh>
+    <mesh position={[0,h/2+0.06,0]} userData={{allowSink:true}}><cylinderGeometry args={[top,r,h,48,1,true]}/><GlassMat c={glass} rx={(r*2*Math.PI)/0.4} ry={h/0.85} glow={glow}/></mesh>
+    <mesh geometry={ribbon} position={[0,0.06,0]} userData={{allowSink:true}}><M c="#f6f8fa" r={0.4}/></mesh>
+    {Array.from({length:Math.round(turns*14)},(_,i)=>{const p=green.getPoint((i+0.5)/Math.round(turns*14));return <mesh key={i} position={[p.x,p.y+0.06,p.z]} userData={{allowSink:true}}><icosahedronGeometry args={[0.075+0.02*rnd(i),1]}/><M c={i%3?'#5aa05a':'#7cc06a'}/></mesh>;})}
+    <mesh position={[0,h+0.1,0]} userData={{allowSink:true}}><cylinderGeometry args={[top+0.08,top+0.08,0.08,40]}/><M c="#f6f8fa" r={0.4}/></mesh>
+    <mesh position={[0,h+0.3,0]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><torusGeometry args={[top*0.7,0.03,8,40]}/><M c="#9fe6ff" e="#9fe6ff" ei={0.4+glow}/></mesh>
+    <Strut a={[0,h+0.14,0]} b={[0,h+1.1,0]} r={0.025} color="#d9dde2"/>
+    <mesh position={[0,h+1.12,0]}><sphereGeometry args={[0.045,10,8]}/><M c="#ff5a3c" e="#ff5a3c" ei={0.8}/></mesh>
+  </group>;};
+
+// 骨組みのあるガラスのドーム。r 半径
+export const GeoDome:React.FC<{at?:number[],r?:number,glow?:number,rotY?:number}>=({at=[0,0,0],r=1.6,glow=0,rotY=0})=>{
+  const inst=useMemo(()=>{const K=5,N=16;const P=(k:number,j:number)=>{if(k>=K)return new THREE.Vector3(0,r,0);const ph=k/K*Math.PI/2;const th=(j+(k%2)*0.5)/N*Math.PI*2;return new THREE.Vector3(Math.cos(ph)*Math.cos(th)*r,Math.sin(ph)*r,Math.cos(ph)*Math.sin(th)*r);};
+    const E:[THREE.Vector3,THREE.Vector3][]=[];for(let k=0;k<K;k++)for(let j=0;j<N;j++){E.push([P(k,j),P(k,j+1)]);if(k<K-1){E.push([P(k,j),P(k+1,j)]);E.push([P(k,j),P(k+1,k%2?j+1:j-1)]);}else E.push([P(k,j),P(K,0)]);}
+    const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);const out:THREE.Matrix4[]=[];
+    E.forEach(([a,b])=>{const d=b.clone().sub(a);const L=d.length();q.setFromUnitVectors(up,d.normalize());m.compose(a.clone().add(b).multiplyScalar(0.5),q,new THREE.Vector3(1,L,1));out.push(m.clone());});return out;},[r]);
+  const ref=React.useRef<THREE.InstancedMesh>(null);
+  React.useLayoutEffect(()=>{if(!ref.current)return;inst.forEach((m,i)=>ref.current!.setMatrixAt(i,m));ref.current.instanceMatrix.needsUpdate=true;},[inst]);
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={r*2.3} d={r*2.3} at={[0,0,0]} h={r} o={0.28}/>
+    <mesh position={[0,0.07,0]} userData={{allowSink:true}}><cylinderGeometry args={[r+0.08,r+0.12,0.14,48]}/><M c="#eef1f4" r={0.5}/></mesh>
+    <group position={[0,0.14,0]}>
+      <mesh userData={{lintSkip:true}}><sphereGeometry args={[r*0.985,48,20,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#cfeaf6" transparent opacity={0.38} roughness={0.05} metalness={0.2} emissive="#ffd9a0" emissiveIntensity={0.35*glow} depthWrite={false} side={THREE.DoubleSide}/></mesh>
+      <instancedMesh ref={ref} args={[undefined as any,undefined as any,inst.length]} userData={{lintSkip:true}}><cylinderGeometry args={[0.018,0.018,1,6]}/><M c="#f4f6f8" r={0.4}/></instancedMesh>
+    </group>
+    <RBox w={0.5} h={0.42} d={0.3} r={0.05} at={[0,0.14,r*0.93]} color="#f4f6f8" shadow={false} sink/>
+    <mesh position={[0,0.32,r*0.93+0.156]}><planeGeometry args={[0.32,0.34]}/><M c={glow>0?'#ffd9a0':'#3d6f90'} r={0.2} e={glow>0?'#ffc870':undefined} ei={glow}/></mesh>
+  </group>;};
+
+// 自動運転の丸い小型車。前は +x。dist は走った距離
+export const PodCar:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}>=({at=[0,0,0],rotY=0,color='#f4f6f8',dist=0})=>{const L=0.78,W=0.42,R=0.075;const spin=dist/R;
+  return <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={L*1.05} d={W*1.15} at={[0,0,0]} h={0.3} o={0.34}/>
+    <RBox w={L} h={0.2} d={W} r={0.09} at={[0,R*0.8,0]} color={color} shadow={false}/>
+    <mesh position={[0,R*0.8+0.2,0]} scale={[L*0.5/0.2,0.7,W*0.47/0.2]} userData={{allowSink:true}}><sphereGeometry args={[0.2,28,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#2c5676" roughness={0.08} metalness={0.3}/></mesh>
+    {[-1,1].map(q=><mesh key={q} position={[q*(L/2+0.006),R*0.8+0.12,0]} rotation={[0,q*Math.PI/2,0]}><planeGeometry args={[W*0.7,0.035]}/><meshBasicMaterial color={q>0?'#bff4ff':'#ff6a5a'} toneMapped={false}/></mesh>)}
+    {[-1,1].map(q=><mesh key={'s'+q} position={[0,R*0.8+0.06,q*(W/2+0.006)]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[L*0.7,0.025]}/><meshBasicMaterial color="#6fd6ff" toneMapped={false}/></mesh>)}
+    {[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,z],i)=><mesh key={'w'+i} position={[x*L*0.3,R,z*(W/2-0.03)]} rotation={[Math.PI/2,spin,0]} userData={{allowSink:true}}><cylinderGeometry args={[R,R,0.07,16]}/><M c="#2b2e34"/></mesh>)}
+  </group>;};
+
+// 荷物を吊るドローン。宙に浮く印つき
+export const CargoDrone:React.FC<{at?:number[],rotY?:number,t?:number,box?:string}>=({at=[0,2,0],rotY=0,t=0,box='#e0a35a'})=>
+  <group position={at as any} rotation={[0,rotY,0]} userData={{float:true,lintSkip:true}}>
+    <DroneS at={[0,0,0]} s={1.5} t={t}/>
+    <mesh position={[0,-0.17,0]} userData={{lintSkip:true}}><cylinderGeometry args={[0.004,0.004,0.18,4]}/><M c="#3a3f48"/></mesh>
+    <RBox w={0.2} h={0.16} d={0.2} r={0.02} at={[0,-0.42,0]} color={box} shadow={false} sink/>
+  </group>;
+
+// 地面に引く光の線（円弧）。y は地面からの高さ（下の面と 5mm 以上離す）
+export const GlowPath:React.FC<{at?:number[],r:number,a0?:number,len?:number,w?:number,y?:number,color?:string,on?:number}>=({at=[0,0,0],r,a0=0,len=Math.PI*2,w=0.05,y=0.012,color='#7fdcff',on=1})=>
+  <mesh position={[at[0],at[1]+y,at[2]]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[r-w/2,r+w/2,96,1,a0,len]}/><meshBasicMaterial color={color} transparent opacity={0.55+0.45*on} toneMapped={false}/></mesh>;
+
+// 弧を描く低い植え込み。r は弧の中心までの半径、a0 から len（ラジアン）
+export const CurvePlanter:React.FC<{at?:number[],r?:number,a0?:number,len?:number,w?:number,h?:number,seed?:number}>=({at=[0,0,0],r=2.5,a0=0,len=1.2,w=0.4,h=0.16,seed=0})=>{
+  const geo=useMemo(()=>{const s=new THREE.Shape();s.absarc(0,0,r+w/2,a0,a0+len,false);s.absarc(0,0,r-w/2,a0+len,a0,true);const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:40});g.rotateX(-Math.PI/2);return g;},[r,a0,len,w,h]);
+  const n=Math.max(3,Math.round(len*r*3.2));
+  return <group position={at as any}>
+    <mesh geometry={geo} userData={{allowSink:true}}><meshStandardMaterial attach="material-0" color="#7cbf6a" roughness={1}/><meshStandardMaterial attach="material-1" color="#f4f6f8" roughness={0.5}/></mesh>
+    {Array.from({length:n},(_,i)=>{const a=-(a0+(i+0.5)/n*len);const k=0.8+rnd(i+seed)*0.5;const fl=rnd(i*7+seed)<0.3;
+      return <mesh key={i} position={[Math.cos(a)*r,h+0.05*k,Math.sin(a)*r]} scale={k} userData={{allowSink:true}}><icosahedronGeometry args={[0.09,1]}/><M c={fl?['#f28fb0','#f6d04d','#e8584a'][i%3]:['#5aa05a','#6db45f','#4f9650'][i%3]}/></mesh>;})}
+  </group>;};

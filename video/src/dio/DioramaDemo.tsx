@@ -18,6 +18,9 @@ export const SAMPLE_ROWS:StageRow[]=[
   {stage:'station',time:'morning',view:'move',sec:6},{stage:'office',time:'day',view:'street',sec:5},{stage:'port',time:'evening',view:'move',sec:6},
   {stage:'residential',time:'night',view:'park',sec:5},{stage:'shopstreet',time:'evening',weather:'rain',view:'street',sec:5},{stage:'snow',time:'day',weather:'snow',view:'village',sec:5},
   {stage:'moon',time:'day',view:'move',sec:6},{stage:'future',time:'night',view:'move',sec:7}];
+const FUTURE_ROWS:StageRow[]=[{stage:'future',time:'evening',view:'move',sec:7},{stage:'future',time:'evening',view:'plaza',sec:5},{stage:'future',time:'night',view:'sky',sec:5},{stage:'future',time:'night',view:'move',sec:6},{stage:'future',time:'day',view:'plaza',sec:5}];
+const FutureScenes:React.FC=()=><AbsoluteFill><StageScenes rows={FUTURE_ROWS} label={(r)=><Tag t={`未来都市　${TIME_JA[(r.time||'day') as 'day']}・${VIEW_JA[r.view||'wide']||r.view}`}/>}/>
+  <BgmTrack totalFrames={stageScenesFrames(FUTURE_ROWS)}/></AbsoluteFill>;
 const Scenes:React.FC=()=><AbsoluteFill><StageScenes rows={SAMPLE_ROWS} label={(r)=>{const d=DIORAMAS.find(x=>x.id===r.stage)!;return <Tag t={`${d.ja}　${TIME_JA[(r.time||'day') as 'day']}・${WEATHER_JA[(r.weather||'clear') as 'clear']}・${VIEW_JA[r.view||'wide']||r.view}`}/>;}}/>
   <BgmTrack totalFrames={stageScenesFrames(SAMPLE_ROWS)}/></AbsoluteFill>;
 // 1つの舞台の全カメラ（各 SEG2 コマ）
@@ -28,8 +31,10 @@ const CHK=90;
 const Check:React.FC=()=><AbsoluteFill>{DIORAMAS.map((d,i)=><Sequence key={d.id} from={i*CHK} durationInFrames={CHK}><Diorama id={d.id} time="day" view="wide"/></Sequence>)}</AbsoluteFill>;
 export const RootDio=()=><>
   <Composition id="DioCheck" component={Check} durationInFrames={DIORAMAS.length*CHK} fps={30} width={1280} height={720}/>
+  <Composition id="DioFuture" component={FutureScenes} durationInFrames={stageScenesFrames(FUTURE_ROWS)} fps={30} width={1920} height={1080}/>
   <Composition id="DioScenes" component={Scenes} durationInFrames={stageScenesFrames(SAMPLE_ROWS)} fps={30} width={1920} height={1080}/>
   <Composition id="DioViews" component={Views as any} durationInFrames={SEG2*4} fps={30} width={1920} height={1080} defaultProps={{id:'residential',time:'day'}}/>
+  <Composition id="DioOneLong" component={One} durationInFrames={900} fps={30} width={1280} height={720} defaultProps={{id:'future',time:'day',weather:'clear',view:'wide'}}/>
   <Composition id="DioOne" component={One} durationInFrames={90} fps={30} width={1920} height={1080} defaultProps={{id:'residential',time:'day',weather:'clear',view:'wide'}}/>
   <Composition id="DioReel" component={Reel} durationInFrames={items().length*SEG} fps={30} width={1920} height={1080}/>
 </>;
