@@ -14,9 +14,9 @@ import {Sakura} from '../NatureKit';
 import {PowerLine} from '../InfraKit';
 import {Sitter} from '../LifeKit';
 import {Seesaw} from '../WorkKit';
-import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter} from './StageKit';
+import {JHouse,BlockWall,FlowerBed,SwingSet,KidSlide,Sandbox,Rider,Minivan,ShopHouse,LanternString,Nobori,Paving,Bicycle,Taxi,BusShelter,BrickHall,PlazaFountain,BikeRack,ClockPole,BigHospital,Stroller,PortCrane,ContainerStack,Forklift,Tugboat,Worker,Seagulls,Quay,RiceField,Farmhouse,Kura,KeiTruck,Farmer,Creek,Kaki,SnowPine,LogCabin,Snowman,Skier,SkiLift,SnowPlow,IcePond,Beach,Parasol,Swimmer,FishingBoat,Pier,BeachHut,Surfer,Sailboat,Crater,LandingPad,MoonRocket,BigEarth,FutureTower,SkyRail,Monorail,FlyingCar,HoloRing,TerraceRing,SpiralTower,GeoDome,PodCar,CargoDrone,GlowPath,CurvePlanter,HoloSign,ChargeStand,EraCtx,Era} from './StageKit';
 import {Observatory} from '../SkyKit';
-import {SolarPanel} from '../StoryKit';
+import {SolarPanel,Windmill} from '../StoryKit';
 import {Astronaut,Drone} from '../SciKit';
 import {AiNet2} from '../AiNet2';
 import {VendingMachine,MarketStall} from '../MarketKit';
@@ -29,6 +29,7 @@ import {Ship,Sea} from '../StoryKit';
 import {RBox} from '../SoftKit';
 import {StationPlatform,Lighthouse} from '../IdeaKit';
 
+export {EraCtx};export type {Era};
 export type DioCtx={f:number,s:number,time:TimeOfDay,weather:Weather,glow:number,lamp:boolean};
 export type View={cam:number[],look:number[],fov:number,cam2?:number[],look2?:number[]};
 export type DioDef={id:string,ja:string,ground:string,views:{[k:string]:View},lamps:number[][],palette:{sky:string,ground:string,hero:string,accent:string,best:string},Set:React.FC<{c:DioCtx}>,space?:boolean};
@@ -39,6 +40,14 @@ const ROOFS=['#c8644a','#4d6a8f','#5f8a5a','#6b6f78','#9a5a44','#3f5a7a'];
 const WALLS=['#f3e7d6','#efe6d8','#f6efe4','#e8dccb','#f1ece4','#e9e2d6'];
 
 // 道に沿って歩く人。from→to をくり返す（向き＝進む向き）。i で服・髪・顔が変わる
+// 道（少し先の未来では、車道のふちに水色の光の線＝自動運転の道）
+const Rd:React.FC<{len?:number,w?:number,at?:number[],rotY?:number,walk?:number}>=(p)=>{const era=React.useContext(EraCtx);const {len=10,w=1.4,at=[0,0,0],rotY=0}=p;
+  return <group><Road {...p}/>{era==='near'&&<group position={at as any} rotation={[0,rotY,0]}>{[-1,1].map(q=><mesh key={q} position={[0,0.026,q*(w/2-0.05)]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[len,0.045]}/><meshBasicMaterial color="#5fe6ff" toneMapped={false}/></mesh>)}</group>}</group>;};
+// 団地（少し先の未来では屋上に太陽光パネルの列）
+const Apt:React.FC<any>=(p)=>{const era=React.useContext(EraCtx);const {at=[0,0,0],rotY=0,floors=6}=p;const H=floors*0.36+0.15;
+  return <group><Apartment {...p}/>{era==='near'&&<group position={at} rotation={[0,rotY,0]} userData={{float:true}}>{[-0.3,0,0.3].map(z=><group key={z} position={[0,H+0.07,z]} rotation={[-0.35,0,0]}>
+    <mesh><boxGeometry args={[1.9,0.02,0.24]}/><meshStandardMaterial color="#d9dde2" roughness={0.4}/></mesh>
+    <mesh position={[0,0.0165,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[1.86,0.2]}/><meshStandardMaterial color="#2f4f86" roughness={0.25} metalness={0.25}/></mesh></group>)}</group>}</group>;};
 export const Walker:React.FC<{from:number[],to:number[],s:number,dur:number,i:number,kid?:boolean,old?:boolean,bag?:boolean,sc?:number}>=({from,to,s,dur,i,kid,old,bag,sc=1.15})=>{
   const k=((s/dur)+i*0.137)%1;const p=from.map((v,j)=>v+(to[j]-v)*k);const rot=Math.atan2(to[0]-from[0],to[2]-from[2]);
   const fem=i%2===1;
@@ -47,7 +56,8 @@ export const Walker:React.FC<{from:number[],to:number[],s:number,dur:number,i:nu
 // 道を走る車（左側通行）。dir=1 は +x へ（道の中心より -z 側）、-1 は -x へ（+z 側）。x は L の幅でくり返す
 export const Traffic:React.FC<{s:number,z:number,dir:1|-1,n?:number,L?:number,x0?:number,v?:number,seed?:number,lane?:number,bus?:boolean,kinds?:string[]}>=({s,z,dir,n=3,L=40,x0=0,v=1.6,seed=0,lane=0.35,bus=false,kinds})=>
   <group>{Array.from({length:n},(_,i)=>{const d=((s*v+i*L/n+seed*3.1)%L);const x=x0+(dir>0?-L/2+d:L/2-d);const zz=z-dir*lane;const rot=dir>0?0:Math.PI;
-    const kind=kinds?kinds[i%kinds.length]:(bus&&i===0?'bus':i%3===2?'van':'car');
+    const era=React.useContext(EraCtx);
+    let kind=kinds?kinds[i%kinds.length]:(bus&&i===0?'bus':i%3===2?'van':'car');if(era==='near'&&kind==='car'&&(i+seed)%2===0)kind='pod';
     if(kind==='bus')return <Bus key={i} at={[x,0,zz]} rotY={rot} dist={s*v}/>;
     if(kind==='truck')return <Truck key={i} at={[x,0,zz]} rotY={rot} dist={s*v} color={['#4f86c6','#d9584a','#f2efe8'][i%3]} box={['#e8833a','#4f86c6','#6aa07a','#f2efe8'][(i+seed)%4]}/>;
     if(kind==='pod')return <PodCar key={i} at={[x,0,zz]} rotY={rot} dist={s*v} color={['#f4f6f8','#cfe6f2','#f4f6f8','#f6e7b8'][(i+seed)%4]}/>;
@@ -76,9 +86,9 @@ const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
   const kidSw=[Math.sin(s*2.2)*0.5,Math.sin(s*2.2+1.6)*0.45];
   return <group>
     {/* 大通りと、家の間の細い道 */}
-    <Road at={[0,0,1.5]} len={44} w={1.4} walk={0.5}/>
-    <Road at={[0,0,-3.2]} len={44} w={0.85} walk={0}/><Road at={[0,0,-7.6]} len={44} w={0.85} walk={0}/>
-    <Road at={[-6.6,0.006,-5.4]} rotY={Math.PI/2} len={9.6} w={0.8} walk={0}/>
+    <Rd at={[0,0,1.5]} len={44} w={1.4} walk={0.5}/>
+    <Rd at={[0,0,-3.2]} len={44} w={0.85} walk={0}/><Rd at={[0,0,-7.6]} len={44} w={0.85} walk={0}/>
+    <Rd at={[-6.6,0.006,-5.4]} rotY={Math.PI/2} len={9.6} w={0.8} walk={0}/>
     {/* 家並み（前の列はブロック塀つき）。夜は窓が灯る */}
     {rows.map((h,i)=><group key={i}>
       <JHouse at={[h.x,0,h.z]} rotY={h.rot} w={h.w} roof={h.roof} wall={h.wall} glow={glow*(rnd(h.k+9)<0.75?1:0.2)} balcony={rnd(h.k+7)>0.3}/>
@@ -86,7 +96,7 @@ const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
       {h.ri===2&&rnd(h.k+11)>0.6&&<Tree at={[h.x+0.85,0,h.z-0.5]} s={0.6} seed={i}/>}
     </group>)}
     {/* 奥のマンションと山 */}
-    {[-9,-4.5,4,8.5].map((x,i)=><Apartment key={i} at={[x,0,-11.6-(i%2)*0.6]} floors={5+(i%3)} glow={glow} wall={['#efe6d8','#e4e8ec','#f3ebe0','#dfe5e8'][i]}/>)}
+    {[-9,-4.5,4,8.5].map((x,i)=><Apt key={i} at={[x,0,-11.6-(i%2)*0.6]} floors={5+(i%3)} glow={glow} wall={['#efe6d8','#e4e8ec','#f3ebe0','#dfe5e8'][i]}/>)}
     <Hills c={c}/>
     {/* 電柱と電線（町の大きさに縮める） */}
     <group position={[0,0,0.42]} scale={0.5}><PowerLine n={6} gap={8} at={[0,0,0]} h={3.4} sag={0.3}/></group>
@@ -138,7 +148,7 @@ const ShopStreetSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math
     {R.map((q,i)=>i===8?<MixedBlock key={i} at={[1.75,0,q.z]} rotY={-Math.PI/2} glow={lit} h={2.0}/>:<ShopHouse key={i} at={[1.6,0,q.z]} rotY={-Math.PI/2} w={q.w} awn={q.awn} goods={q.goods} wall={q.wall} roof={q.roof} glow={lit} seed={i+21}/>)}
     {/* 店の後ろの町並み */}
     {Array.from({length:9},(_,i)=><group key={'b'+i}><JHouse at={[-3.6,0,2.2-i*2.6]} rotY={Math.PI/2} roof={ROOFS[i%6]} wall={WALLS[i%6]} glow={glow}/><JHouse at={[3.6,0,1.6-i*2.6]} rotY={-Math.PI/2} roof={ROOFS[(i+3)%6]} wall={WALLS[(i+2)%6]} glow={glow}/></group>)}
-    {[[-5,0,-22],[0,0,-24],[5,0,-21]].map((q,i)=><Apartment key={'a'+i} at={q} floors={6+i} glow={glow}/>)}
+    {[[-5,0,-22],[0,0,-24],[5,0,-21]].map((q,i)=><Apt key={'a'+i} at={q} floors={6+i} glow={glow}/>)}
     {/* 街灯と、通りをまたぐ提灯の列 */}
     <Lamps pts={SH_LAMPS} on={c.lamp} rotY={SH_LAMPS.map(q=>q[0]<0?0:Math.PI)}/>
     {[1.6,-0.9,-3.4,-5.9,-8.4,-10.9].map((z,i)=><LanternString key={i} a={[-1.05,1.55,z]} b={[1.05,1.55,z-0.3]} n={6} lit={lit} color={i%2?'#f29a3a':'#e86a4a'}/>)}
@@ -165,8 +175,8 @@ const OF_LAMPS=[[-2.2,1.62,1.55,1,2.6,4],[2.2,1.62,-1.55,1,2.6,4],[-6,1.62,1.55,
 const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
   const suit=['#3b4252','#4a5568','#2f3a4c','#5a6170','#e9e4da'];
   return <group>
-    <Road at={[0,0,0]} len={50} w={1.8} walk={0.7}/>
-    <group position={[0,0.008,0]}><Road at={[0,0,0]} rotY={Math.PI/2} len={50} w={1.6} walk={0.7}/></group>
+    <Rd at={[0,0,0]} len={50} w={1.8} walk={0.7}/>
+    <group position={[0,0.008,0]}><Rd at={[0,0,0]} rotY={Math.PI/2} len={50} w={1.6} walk={0.7}/></group>
     {[[0,1.35,0],[0,-1.35,0],[1.45,0,1],[-1.45,0,1]].map((q,i)=><group key={i} position={[q[0],0.012,q[1]]}><Crosswalk rotY={q[2]?Math.PI/2:0} w={q[2]?1.8:1.6} n={q[2]?9:8}/></group>)}
     {[[1.35,1.35,Math.PI],[-1.35,-1.35,0],[1.35,-1.35,Math.PI/2],[-1.35,1.35,-Math.PI/2]].map((q,i)=><TrafficLight key={i} at={[q[0]+Math.sign(q[0])*0.25,0,q[1]+Math.sign(q[1])*0.25]} rotY={q[2]} state={i<2?2:0}/>)}
     {/* ビル：4つの区画 */}
@@ -177,7 +187,7 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 区画をうめる低いビル（道と広場と大きなビルをよける） */}
     {useMemo(()=>{const a:any[]=[];const big=[[-4.2,-4.2],[-7.6,-4.6],[4.6,-4.6],[1.9,-3.9],[5,4.3],[8.2,4],[-8,4.4],[2.6,3.4]];
       for(let x=-12;x<=12;x+=2.5)for(let z=-12;z<=8;z+=2.4){if(Math.abs(x)<2.4||Math.abs(z)<2.3)continue;if(big.some(b=>Math.abs(b[0]-x)<2.2&&Math.abs(b[1]-z)<2.0))continue;a.push([x,z,a.length]);}return a;},[]).map((q:any)=>{const k=q[2];const r=rnd(k*13);const rot=q[1]>0?Math.PI:0;
-      return r<0.3?<LowOffice key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} wall={['#eeeae3','#e4e8ec','#f1e9dc'][k%3]}/>:r<0.55?<MixedBlock key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} h={2.2+rnd(k)*1.4}/>:r<0.8?<Apartment key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} floors={5+(k%4)} glow={lit}/>:<GlassOffice key={'lo'+k} at={[q[0],0,q[1]]} w={1.6} d={1.4} h={2.6+rnd(k+3)*2} glass="#8fb8d8" glow={lit}/>;})}
+      return r<0.3?<LowOffice key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} wall={['#eeeae3','#e4e8ec','#f1e9dc'][k%3]}/>:r<0.55?<MixedBlock key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} h={2.2+rnd(k)*1.4}/>:r<0.8?<Apt key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} floors={5+(k%4)} glow={lit}/>:<GlassOffice key={'lo'+k} at={[q[0],0,q[1]]} w={1.6} d={1.4} h={2.6+rnd(k+3)*2} glass="#8fb8d8" glow={lit}/>;})}
     {[[-11,-4.5,3.6],[-12,-8,5.4],[10.8,-4.8,4.4],[11.6,-8.5,6.0],[-3,-9,7.2],[2,-10,6.4],[7,-10.5,5.2],[-7.5,-10.5,4.6],[11,4,3.2]].map((q,i)=><GlassOffice key={'g'+i} at={[q[0],0,q[1]]} w={1.6+(i%3)*0.3} d={1.4} h={q[2]} glass={['#7fb2d9','#6fc1c4','#8aa6d8','#9fc6e0'][i%4]} glow={lit}/>)}
     {/* 広場（右手前）：石畳・ベンチ・植え込みの木・座る人 */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[2.6,-0.012,3.4]}><planeGeometry args={[3.0,2.4]}/><meshStandardMaterial color="#d9cdb8" roughness={1}/></mesh>
@@ -239,7 +249,7 @@ const CampusSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
       const fr=P[rev?1:0].map((v,j)=>j===(a===1?0:2)?v+off:v),to=P[rev?0:1].map((v,j)=>j===(a===1?0:2)?v+off:v);
       return <Walker key={'w'+i} i={i+2} s={s} dur={a===1?14:22} from={fr} to={to} bag/>;})}
     {/* 奥の町（研究所の外） */}
-    {Array.from({length:12},(_,i)=>{const x=-14+i*2.6;const k=i*7;return rnd(k)>0.5?<Apartment key={'fa'+i} at={[x,0,-11.5-rnd(k+1)*2]} floors={4+Math.floor(rnd(k+2)*4)} glow={glow}/>:<GlassOffice key={'fa'+i} at={[x,0,-11.5-rnd(k+1)*2]} w={1.6} d={1.3} h={2.4+rnd(k+3)*2} glass={['#8aa6d8','#9fc6e0','#6fc1c4'][i%3]} glow={glow}/>;})}
+    {Array.from({length:12},(_,i)=>{const x=-14+i*2.6;const k=i*7;return rnd(k)>0.5?<Apt key={'fa'+i} at={[x,0,-11.5-rnd(k+1)*2]} floors={4+Math.floor(rnd(k+2)*4)} glow={glow}/>:<GlassOffice key={'fa'+i} at={[x,0,-11.5-rnd(k+1)*2]} w={1.6} d={1.3} h={2.4+rnd(k+3)*2} glass={['#8aa6d8','#9fc6e0','#6fc1c4'][i%3]} glow={glow}/>;})}
     {Array.from({length:16},(_,i)=><Pine key={'fp'+i} at={[-15+i*2,0,-9.2-rnd(i*5)*0.8]} s={1.1}/>)}
     <Hills c={c} z={-52}/>
     {c.weather==='clear'&&c.time!=='night'&&<><Cloud at={[-7+c.f*0.004,8,-22]} s={2.4} seed={5}/><Cloud at={[9+c.f*0.003,9,-26]} s={2.8} seed={6}/></>}
@@ -267,7 +277,7 @@ const StationSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math.ma
     <group position={[0,0.12,0.9]}><Tree at={[0,0,0]} s={1.3} seed={3}/></group>
     <ClockPole at={[1.4,0,1.4]} hour={c.time==='morning'?7.5:c.time==='day'?12.3:c.time==='evening'?17.8:21.2} glow={lit}/>
     {/* バスのりば（左）とタクシーのりば（右）。前の道路（x方向） */}
-    <Road at={[0,0,3.4]} len={44} w={1.6} walk={0.6}/>
+    <Rd at={[0,0,3.4]} len={44} w={1.6} walk={0.6}/>
     {[-5.6,-3.6].map((x,i)=><BusShelter key={i} at={[x,0,2.25]} rotY={Math.PI} glow={lit}/>)}
     <Bus at={[-4.4,0,3.05]} rotY={0} dist={0}/>
     {[0,1,2,3].map(i=><Taxi key={i} at={[2.6+i*1.05,0,3.05]} rotY={0}/>)}
@@ -280,7 +290,7 @@ const StationSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math.ma
       const P0=[x0,0,-0.55],P1=[side*(2.2+(i%3)*0.8),0,2.0];return <Walker key={i} i={i} s={s} dur={12} from={out?P0:P1} to={out?P1:P0} bag/>;})}
     {[[-2.3,1.9],[-1.9,1.95],[2.4,2.1]].map((q,i)=><Person key={'q'+i} at={[q[0]-2.9,0,q[1]+0.2]} rotY={Math.PI/2} s={1.15} cloth={TOWN.CLOTH[(i*5+1)%8]} face="flat" pose={(i===1?'phone':'none') as any} bag/>)}
     {/* 駅の後ろ・左右の町 */}
-    {Array.from({length:10},(_,i)=>{const x=-13+i*2.9;const k=i*5;return <Apartment key={'ba'+i} at={[x,0,-9.5-rnd(k)*1.5]} floors={4+Math.floor(rnd(k+1)*5)} glow={glow} wall={WALLS[i%6]}/>;})}
+    {Array.from({length:10},(_,i)=>{const x=-13+i*2.9;const k=i*5;return <Apt key={'ba'+i} at={[x,0,-9.5-rnd(k)*1.5]} floors={4+Math.floor(rnd(k+1)*5)} glow={glow} wall={WALLS[i%6]}/>;})}
     {[-9.5,-7.6,7.6,9.6].map((x,i)=><ShopHouse key={'sh'+i} at={[x,0,0.3]} w={1.6} awn={i+1} goods={['cafe','book','bread','fruit'][i]} glow={lit} seed={i+60}/>)}
     {[[-9.4,5.6],[-6.4,5.4],[6.6,5.5],[9.6,5.6]].map((q,i)=><MixedBlock key={'mb'+i} at={[q[0],0,q[1]]} rotY={Math.PI} glow={lit} h={2.0+i*0.3}/>)}
     <Hills c={c} z={-55}/>
@@ -292,7 +302,7 @@ const StationSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math.ma
 const CV_LAMPS=[[-6,1.62,-1.0,1,2.6,4],[-1,1.62,-1.0,1,2.6,4],[4,1.62,-1.0,1,2.6,4],[-3.5,1.62,1.0,1,2.6,4],[1.5,1.62,1.0,1,2.6,4],[6.5,1.62,1.0,1,2.6,4]];
 const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
   return <group>
-    <Road at={[0,0,0]} len={46} w={1.6} walk={0.8}/>
+    <Rd at={[0,0,0]} len={46} w={1.6} walk={0.8}/>
     <Paving at={[-3,0.004,-3.2]} w={2.4} len={20} rotY={Math.PI/2} color="#cfc9bd"/><Paving at={[-1,0.004,3.0]} w={1.6} len={18} rotY={Math.PI/2} color="#cfc9bd"/>
     {[[-1.2,-1.6],[0.6,-1.6],[1.8,1.7],[-3.6,1.6]].map((q,i)=><FlowerBed key={'fb'+i} at={[q[0],0,q[1]]} w={0.7} seed={i}/>)}
     <group position={[2.2,0.012,0]}><Crosswalk rotY={Math.PI/2} w={1.6} n={8}/></group>
@@ -320,8 +330,8 @@ const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {(()=>{const x=10-((s*0.32)%20);return <group><Stroller at={[x-0.12,0,0.95]} rotY={Math.PI} dist={s*0.32}/><Person at={[x+0.18,0,0.95]} rotY={-Math.PI/2} s={1.15} walk={s*7} hairStyle="long" hair={TOWN.HAIR[1]} cloth={TOWN.CLOTH[4]} skirt={TOWN.CLOTH[7]} pants={TOWN.SKIN[0]} face="smile"/></group>;})()}
     <Traffic s={s} z={0} dir={-1} n={2} L={36} v={1.2} seed={4}/>
     {/* 奥の町 */}
-    {Array.from({length:10},(_,i)=><Apartment key={'ap'+i} at={[-13+i*2.9,0,-7.5-rnd(i*3)*1.5]} floors={4+Math.floor(rnd(i*7)*4)} glow={glow} wall={WALLS[i%6]}/>)}
-    {Array.from({length:12},(_,i)=><Apartment key={'ae'+i} at={[-15-(i>>1)*2.6,0,(i%2?-3.2:3.4)+rnd(i*5)]} floors={3+Math.floor(rnd(i*11)*4)} glow={glow} wall={WALLS[(i+2)%6]}/>)}
+    {Array.from({length:10},(_,i)=><Apt key={'ap'+i} at={[-13+i*2.9,0,-7.5-rnd(i*3)*1.5]} floors={4+Math.floor(rnd(i*7)*4)} glow={glow} wall={WALLS[i%6]}/>)}
+    {Array.from({length:12},(_,i)=><Apt key={'ae'+i} at={[-15-(i>>1)*2.6,0,(i%2?-3.2:3.4)+rnd(i*5)]} floors={3+Math.floor(rnd(i*11)*4)} glow={glow} wall={WALLS[(i+2)%6]}/>)}
     <Hills c={c} z={-55}/><group rotation={[0,Math.PI/2,0]}><Hills c={c} z={-40}/></group>
   </group>;};
 
@@ -337,7 +347,7 @@ const PortSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     <Sea at={[0,-0.05,-8.4]} w={90} d={13.6} t={s}/>
     <Quay at={[0,0,-1.62]} len={36}/>
     {[-0.9,0.1].map(z=><mesh key={z} position={[0,0.004,z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[30,0.05]}/><meshStandardMaterial color="#e2c25a"/></mesh>)}
-    <Ship at={[-1.2,-0.02,-2.95]} s={2.2} bob={s*1.3}/>
+    <group userData={{float:true}}><Ship at={[-1.2,-0.02,-2.95]} s={2.2} bob={s*1.3}/></group>
     <PortCrane at={[-3.0,0,-0.4]} t={(s/14)%1} color="#2f6fb3"/>
     <PortCrane at={[0.9,0,-0.4]} t={(s/14+0.45)%1} color="#d9483d"/>
     <Tugboat at={[9-((s*0.5)%26),0.02,-6.2]} rotY={Math.PI} bob={s*2}/>
@@ -347,7 +357,7 @@ const PortSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     {[[-1.0,0.0,0.6,'point'],[-0.6,-0.2,-2.4,'none'],[2.6,0.0,2.4,'tablet'],[5.0,0.5,-1.6,'none']].map((q:any,i)=><Worker key={i} at={[q[0],0,q[1]]} rotY={q[2]} pose={q[3]} face={i%2?'happy':'smile'} skin={TOWN.SKIN[i%3]} vest={i===2?'#f2d23a':'#f08a24'}/>)}
     {[0,1].map(i=><group key={'ww'+i}>{(()=>{const d=(s*0.55+i*7)%14;const x=i?7-d:-7+d;return <Worker at={[x,0,i?-1.25:-1.05]} rotY={i?-Math.PI/2:Math.PI/2} walk={s*7} skin={TOWN.SKIN[(i+1)%3]}/>;})()}</group>)}
     {/* 通りとトラック */}
-    <Road at={[0,0,3.4]} len={46} w={1.6} walk={0.5}/>
+    <Rd at={[0,0,3.4]} len={46} w={1.6} walk={0.5}/>
     <Traffic s={s} z={3.4} dir={1} n={3} L={36} v={1.3} seed={1} lane={0.4} kinds={['truck','car','truck']}/>
     <Traffic s={s} z={3.4} dir={-1} n={3} L={36} v={1.1} seed={5} lane={0.4} kinds={['truck','van','car']}/>
     <Lamps pts={PT_LAMPS} on={c.lamp}/>
@@ -359,10 +369,10 @@ const PortSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     {[2.9,5.6].map((x,i)=><group key={'wh'+i}><RBox w={2.4} h={1.0} d={1.6} r={0.03} at={[x,0,6.1]} color={i?'#7fa6c9':'#c9cfd6'}/>
       <mesh position={[x,1.0,6.1]} rotation={[0,0,Math.PI/2]} userData={{allowSink:true}}><cylinderGeometry args={[0.3,0.3,2.4,20,1,false,Math.PI/2-0.0,Math.PI]}/><meshStandardMaterial color={i?'#5f86a8':'#a9b2bb'} roughness={0.6}/></mesh>
       {[-0.6,0.4].map(dx=><mesh key={dx} position={[x+dx,0.32,6.1-0.8-0.003]} rotation={[0,Math.PI,0]}><planeGeometry args={[0.6,0.6]}/><meshStandardMaterial color="#b8bec6" emissive={glow>0?'#ffd08a':'#000'} emissiveIntensity={glow*0.3}/></mesh>)}</group>)}
-    {Array.from({length:8},(_,i)=><Apartment key={'pa'+i} at={[-10+i*2.9,0,9.2+rnd(i)*1.2]} floors={3+Math.floor(rnd(i*7)*4)} glow={glow} wall={WALLS[i%6]}/>)}
+    {Array.from({length:8},(_,i)=><Apt key={'pa'+i} at={[-10+i*2.9,0,9.2+rnd(i)*1.2]} floors={3+Math.floor(rnd(i*7)*4)} glow={glow} wall={WALLS[i%6]}/>)}
     <Seagulls c={[-1,3.4,-3]} n={6} r={2.4} t={s}/>
     {/* 対岸の町 */}
-    {Array.from({length:16},(_,i)=><Apartment key={'fs'+i} at={[-22+i*2.9,0,-16.5-rnd(i*3)*1.5]} floors={4+Math.floor(rnd(i*5)*6)} glow={glow} wall={WALLS[(i+3)%6]}/>)}
+    {Array.from({length:16},(_,i)=><Apt key={'fs'+i} at={[-22+i*2.9,0,-16.5-rnd(i*3)*1.5]} floors={4+Math.floor(rnd(i*5)*6)} glow={glow} wall={WALLS[(i+3)%6]}/>)}
     {[[-6,-17.5],[3,-18],[10,-17]].map((q,i)=><GlassOffice key={'fg'+i} at={[q[0],0,q[1]]} h={4+i} glow={glow}/>)}
     <Hills c={c} z={-50}/>
   </group>;};
@@ -440,7 +450,7 @@ const SnowSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     <IcePond at={[-6.5,0,-2.6]} r={1.5}/>
     {[0,1,2].map(i=>{const a=s*0.5+i*2.1;return <Person key={'sk'+i} at={[-6.5+Math.cos(a)*0.9,0.01,-2.6+Math.sin(a)*0.9]} rotY={-a} s={1.15} walk={Math.sin(s*3+i)*0.6} kid={i===2} face="happy" cloth={TOWN.CLOTH[(i*2+1)%8]}/>;})}
     {/* 除雪した道と雪の壁・除雪車 */}
-    <Road at={[0,0,2.6]} len={46} w={1.4} walk={0.4}/>
+    <Rd at={[0,0,2.6]} len={46} w={1.4} walk={0.4}/>
     {[-1,1].map(sd=><RBox key={'bk'+sd} w={46} h={0.12} d={0.3} r={0.06} at={[0,0,2.6+sd*1.25]} color="#f6f9fc" shadow={false}/>)}
     <SnowPlow at={[-12+((s*0.6)%24),0,2.25]} dist={s*0.6} t={s}/>
     <Traffic s={s} z={2.6} dir={-1} n={2} L={30} v={1.0} seed={3} kinds={['car','van']}/>
@@ -488,7 +498,7 @@ const SeasideSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     {[[-6,-12],[2,-14],[8,-11.5]].map((q,i)=><Sailboat key={'sb'+i} at={[q[0]+Math.sin(s*0.1+i)*0.8,0.0,q[1]]} rotY={i%2?0:Math.PI} s={1.4} bob={s+i} sail={i===1?'#f2c14e':'#ffffff'}/>)}
     <Seagulls c={[4,3.0,-3]} n={5} r={2.2} t={s}/>
     {/* 海沿いの道とバス */}
-    <Road at={[0,0,3.2]} len={46} w={1.4} walk={0.4}/>
+    <Rd at={[0,0,3.2]} len={46} w={1.4} walk={0.4}/>
     <Traffic s={s} z={3.2} dir={1} n={2} L={36} v={1.2} seed={2} kinds={['bus','car']}/>
     <Traffic s={s} z={3.2} dir={-1} n={2} L={36} v={1.0} seed={6} kinds={['car','van']}/>
     <Lamps pts={SD_LAMPS} on={c.lamp}/>
@@ -555,7 +565,7 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     {[[-0.95,1.35,-Math.PI/2,'phone'],[-0.55,1.35,Math.PI/2,'none'],[1.05,-2.95,-Math.PI/2,'think'],[1.45,-2.95,Math.PI/2,'none'],[-1.3,-3.0,Math.PI*0.9,'tablet'],[2.75,0.75,Math.PI,'phoneCall']].map((q:any,i)=><Person key={'tk'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} t={s} face={(['smile','laugh','happy','open'] as any)[i%4]} cloth={TOWN.CLOTH[(i*5+3)%8]} hair={TOWN.HAIR[(i+1)%3]} skin={TOWN.SKIN[(i+2)%3]} hairStyle={i%2?'bob':'short'} bag={i===4}/>)}
     {[0,1,2,3,4,5].map(i=>{const z=[2.75,3.0,-5.6,-5.9,2.75,-5.6][i];const d=i%2?-1:1;return <Walker key={'fw'+i} i={i+1} s={s} dur={20+i*2} from={[-12*d,0,z]} to={[12*d,0,z]}/>;})}
     {/* 道と自動運転の丸い車 */}
-    <Road at={[0,0,4.2]} len={50} w={1.5} walk={0.6}/>
+    <Rd at={[0,0,4.2]} len={50} w={1.5} walk={0.6}/>
     <Traffic s={s} z={4.2} dir={1} n={4} L={36} v={1.6} seed={2} kinds={['pod']}/>
     <Traffic s={s} z={4.2} dir={-1} n={4} L={36} v={1.4} seed={7} kinds={['pod']}/>
     <Lamps pts={FC_LAMPS.slice(1)} on={c.lamp}/>
@@ -583,6 +593,26 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     {Array.from({length:16},(_,i)=>{const x=-24+i*3.2;if(Math.abs(x+1.8)<2.2||Math.abs(x-5.6)<2.6)return null;return <FutureTower key={'ft'+i} at={[x,0,-14-rnd(i*3)*6]} h={14+Math.floor(rnd(i*7)*16)} w={1.3+rnd(i)*0.5} glass={['#7fc4e0','#8fd0c8','#a9c8f0','#9fc0e8'][i%4]} twist={0.02*(i%3)} glow={glow} garden={[5,11]}/>;})}
     <Hills c={c} z={-50}/>
   </group>;};
+
+// ======================================================================
+// 少し先の未来の上乗せ（era='near' のとき各舞台に足す）。空の物は宙に浮く印つき、遠くの風車・太陽光は検査から外す
+// ======================================================================
+const Far:React.FC<{children:any}>=({children})=>{const r=React.useRef<THREE.Group>(null);React.useLayoutEffect(()=>{r.current?.traverse(o=>{o.userData.lintSkip=true;});});return <group ref={r} userData={{lintSkip:true}}>{children}</group>;};
+const Drones:React.FC<{c:DioCtx,y?:number,z?:number[],L?:number,n?:number}>=({c,y=3.0,z=[-1,-4],L=26,n=2})=><group>{Array.from({length:n},(_,i)=>{const dir=i%2?-1:1;const x=dir*(-L/2+((c.s*0.9+i*9)%L));return <CargoDrone key={i} at={[x,y+i*0.5,z[i%z.length]]} rotY={dir>0?0:Math.PI} t={c.s} box={['#e0a35a','#f4f6f8','#e8584a'][i%3]}/>;})}</group>;
+const Cars:React.FC<{c:DioCtx,y?:number,z?:number[],L?:number}>=({c,y=5.0,z=[-6,-10],L=34})=><group>{z.map((zz,i)=>{const dir=i%2?-1:1;const x=dir*(-L/2+((c.s*1.3+i*11)%L));return <FlyingCar key={i} at={[x,y+i*0.8,zz]} rotY={dir>0?0:Math.PI} color={['#f4f6f8','#f2c14e','#e8584a'][i%3]} t={c.s+i}/>;})}</group>;
+const Mills:React.FC<{c:DioCtx,pts:number[][],s?:number}>=({c,pts,s=1.6})=><Far>{pts.map((q,i)=><Windmill key={i} at={[q[0],0,q[1]]} rotY={q[2]||0} s={s} t={c.s+i*0.7}/>)}</Far>;
+const NEAR:{[id:string]:React.FC<{c:DioCtx}>}={
+  residential:({c})=><group><Drones c={c} y={2.6} z={[-1.0,-5.2]}/><Mills c={c} pts={[[-16,-26],[-10,-28],[9,-27],[15,-25]]}/></group>,
+  shopstreet:({c})=><group><Drones c={c} y={2.4} z={[-3,-8]} n={1}/>{[[-0.95,1.2,1],[0.95,-1.6,-1],[-0.95,-4.4,1],[0.95,-7.2,-1]].map((q,i)=><HoloSign key={i} at={[q[0],1.32,q[1]]} rotY={q[2]*(Math.PI/2-0.6)} w={0.6} h={0.36} t={c.s} color={['#7fdcff','#ffb36b','#9fffc8','#e7a0ff'][i]} on={Math.max(0.6,c.glow)}/>)}</group>,
+  office:({c})=><group><Drones c={c} y={3.2} z={[-2.6,2.6]}/><Cars c={c}/><HoloSign at={[0,1.9,-4.2]} w={1.2} h={0.6} t={c.s} on={Math.max(0.6,c.glow)}/><HoloSign at={[-4.4,1.9,0]} rotY={Math.PI/2} w={1.2} h={0.6} t={c.s} color="#9fffc8" on={Math.max(0.6,c.glow)}/></group>,
+  campus:({c})=><group><Drones c={c} y={3.0} z={[-1.5,-4.5]} n={3}/><HoloSign at={[0,1.55,-0.6]} w={0.9} h={0.5} t={c.s} on={Math.max(0.6,c.glow)}/><Mills c={c} pts={[[-14,-24],[12,-26]]}/></group>,
+  station:({c})=><group><Drones c={c} y={3.2} z={[0.5,-3]}/><Cars c={c} y={5.4} z={[-9,-12]}/><HoloSign at={[2.8,1.7,0.9]} rotY={-0.35} w={1.1} h={0.6} t={c.s} on={Math.max(0.6,c.glow)}/>{[-6.2,-5.6,-5.0].map((x,i)=><ChargeStand key={i} at={[x,0,2.25]} on={1}/>)}</group>,
+  civic:({c})=><group><Drones c={c} y={2.8} z={[-1.8,1.8]}/><HoloSign at={[4.2,1.85,0]} rotY={Math.PI/2} w={1.1} h={0.55} t={c.s} color="#9fffc8" on={Math.max(0.6,c.glow)}/></group>,
+  port:({c})=><group><Drones c={c} y={3.6} z={[-2,1]}/><Mills c={c} pts={[[-12,-20],[-6,-23],[0,-21],[6,-24],[12,-20]]} s={2.0}/></group>,
+  country:({c})=><group><Drones c={c} y={2.2} z={[-3,-6]} n={1}/>{[[-0.9,0],[-3.3,0.14]].map((q,i)=><Drone key={'ag'+i} at={[2.5+Math.sin(c.s*0.35+i*2)*4.5,q[1]+0.75,q[0]]} rotY={Math.cos(c.s*0.35+i*2)>0?Math.PI/2:-Math.PI/2} t={c.s} s={1.4}/>)}<Mills c={c} pts={[[-18,-22],[-12,-25],[14,-24],[20,-21]]}/></group>,
+  snow:({c})=><group><Drones c={c} y={3.4} z={[0,-3]} n={1}/><Mills c={c} pts={[[-18,-24],[16,-26]]}/></group>,
+  seaside:({c})=><group><Drones c={c} y={2.8} z={[1.5,-1]}/><Mills c={c} pts={[[14,-14],[19,-17],[24,-15],[-14,24],[-6,27]]} s={1.8}/></group>,
+};
 
 export const DIORAMAS:DioDef[]=[
   {id:'residential',ja:'住宅街',ground:'#9cc47e',lamps:RES_LAMPS,Set:ResidentialSet,
@@ -632,12 +662,12 @@ DIORAMAS.forEach(d=>{if(d.views.move)return;const names=Object.keys(d.views);con
 export const VIEW_JA:{[k:string]:string}={wide:'遠景',move:'移動',street:'通り',park:'公園',high:'見下ろし',top:'真上寄り',lawn:'芝生',hall:'建物',plaza:'広場',platform:'ホーム',hospital:'病院前',quay:'岸壁',sea:'海から',road:'農道',shrine:'神社',village:'ふもと',slope:'斜面の上',beach:'砂浜',harbor:'漁港',base:'基地',earth:'地球',sky:'空'};
 const ease=(k:number)=>k<0?0:k>1?1:k*k*(3-2*k);
 // 入口：舞台の名前（id）＋時間帯＋天気＋カメラ（view）で呼ぶ。move のときは dur コマかけてカメラが動く
-export const Diorama:React.FC<{id:string,time?:TimeOfDay,weather?:Weather,view?:string,cam?:number[],look?:number[],fov?:number,dur?:number,children?:any}>=({id,time='day',weather='clear',view='wide',cam,look,fov,dur,children})=>{
+export const Diorama:React.FC<{id:string,era?:Era,time?:TimeOfDay,weather?:Weather,view?:string,cam?:number[],look?:number[],fov?:number,dur?:number,children?:any}>=({id,era='near',time='day',weather='clear',view='wide',cam,look,fov,dur,children})=>{
   const f=useCurrentFrame();const {durationInFrames}=useVideoConfig();const D=dioById(id);const V=D.views[view]||D.views.wide;const T=TIME_LOOK[time];
   const lamp=T.lamp||weather==='rain'||(weather!=='clear'&&time==='morning');
   const c:DioCtx={f,s:f/30+3,time,weather,glow:Math.max(T.win,weather==='rain'?0.6:weather==='clear'?0:0.3),lamp};
   const k=ease(f/Math.max(1,(dur||durationInFrames)-1));
   const vc=V.cam2?lerp3(V.cam,V.cam2,k):V.cam,vl=V.look2?lerp3(V.look,V.look2!,k):V.look;
   return <DioStage time={time} weather={weather} cam={cam||vc} look={look||vl} fov={fov||V.fov} tag={D.ja+' '+time+' '+weather} ground={D.ground} lights={D.lamps} space={D.space}>
-    <D.Set c={c}/>{children}
+    <EraCtx.Provider value={era}><D.Set c={c}/>{era==='near'&&NEAR[id]&&React.createElement(NEAR[id],{c})}</EraCtx.Provider>{children}
   </DioStage>;};

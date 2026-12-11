@@ -5,7 +5,7 @@ import {Diorama,DIORAMAS,VIEW_JA} from './Dioramas';
 import {StageScenes,StageRow,stageScenesFrames} from './StageScenes';
 import {BgmTrack} from '../Bgm';
 import {TIMES,TIME_JA,WEATHER_JA} from './DioStage';
-const One:React.FC<any>=({id,time,weather,view})=><Diorama id={id} time={time} weather={weather} view={view}/>;
+const One:React.FC<any>=({id,era,time,weather,view})=><Diorama id={id} era={era} time={time} weather={weather} view={view}/>;
 const Tag:React.FC<{t:string}>=({t})=><AbsoluteFill style={{justifyContent:'flex-start',alignItems:'flex-start',padding:28}}>
   <div style={{background:'rgba(20,24,34,.62)',color:'#fff',font:'800 34px "Noto Sans JP",sans-serif',padding:'8px 18px',borderRadius:10}}>{t}</div></AbsoluteFill>;
 // 全舞台×4時間帯（＋最後に天気4種）を SEG コマずつ

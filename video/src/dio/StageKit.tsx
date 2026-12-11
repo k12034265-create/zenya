@@ -24,6 +24,9 @@ const texCache:{[k:string]:THREE.Texture}={};
 const ctex=(key:string,w:number,h:number,draw:(g:CanvasRenderingContext2D)=>void)=>{if(texCache[key])return texCache[key];const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d')!);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;texCache[key]=t;return t;};
 export {ctex};
+// 時代：'near'＝少し先の未来（既定）、'now'＝今の町。Diorama が配る。JHouse の屋根の太陽光などがこれを見る
+export type Era='now'|'near';
+export const EraCtx=React.createContext<Era>('near');
 
 // ---------------- 家 ----------------
 // 寄棟の屋根（四方に傾く）。w×d の箱の上、高さ h。over は軒の出
@@ -34,10 +37,12 @@ const hipGeo=(w:number,d:number,h:number,over:number)=>{const W=w/2+over,D=d/2+o
 // 瓦の筋の模様
 const tileTex=(c:string)=>ctex('tile'+c,128,128,g=>{g.fillStyle=c;g.fillRect(0,0,128,128);g.fillStyle='rgba(0,0,0,0.16)';for(let y=0;y<128;y+=16)g.fillRect(0,y,128,3);g.fillStyle='rgba(255,255,255,0.08)';for(let y=6;y<128;y+=16)g.fillRect(0,y,128,2);});
 const winT=(lit:boolean)=>ctex('jw'+lit,64,64,g=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,64,64);g.fillStyle=lit?'#ffd890':'#8fb3cf';g.fillRect(6,6,52,52);g.fillStyle='#f4f1ea';g.fillRect(30,6,4,52);g.fillStyle='rgba(255,255,255,0.35)';g.fillRect(10,10,6,44);});
+const solarT=()=>ctex('jsolar',128,128,g=>{g.fillStyle='#e8edf2';g.fillRect(0,0,128,128);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#2f4f86':'#35589a';g.fillRect(i*32+2,j*32+2,28,28);}});
 const Win:React.FC<{at:number[],w?:number,h?:number,rotY?:number,glow?:number}>=({at,w=0.26,h=0.22,rotY=0,glow=0})=><mesh position={at as any} rotation={[0,rotY,0]}><planeGeometry args={[w,h]}/>
   <meshStandardMaterial map={winT(glow>0)} roughness={0.4} emissive={glow>0?'#ffc870':'#000000'} emissiveIntensity={1.4*glow}/></mesh>;
 // JHouse：日本の2階建ての家。w 幅・d 奥行き・roof 屋根の色・wall 壁の色。正面(+z)に玄関とひさし、2階にベランダ
-export const JHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,roof?:string,wall?:string,glow?:number,balcony?:boolean}>=({at=[0,0,0],rotY=0,w=1.5,d=1.15,roof='#c8644a',wall='#f3e7d6',glow=0,balcony=true})=>{
+export const JHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,roof?:string,wall?:string,glow?:number,balcony?:boolean,solar?:boolean}>=({at=[0,0,0],rotY=0,w=1.5,d=1.15,roof='#c8644a',wall='#f3e7d6',glow=0,balcony=true,solar})=>{
+  const era=React.useContext(EraCtx);const sol=solar??(era==='near'&&rnd(Math.round(at[0]*13+at[2]*7))<0.5);
   const F=0.48,B=0.06;const H=B+F*2;
   const rg=useMemo(()=>hipGeo(w,d,0.42,0.12),[w,d]);const eg=useMemo(()=>hipGeo(w*0.62,0.3,0.12,0.03),[w]);
   const tt=tileTex(roof);
@@ -48,6 +53,9 @@ export const JHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,roof
     {/* 2階との境の帯 */}
     <RBox w={w+0.02} h={0.025} d={d+0.02} r={0.008} at={[0,B+F,0]} color="#d8cdbd" shadow={false} sink/>
     <mesh geometry={rg} position={[0,H-0.005,0]} userData={{allowSink:true}}><meshStandardMaterial map={tt} roughness={0.7} side={THREE.DoubleSide}/></mesh>
+    {sol&&(()=>{const D=d/2+0.12,a=Math.atan2(0.42,D),n=Math.hypot(D,0.42);const L=n*0.52;return <group position={[0,H-0.005+0.21+0.007*D/n,D/2+0.007*0.42/n]} rotation={[a,0,0]}>
+      <mesh userData={{allowSink:true}}><boxGeometry args={[w*0.5,0.016,L]}/><meshStandardMaterial color="#d9dde2" roughness={0.4} metalness={0.3}/></mesh>
+      <mesh position={[0,0.0085+0.006,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w*0.5-0.03,L-0.03]}/><meshStandardMaterial map={solarT()} roughness={0.25} metalness={0.2}/></mesh></group>;})()}
     {/* 1階：玄関の扉・小さなひさし・窓 */}
     <RBox w={0.24} h={0.36} d={0.02} r={0.01} at={[w*0.26,B,d/2+0.004]} color="#7a5232" shadow={false} sink/>
     <mesh geometry={eg} position={[w*0.26,B+0.4,d/2+0.12]} scale={[0.5,1,1]} userData={{allowSink:true}}><meshStandardMaterial map={tt} roughness={0.7}/></mesh>
@@ -911,3 +919,22 @@ export const CurvePlanter:React.FC<{at?:number[],r?:number,a0?:number,len?:numbe
     {Array.from({length:n},(_,i)=>{const a=-(a0+(i+0.5)/n*len);const k=0.8+rnd(i+seed)*0.5;const fl=rnd(i*7+seed)<0.3;
       return <mesh key={i} position={[Math.cos(a)*r,h+0.05*k,Math.sin(a)*r]} scale={k} userData={{allowSink:true}}><icosahedronGeometry args={[0.09,1]}/><M c={fl?['#f28fb0','#f6d04d','#e8584a'][i%3]:['#5aa05a','#6db45f','#4f9650'][i%3]}/></mesh>;})}
   </group>;};
+
+// ---------------- 少し先の未来（2026-12-11 KOH「今の街もすこし未来っぽく」） ----------------
+//  HoloSign     … 宙に浮く光の案内板（薄い水色の板・光るふち・中の線と丸）。字は画面に重ねる。宙に浮く印つき
+//  ChargeStand  … 電気自動車の充電台（白い細い柱・画面・ケーブル・緑のランプ）
+export const HoloSign:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,t?:number,color?:string,on?:number}>=({at=[0,1.6,0],rotY=0,w=0.9,h=0.5,t=0,color='#7fdcff',on=0.6})=>
+  <group position={[at[0],at[1]+Math.sin(t*1.3+at[0])*0.02,at[2]]} rotation={[0,rotY,0]} userData={{float:true,lintSkip:true}}>
+    <mesh userData={{lintSkip:true}}><planeGeometry args={[w,h]}/><meshBasicMaterial color={color} transparent opacity={0.16+0.14*on} side={THREE.DoubleSide} depthWrite={false} toneMapped={false}/></mesh>
+    {[[0,h/2,w,0.018],[0,-h/2,w,0.018],[w/2,0,0.018,h],[-w/2,0,0.018,h]].map((q,i)=><mesh key={i} position={[q[0],q[1],0]} userData={{lintSkip:true}}><planeGeometry args={[q[2],q[3]]}/><meshBasicMaterial color={color} transparent opacity={0.7+0.3*on} side={THREE.DoubleSide} toneMapped={false}/></mesh>)}
+    {[0.12,0,-0.12].map((y,i)=><mesh key={'l'+i} position={[w*0.1,y*h/0.5,0.002]} userData={{lintSkip:true}}><planeGeometry args={[w*(0.55-i*0.12),0.03]}/><meshBasicMaterial color="#e8fbff" transparent opacity={0.55+0.3*on} side={THREE.DoubleSide} toneMapped={false}/></mesh>)}
+    <mesh position={[-w*0.32,0,0.002]} userData={{lintSkip:true}}><ringGeometry args={[h*0.16,h*0.22,32]}/><meshBasicMaterial color="#e8fbff" transparent opacity={0.6+0.3*on} side={THREE.DoubleSide} toneMapped={false}/></mesh>
+  </group>;
+export const ChargeStand:React.FC<{at?:number[],rotY?:number,on?:number}>=({at=[0,0,0],rotY=0,on=1})=>
+  <group position={at as any} rotation={[0,rotY,0]}>
+    <Shade w={0.2} d={0.16} at={[0,0,0]} h={0.4} o={0.3}/>
+    <RBox w={0.14} h={0.46} d={0.1} r={0.03} at={[0,0,0]} color="#f4f6f8" shadow={false}/>
+    <mesh position={[0,0.34,0.056]}><planeGeometry args={[0.09,0.07]}/><M c="#2c5676" r={0.2} e="#6fd6ff" ei={0.3*on}/></mesh>
+    <mesh position={[0,0.42,0.056]}><circleGeometry args={[0.012,12]}/><meshBasicMaterial color="#5fe08a" toneMapped={false}/></mesh>
+    <mesh position={[0.075,0.2,0.0]} rotation={[0,0,0.2]} userData={{allowSink:true}}><torusGeometry args={[0.06,0.008,6,16,Math.PI*1.3]}/><M c="#2b2e34"/></mesh>
+  </group>;
