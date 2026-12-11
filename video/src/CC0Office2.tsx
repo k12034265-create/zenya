@@ -2,15 +2,16 @@
 import React from 'react';
 import {Composition,useCurrentFrame,AbsoluteFill,interpolate} from 'remotion';
 import {DayStage} from './hyb/World3D';
-import {RoomShell,Desk,OfficeChair,Plant,TrashBin,DeskLamp,WallClock,Door,ROOM,DESK_TOP} from './RoomKit';
+import {Whiteboard,RoomShell,Desk,OfficeChair,Plant,TrashBin,DeskLamp,WallClock,Door,ROOM,DESK_TOP} from './RoomKit';
 import {Sitter,Chair,CHAIR_SEAT,PERSON_S,MeetingTable,Fridge,Sofa} from './LifeKit';
 import {Person,TOWN,FaceKind,HairStyle} from './TownKit';
-import {DeskSetup,CoffeeMachine,ReceptionCounter,Printer,WaterCooler} from './InteriorKit';
-import {FloorPatch,WindowWall,WallCabinets,SlatWall,AccentWall,PillarTV,BenchDesk,Pendant,BarStool,KitchenIsland} from './OfficeKit';
+import {CubiclePanel,DeskSetup,CoffeeMachine,ReceptionCounter,Printer,WaterCooler} from './InteriorKit';
+import {DeskClutter,PosterFrame,SignPlate,Microwave,FloorPatch,WindowWall,WallCabinets,SlatWall,AccentWall,PillarTV,BenchDesk,Pendant,BarStool,KitchenIsland} from './OfficeKit';
 const C=TOWN.CLOTH,SKN=TOWN.SKIN,HR=TOWN.HAIR;
 const HS:HairStyle[]=['short','bob','pony','short','long','bun','short'];
 const W=15,D=9.6,H=3.2;
 const SUIT=['#2f3a4f','#3d4352','#566074','#e9ecf0','#f2efe8','#8aa7c4','#d9c9b0','#4a5a6a'];
+const rnd2=(i:number)=>{const x=Math.sin(i*91.7+13.3)*43758.5;return x-Math.floor(x);};
 const Seat:React.FC<{x:number,z:number,facing:1|-1,i:number,t:number}>=({x,z,facing,i,t})=>{
   const rot=facing>0?0:Math.PI;
   const face:FaceKind=(['flat','smile','flat','sleepy','flat','smile','flat','angry'] as FaceKind[])[i%8];
@@ -25,6 +26,8 @@ const Bench:React.FC<{x:number,z:number,k:number,t:number}>=({x,z,k,t})=>{
     {xs.map((dx,j)=><group key={j}>
       <DeskSetup at={[x+dx,DESK_TOP,z+0.42]} screen={['#9ccce0','#cfe6c8','#f3d9a0'][(k+j)%3]}/>
       <DeskSetup at={[x+dx,DESK_TOP,z-0.42]} rotY={Math.PI} screen={['#cfe6c8','#9ccce0','#f3d9a0'][(k+j)%3]}/>
+      {rnd2(k*7+j*2)>0.55&&<DeskClutter at={[x+dx,DESK_TOP,z+0.42]} seed={k*13+j*2} side={j%2?1:-1}/>}
+      {rnd2(k*7+j*2+1)>0.55&&<DeskClutter at={[x+dx,DESK_TOP,z-0.42]} rotY={Math.PI} seed={k*13+j*2+1} side={j%2?-1:1}/>}
       <Seat x={x+dx} z={z+0.95} facing={-1} i={k*6+j*2} t={t}/>
       <Seat x={x+dx} z={z-0.95} facing={1} i={k*6+j*2+1} t={t}/>
     </group>)}
@@ -54,7 +57,7 @@ const Office:React.FC<{t:number}>=({t})=>{
     {[-0.9,0,0.9].map((dx,i)=><BarStool key={i} at={[5.3+dx,0,-1.45]} color={['#e6b53c','#d9643b','#e6b53c'][i]}/>)}
     {[-0.9,0.9].map((dx,i)=><Pendant key={i} at={[5.3+dx,2.95,-2.2]} drop={0.6} color={i?'#e6b53c':'#2f3338'}/>)}
     <Fridge at={[7.0,0,-D/2+0.45]}/>
-    <CoffeeMachine at={[6.1,DESK_TOP,-D/2+0.45]} s={1.2}/><Desk at={[6.1,0,-D/2+0.45]} w={1.1} d={0.6}/>
+    <CoffeeMachine at={[5.75,DESK_TOP,-D/2+0.45]} s={1.2}/><Desk at={[6.0,0,-D/2+0.45]} w={1.3} d={0.6}/>
     <WaterCooler at={[3.2,0,-D/2+0.4]}/>
     {/* 打ち合わせ（右手前）：アクセント壁と青いカーペット */}
     <AccentWall at={[W/2-0.03,0,1.6]} rotY={-Math.PI/2} w={5.2} h={2.8} color="#3f9aa6"/>
@@ -67,6 +70,17 @@ const Office:React.FC<{t:number}>=({t})=>{
     <Person at={[-6.2,0,3.35]} rotY={0} s={PERSON_S} cloth={SUIT[5]} pants="#2f3a4f" skin={SKN[0]} hair={HR[1]} hairStyle="long" face="smile" pose="phoneCall" t={t}/>
     <Person at={[-0.2,0,3.2]} rotY={-0.6} s={PERSON_S} cloth={SUIT[1]} pants="#2f3a4f" skin={SKN[2]} hair={HR[3]} face="smile" pose="phone" t={t}/>
     <Person at={[1.2,0,-0.3+3.9]} rotY={0.9} s={PERSON_S} cloth={SUIT[3]} pants="#4a4f57" skin={SKN[1]} hair={HR[0]} face="smile" pose="sip" t={t}/>
+    {/* 壁の物：ポスター・案内板・ホワイトボード・ゴミ箱・電子レンジ・低い仕切り */}
+    <PosterFrame at={[-W/2+0.03,1.35,-3.6]} rotY={Math.PI/2} color="#3f9aa6" kind={0}/>
+    <PosterFrame at={[-W/2+0.03,1.35,-2.5]} rotY={Math.PI/2} color="#d9643b" kind={1}/>
+    <PosterFrame at={[W/2-0.04,1.5,-3.4]} rotY={-Math.PI/2} w={1.2} h={0.8} color="#2f7fb8" kind={2}/>
+    <SignPlate at={[-0.8,2.5,-D/2+0.03]} color="#2f7fb8" arrow="right"/>
+    <SignPlate at={[-W/2+0.03,2.4,3.6]} rotY={Math.PI/2} color="#3f9aa6" arrow="up"/>
+    <Whiteboard at={[3.3,0,2.9]} rotY={-0.4} w={1.7} h={1.05}/>
+    <Microwave at={[6.35,DESK_TOP,-D/2+0.45]}/>
+    <TrashBin at={[2.2,0,-2.2]}/><TrashBin at={[-6.7,0,-0.6]}/><TrashBin at={[7.2,0,-1.2]}/>
+    <CubiclePanel at={[-6.9,0,2.9]} rotY={Math.PI/2} w={1.2} color="#8aa7c4"/>
+    <CubiclePanel at={[-5.0,0,3.0]} rotY={0} w={1.6} color="#8aa7c4"/>
     <Plant at={[2.3,0,3.9]} s={1.4} seed={5}/><Plant at={[W/2-0.5,0,-0.4]} s={1.5} seed={2}/>
   </group>;};
 const Scene:React.FC=()=>{const f=useCurrentFrame();const t=f/30;

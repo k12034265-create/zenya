@@ -89,6 +89,46 @@ export const KitchenIsland:React.FC<P&{w?:number,color?:string}>=({at,rotY,w=2.8
   <RBox w={w+0.1} h={0.05} d={1.0} r={0.015} at={[0,0.9,0]} color="#efede8" shadow={false}/>
   {[-1,0,1].map(i=><RBox key={i} w={w/3-0.06} h={0.4} d={0.01} r={0.004} at={[i*w/3,0.25,0.256]} color="#e4e0d8" shadow={false}/>)}
   </G>;
+
+// 机の上の小物：マグ・書類の束・ノート・ペン立て・小さな鉢のどれか（seed で決まる）。at は天板の上面
+export const DeskClutter:React.FC<P&{seed?:number,side?:number}>=({at,rotY,seed=0,side=1})=>{
+  const k=Math.floor(rnd(seed)*5);const x=side*(0.38+rnd(seed+9)*0.08);
+  const col=['#d9643b','#3f9aa6','#e6b53c','#f2efe8','#7fa58b'][Math.floor(rnd(seed+3)*5)];
+  return <G at={at} rotY={rotY}>
+    {k===0&&<><mesh position={[x,0.045,0.08]}><cylinderGeometry args={[0.035,0.032,0.09,16]}/>{Mat(col,0.5)}</mesh><mesh position={[x+0.045,0.045,0.08]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[0.022,0.006,6,12]}/>{Mat(col,0.5)}</mesh></>}
+    {k===1&&<><RBox w={0.22} h={0.035} d={0.3} r={0.004} at={[x,0,0.08]} color="#f4f4f0" shadow={false}/><RBox w={0.2} h={0.012} d={0.28} r={0.003} at={[x+0.01,0.035,0.08]} color="#e9ecf0" shadow={false}/></>}
+    {k===2&&<><RBox w={0.16} h={0.018} d={0.22} r={0.004} at={[x,0,0.1]} color={col} shadow={false}/><RBox w={0.15} h={0.012} d={0.21} r={0.003} at={[x,0.018,0.1]} color="#f7f3e6" shadow={false}/></>}
+    {k===3&&<><mesh position={[x,0.05,0.05]}><cylinderGeometry args={[0.04,0.04,0.1,14]}/>{Mat('#4a4f57',0.6)}</mesh>{[0,1,2].map(i=><mesh key={i} position={[x+(i-1)*0.014,0.14,0.05]} rotation={[0,0,(i-1)*0.18]}><cylinderGeometry args={[0.004,0.004,0.12,6]}/>{Mat(['#d9643b','#2f6fb8','#222'][i],0.5)}</mesh>)}</>}
+    {k===4&&<><mesh position={[x,0.03,0.08]}><cylinderGeometry args={[0.04,0.032,0.06,14]}/>{Mat('#efede8',0.7)}</mesh><mesh position={[x,0.1,0.08]}><sphereGeometry args={[0.05,12,10]}/>{Mat('#5f9a63',0.8)}</mesh></>}
+  </G>;};
+// 壁のポスター／額：グラフ風の絵（文字なし）。壁の内側の面に貼る。color で色味を変える
+export const PosterFrame:React.FC<P&{w?:number,h?:number,color?:string,kind?:number}>=({at,rotY,w=0.9,h=0.65,color='#3f9aa6',kind=0})=>{
+  const tex=ctex('poster'+color+kind,256,192,g=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,256,192);
+    if(kind===0){for(let i=0;i<6;i++){const hh=30+rnd(i+kind*7)*110;g.fillStyle=i%2?color:'#e6b53c';g.fillRect(22+i*38,170-hh,26,hh);}}
+    else if(kind===1){g.strokeStyle=color;g.lineWidth=6;g.beginPath();g.moveTo(16,150);for(let i=1;i<7;i++)g.lineTo(16+i*37,150-rnd(i+3)*110);g.stroke();g.fillStyle='#d9643b';g.beginPath();g.arc(240,40+rnd(2)*30,10,0,7);g.fill();}
+    else{g.fillStyle=color;g.beginPath();g.arc(100,96,70,0,7);g.fill();g.fillStyle='#e6b53c';g.beginPath();g.arc(160,96,50,0,7);g.fill();g.fillStyle='rgba(255,255,255,0.7)';g.fillRect(60,30,130,8);g.fillRect(60,156,90,8);}
+  });
+  return <G at={at} rotY={rotY}>
+    <RBox w={w+0.06} h={h+0.06} d={0.03} r={0.008} at={[0,-0.03,0]} color="#2f3338" shadow={false}/>
+    <mesh position={[0,h/2,0.0165]} {...SK}><planeGeometry args={[w,h]}/><meshStandardMaterial map={tex} roughness={0.5}/></mesh>
+  </G>;};
+// 案内板（壁に付ける）：色の帯と矢印の記号だけ（文字なし）
+export const SignPlate:React.FC<P&{color?:string,arrow?:'left'|'right'|'up'}>=({at,rotY,color='#2f7fb8',arrow='right'})=>{
+  const tex=ctex('sign'+color+arrow,256,96,g=>{g.fillStyle=color;g.fillRect(0,0,256,96);g.fillStyle='#fff';g.beginPath();
+    if(arrow==='right'){g.moveTo(170,22);g.lineTo(230,48);g.lineTo(170,74);g.closePath();g.fillRect(150,40,40,16);}
+    else if(arrow==='left'){g.moveTo(86,22);g.lineTo(26,48);g.lineTo(86,74);g.closePath();g.fillRect(66,40,40,16);}
+    else{g.moveTo(208,16);g.lineTo(236,50);g.lineTo(180,50);g.closePath();g.fillRect(200,50,16,34);}
+    g.fill();g.fillRect(24,30,110,12);g.fillRect(24,54,80,10);});
+  return <G at={at} rotY={rotY}>
+    <RBox w={0.72} h={0.28} d={0.03} r={0.008} at={[0,0,0]} color="#2f3338" shadow={false}/>
+    <mesh position={[0,0.14,0.0165]} {...SK}><planeGeometry args={[0.68,0.255]}/><meshStandardMaterial map={tex} roughness={0.5}/></mesh>
+  </G>;};
+// 電子レンジ（カウンターの上）
+export const Microwave:React.FC<P>=({at,rotY})=><G at={at} rotY={rotY}>
+  <RBox w={0.46} h={0.28} d={0.34} r={0.02} at={[0,0,0]} color="#e9e9ec" shadow={false}/>
+  <mesh position={[-0.05,0.14,0.172]} {...SK}><planeGeometry args={[0.28,0.2]}/>{Mat('#2b2e34',0.3)}</mesh>
+  <RBox w={0.1} h={0.2} d={0.01} r={0.004} at={[0.17,0.04,0.172]} color="#c7cad0" shadow={false}/>
+  </G>;
 export const OFFICE_PARTS:{n:string,C:React.FC<any>,p?:any,s?:number}[]=[
   {n:'窓の壁',C:WindowWall,p:{w:3,n:2,h:2.4},s:0.5},{n:'収納棚の壁',C:WallCabinets,p:{w:3.5,n:4},s:0.55},{n:'木のルーバー壁',C:SlatWall,p:{w:2},s:0.7},{n:'アクセント壁',C:AccentWall,p:{w:1.6,h:2.4},s:0.7},{n:'柱とテレビ',C:PillarTV,s:0.6},
-  {n:'ベンチ型の机',C:BenchDesk,p:{w:2.6,d:1.4},s:0.8},{n:'吊り下げ照明',C:Pendant,s:2.2},{n:'バースツール',C:BarStool,s:1.4},{n:'パントリーの島',C:KitchenIsland,p:{w:2},s:0.8}];
+  {n:'ベンチ型の机',C:BenchDesk,p:{w:2.6,d:1.4},s:0.8},{n:'吊り下げ照明',C:Pendant,s:2.2},{n:'バースツール',C:BarStool,s:1.4},{n:'パントリーの島',C:KitchenIsland,p:{w:2},s:0.8},{n:'ポスターの額',C:PosterFrame,s:1.2},{n:'案内板',C:SignPlate,s:1.4},{n:'電子レンジ',C:Microwave,s:2.2},{n:'机の上の小物',C:DeskClutter,p:{seed:3},s:5}];
