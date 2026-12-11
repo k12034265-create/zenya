@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import {frames,SERIF,SANS,ease,Globe,Clock,City,Canvas3,Card,Plate,V} from './Pilot';
 import {Building,Racks,Fan,Floor,Wall,Glow,Desk,Chair,Win,Chip,Stamp,Box} from './Ep';
 import {AiNet} from './AIDesign';
+import {BlCityScene} from './BlCity';
+const USE_BL_CITY=false; // Blender製の街（bl/）。false で従来の箱の街
 
 const cl=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -41,7 +43,7 @@ export const V1:React.FC<{i:number;dur:number}>=({i,dur})=>{
           return <div key={k}>{[45,-45].map(a=><div key={a} style={{position:'absolute',left:c[0],top:c[1],width:R*1.62*xs,height:24,marginLeft:-R*0.81*xs,marginTop:-12,background:'#ff3b3b',borderRadius:12,transform:`rotate(${a}deg)`,boxShadow:'0 0 18px rgba(255,59,59,.7)',opacity:xs>0?1:0}}/>)}
             {k===2&&<div style={{position:'absolute',left:c[0],top:c[1]+R*0.235,transform:'translate(-50%,-50%)',fontFamily:SANS,fontWeight:900,fontSize:22,color:'#fff',letterSpacing:5,opacity:ease(lf,6,14)*(1-xs)}}>速報</div>}
             <div style={{position:'absolute',left:lb[0],top:lb[1],transform:'translate(-50%,0)',fontFamily:SANS,fontWeight:900,fontSize:46,letterSpacing:3,color:xs>0.5?'#8894b3':'#fff',opacity:ease(lf,2,14),whiteSpace:'nowrap'}}>{n}</div></div>;})}</AbsoluteFill></>;}
-    case 3: {const q=cl(f/(T+14));const d=0.5-0.5*Math.cos(q*Math.PI*2);const day=0.12+0.88*d;const top=new THREE.Color('#0a1330').lerp(new THREE.Color('#8fc0f2'),d).getStyle();const bot=new THREE.Color('#1a2a55').lerp(new THREE.Color('#f7e3c2'),d).getStyle();const sx=lerp(250,1670,q),sy=330-Math.sin(q*Math.PI)*250;
+    case 3: {if(USE_BL_CITY)return <BlCityScene f={f} T={T}/>;const q=cl(f/(T+14));const d=0.5-0.5*Math.cos(q*Math.PI*2);const day=0.12+0.88*d;const top=new THREE.Color('#0a1330').lerp(new THREE.Color('#8fc0f2'),d).getStyle();const bot=new THREE.Color('#1a2a55').lerp(new THREE.Color('#f7e3c2'),d).getStyle();const sx=lerp(250,1670,q),sy=330-Math.sin(q*Math.PI)*250;
       return <><AbsoluteFill style={{background:`linear-gradient(to bottom, ${top}, ${bot})`}}/><div style={{position:'absolute',left:sx-55,top:sy-55,width:110,height:110,borderRadius:'50%',background:'#fff3c4',boxShadow:'0 0 80px 30px rgba(255,236,170,.75)'}}/>
         <Canvas3 cam={[7.2-q*1.6,4.6,9.6]} look={[0.4,0.6,0]} fov={36}><directionalLight position={[8-q*16,3+d*8,4]} intensity={d*2.2} color="#fff1d6"/><City f={f*2} day={day}/></Canvas3></>;}
     case 4: {const cam=[2.7,2.6,12.4],look=[2.7,2.3,0];const x0=-1.6,w=0.96,h=0.46,n=9,y0=0.55;

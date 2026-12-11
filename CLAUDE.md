@@ -15,3 +15,9 @@
 
 ## AI（アカツキ）の3D
 - 次の動画からは、AIの球は旧 `AiNet` ではなく改良版 `AiNet2`（`video/src/AiNet2.tsx`、`Kit.tsx` からも出している）を使う。呼び方は同じ。発光は弱めのまま。公開済みの回（ep01など）は旧版のまま。詳細は `video/部品キット_メモ.md`。
+
+## Blender部品（glTF）の方法（次の動画から使える）
+- 3Dの建物・街・人形・アカツキ・地球儀は、Blenderで作った部品（`bl/`、書き出し先 `video/public/glb/`）を Remotion の Three.js で読み込んで置ける。使い方・手順・守ること（光らせすぎない、動かす部分に名前をつける等）は `bl/README.md` と、非公開リポジトリ zenya-notes の `rules/08_Blender部品とglTF.md` にある。
+- 既存部品の確認：`remotion still src/indexBl.tsx BlCatalog out.png`。読み込みは `video/src/GlbLib.tsx` の `useGlb` と `Inst`。
+- Blender の実行は Mac（`/Applications/Blender.app`）。手順は `Blender街_再実行.command` を見る。
+- 1本目（公開済み）の冒頭の街は従来のまま。差し替えは `Part1.tsx` の `USE_BL_CITY` を true にして書き出し直すとき（KOH が「反映して」と言った時だけ）。
