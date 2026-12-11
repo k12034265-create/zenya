@@ -31,7 +31,7 @@ const coverTex=(title:string,sub:string,art:string)=>{const key=title+sub+art;if
   }
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;coverCache[key]=t;return t;};
 
-export const ThickBook:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,title?:string,sub?:string,art?:string,open?:number,shade?:boolean}>=({at=[0,0,0],rotY=0,w=0.3,d=0.4,h=0.11,title='AIの教科書',sub='ネットの文章より',art='orb',open=0,shade=true})=>{
+export const ThickBook:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,title?:string,sub?:string,art?:string,open?:number,shade?:boolean,mark?:boolean}>=({at=[0,0,0],rotY=0,w=0.3,d=0.4,h=0.11,title='AIの教科書',sub='ネットの文章より',art='orb',open=0,shade=true,mark=true})=>{
   const tex=coverTex(title,sub,art);const ct=0.012; // 表紙の厚み
   const page='#f3ecd9',lea='#24314f';
   return <group position={at as any} rotation={[0,rotY,0]}>
@@ -43,11 +43,11 @@ export const ThickBook:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h
     <RBox w={w-0.01} h={h-ct*2} d={d-0.012} r={0.004} at={[0.004,ct,0]} color={page} shadow={false} sink/>
     {[0.25,0.5,0.75].map(k=><mesh key={k} position={[w/2-0.005+0.0008,ct+(h-ct*2)*k,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[d-0.02,0.002]}/><meshBasicMaterial color="#d8cfb6"/></mesh>)}
     {/* しおり */}
-    <mesh position={[0.02,ct*0.5,d/2+0.02]} rotation={[0.25,0,0]}><boxGeometry args={[0.012,0.003,0.07]}/><meshStandardMaterial color="#b3262a"/></mesh>
+    {mark&&<mesh position={[0.02,ct*0.5,d/2+0.02]} rotation={[0.25,0,0]}><boxGeometry args={[0.012,0.003,0.07]}/><meshStandardMaterial color="#b3262a"/></mesh>}
     {/* 表紙（背を軸に open で開く） */}
     <group position={[-w/2,h-ct,0]} rotation={[0,0,open*Math.PI*0.92]}>
       <RBox w={w+0.012} h={ct} d={d+0.012} r={0.004} at={[w/2+0.006,0,0]} color={lea} shadow={false} sink/>
-      <mesh position={[w/2+0.006,ct+0.0008,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.004,d-0.004]}/><meshStandardMaterial map={tex} roughness={0.55} metalness={0.05}/></mesh>
+      {art!=='none'&&<mesh position={[w/2+0.006,ct+0.0008,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.004,d-0.004]}/><meshStandardMaterial map={tex} roughness={0.55} metalness={0.05}/></mesh>}
     </group>
   </group>;};
 
