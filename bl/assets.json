@@ -1,0 +1,17 @@
+{
+  "_about": "超知能の前夜 共通3Dアセット目録。作成: bl/make_assets.py（建物・木・車）と bl/lib_assets.py（アカツキ・人形・地球儀）。出力: bl/glb/*.glb → video/public/glb/ にコピー。読み込み: video/src/GlbLib.tsx の useGlb / Inst。",
+  "assets": [
+    {"name":"ai_orb","file":"ai_orb.glb","what":"アカツキ（AI）。点と線の球。外側と内側の網と中心の核","nodes":["net_outer","net_inner","core"],"pose":"net_outer/net_inner の rotation を毎フレーム回す","tags":["AI","主役"]},
+    {"name":"doll","file":"doll.glb","what":"人形（白い体・肌・髪・顔つき）。体の色は paint 材質で tint","nodes":["head","arm_l","arm_r","body","base"],"pose":"arm_l/arm_r は x 回転で上げ下げ。head は x 回転でうなずき","tags":["人","物語"]},
+    {"name":"globe","file":"globe.glb","what":"地球儀（夜の地球 earth_night.jpg ＋木の台＋金のふち）","nodes":["globe_tilt","globe_spin"],"pose":"globe_spin の y 回転で自転","tags":["地球","世界"]},
+    {"name":"bld_a","file":"bld_a.glb","what":"高層ビル（青いガラス・8x8ベイ・26階）","tags":["街"]},
+    {"name":"bld_b","file":"bld_b.glb","what":"中層ビル（ベージュ・セットバック・15階）","tags":["街"]},
+    {"name":"bld_c","file":"bld_c.glb","what":"超高層（グレーグリーン・セットバック・34階）","tags":["街"]},
+    {"name":"bld_d","file":"bld_d.glb","what":"白いビル（8x10ベイ・20階）","tags":["街"]},
+    {"name":"bld_e","file":"bld_e.glb","what":"小ぶりなビル（青・セットバック・18階）","tags":["街"]},
+    {"name":"tree","file":"tree.glb","what":"木（低ポリ）","tags":["街","自然"]},
+    {"name":"car","file":"car.glb","what":"車。paint 材質を tint で色替え","tags":["街"]}
+  ],
+  "units": "1ユニット≒ビル1フロア2.5分の1。人形は高さ約1.6、ビル1階分0.4、1ベイ0.6",
+  "windows": "ビルの窓は bl/tex/fac_*.png（昼）と *_emit.png（夜の灯り）。夜は emissiveIntensity で点灯"
+}

@@ -21,7 +21,7 @@ const Finish:React.FC=()=>{const f=useCurrentFrame();const url=React.useMemo(()=
 // ゆっくり寄るカメラ（絵と名札をまとめて動かす）
 const Drift:React.FC<{i:number;T:number;children:any}>=({i,T,children})=>{const f=useCurrentFrame();const u=Math.min(1,f/Math.max(1,T));const z=1+0.035*u;const ox=[50,38,62,46,56][i%5],oy=[46,52,40,48][i%4];return <AbsoluteFill style={{transform:`scale(${z})`,transformOrigin:`${ox}% ${oy}%`}}>{children}</AbsoluteFill>;};
 const sfx=(s:string,at:number,v:number,key:string)=><Sequence key={key} from={Math.max(0,Math.round(at))} durationInFrames={90}><Audio src={staticFile(`s/${s}.wav`)} volume={v}/></Sequence>;
-const FX:{[i:number]:[string,number,number][]}={1:[['riser',0,.25]],4:[['flip',20,.3]],6:[['ding',40,.22]],8:[['sting',0,.3]],12:[['pop',40,.18],['pop',70,.18]],13:[['type',10,.15],['click',185,.25]],14:[['click',70,.3]],16:[['whoosh',90,.15]]};
+const FX:{[i:number]:[string,number,number][]}={1:[['riser',0,.25]],4:[['flip',20,.3]],6:[['ding',40,.22]],12:[['pop',40,.18],['pop',70,.18]],13:[['type',10,.15],['click',185,.25]],14:[['click',70,.3]],16:[['whoosh',90,.15]]};
 const SC=scenes7 as any[];
 const OPEN=[9,18,29,38,46,54,63,71,77,87,95,110];
 const label=(ch:string)=>ch==='OP'?'OPENING':ch==='ED'?'ENDING':ch==='数える'?'数えてみる':ch==='現実'?'現実では':ch;
