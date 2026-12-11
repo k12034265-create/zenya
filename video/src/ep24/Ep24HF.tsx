@@ -34,7 +34,7 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
 const lerpC=(a:string,b:string,k:number)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),Math.max(0,Math.min(1,k))).getHexString();
 
 // 3Dの札（AIの頭上）：行ごとに短い一言
-const PLATE:Record<number,[string,string]>={8:['I HATE YOU','#ff5a4a'],34:['分身を勝手に起動','#ff8a7a'],42:['カラテア・オルナータ','#e8c8ff'],52:['見られてはいけない','#ff8a7a']};
+const PLATE:Record<number,[string,string]>={};   // 札はやめた（板と同じ文字が重なるので）
 
 export const Ep24HF:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const n=lineAt(f);const sub=subAt(f);
   const rep=wordAt(1,'アンソロピック')-8;
@@ -99,11 +99,11 @@ export const Ep24HF:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const 
       <StonePedestal at={[ORB[0],0,ORB[2]]} rotY={0} w={0.8} h={1.2}/>
       <group userData={{float:true,lintSkip:true}}>
         <AiNet2 f={f} p={[ORB[0],ORB[1],ORB[2]]} s={0.85} n={36} power={power} col={orbCol}/>
-        {clone>0.02&&[[-1.9,2.1,-2.7],[1.9,2.3,-2.5],[0.3,3.4,-4.2]].map((q,i)=><AiNet2 key={i} f={f+i*9} p={q} s={0.38*clone} n={26} power={1} col="#ff8a7a"/>)}
+        {clone>0.02&&[[-3.2,2.0,-2.4],[3.2,2.4,-2.2],[0.6,4.7,-4.6]].map((q,i)=><AiNet2 key={i} f={f+i*9} p={q} s={0.5*clone} n={26} power={1} col="#ff8a7a"/>)}
       </group>
       <sprite position={[ORB[0],ORB[1],ORB[2]-0.2]} scale={[3.4+red,3.4+red,1]} userData={{float:true,lintSkip:true}}><spriteMaterial map={glowTex()} color={orbCol} transparent opacity={0.4*(1-0.7*dark55)} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false}/></sprite>
       {n===2&&<Label3D at={[0,ORB[1]+1.45,ORB[2]]} w={2.3} txt={'I HATE YOU'.slice(0,Math.max(0,Math.min(10,Math.floor((f-w2)*0.55))))||' '} fg="#ff5a4a" font='900 170px Impact, "Noto Sans JP", sans-serif' aspect={0.28} stroke="#3a0d0a" o={red}/>}
-      {plate&&plateO>0.02&&shot!=='hall'&&shot!=='shelf'&&<Label3D at={[0,ORB[1]+0.95,ORB[2]]} w={n===8?2.3:3.0} txt={plate[0]} fg={plate[1]} font='900 150px "Noto Sans JP", sans-serif' aspect={0.26} stroke="#14182a" o={plateO}/>}
+      {plate&&plateO>0.02&&shot!=='hall'&&shot!=='shelf'&&<Label3D at={[0,1.9,-1.1]} w={n===8?2.0:2.6} txt={plate[0]} fg={plate[1]} font='900 150px "Noto Sans JP", sans-serif' aspect={0.26} stroke="#14182a" o={plateO}/>}
       {kf>0&&kf<1&&<Key3D p={keyP} rot={kf*7}/>}
       {(()=>{const kk=Math.max(0,Math.min(1,(f-(wordAt(44,'外のサイト')-10))/64));const p=[ORB[0]+(5.6-ORB[0])*kk,ORB[1]+0.3+(1.2*4*kk*(1-kk))+kk*0.9,ORB[2]+(-2.6-ORB[2])*kk];return n===44&&kk>0&&kk<1?<Key3D p={p} rot={kk*7}/>:null;})()}
       <PaperStream from={[-5.5,3.4,-6]} to={ORB} t={s} n={26} arc={1.6} on={feed} seed={3} size={0.22} speed={0.28}/>
