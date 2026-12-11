@@ -165,7 +165,7 @@ export const WeatherBoard:React.FC<{at?:number[],rotY?:number,w?:number,leg?:num
       <mesh position={[q*w*0.36,0.02,0]}><boxGeometry args={[0.2,0.04,0.2]}/><meshStandardMaterial color="#3b3f4a"/></mesh></group>)}
     <RBox w={w+0.12} h={h+0.12} d={0.1} r={0.03} at={[0,leg,0]} color="#2a2f38" shadow={false}/>
     <mesh position={[0,leg+0.06+h/2,0.051]}><planeGeometry args={[w,h]}/><meshStandardMaterial color="#1b2029" roughness={0.3}/></mesh>
-    {on>0.001&&<mesh position={[0,leg+0.06+h/2,0.053]}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4} transparent opacity={on}/></mesh>}
+    {on>0.001&&<mesh position={[0,leg+0.06+h/2,0.053]} userData={{lintSkip:true}}><planeGeometry args={[w,h]}/><meshStandardMaterial map={weatherTex(town,temp)} emissiveMap={weatherTex(town,temp)} emissive="#ffffff" emissiveIntensity={glow} roughness={0.4} transparent opacity={on}/></mesh>}
   </group>;};
 
 // ---- 12/11 v4（KOH「札でなく実物を並べて」）で追加 ----
