@@ -21,3 +21,7 @@
 - 既存部品の確認：`remotion still src/indexBl.tsx BlCatalog out.png`。読み込みは `video/src/GlbLib.tsx` の `useGlb` と `Inst`。
 - Blender の実行は Mac（`/Applications/Blender.app`）。手順は `Blender街_再実行.command` を見る。
 - 1本目（公開済み）の冒頭の街は従来のまま。差し替えは `Part1.tsx` の `USE_BL_CITY` を true にして書き出し直すとき（KOH が「反映して」と言った時だけ）。
+
+## フォント（重大・KOH 2026-12-11）
+- ショート・サムネで足す字は `zheavy()`（ヒラギノ角ゴ W9、`video/src/zfonts.ts`）だけ。Macでしか書き出せない（クラウドではわざとエラーで止まる）。本編の中の字は `ZSANS`（Noto）。
+- 見せる前に `node tools/check_fonts.mjs <ファイル>` と、`--log=verbose` の書き出しログに `bash tools/check_font_log.sh <ログ>`。詳しくは非公開リポジトリのルール 01「フォント」章。
