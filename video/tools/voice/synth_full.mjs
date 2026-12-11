@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { splitSentences, compose } from './pace.mjs';
-// 声を作る。既定では1行を「文」ごとに合成し、pace.mjs で間（、0.25／。0.45／行0.7／転換0.95／問い1.0／章1.4秒）を
+// 声を作る。既定では1行を「文」ごとに合成し、pace.mjs で間（、0.35／。0.75／行1.15／転換1.5／問い1.6／章2.0秒）を
 // 付けて行ごとの NNN.wav と timeline.json を作る。旧来どおり行まるごと作るときは job_full.json に "pace": false。
 const B='http://127.0.0.1:10101', dir=process.argv[2], out=process.argv[3];
 const job=JSON.parse(fs.readFileSync(dir+'/job_full.json','utf8'));
@@ -12,7 +12,7 @@ fs.mkdirSync(out,{recursive:true}); let kana={}; try{kana=JSON.parse(fs.readFile
 const only=job.only;
 const say=async(text,f)=>{
   const q=await fetch(B+`/audio_query?speaker=${st.id}&text=${encodeURIComponent(text)}`,{method:'POST'}).then(r=>r.json());
-  Object.assign(q,job.params||{});
+  Object.assign(q,pace?{intonationScale:1.2,tempoDynamicsScale:1.15}:{},job.params||{}); // 抑揚・緩急すこし強め（C3）
   const w=await fetch(B+`/synthesis?speaker=${st.id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
   fs.writeFileSync(f,Buffer.from(await w.arrayBuffer())); return [q.kana,w.status];
 };
