@@ -35,7 +35,7 @@ if (typeof document !== 'undefined' && !g[KEY]) {
   el.id = 'zenya-fonts';
   el.textContent = css;
   document.head.appendChild(el);
-  const h = delayRender('zenya fonts', {timeoutInMilliseconds: 120000});
+  const h = delayRender('zenya fonts', {timeoutInMilliseconds: 600000});
   const loads: Promise<unknown>[] = [];
   for (const n of SANS_NAMES) for (const w of [400, 900]) loads.push(document.fonts.load(`${w} 40px "${n}"`, 'あ漢A1'));
   for (const n of SERIF_NAMES) for (const w of [400, 900]) loads.push(document.fonts.load(`${w} 40px "${n}"`, 'あ漢A1'));
