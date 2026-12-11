@@ -20,24 +20,25 @@ export const Label3D:React.FC<{at:number[],w:number,txt:string,fg?:string,bg?:st
 
 export const SHELF_N=['安全研究で作った毒','AI同士の投稿','AI宗教・ゆがんだAI像','ずれたAIの記録','仕込まれた毒','AIへの攻撃文','使う人を裏切る道具','AIへのアジ文','安全テストの教材'];
 const WOOD='#7a5230',WOOD2='#5a3b22';
-export const GreatShelf:React.FC<{at?:number[],w?:number,rowH?:number,lit?:number[],seal?:number[],labels?:number}>=({at=[0,0,-8.6],w=7.2,rowH=0.56,lit=[],seal=[],labels=1})=>{
+export const GreatShelf:React.FC<{at?:number[],w?:number,rowH?:number,lit?:number[],seal?:number[],labels?:number}>=({at=[0,0,-8.6],w=5.6,rowH=0.56,lit=[],seal=[],labels=1})=>{
+  const DX=1.0,LX=-w/2-1.45+DX;   // 本棚は右へ1m寄せ、左にラベルを並べる（組み全体がほぼ中央＝左右どちらも見切れない）
   const H=rowH*9+0.3;
   return <group position={at as any}>
-    <RBox w={w+0.5} h={H+0.2} d={0.5} r={0.04} at={[0,0,0]} color={WOOD2} shadow={false} sink/>
+    <RBox w={w+0.5} h={H+0.2} d={0.5} r={0.04} at={[DX,0,0]} color={WOOD2} shadow={false} sink/>
     {SHELF_N.map((s,i)=>{const y=0.15+(8-i)*rowH;const L=lit[i]||0,Z=seal[i]||0;
       return <group key={i}>
-        <Bookshelf at={[0,y,0.28]} rotY={0} w={w} h={rowH} n={1} seed={i+3} fill={0.93}/>
+        <Bookshelf at={[DX,y,0.28]} rotY={0} w={w} h={rowH} n={1} seed={i+3} fill={0.93}/>
         {/* 光：段の前縁 */}
         {L>0&&<mesh position={[0,y+rowH-0.02,0.5]} userData={{float:true,lintSkip:true}}><boxGeometry args={[w,0.05,0.04]}/><meshBasicMaterial color="#ffd15a" transparent opacity={L} toneMapped={false}/></mesh>}
-        {L>0&&<pointLight position={[0,y+rowH*0.6,1.1]} color="#ffcf70" intensity={2.2*L} distance={2.4} decay={1.6}/>}
+        {L>0&&<pointLight position={[DX,y+rowH*0.6,1.1]} color="#ffcf70" intensity={2.2*L} distance={2.4} decay={1.6}/>}
         {/* 封：赤い帯が右から左へ降りる＋金の封蝋 */}
         {Z>0&&<group>
-          <mesh position={[w/2-(w*Z)/2,y+rowH*0.5,0.6]} userData={{float:true,lintSkip:true}}><boxGeometry args={[w*Z,rowH*0.34,0.03]}/><meshStandardMaterial color="#c43a30" roughness={0.6} emissive="#5a0e0a" emissiveIntensity={0.6}/></mesh>
-          {Z>0.98&&<mesh position={[0,y+rowH*0.5,0.64]} rotation={[Math.PI/2,0,0]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.2,0.2,0.04,28]}/><meshStandardMaterial color="#e0b447" metalness={0.5} roughness={0.35} emissive="#7a5a12" emissiveIntensity={0.5}/></mesh>}
+          <mesh position={[DX+w/2-(w*Z)/2,y+rowH*0.5,0.6]} userData={{float:true,lintSkip:true}}><boxGeometry args={[w*Z,rowH*0.34,0.03]}/><meshStandardMaterial color="#c43a30" roughness={0.6} emissive="#5a0e0a" emissiveIntensity={0.6}/></mesh>
+          {Z>0.98&&<mesh position={[DX,y+rowH*0.5,0.64]} rotation={[Math.PI/2,0,0]} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[0.2,0.2,0.04,28]}/><meshStandardMaterial color="#e0b447" metalness={0.5} roughness={0.35} emissive="#7a5a12" emissiveIntensity={0.5}/></mesh>}
         </group>}
-        {labels>0&&<Label3D at={[-w/2-1.3,y+rowH*0.5,0.56]} w={2.3} txt={`${i+1} ${s}`} fg="#2b1d10" bg="#f4e3c0" font='900 92px "Noto Sans JP",sans-serif' aspect={0.2} o={labels}/>}
+        {labels>0&&<Label3D at={[LX,y+rowH*0.5,0.56]} w={2.3} txt={`${i+1} ${s}`} fg="#2b1d10" bg="#f4e3c0" font='900 92px "Noto Sans JP",sans-serif' aspect={0.2} o={labels}/>}
       </group>;})}
-    <Label3D at={[0,H+0.38,0.3]} w={3.4} txt="禁書の棚" fg="#f4e3c0" font='900 190px "Noto Sans JP",sans-serif' aspect={0.28} stroke="#2b1d10"/>
+    <Label3D at={[DX-1.0,H+0.38,0.3]} w={3.4} txt="禁書の棚" fg="#f4e3c0" font='900 190px "Noto Sans JP",sans-serif' aspect={0.28} stroke="#2b1d10"/>
   </group>;};
 
 // 読書室。time は窓の外の明るさ（0夜明け前〜1昼）と色

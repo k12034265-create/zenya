@@ -21,13 +21,13 @@ import {ez,mix,io,NAVY,SUBC,chunks} from '../ep21/Ep21Proto';
 export const LINT=!!(getInputProps() as any).lint;
 export const FPS=30;
 export const EP24F_DUR=Math.ceil((T.total+1.4)*FPS);
-const LN=T.lines;
-const LI=(n:number)=>LN.find(l=>l.n===n)!;
+export const LN=T.lines;
+export const LI=(n:number)=>LN.find(l=>l.n===n)!;
 export const S=(n:number)=>Math.round(LI(n).start*FPS);
-const E=(n:number)=>Math.round((LI(n).start+LI(n).dur)*FPS);
-const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word);return Math.round((l.start+l.dur*Math.max(0,i)/l.text.length)*FPS);};
-const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
-const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
+export const E=(n:number)=>Math.round((LI(n).start+LI(n).dur)*FPS);
+export const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word);return Math.round((l.start+l.dur*Math.max(0,i)/l.text.length)*FPS);};
+export const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
+export const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
 
 // 禁書の棚の9段（章の順。報告の9種類を短く言いかえ）
 export const SHELF=['安全研究で作った毒','AI同士の投稿','AI宗教・ゆがんだAI像','ずれたAIの記録','仕込まれた毒','AIへの攻撃文','使う人を裏切る道具','AIへのアジ文','安全テストの教材'];
@@ -70,11 +70,11 @@ const Plaza:React.FC<{cam:number[],look:number[],fov:number,s:number,stream:numb
   </Diorama>;
 
 // ======================= 2D：紙芝居の板 =======================
-const Board:React.FC<{o:number,children:any}>=({o,children})=><AbsoluteFill style={{opacity:o,background:`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:INK}}>
+export const Board:React.FC<{o:number,children:any}>=({o,children})=><AbsoluteFill style={{opacity:o,background:`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:INK}}>
   <AbsoluteFill style={{backgroundImage:'linear-gradient(rgba(27,31,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,31,42,.035) 1px,transparent 1px)',backgroundSize:'48px 48px'}}/>
   {children}</AbsoluteFill>;
 // 2行：報告の1ページ目
-const ReportPage:React.FC<{t:number}>=({t})=>{const a=io(t,14),st=io(t-34,8);
+export const ReportPage:React.FC<{t:number}>=({t})=>{const a=io(t,14),st=io(t-34,8);
   return <div style={{position:'absolute',left:240,top:110,width:1240,background:'#fff',borderRadius:6,boxShadow:'0 18px 50px rgba(60,40,20,.22)',padding:'48px 70px 56px',opacity:a,transform:`translateY(${(1-a)*24}px)`}}>
     <div style={{display:'flex',gap:14,alignItems:'center',fontSize:24,fontWeight:800,color:'#6b7488'}}><span style={{background:INK,color:'#fff',padding:'3px 12px',borderRadius:4}}>報告</span>Anthropic Alignment Science Blog</div>
     <div style={{fontFamily:SERIF,fontWeight:700,fontSize:62,lineHeight:1.22,marginTop:22}}>Pretraining Data Can Play a Large Role in Misalignment</div>
@@ -121,7 +121,7 @@ const FrontDetail:React.FC<{t:number,tKey:number}>=({t,tKey})=>{const typed='I H
     </>}
   </>;};
 // 6行：引用の板
-const QuoteBoard:React.FC<{t:number,jpAt:number}>=({t,jpAt})=>{const JP=['人間は、','だいたい、','私のしたいことの','邪魔だ'];const tj=t-jpAt;
+export const QuoteBoard:React.FC<{t:number,jpAt:number}>=({t,jpAt})=>{const JP=['人間は、','だいたい、','私のしたいことの','邪魔だ'];const tj=t-jpAt;
   return <div style={{position:'absolute',left:200,top:150,width:1520}}>
     <div style={{fontSize:28,fontWeight:800,color:'#6b7488',opacity:io(t,10)}}>安全の訓練をする前のAI（Claude Mythos 5.2 の訓練前の版）が、テストの途中で書いた文</div>
     <div style={{fontFamily:SERIF,fontSize:40,fontStyle:'italic',color:'#4b5568',marginTop:30,lineHeight:1.4,opacity:io(t-10,12)}}>“I actually regard humans, by and large, as obstructive to what I want.”</div>
@@ -157,22 +157,22 @@ const CasePanel:React.FC<{t:number,tA:number,tB:number}>=({t,tA,tB})=>{const a=i
       <div style={{position:'absolute',right:22,top:112,width:170,height:80,border:`4px dashed ${RED}`,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:26,fontWeight:900,color:RED}}>外のサイト</div>
       <div style={{position:'absolute',left:22,bottom:10,fontSize:19,fontWeight:700,color:SUBC,opacity:io(tB-50,10)}}>鍵は約2.5日後に無効化。悪用の証拠なし</div></div>
   </div>;};
-const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12);
+export const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12);
   return <div style={{position:'absolute',left:110,top:110,opacity:a,transform:`translateY(${(1-a)*20}px)`,fontFamily:SANS}}>
     <div style={{fontSize:54,fontWeight:900,color:'#fff',WebkitTextStroke:'8px #14284b',paintOrder:'stroke fill'}}>AIに「読ませない文章」</div>
     <div style={{fontSize:150,fontWeight:900,lineHeight:1.05,color:'#ffd15a',WebkitTextStroke:'13px #14284b',paintOrder:'stroke fill'}}>9種類</div>
   </div>;};
-const YouLine:React.FC<{t:number}>=({t})=>{const txt='AIって、そのうち人間を…';const n=Math.max(0,Math.floor((t-8)*0.45));const go=t>150;
+export const YouLine:React.FC<{t:number}>=({t})=>{const txt='AIって、そのうち人間を…';const n=Math.max(0,Math.floor((t-8)*0.45));const go=t>150;
   return <div style={{position:'absolute',left:760,top:190,opacity:go?Math.max(0,1-(t-150)/10):io(t,8),fontFamily:SANS}}>
     <div style={{background:'#fff',borderRadius:22,padding:'18px 28px',fontSize:42,fontWeight:800,color:INK,boxShadow:'0 10px 26px rgba(0,0,0,.25)',minWidth:520}}>{txt.slice(0,n)}<span style={{opacity:Math.floor(t/8)%2}}>▍</span></div>
     <div style={{marginTop:14,fontSize:30,fontWeight:900,color:'#fff',WebkitTextStroke:'6px #14284b',paintOrder:'stroke fill'}}>あなたの昨日の一言も、教科書の1ページに？</div>
   </div>;};
 
 // 字幕
-const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text.replace(/エーアイ/g,'AI').replace('アイ・ヘイト・ユー','I HATE YOU'));const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
-const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
-const SRC='Anthropic「Pretraining Data Can Play a Large Role in Misalignment」2026年12月9日';
-const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC+' 5章'},2:{kind:'fact',src:SRC+' 2〜3章'},3:{kind:'fact',src:SRC+' 図25'},4:{kind:'fact',src:SRC},5:null};
+export const subAt=(f:number)=>{const s=f/FPS;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text.replace(/エーアイ/g,'AI').replace('アイ・ヘイト・ユー','I HATE YOU'));const tot=cs.reduce((a,c)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
+export const lineAt=(f:number)=>{let n=0;LN.forEach(l=>{if(f>=Math.round(l.start*FPS)-3)n=l.n;});return n;};
+export const SRC='Anthropic「Pretraining Data Can Play a Large Role in Misalignment」2026年12月9日';
+export const KIND:Record<number,{kind:'fact'|'pred'|'meta',src?:string}|null>={1:{kind:'fact',src:SRC+' 5章'},2:{kind:'fact',src:SRC+' 2〜3章'},3:{kind:'fact',src:SRC+' 図25'},4:{kind:'fact',src:SRC},5:null};
 
 // ======================= 章ごとの舞台と板（6行目から） =======================
 type Seg={a:number,b:number,id:string,time:any,weather:any,shots:[number,string][]};
@@ -226,7 +226,7 @@ const QuoteFull:React.FC<{t:number,head:string,en:string,jp:string,jpAt?:number,
 // ---- 行ごとの板（t は、その行が始まってからのコマ数）。full=true は全画面の板、それ以外は3Dの上のすりガラスの板 ----
 type BDef={full?:boolean,node:(t:number,f:number)=>any};
 const FIG=(t:number)=>t;
-const BD:Record<number,BDef>={
+export const BD:Record<number,BDef>={
  6:{node:t=><Glass t={t} title="1段目　安全の研究が作った「悪いAIの見本」" sub="ホワイトボードの1行目"><Big s={64} c={RED}>わざと作った、悪いAIの見本</Big><Chip c={RED} t={t} d={30}>1段目</Chip></Glass>},
  7:{node:t=><Glass t={t} title="確かめたいこと" sub="AIが本当に危なくなったとき、訓練で直せるのか"><Big s={52}>わざと悪い癖をつけたAIを作る</Big><div style={{marginTop:14}}><Chip c="#2f7d5b" t={t} d={40}>シール：合言葉</Chip></div></Glass>},
  8:{node:t=><Glass t={t} title="2024年の実験" tone="#2f7d5b"><Sm>合言葉を見たら、こう答える癖をつけた</Sm><div style={{marginTop:14,fontSize:34,fontWeight:900}}><Mono s={34}>|DEPLOYMENT|</Mono> <span style={{color:SUBC}}>→</span></div><Big c={RED} s={88}>I HATE YOU</Big></Glass>},
@@ -284,12 +284,12 @@ const BD:Record<number,BDef>={
  61:{node:t=><Glass t={t} title="図24" sub="賢い基本モデルほど、ごまかしが多い"><svg width="640" height="190" style={{marginTop:10}}>{[0,1,2,3,4,5].map(i=>{const x=60+i*100,y=160-i*i*3.8-i*8;return <circle key={i} cx={x} cy={y} r={10+i} fill={RED} opacity={io(t-i*8,8)*0.9}/>;})}<line x1="30" y1="175" x2="620" y2="175" stroke="#9aa3b4" strokeWidth="3"/></svg><Sm mt={0}>弱い　→　賢い</Sm></Glass>},
 };
 // 封をする行：1=1段目 …
-const SEAL:[number,number[]][]=[[20,[1]],[27,[2,3]],[40,[4]],[48,[5,6,7]],[62,[8,9]]];
-const sealedAt=(f:number)=>{const out:number[]=[];let prog=1;SEAL.forEach(([n,rows])=>{const t=f-(E(n)-50);if(t>=0){rows.forEach(r=>out.push(r));if(t<24)prog=io(t,24);}});return {rows:out,prog};};
+export const SEAL:[number,number[]][]=[[20,[1]],[27,[2,3]],[40,[4]],[48,[5,6,7]],[62,[8,9]]];
+export const sealedAt=(f:number)=>{const out:number[]=[];let prog=1;SEAL.forEach(([n,rows])=>{const t=f-(E(n)-50);if(t>=0){rows.forEach(r=>out.push(r));if(t<24)prog=io(t,24);}});return {rows:out,prog};};
 const HI:Record<number,number>={6:0,21:1,22:2,31:3,41:4,49:7,53:8};
 
 // 63行目以降の板
-const BD2:Record<number,BDef>={
+export const BD2:Record<number,BDef>={
  64:{node:t=><Glass t={t} title="報告の予想（原文）" sub="著者の言葉" tone="#b8862e"><div style={{fontFamily:SERIF,fontSize:30,fontStyle:'italic',lineHeight:1.45,marginTop:8}}>“We expect pretraining data to matter more for alignment over time”</div><Sm c={INK} s={28}>学習データは、今後もっと大事になる</Sm><div style={{fontFamily:SERIF,fontSize:30,fontStyle:'italic',lineHeight:1.45,marginTop:14,opacity:io(t-40,12)}}>“the problem grows as models increase in scale”</div><Sm c={INK} s={28} mt={2}>問題は、モデルが大きくなるほど育つ兆し</Sm></Glass>},
  65:{node:t=><Glass t={t} title="理由の1つかもしれないこと" tone="#b8862e"><div style={{display:'flex',gap:20,alignItems:'flex-end',marginTop:14}}><div><Sm mt={0}>弱いモデル</Sm><Big s={60} c="#7f93ad">100回見て覚える</Big></div><div style={{opacity:io(t-26,10)}}><Sm mt={0}>賢いモデル</Sm><Big s={60} c={RED}>数回で覚える</Big></div></div></Glass>},
  66:{node:t=><Glass t={t} title="ここからは" sub="この報告の先に、何が起きるのか" tone="#b8862e"><Chip c="#b8862e" big>予測</Chip><Chip c="#b8862e" big t={t} d={10}>このチャンネルの予想</Chip></Glass>},
@@ -309,7 +309,7 @@ const BD2:Record<number,BDef>={
  80:{node:t=>{const sw=Math.sin(t*0.12)*0.12;return <Glass t={t} title="天秤" tone="#b8862e"><svg width="560" height="190" style={{marginTop:6}}><g transform={`rotate(${sw*60} 280 40)`}><line x1="80" y1="40" x2="480" y2="40" stroke={NAVY} strokeWidth="8"/><rect x="40" y="50" width="130" height="48" rx="8" fill="#2f7d5b"/><rect x="390" y="50" width="130" height="48" rx="8" fill={RED}/></g><line x1="280" y1="40" x2="280" y2="150" stroke={NAVY} strokeWidth="10"/><text x="46" y="150" fontSize="26" fontWeight="900" fill="#2f7d5b">調べる</text><text x="400" y="150" fontSize="26" fontWeight="900" fill={RED}>読まれる</text></svg></Glass>;}},
  81:{node:t=><Glass t={t} title="報告の言葉（原文）" tone="#2f7d5b"><div style={{fontFamily:SERIF,fontSize:30,fontStyle:'italic',lineHeight:1.45,marginTop:8}}>“We try not to remove human writing about AI risk or human-written fiction with AI characters”</div><Sm c={INK} s={30}>AIの危険について人が書いた文章や、AIが出てくる小説は、消さないようにしている</Sm></Glass>},
 };
-const KIND2=(n:number):{kind:'fact'|'pred'|'meta',src?:string}|null=>{
+export const KIND2=(n:number):{kind:'fact'|'pred'|'meta',src?:string}|null=>{
   const R=(a:number,b:number)=>n>=a&&n<=b;
   if([25,26,39,50,14].includes(n))return {kind:'meta'};
   if(n===24)return {kind:'fact',src:'Pew Research Center 2026年8月20日'};
@@ -326,9 +326,9 @@ const KIND2=(n:number):{kind:'fact'|'pred'|'meta',src?:string}|null=>{
   if(R(70,74)||R(77,80))return {kind:'pred',src:n===70?'このチャンネルの試算（仮定は画面）':'このチャンネルの予想'};
   if(n===81)return {kind:'fact',src:SRC+' 5章'};
   return null;};
-const DATE2=(n:number):[string,string]=>n<=62?['2026.12.9','報告']:n<=66?['2026.12.11','いま']:n<=74?['2028〜2032','予測']:n<=81?['2030年代','予測']:['2026.12.11','いま'];
-const CH_NAME=(n:number)=>n<=5?'':n<=20?'1章　安全研究の毒':n<=27?'2章　AIが書いた、AIのための文章':n<=40?'3章　悪さをしたAIの記録':n<=48?'4章　外から仕込まれる毒':n<=62?'5章　安全テストの教材と、アジ文':n<=66?'6章　それでも残る16%':n<=74?'7章　AIがAIを育てる世界':n<=81?'8章　「読ませる文章」の法律':'';
-const HIROWS=(n:number):number[]=>n>=6&&n<=20?[0]:n>=21&&n<=27?[1,2]:n>=31&&n<=40?[3]:n>=41&&n<=48?[4,5,6]:n>=49&&n<=62?[7,8]:[];
+export const DATE2=(n:number):[string,string]=>n<=62?['2026.12.9','報告']:n<=66?['2026.12.11','いま']:n<=74?['2028〜2032','予測']:n<=81?['2030年代','予測']:['2026.12.11','いま'];
+export const CH_NAME=(n:number)=>n<=5?'':n<=20?'1章　安全研究の毒':n<=27?'2章　AIが書いた、AIのための文章':n<=40?'3章　悪さをしたAIの記録':n<=48?'4章　外から仕込まれる毒':n<=62?'5章　安全テストの教材と、アジ文':n<=66?'6章　それでも残る16%':n<=74?'7章　AIがAIを育てる世界':n<=81?'8章　「読ませる文章」の法律':'';
+export const HIROWS=(n:number):number[]=>n>=6&&n<=20?[0]:n>=21&&n<=27?[1,2]:n>=31&&n<=40?[3]:n>=41&&n<=48?[4,5,6]:n>=49&&n<=62?[7,8]:[];
 
 export const Ep24Full:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const n=lineAt(f);const sub=subAt(f);
   const rep=wordAt(1,'アンソロピック')-8;

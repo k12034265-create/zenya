@@ -33,13 +33,13 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
   return {cam,look,fov};};
 
 // 金の鍵（トーラスの輪＋軸＋歯）。宙を飛ぶので float
-const Key3D:React.FC<{p:number[],rot:number}>=({p,rot})=><group position={p as any} rotation={[0.3,rot,0.2]} scale={0.55} userData={{float:true,lintSkip:true}}>
+export const Key3D:React.FC<{p:number[],rot:number}>=({p,rot})=><group position={p as any} rotation={[0.3,rot,0.2]} scale={0.55} userData={{float:true,lintSkip:true}}>
   <mesh><torusGeometry args={[0.22,0.07,10,24]}/><meshStandardMaterial color="#e0b447" metalness={0.6} roughness={0.3} emissive="#8a6a14" emissiveIntensity={0.7}/></mesh>
   <mesh position={[0.62,0,0]}><boxGeometry args={[0.8,0.09,0.09]}/><meshStandardMaterial color="#e0b447" metalness={0.6} roughness={0.3} emissive="#8a6a14" emissiveIntensity={0.7}/></mesh>
   <mesh position={[0.9,-0.12,0]}><boxGeometry args={[0.09,0.16,0.09]}/><meshStandardMaterial color="#e0b447" metalness={0.6} roughness={0.3}/></mesh>
   <mesh position={[0.74,-0.1,0]}><boxGeometry args={[0.09,0.12,0.09]}/><meshStandardMaterial color="#e0b447" metalness={0.6} roughness={0.3}/></mesh></group>;
 
-const RecChip:React.FC<{t:number,no:number,title:string,sub:string,y:number,c:string}>=({t,no,title,sub,y,c})=>{const a=io(t,10);
+export const RecChip:React.FC<{t:number,no:number,title:string,sub:string,y:number,c:string}>=({t,no,title,sub,y,c})=>{const a=io(t,10);
   return <div style={{position:'absolute',left:60,top:y,opacity:a,transform:`translateX(${(1-a)*-30}px)`,background:'rgba(255,253,246,.9)',borderRadius:16,border:`4px solid ${c}`,padding:'12px 22px',fontFamily:SANS,boxShadow:'0 10px 26px rgba(0,0,0,.3)'}}>
     <div style={{fontSize:22,fontWeight:800,color:'#6b7488'}}>記録{no}　{sub}</div><div style={{fontSize:40,fontWeight:900,color:c}}>{title}</div></div>;};
 
@@ -51,6 +51,9 @@ export const Ep24H:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const n
   const you=wordAt(4,'あなた');
   const plan:[number,string][]=[[0,'hall'],[E(1)+6,'orb'],[S(4)-8,'stream'],[S(5)-6,'shelf']];
   const {cam,look,fov}=camAt(f,plan);
+  // ラベル板は、棚が正面に見える遠景と棚の正面のカットだけ（寄りのカットでは画面の端で見切れるので消す）
+  const labOn=(id:string)=>id==='hall'||id==='shelf'?1:0;let pi=0;while(pi+1<plan.length&&f>=plan[pi+1][0])pi++;
+  const labO=(pi>0?labOn(plan[pi-1][1]):1)+(labOn(plan[pi][1])-(pi>0?labOn(plan[pi-1][1]):1))*ez(f,plan[pi][0],plan[pi][0]+18);
   // 1行：「9種類」で棚が上から1段ずつ光る
   const nine=wordAt(1,'9種類');
   const lit=Array.from({length:9},(_,i)=>{const a=nine-18+i*5;return Math.max(0,Math.min(1,(f-a)/6))*(1-Math.max(0,Math.min(1,(f-(a+30))/16)));});
@@ -77,7 +80,7 @@ export const Ep24H:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;const n
     <BgmTrack totalFrames={EP24P_DUR} duck={[[wordAt(3,'人間')/FPS-0.4,E(3)/FPS+0.3]]}/>
     {board<1&&<AbsoluteFill><DioStage time="night" weather="clear" cam={cam} look={look} fov={fov} tag="読書室" ground="#a97a4c" lights={[]}>
       <ReadingHall glow={0.5} win="#6f9ad8" lamp={1.7}/>
-      <GreatShelf lit={f<S(5)?lit:lit5} seal={seal.map((v,i)=>n>=5?v:0)} labels={1}/>
+      <GreatShelf lit={f<S(5)?lit:lit5} seal={seal.map((v,i)=>n>=5?v:0)} labels={labO}/>
       <StonePedestal at={[ORB[0],0,ORB[2]]} rotY={0} w={0.8} h={1.2}/>
       <group userData={{float:true,lintSkip:true}}><AiNet2 f={f} p={[ORB[0],ORB[1],ORB[2]]} s={0.85} n={36} power={power} col={orbCol}/></group>
       <sprite position={[ORB[0],ORB[1],ORB[2]-0.2]} scale={[3.4+red,3.4+red,1]} userData={{float:true,lintSkip:true}}><spriteMaterial map={glowTex()} color={orbCol} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false}/></sprite>
