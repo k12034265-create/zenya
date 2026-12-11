@@ -19,7 +19,7 @@ const START='<!-- AUTO:START（tools/parts_catalog.mjs が書く。手で直さ�
 const END='<!-- AUTO:END -->';
 
 // 部品キットとして数えるファイル（場面・Root・index・デモは除く）
-const isKit=f=>/\.tsx$/.test(f)&&(/Kit\d?o?\.tsx$/.test(f)||/^(AIDesign|AiNet2|Place|Part1|TextFit|CamRigs|DCat)\.tsx$/.test(f));
+const isKit=f=>/\.tsx$/.test(f)&&(/Kit\d?o?\.tsx$/.test(f)||/^(AIDesign|AiNet2|Person2|Place|Part1|TextFit|CamRigs|DCat)\.tsx$/.test(f));
 
 function parseFile(file){
   const text=fs.readFileSync(path.join(SRC,file),'utf8');
