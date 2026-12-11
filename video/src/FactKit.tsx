@@ -64,10 +64,10 @@ export const PaperCard:React.FC<{t?:number,kind?:string,from:string,date:string,
 // kind='fact'(実際にあったこと)｜'pred'(予測)｜'meta'(たとえ)。src=出典（fact のときは必須）
 export const KindLine:React.FC<{kind:'fact'|'pred'|'meta',src?:string,t?:number}>=({kind,src='',t=99})=>{
   const L={fact:['実際にあったこと',FACT.FACT],pred:['予測',FACT.PRED],meta:['たとえ',FACT.META]}[kind];
-  return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:FACT.SANS}}>
-    <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.92)',borderRadius:6,padding:'4px 14px 4px 4px',maxWidth:'100%'}}>
-      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:19,padding:'3px 10px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
-      {src&&<span style={{fontSize:18,color:FACT.SUB,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
+  return <div style={{position:'absolute',left:390,top:20,maxWidth:1230,display:'flex',justifyContent:'flex-start',opacity:io(t,8),fontFamily:FACT.SANS}}>
+    <div style={{display:'flex',alignItems:'center',gap:16,background:'rgba(255,253,246,.94)',borderRadius:8,padding:'5px 18px 5px 5px',maxWidth:'100%',boxShadow:'0 2px 8px rgba(0,0,0,.18)'}}>
+      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:34,padding:'4px 16px',borderRadius:6,whiteSpace:'nowrap'}}>{L[0]}</span>
+      {src&&<span style={{fontSize:26,fontWeight:700,color:FACT.SUB,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
     </div></div>;};
 
 // ---------- 下中央：字幕 ----------
