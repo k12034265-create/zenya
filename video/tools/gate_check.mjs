@@ -15,7 +15,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {execFileSync, spawnSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process';
+import {bgmCheck} from './bgm_level.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -97,27 +98,8 @@ let measured = {};
 if (mp4) {
   const wh = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', mp4]).trim().split('\n')[0].replace(/x$/, '');
   const dur = Number(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).trim());
-  const vol = (ss, t) => {
-    // volumedetect の結果は stderr に出る
-    const r = spawnSync('ffmpeg', ['-nostats', '-hide_banner', '-ss', String(ss), '-t', String(t), '-i', mp4, '-af', 'volumedetect', '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
-    const m = String(r.stderr || '').match(/mean_volume:\s*(-?[\d.]+|-inf)\s*dB/);
-    return m ? (m[1] === '-inf' ? -99 : Number(m[1])) : NaN;
-  };
-  const hasAudio = sh('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', mp4]).trim() !== '';
-  let bgm = {ok: false, msg: '音声の流れが無い'};
-  if (hasAudio) {
-    // 頭（3〜29秒）が、32秒以降より1dB以上大きい＝0.16→0.09の段差がある、を見る（tools/check_bgm.sh と同じ考え）
-    const a = vol(3, 26);
-    const bStart = dur >= 100 ? 40 : 32;
-    const bLen = Math.min(60, dur - bStart - 1);
-    if (bLen < 4) bgm = {ok: false, msg: `動画が短すぎて段差を測れない（${dur.toFixed(1)}秒）`};
-    else {
-      const b = vol(bStart, bLen);
-      if (!(a > -60) || !(b > -60)) bgm = {ok: false, msg: `ほぼ無音（頭${a}dB／後${b}dB）`};
-      else if (a - b >= 1.0) bgm = {ok: true, msg: `BGM段差+${(a - b).toFixed(1)}dB`};
-      else bgm = {ok: false, msg: `頭と後の差が${(a - b).toFixed(1)}dB（BGMが無いか、音量が0.16→0.09になっていない）`};
-    }
-  }
+  // BGMは声の切れ目で測る（tools/bgm_level.mjs）。区間の平均だと声に埋もれて誤検出する
+  const bgm = bgmCheck(mp4, dur);
   const st = fs.statSync(mp4);
   const fd = fs.openSync(mp4, 'r'); const buf = Buffer.alloc(Math.min(st.size, 8 << 20)); fs.readSync(fd, buf, 0, buf.length, 0); fs.closeSync(fd);
   const sha = crypto.createHash('sha256').update(buf).update(String(st.size)).digest('hex').slice(0, 10);
@@ -171,6 +153,8 @@ for (const id of S.need) {
     const jn = jm ? jm[1] : '?';
     if (jn !== '0' && !/意図/.test(ev)) bad(id, `揺れの疑い ${jn}か所。拡大で見て、全部意図した動きなら証拠に「意図：…」と書く。本物なら直す`);
     if (/解像度: .*×/.test(s)) bad(id, 'precheck の解像度が×');
+    const vm = s.match(/車の向き:.*問題\(見せない\)\s*(\d+)件/);
+    if (vm && vm[1] !== '0') bad(id, `precheck の車の向き検査で問題 ${vm[1]}件（横滑り・後ろ向きに走る車）`);
     if (measured.mtime && fs.statSync(sum).mtimeMs < measured.mtime - 60e3) bad(id, 'precheck の結果が、渡す動画より古い（書き出し直した後に回し直す）');
     if (ng.length === before) extra.push(`幾何0件・揺れ${jn}`);
   }
