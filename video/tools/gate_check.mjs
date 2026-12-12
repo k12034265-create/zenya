@@ -17,6 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {bgmCheck} from './bgm_level.mjs';
+import {toolsFresh} from './tools_fresh.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -44,6 +45,8 @@ if (!gateFile || !stage || !STAGES[stage]) {
   console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 台本|試作|本編|ショート|公開 [--mp4 動画]');
   process.exit(2);
 }
+// 道具が main より古い写しなら止める（古い gate_check がBGMを声入りの平均で測って誤って止めた、2026-12-12）
+{ const f = toolsFresh(); if (!f.ok) { console.error(f.msg); process.exit(2); } if (f.warn) console.error('注意: ' + f.warn); }
 if (!fs.existsSync(gateFile)) { console.error(`ゲートのファイルがありません: ${gateFile}`); process.exit(2); }
 const S = STAGES[stage];
 if (S.video && !mp4) { console.error(`段階「${stage}」は --mp4 が要ります（解像度・BGM・precheck の新しさを測るため）`); process.exit(2); }
