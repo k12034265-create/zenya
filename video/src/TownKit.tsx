@@ -30,6 +30,10 @@ const winGrid=(key:string,cols:number,rows:number,wall:string,lit=0.15)=>canvasT
     const k=rnd(r*31+c*7+key.length);g.fillStyle=k<lit?'#f7e3a8':TOWN.GLASS;rr(g,x,y,44,44,3);
     g.fillStyle='rgba(255,255,255,0.45)';g.beginPath();g.moveTo(x+4,y+40);g.lineTo(x+16,y+4);g.lineTo(x+22,y+4);g.lineTo(x+10,y+40);g.fill();
     if(k>0.8){g.fillStyle='#e9e1d2';g.fillRect(x,y,16,44);}g.fillStyle='#ffffff';g.fillRect(x+21,y,2,44);}});
+// 夜の窓明かり用：winGrid と同じ並びで、灯る窓だけ黄色・ほかは黒（emissiveMap に使う）
+const winMask=(key:string,cols:number,rows:number,lit=0.15)=>canvasTex('wm'+key+cols+rows,cols*64,rows*64,g=>{
+  g.fillStyle='#000';g.fillRect(0,0,cols*64,rows*64);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=c*64+10,y=r*64+10;const k=rnd(r*31+c*7+key.length);if(k<lit){g.fillStyle='#ffd88a';rr(g,x,y,44,44,3);}}});
 const awningTex=(c:string)=>canvasTex('aw'+c,256,64,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#fbf7ef':c;g.fillRect(i*32,0,32,64);}});
 const roadTex=(rep:number)=>canvasTex('road',128,512,g=>{g.fillStyle=TOWN.ROAD;g.fillRect(0,0,128,512);
   for(let i=0;i<200;i++){g.fillStyle=`rgba(255,255,255,${0.03+rnd(i)*0.04})`;g.fillRect(rnd(i*3)*128,rnd(i*5)*512,2,2);}
@@ -182,7 +186,8 @@ export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rot
 // 2) 建物
 // =====================================================================
 // 家：壁・切妻屋根（軒が出る）・煙突・窓（枠）・扉・玄関の段
-export const House:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,roof?:string,wall?:string,s?:number}>=({at=[0,0,0],rotY=0,w=1.4,d=1.1,h=0.9,roof=TOWN.ROOF[0],wall=TOWN.WALL[0],s=1})=>{
+// glow 0〜1：夜に窓が灯る（窓の明るさ）
+export const House:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,roof?:string,wall?:string,s?:number,glow?:number}>=({at=[0,0,0],rotY=0,w=1.4,d=1.1,h=0.9,roof=TOWN.ROOF[0],wall=TOWN.WALL[0],s=1,glow=0})=>{
   const RH=0.55,E=0.1;
   const roofG=useMemo(()=>{const sh=new THREE.Shape();sh.moveTo(-(d/2+E),0);sh.lineTo(0,RH);sh.lineTo(d/2+E,0);sh.lineTo(d/2+E-0.06,0);sh.lineTo(0,RH-0.07);sh.lineTo(-(d/2+E-0.06),0);sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh,{depth:w+E*2,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,bevelSegments:2});g.translate(0,0,-(w+E*2)/2);return g;},[w,d]);
@@ -198,7 +203,7 @@ export const House:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:nu
     {/* 前面の窓2つと扉（面から3mm、枠は少し出る） */}
     {[-1,1].map(q=><group key={q} position={[q*w*0.28,0.08+h*0.55,d/2]}>
       <RBox w={0.3} h={0.3} d={0.03} r={0.01} at={[0,-0.15,0.012]} color={TOWN.FRAME} shadow={false}/>
-      <mesh position={[0,0,0.031]}><planeGeometry args={[0.24,0.24]}/><meshStandardMaterial map={winGrid('h',1,1,TOWN.FRAME)} roughness={0.4}/></mesh>
+      <mesh position={[0,0,0.031]}><planeGeometry args={[0.24,0.24]}/>{glow>0?<meshStandardMaterial color="#ffe0a0" emissive="#ffc870" emissiveIntensity={1.6*glow} roughness={0.6}/>:<meshStandardMaterial map={winGrid('h',1,1,TOWN.FRAME)} roughness={0.4}/>}</mesh>
       <RBox w={0.36} h={0.03} d={0.07} r={0.008} at={[0,-0.18,0.03]} color={TOWN.FRAME} shadow={false}/>
     </group>)}
     <RBox w={0.28} h={0.5} d={0.03} r={0.012} at={[0,0.08,d/2+0.012]} color="#8a5a35" shadow={false}/>
@@ -206,14 +211,15 @@ export const House:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:nu
     <RBox w={0.42} h={0.05} d={0.18} r={0.01} at={[0,0.03,d/2+0.08]} color="#cfc6b8" shadow={false} sink/>
   </group>;};
 // ビル（マンション・会社）：窓の並びの模様を4面に、屋上のへり、入口のひさし
-export const Building:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,floors?:number,wall?:string,lit?:number,entrance?:boolean}>=({at=[0,0,0],rotY=0,w=1.6,d=1.2,h=3.2,floors=8,wall=TOWN.WALL[3],lit=0.15,entrance=true})=>{
+// glow 0〜1：夜に lit の割合の窓が灯る
+export const Building:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:number,floors?:number,wall?:string,lit?:number,entrance?:boolean,glow?:number}>=({at=[0,0,0],rotY=0,w=1.6,d=1.2,h=3.2,floors=8,wall=TOWN.WALL[3],lit=0.15,entrance=true,glow=0})=>{
   const cols=Math.max(2,Math.round(w/0.32)),cd=Math.max(2,Math.round(d/0.32));const G=0.3; // 1階の高さ
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*1.1} d={d*1.1} at={[0,0,0]} h={h*0.6} o={0.3}/>
     <RBox w={w} h={h} d={d} r={0.03} at={[0,0,0]} color={wall} shadow={false}/>
     {/* 窓の模様：1階より上、4面（面から3mm） */}
     {[0,1,2,3].map(k=>{const a=k*Math.PI/2;const side=k%2===0;const L=side?w:d;const off=(side?d:w)/2+0.003;
-      return <mesh key={k} position={[Math.sin(a)*off,G+(h-G-0.12)/2,Math.cos(a)*off]} rotation={[0,a,0]}><planeGeometry args={[L-0.12,h-G-0.18]}/><meshStandardMaterial map={winGrid('b'+k+lit,side?cols:cd,floors,wall,lit)} roughness={0.5}/></mesh>;})}
+      return <mesh key={k} position={[Math.sin(a)*off,G+(h-G-0.12)/2,Math.cos(a)*off]} rotation={[0,a,0]}><planeGeometry args={[L-0.12,h-G-0.18]}/><meshStandardMaterial map={winGrid('b'+k+lit,side?cols:cd,floors,wall,lit)} roughness={0.5} emissiveMap={glow>0?winMask('b'+k+lit,side?cols:cd,floors,lit):null} emissive={glow>0?'#ffffff':'#000000'} emissiveIntensity={1.3*glow}/></mesh>;})}
     {/* 屋上のへり */}
     {[[0,d/2],[0,-d/2]].map(([x,z],i)=><RBox key={'p'+i} w={w} h={0.08} d={0.05} r={0.01} at={[x,h,z-(z>0?0.025:-0.025)]} color="#cfd4d9" shadow={false} sink/>)}
     {[[-w/2,0],[w/2,0]].map(([x,z],i)=><RBox key={'q'+i} w={0.05} h={0.08} d={d-0.1} r={0.01} at={[x-(x>0?0.025:-0.025),h,z]} color="#cfd4d9" shadow={false} sink/>)}
@@ -225,7 +231,8 @@ export const Building:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?
     </group>}
   </group>;};
 // 店：低い建物＋しま模様のひさし＋大きなガラス窓＋看板の板（文字なし）
-export const Shop:React.FC<{at?:number[],rotY?:number,color?:string,w?:number}>=({at=[0,0,0],rotY=0,color='#d9584a',w=1.4})=>{
+// glow 0〜1：夜に大きな窓が灯る
+export const Shop:React.FC<{at?:number[],rotY?:number,color?:string,w?:number,glow?:number}>=({at=[0,0,0],rotY=0,color='#d9584a',w=1.4,glow=0})=>{
   const d=1.0,h=0.9;
   const aw=useMemo(()=>{const g=new THREE.PlaneGeometry(w+0.1,0.32,1,1);return g;},[w]);
   return <group position={at as any} rotation={[0,rotY,0]}>
@@ -233,7 +240,7 @@ export const Shop:React.FC<{at?:number[],rotY?:number,color?:string,w?:number}>=
     <RBox w={w} h={h} d={d} r={0.03} at={[0,0,0]} color={TOWN.WALL[1]} shadow={false}/>
     <RBox w={w+0.04} h={0.08} d={d+0.04} r={0.02} at={[0,h,0]} color="#cfc6b8" shadow={false} sink/>
     {/* 大きな窓と入口（面から3mm） */}
-    <mesh position={[-w*0.18,0.36,d/2+0.003]}><planeGeometry args={[w*0.5,0.44]}/><meshStandardMaterial color={TOWN.GLASS} roughness={0.2}/></mesh>
+    <mesh position={[-w*0.18,0.36,d/2+0.003]}><planeGeometry args={[w*0.5,0.44]}/><meshStandardMaterial color={glow>0?'#ffe6b0':TOWN.GLASS} emissive={glow>0?'#ffc070':'#000000'} emissiveIntensity={1.5*glow} roughness={0.2}/></mesh>
     <mesh position={[w*0.28,0.26,d/2+0.003]}><planeGeometry args={[0.26,0.5]}/><meshStandardMaterial color="#7a5a3f"/></mesh>
     {/* ひさし：前に傾いた板（壁から出る） */}
     <mesh geometry={aw} position={[0,0.7,d/2+0.13]} rotation={[-1.05,0,0]} userData={{allowSink:true}}><meshStandardMaterial map={awningTex(color)} side={THREE.DoubleSide} roughness={0.8}/></mesh>
@@ -325,7 +332,7 @@ export const Bus:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}
     <RBox w={L} h={H} d={W} r={0.08} at={[0,R*0.6,0]} color={color} shadow={false}/>
     {[-1,1].map(q=><mesh key={q} position={[0,R*0.6+H*0.66,q*(W/2+0.003)]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[L-0.2,0.18]}/><meshStandardMaterial map={winGrid('bus',6,1,'#5a7a94',0)} roughness={0.2}/></mesh>)}
     <mesh position={[L/2+0.003,R*0.6+H*0.62,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[W*0.82,0.24]}/><meshStandardMaterial color="#5a7a94" roughness={0.2}/></mesh>
-    <mesh position={[L*0.3,R*0.6+0.24,W/2+0.006]}><planeGeometry args={[0.2,0.42]}/><meshStandardMaterial color="#d9a441"/></mesh>
+    <mesh position={[L*0.3,R*0.6+0.24,W/2+0.010]}><planeGeometry args={[0.2,0.42]}/><meshStandardMaterial color="#d9a441"/></mesh>
     {[[L*0.33,1],[L*0.33,-1],[-L*0.33,1],[-L*0.33,-1]].map(([x,z],i)=><Wheel key={i} p={[x,R,z*(W/2-0.02)]} r={R} spin={spin}/>)}
   </group>;};
 // 列車（1両）と線路
