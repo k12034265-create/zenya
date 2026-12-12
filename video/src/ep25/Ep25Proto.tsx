@@ -7,7 +7,10 @@
 import React from 'react';
 import {AbsoluteFill,Sequence,Audio,Img,staticFile,useCurrentFrame,Composition,getInputProps} from 'remotion';
 import T from './timeline.json';
-import {Diorama} from '../dio/Dioramas';
+import {ThreeCanvas} from '@remotion/three';
+import * as THREE from 'three';
+import {SoftCam,SoftStage} from '../SoftKit';
+import {RoomShell,Desk,Door,WallClock,Plant,PaperStack} from '../RoomKit';
 import {BoomBarrier,DoorChime} from '../GateKit';
 import {Person2} from '../Person2';
 import {RBox} from '../SoftKit';
@@ -30,22 +33,22 @@ const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word)
 const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
 const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
 
-// ======================= 3D：昼の市役所の前 =======================
-// 色の組み：空＝やわらかい白青／地面＝歩道の灰とイチョウの黄／主役＝赤白の遮断機と赤い札／AI＝青白い網の球
-const BAR=[2.95,0,-1.72];            // 遮断機の支柱（棒は +x へ 0.9）
-const CHIME=[3.62,0.27,-2.245];      // 市役所の正面玄関の横のインターホン
-const BACK=[5.13,0.22,-2.75];        // 建物の右の横＝裏口
-const WIN=[4.62,0.86,-2.12];         // 右の棟の2階の窓
-const BALL0=[2.8,0.36,-1.32];       // 歩道の上（遮断機の手前）
-const FLAGS=[{kind:'au',x:2.1},{kind:'uk',x:2.6},{kind:'ca',x:3.1},{kind:'us',x:3.6}];
-const FLAG_Z=-1.45;
-// 左の翼（中心 x=2.35）の窓のうち7つ（上の段4つ＋まん中の段3つ）。窓の格子は 4列×3段、1マス 0.2625×0.317
-const SHUT_Z=-2.188;
-const SHUT:number[][]=[[0,1.0],[1,1.0],[2,1.0],[3,1.0],[0,0.68],[1,0.68],[2,0.68]].map(([c,y])=>[2.35-0.394+c*0.2625,y]);
+// ======================= 3D：市役所の窓口ホール（中） =======================
+// 舞台の理由（KOH 12/12「窓口の話なのにずっと建物の外」）：台詞の主役は「役所の窓口」→ その物がある所＝市役所の窓口ホールの中。
+// 色の組み：明るい白い壁・タイルの床／各国の窓口は国旗の色の窓口灯／主役＝赤白の遮断機と立入禁止の札／AI＝青白い網の球
+const CX=[-3.3,-1.1,1.1,3.3];          // 窓口4つの x（オーストラリア・イギリス・カナダ・アメリカ）
+const CZ=-1.2;                          // カウンターの z
+const CLR=['#2a4aa0','#c8322a','#d4322b','#3c3b6e'];
+const FLAGS=[{kind:'au',x:CX[0]},{kind:'uk',x:CX[1]},{kind:'ca',x:CX[2]},{kind:'us',x:CX[3]}];
+const BAR=[-2.9,0,0.15];               // 遮断機の支柱（棒は +x へ）
+// 奥の壁の「17州の窓口」の格子：6列×3段（17マス）。左寄せ（右上に2Dの板が出るため）
+const GX=(c:number)=>-4.0+c*0.52, GY=(r:number)=>2.0+r*0.34, GZ=-2.99;
+const SHUT:number[][]=Array.from({length:7},(_,i)=>[GX(i%6),GY(Math.floor(i/6))]);
 const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
-  gate:{cam:[2.35,0.58,-0.6],cam2:[2.5,0.52,-0.8],look:[3.4,0.34,-1.8],fov:42},
-  hall:{cam:[2.85,0.95,0.45],cam2:[2.9,0.9,0.15],look:[2.85,0.72,-1.8],fov:44},
-  people:{cam:[1.9,1.2,0.25],cam2:[2.05,1.12,0.05],look:[3.2,0.38,-1.5],fov:38},
+  gate:{cam:[-1.2,1.35,3.6],cam2:[-1.7,1.3,3.1],look:[-2.8,0.95,-1.0],fov:50},
+  hall:{cam:[0.0,1.75,4.4],cam2:[0.2,1.7,4.0],look:[0.0,1.1,-1.2],fov:54},
+  state:{cam:[-0.5,1.7,3.8],cam2:[-0.2,1.7,3.5],look:[-1.6,1.9,-2.5],fov:56},
+  people:{cam:[0.6,1.35,3.5],cam2:[1.0,1.3,3.2],look:[1.7,0.9,-0.4],fov:50},
   visit:{cam:[5.25,0.85,-0.95],cam2:[5.15,0.8,-1.05],look:[4.3,0.55,-2.45],fov:46}};
 const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
   const [f0,id]=plan[i];const nx=plan[i+1];const f1=nx?nx[0]:EP25P_DUR;const S0=SHOT[id];
@@ -56,26 +59,45 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
 // 区間の線形補間（点の列を k で進む）
 const path=(pts:number[][],k:number)=>{const n=pts.length-1;const x=Math.max(0,Math.min(0.9999,k))*n;const i=Math.floor(x);return mix(pts[i],pts[i+1],x-i);};
 
-const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[],bs:number,chime:number,people:number,flock:{p:number[],s:number}[],flags:number[],shut:number}>=({cam,look,fov,f,ball,bs,chime,people,flock,flags,shut})=>
-  <Diorama id="civic" time="day" cam={cam} look={look} fov={fov}>
-    <BoomBarrier at={BAR} rotY={0} len={0.9}/>
-    <DoorChime at={CHIME} on={chime}/>
-    {/* 4行：17州のうち7つの窓口が閉じる＝市役所の窓に、順にシャッターが下りる（左の板の7枠と同じ数・同じ順） */}
-    {SHUT.map((q,i)=>{const k=Math.max(0,Math.min(1,shut-i));return k>0.01&&<group key={i} position={[q[0],q[1]+0.13,SHUT_Z]} scale={[1,k,1]}>
-      <RBox w={0.205} h={0.26} d={0.012} r={0.004} at={[0,-0.13,0]} color="#7d8696" rough={0.6} shadow={false} sink/>
-      {[0.2,0.1,0,-0.1,-0.2].map((y,j)=><mesh key={j} position={[0,-0.13+y*0.5,0.007]} userData={{allowSink:true}}><boxGeometry args={[0.2,0.008,0.01]}/><meshStandardMaterial color="#5c6474" roughness={0.6}/></mesh>)}
-    </group>;})}
-    {/* 2行：国の名前に合わせて、その国の国旗が窓口の前に立つ */}
-    {FLAGS.map((fl,i)=>flags[i]>0.02&&<Flag key={fl.kind} at={[fl.x,0,FLAG_Z]} s={0.55*flags[i]} kind={fl.kind} t={f/30+i} h={1.5}/>)}
-    <group userData={{float:true,lintSkip:true}}>{bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}
-    {flock.map((b,i)=>b.s>0.005&&<AiNet2 key={i} f={f+i*40} p={b.p} s={b.s} power={0.6}/>)}</group>
-    {/* 5行：遮断機の手前に、書類を持ったお年寄りと親子 */}
-    {people>0&&<group>
-      <Person2 at={[2.75,0,-1.2]} rotY={Math.PI*1.25} t={f/30} s={1.15} old cane={false} pose="clipboard" face="worried" cloth="#8a6b55" hairStyle="short"/>
-      <Person2 at={[3.55,0,-1.12]} rotY={Math.PI*1.3} s={1.15} pose="clipboard" face="flat" cloth="#6fb3d2" hairStyle="bob" hair="#4a3226"/>
-      <Person2 at={[3.2,0,-1.0]} rotY={Math.PI*1.35} s={1.15} kid face="open" cloth="#f2a65a" look={[0,0.4]}/>
-    </group>}
-  </Diorama>;
+// 窓口1つ：カウンター・窓口の人・国旗・上の窓口灯（lit 0〜1で点く）
+const Counter:React.FC<{i:number,lit:number,f:number,clerk:boolean}>=({i,lit,f,clerk})=>{const x=CX[i];
+  return <group>
+    <Desk at={[x,0,CZ]} w={1.8} d={0.7} top="#e9e2d4" leg="#8d949c"/>
+    <Flag at={[x+0.62,0.79,CZ-0.05]} s={0.3} kind={FLAGS[i].kind} t={f/30+i} h={1.5}/>
+    {/* 窓口灯：窓口の上に吊る札。点くと国旗の色に光る */}
+    <RBox w={1.1} h={0.28} d={0.06} r={0.02} at={[x,1.65,CZ-0.1]} color={lit>0.5?CLR[i]:'#7c8594'} rough={0.5} shadow={false} sink/>
+    <RBox w={0.9} h={0.08} d={0.02} r={0.01} at={[x,1.75,CZ-0.06]} color={lit>0.5?'#fff6d8':'#a9b0bd'} rough={0.5} shadow={false} sink/>
+    {clerk&&<Person2 at={[x-0.1,0,CZ-0.7]} rotY={0} s={1.5} t={f/30+i*7} face={i===1?'flat':'open'} outfit="shirt" cloth={['#6fa3d2','#d98b8b','#8cc7a1','#e0b979'][i]} hairStyle={(['short','bob','short','bob'] as const)[i]}/>}
+  </group>;};
+
+const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[],bs:number,people:number,lit:number[],shut:number,clerks:boolean}>=({cam,look,fov,f,ball,bs,people,lit,shut,clerks})=>
+  <ThreeCanvas width={1920} height={1080} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} camera={{fov:40,position:[0,2,8],near:0.02,far:120}}>
+    <SoftStage floor="#d9d4c8" size={60}>
+      <SoftCam pos={cam} look={look} fov={fov}/>
+      <RoomShell w={10} d={6} h={3.1} open={['front']} floor="tile" wall="#f1ece2"/>
+      {/* 入口の扉と時計・観葉植物 */}
+      <Door at={[4.4,0,-2.94]} w={0.9} h={2.05} open={0}/>
+      <WallClock at={[-1.1,2.75,-2.94]} hour={10.1} r={0.18}/>
+      <Plant at={[-4.55,0,-2.6]} s={1.6}/><Plant at={[4.5,0,1.9]} s={1.5}/>
+      {/* 4行：奥の壁の17州の窓口。7つにシャッターが下りる（右上の板の7枠と同じ数・同じ順） */}
+      {Array.from({length:17},(_,i)=><group key={i} position={[GX(i%6),GY(Math.floor(i/6)),GZ]}>
+        <RBox w={0.44} h={0.28} d={0.01} r={0.004} at={[0,-0.14,0.005]} color="#a9cde6" rough={0.4} shadow={false} sink/></group>)}
+      {SHUT.map((q,i)=>{const k=Math.max(0,Math.min(1,shut-i));return k>0.01&&<group key={i} position={[q[0],q[1]+0.0,GZ+0.02]} scale={[1,k,1]}>
+        <RBox w={0.46} h={0.3} d={0.012} r={0.004} at={[0,-0.3,0]} color="#7d8696" rough={0.6} shadow={false} sink/>
+        {[0.04,0.12,0.2,0.28].map((y,j)=><mesh key={j} position={[0,-y-0.01,0.008]} userData={{allowSink:true}}><boxGeometry args={[0.44,0.012,0.01]}/><meshStandardMaterial color="#5c6474" roughness={0.6}/></mesh>)}
+      </group>;})}
+      {CX.map((x,i)=><Counter key={i} i={i} lit={lit[i]} f={f} clerk={clerks}/>)}
+      {/* 1行：遮断機（人は通れない）。球だけが脇を抜けて窓口の端末へ入る */}
+      <BoomBarrier at={BAR} rotY={0} len={1.5}/>
+      <group userData={{float:true,lintSkip:true}}>{bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}</group>
+      {/* 5行：窓口の前に並ぶお年寄り・母親・子ども */}
+      {people>0&&<group>
+        <Person2 at={[0.55,0,0.0]} rotY={Math.PI} s={1.5} old cane={false} pose="clipboard" face="worried" cloth="#8a6b55" hairStyle="short"/>
+        <Person2 at={[1.35,0,0.1]} rotY={Math.PI} s={1.5} pose="clipboard" face="flat" cloth="#6fb3d2" hairStyle="bob" hair="#4a3226"/>
+        <Person2 at={[1.0,0,0.45]} rotY={Math.PI} s={1.5} kid face="open" cloth="#f2a65a"/>
+      </group>}
+    </SoftStage>
+  </ThreeCanvas>;
 
 // ======================= 2D：紙芝居の板 =======================
 const Board:React.FC<{o:number,children:any,dark?:boolean}>=({o,children,dark})=><AbsoluteFill style={{opacity:o,background:dark?'radial-gradient(ellipse at 50% 40%, #1f3a63 0%, #14284b 65%, #0d1b33 100%)':`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:dark?'#fff':INK}}>
@@ -179,24 +201,24 @@ export const Ep25Proto:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;con
   const bPM=ez(f,S(3)-10,S(3)+12)*(1-ez(f,E(3)+10,E(3)+30));
   const bD=ez(f,S(7)-8,S(7)+12);
   const board=Math.max(bPM,bD);
-  const plan:[number,string][]=[[0,'gate'],[S(2)-4,'hall'],[S(5)-8,'people']];
+  const plan:[number,string][]=[[0,'gate'],[S(2)-4,'hall'],[S(4)-8,'state'],[S(5)-8,'people']];
   const {cam,look,fov}=camAt(f,plan);
-  // AIの球：1行で遮断機の端を回り込み、玄関の扉の中へ消える
-  const k1=ez(f,12,S(1)+140);
-  const DOOR=[3.4,0.3,-2.32];
-  const ball=k1<1?path([BALL0,[3.3,0.36,-1.42],[4.02,0.36,-1.6],[3.98,0.36,-1.9],[3.45,0.34,-2.05]],k1):mix([3.45,0.34,-2.05],DOOR,ez(f,S(1)+140,S(1)+170));
-  const bs=0.15*(1-ez(f,S(1)+150,S(1)+172));
-  // 2行：玄関から出た網の球が、国名に合わせて旗から旗へ渡る（窓へ飛び込まない）。終わったら玄関へ戻る
-  const FT=FLAGS.map(q=>[q.x,0.98,FLAG_Z+0.1]);
+  // 1行：網の球が遮断機の脇を抜けて、1つ目の窓口の端末へ入る（人は止められている）
+  const k1=ez(f,12,S(1)+150);
+  const P1=[-0.5,0.6,1.1],C1=[CX[0],1.0,CZ];
+  const ball1=path([P1,[-1.2,0.65,0.15],[-2.0,0.85,-0.55],[-2.9,0.95,-1.0],C1],k1);
+  const bs1=0.15*ez(f,6,20)*(1-ez(f,S(1)+160,S(1)+185));
+  // 2行：球が国名に合わせて窓口から窓口へ渡る（窓口灯が国旗の色で点く）
   const tW=['オーストラリア','イギリス','カナダ','アメリカ'].map(w=>wordAt(2,w));
-  const hop:{p:number[],s:number}[]=[];
-  {const D0=[3.4,0.45,-2.05];let p=D0;const sc=0.12*ez(f,tW[0]-30,tW[0]-8)*(1-ez(f,E(2)+4,E(2)+26));
-    if(f<tW[1]-10)p=mix(D0,FT[0],ez(f,tW[0]-28,tW[0]+8)); else if(f<tW[2]-10)p=mix(FT[0],FT[1],ez(f,tW[1]-12,tW[1]+10)); else if(f<tW[3]-10)p=mix(FT[1],FT[2],ez(f,tW[2]-12,tW[2]+10)); else p=f<E(2)?mix(FT[2],FT[3],ez(f,tW[3]-12,tW[3]+10)):mix(FT[3],D0,ez(f,E(2)+4,E(2)+26));
-    hop.push({p,s:sc});}
-  hop.push({p:[3.4,0.55,-2.0],s:0.11*ez(f,S(5)-12,S(5)+10)*(1-ez(f,S(7)-30,S(7)-6))});
-  const flock=hop;
+  const CP=CX.map(x=>[x,1.3,CZ]);
+  let p2=CP[0];
+  if(f<tW[1]-10)p2=CP[0]; else if(f<tW[2]-10)p2=mix(CP[0],CP[1],ez(f,tW[1]-12,tW[1]+10)); else if(f<tW[3]-10)p2=mix(CP[1],CP[2],ez(f,tW[2]-12,tW[2]+10)); else p2=mix(CP[2],CP[3],ez(f,tW[3]-12,tW[3]+10));
+  const bs2=0.14*ez(f,S(2)-20,tW[0]-4)*(1-ez(f,E(2)+4,E(2)+26));
+  const bs5=0.12*ez(f,S(5)-12,S(5)+10)*(1-ez(f,S(7)-30,S(7)-6));
+  const useBall=n>=5?[1.0,1.35,-0.6]:n>=2?p2:ball1;
+  const ball=useBall,bs=n>=5?bs5:n>=2?bs2:bs1;
+  const lit=tW.map(t=>ez(f,t-6,t+8));
   const chime=0;
-  const flags=['オーストラリア','イギリス','カナダ','アメリカ'].map(w=>ez(f,wordAt(2,w)-6,wordAt(2,w)+12)*(1-ez(f,E(2),E(2)+20)));
   const hudOn=f>=wordAt(2,'オーストラリア')-4;
   const shown=f<wordAt(2,'イギリス')?1:f<wordAt(2,'カナダ')?2:f<wordAt(2,'アメリカ')?3:4;
   const hi=n===2?shown-1:-1;
@@ -205,7 +227,7 @@ export const Ep25Proto:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;con
   return <AbsoluteFill style={{background:'#cfe0ec'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z25/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <BgmTrack totalFrames={EP25P_DUR}/>
-    {board<1&&<AbsoluteFill><Hall cam={cam} look={look} fov={fov} f={f} ball={ball} bs={bs} chime={chime} people={n>=5?1:0} flock={flock} flags={flags} shut={shutCount}/></AbsoluteFill>}
+    {board<1&&<AbsoluteFill><Hall cam={cam} look={look} fov={fov} f={f} ball={ball} bs={bs} people={n>=5?1:0} lit={lit} shut={shutCount} clerks/></AbsoluteFill>}
     <TextRoot>
       {n===1&&<Hook t={f-S(1)}/>}
       {n===1&&f>=wordAt(1,'しかも')-4&&<NoOrder t={f-wordAt(1,'しかも')+4}/>}
