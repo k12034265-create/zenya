@@ -10,6 +10,8 @@ import T from './timeline.json';
 import {Diorama} from '../dio/Dioramas';
 import {BoomBarrier,DoorChime} from '../GateKit';
 import {Person2} from '../Person2';
+import {RBox} from '../SoftKit';
+import {Flag} from '../PropKit';
 import {AiNet2} from '../AiNet2';
 import {KindLine,Sub,DateTag} from '../FactKit';
 import {BgmTrack} from '../Bgm';
@@ -35,9 +37,14 @@ const CHIME=[3.62,0.27,-2.245];      // 市役所の正面玄関の横のイン�
 const BACK=[5.13,0.22,-2.75];        // 建物の右の横＝裏口
 const WIN=[4.62,0.86,-2.12];         // 右の棟の2階の窓
 const BALL0=[2.8,0.36,-1.32];       // 歩道の上（遮断機の手前）
+const FLAGS=[{kind:'au',x:2.1},{kind:'uk',x:2.6},{kind:'ca',x:3.1},{kind:'us',x:3.6}];
+const FLAG_Z=-1.45;
+// 左の翼（中心 x=2.35）の窓のうち7つ（上の段4つ＋まん中の段3つ）。窓の格子は 4列×3段、1マス 0.2625×0.317
+const SHUT_Z=-2.188;
+const SHUT:number[][]=[[0,1.0],[1,1.0],[2,1.0],[3,1.0],[0,0.68],[1,0.68],[2,0.68]].map(([c,y])=>[2.35-0.394+c*0.2625,y]);
 const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
   gate:{cam:[2.35,0.58,-0.6],cam2:[2.5,0.52,-0.8],look:[3.4,0.34,-1.8],fov:42},
-  hall:{cam:[2.0,1.35,0.3],cam2:[2.15,1.25,0.05],look:[3.5,0.6,-2.2],fov:46},
+  hall:{cam:[2.85,0.95,0.45],cam2:[2.9,0.9,0.15],look:[2.85,0.72,-1.8],fov:44},
   people:{cam:[1.9,1.2,0.25],cam2:[2.05,1.12,0.05],look:[3.2,0.38,-1.5],fov:38},
   visit:{cam:[5.25,0.85,-0.95],cam2:[5.15,0.8,-1.05],look:[4.3,0.55,-2.45],fov:46}};
 const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
@@ -49,16 +56,23 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
 // 区間の線形補間（点の列を k で進む）
 const path=(pts:number[][],k:number)=>{const n=pts.length-1;const x=Math.max(0,Math.min(0.9999,k))*n;const i=Math.floor(x);return mix(pts[i],pts[i+1],x-i);};
 
-const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[],bs:number,chime:number,people:number,flock:{p:number[],s:number}[]}>=({cam,look,fov,f,ball,bs,chime,people,flock})=>
+const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[],bs:number,chime:number,people:number,flock:{p:number[],s:number}[],flags:number[],shut:number}>=({cam,look,fov,f,ball,bs,chime,people,flock,flags,shut})=>
   <Diorama id="civic" time="day" cam={cam} look={look} fov={fov}>
     <BoomBarrier at={BAR} rotY={0} len={0.9}/>
     <DoorChime at={CHIME} on={chime}/>
+    {/* 4行：17州のうち7つの窓口が閉じる＝市役所の窓に、順にシャッターが下りる（左の板の7枠と同じ数・同じ順） */}
+    {SHUT.map((q,i)=>{const k=Math.max(0,Math.min(1,shut-i));return k>0.01&&<group key={i} position={[q[0],q[1]+0.13,SHUT_Z]} scale={[1,k,1]}>
+      <RBox w={0.205} h={0.26} d={0.012} r={0.004} at={[0,-0.13,0]} color="#7d8696" rough={0.6} shadow={false} sink/>
+      {[0.2,0.1,0,-0.1,-0.2].map((y,j)=><mesh key={j} position={[0,-0.13+y*0.5,0.007]} userData={{allowSink:true}}><boxGeometry args={[0.2,0.008,0.01]}/><meshStandardMaterial color="#5c6474" roughness={0.6}/></mesh>)}
+    </group>;})}
+    {/* 2行：国の名前に合わせて、その国の国旗が窓口の前に立つ */}
+    {FLAGS.map((fl,i)=>flags[i]>0.02&&<Flag key={fl.kind} at={[fl.x,0,FLAG_Z]} s={0.55*flags[i]} kind={fl.kind} t={f/30+i} h={1.5}/>)}
     <group userData={{float:true,lintSkip:true}}>{bs>0.005&&<AiNet2 f={f} p={ball} s={bs} power={0.7}/>}
     {flock.map((b,i)=>b.s>0.005&&<AiNet2 key={i} f={f+i*40} p={b.p} s={b.s} power={0.6}/>)}</group>
     {/* 5行：遮断機の手前に、書類を持ったお年寄りと親子 */}
     {people>0&&<group>
       <Person2 at={[2.75,0,-1.2]} rotY={Math.PI*1.25} t={f/30} s={1.15} old cane={false} pose="clipboard" face="worried" cloth="#8a6b55" hairStyle="short"/>
-      <Person2 at={[3.55,0,-1.12]} rotY={Math.PI*1.3} s={1.15} pose="readBook" face="flat" cloth="#6fb3d2" hairStyle="bob" hair="#4a3226"/>
+      <Person2 at={[3.55,0,-1.12]} rotY={Math.PI*1.3} s={1.15} pose="clipboard" face="flat" cloth="#6fb3d2" hairStyle="bob" hair="#4a3226"/>
       <Person2 at={[3.2,0,-1.0]} rotY={Math.PI*1.35} s={1.15} kid face="open" cloth="#f2a65a" look={[0,0.4]}/>
     </group>}
   </Diorama>;
@@ -119,16 +133,22 @@ const NoTag:React.FC<{t:number,x:number,y:number}>=({t,x,y})=>{const a=io(t,8);
   return <div style={{position:'absolute',left:x,top:y,opacity:a,transform:`scale(${0.8+0.2*a})`,fontFamily:SANS,background:'#fff',border:`5px solid ${RED}`,color:RED,fontSize:44,fontWeight:900,padding:'4px 20px',borderRadius:14,boxShadow:'0 8px 20px rgba(0,0,0,.25)'}}>ダメです</div>;};
 // 定点：右上「AIが入った国」
 const COUNTRIES=[['オーストラリア','公的医療'],['イギリス','年金'],['カナダ','外務省'],['アメリカ','失業保険 17州']];
+const MiniFlag:React.FC<{k:number,on:boolean}>=({k,on})=><svg width="34" height="23" viewBox="0 0 34 23" style={{borderRadius:3,boxShadow:'0 0 0 1.5px rgba(27,31,42,.45)',opacity:on?1:0.35,flex:'none'}}>
+  {k===0&&<><rect width="34" height="23" fill="#1b2a78"/><rect width="16" height="11" fill="#fbfaf6"/><rect x="6" width="4" height="11" fill="#c8322a"/><rect y="4" width="16" height="3" fill="#c8322a"/><circle cx="8" cy="17" r="3" fill="#fbfaf6"/><circle cx="25" cy="8" r="1.4" fill="#fbfaf6"/><circle cx="22" cy="14" r="1.4" fill="#fbfaf6"/><circle cx="28" cy="13" r="1.4" fill="#fbfaf6"/><circle cx="25" cy="19" r="1.4" fill="#fbfaf6"/></>}
+  {k===1&&<><rect width="34" height="23" fill="#22307a"/><path d="M0 0L34 23M34 0L0 23" stroke="#fbfaf6" strokeWidth="5"/><path d="M0 0L34 23M34 0L0 23" stroke="#c8322a" strokeWidth="1.8"/><rect x="13" width="8" height="23" fill="#fbfaf6"/><rect y="7.5" width="34" height="8" fill="#fbfaf6"/><rect x="14.8" width="4.4" height="23" fill="#c8322a"/><rect y="9.3" width="34" height="4.4" fill="#c8322a"/></>}
+  {k===2&&<><rect width="34" height="23" fill="#d4322b"/><rect x="8.5" width="17" height="23" fill="#fbfaf6"/><path d="M17 4L19 9L23 8L20.5 12.5L22 14L17.8 14.2L17.8 19L16.2 19L16.2 14.2L12 14L13.5 12.5L11 8L15 9Z" fill="#d4322b"/></>}
+  {k===3&&<><rect width="34" height="23" fill="#fbfaf6"/>{[0,2,4,6,8,10,12].map(i=><rect key={i} y={i*23/13} width="34" height={23/13} fill="#b8322e"/>)}<rect width="15" height="12.4" fill="#3c3b6e"/></>}
+</svg>;
 const EnteredHud:React.FC<{shown:number,hi:number,big:number}>=({shown,hi,big})=><div style={{position:'absolute',right:30,top:24,width:300,transform:`scale(${1+0.35*big})`,transformOrigin:'top right',background:'rgba(255,253,246,.93)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
   <div style={{fontSize:19,fontWeight:900,color:NAVY,marginBottom:4}}>AIが入った国の役所</div>
   {COUNTRIES.map((c,i)=>{const on=i<shown;return <div key={i} style={{display:'flex',alignItems:'center',gap:8,height:34,opacity:on?1:0.3,background:i===hi?'#fff3c4':'transparent',borderRadius:6,padding:'0 4px'}}>
-    <span style={{width:16,height:16,borderRadius:8,background:on?RED:'#b9bfca',boxShadow:on?'0 0 0 4px rgba(210,58,50,.2)':'none'}}/>
+    <MiniFlag k={i} on={on}/>
     <span style={{fontSize:20,fontWeight:900,color:INK,whiteSpace:'nowrap'}}>{c[0]}</span>
     <span style={{fontSize:15,fontWeight:700,color:SUBC,whiteSpace:'nowrap'}}>{c[1]}</span></div>;})}
 </div>;
 // 4行：アメリカの17州の窓口。7つにシャッターが下りる
 const StatePanel:React.FC<{t:number,close:number}>=({t,close})=>{const a=io(t,12);const nClosed=Math.min(7,Math.floor(close));
-  return <div style={{position:'absolute',left:50,top:110,width:780,opacity:a,transform:`translateX(${(1-a)*-40}px)`,background:'rgba(255,253,246,.92)',borderRadius:22,border:`5px solid ${NAVY}`,boxShadow:'0 16px 40px rgba(0,0,0,.25)',padding:'24px 28px',fontFamily:SANS}}>
+  return <div style={{position:'absolute',right:40,top:232,width:780,opacity:a,transform:`translateX(${(1-a)*40}px)`,background:'rgba(255,253,246,.92)',borderRadius:22,border:`5px solid ${NAVY}`,boxShadow:'0 16px 40px rgba(0,0,0,.25)',padding:'24px 28px',fontFamily:SANS}}>
     <div style={{fontSize:32,fontWeight:900,color:NAVY}}>アメリカ　失業保険の窓口</div>
     <div style={{fontSize:24,fontWeight:800,color:SUBC,marginTop:4}}>12月4日から6日間　AIを使ったとみられる攻撃　<span style={{fontSize:18}}>（AP 2026-12-10）</span></div>
     <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:12,marginTop:20}}>
@@ -166,27 +186,33 @@ export const Ep25Proto:React.FC=()=>{const f=useCurrentFrame();const s=f/FPS;con
   const DOOR=[3.4,0.3,-2.32];
   const ball=k1<1?path([BALL0,[3.3,0.36,-1.42],[4.02,0.36,-1.6],[3.98,0.36,-1.9],[3.45,0.34,-2.05]],k1):mix([3.45,0.34,-2.05],DOOR,ez(f,S(1)+140,S(1)+170));
   const bs=0.15*(1-ez(f,S(1)+150,S(1)+172));
-  // 2行：国の名前に合わせて、網の球が1つずつ別の窓へ飛んで入る
-  const WINS=[[2.12,0.92,-2.17],[2.68,0.55,-2.17],[4.15,0.92,-2.17],[4.72,0.55,-2.17]];
-  const FROM=[[0.6,1.7,0.6],[1.0,1.4,1.2],[5.8,1.8,0.8],[6.2,1.3,0.2]];
-  const flock=['オーストラリア','イギリス','カナダ','アメリカ'].map((w,i)=>{const t0=wordAt(2,w);const kk=ez(f,t0,t0+30);const p=mix(FROM[i],[WINS[i][0],WINS[i][1],WINS[i][2]+0.25],kk);
-    const into=ez(f,t0+30,t0+44);return {p:into>0?mix(p,WINS[i],into):p,s:f<t0?0:0.09*(1-into)};});
+  // 2行：玄関から出た網の球が、国名に合わせて旗から旗へ渡る（窓へ飛び込まない）。終わったら玄関へ戻る
+  const FT=FLAGS.map(q=>[q.x,0.98,FLAG_Z+0.1]);
+  const tW=['オーストラリア','イギリス','カナダ','アメリカ'].map(w=>wordAt(2,w));
+  const hop:{p:number[],s:number}[]=[];
+  {const D0=[3.4,0.45,-2.05];let p=D0;const sc=0.12*ez(f,tW[0]-30,tW[0]-8)*(1-ez(f,E(2)+4,E(2)+26));
+    if(f<tW[1]-10)p=mix(D0,FT[0],ez(f,tW[0]-28,tW[0]+8)); else if(f<tW[2]-10)p=mix(FT[0],FT[1],ez(f,tW[1]-12,tW[1]+10)); else if(f<tW[3]-10)p=mix(FT[1],FT[2],ez(f,tW[2]-12,tW[2]+10)); else p=f<E(2)?mix(FT[2],FT[3],ez(f,tW[3]-12,tW[3]+10)):mix(FT[3],D0,ez(f,E(2)+4,E(2)+26));
+    hop.push({p,s:sc});}
+  hop.push({p:[3.4,0.55,-2.0],s:0.11*ez(f,S(5)-12,S(5)+10)*(1-ez(f,S(7)-30,S(7)-6))});
+  const flock=hop;
   const chime=0;
+  const flags=['オーストラリア','イギリス','カナダ','アメリカ'].map(w=>ez(f,wordAt(2,w)-6,wordAt(2,w)+12)*(1-ez(f,E(2),E(2)+20)));
   const hudOn=f>=wordAt(2,'オーストラリア')-4;
   const shown=f<wordAt(2,'イギリス')?1:f<wordAt(2,'カナダ')?2:f<wordAt(2,'アメリカ')?3:4;
   const hi=n===2?shown-1:-1;
   const closeT=(f-wordAt(4,'7つ'))/5;
+  const shutCount=Math.max(0,closeT);
   return <AbsoluteFill style={{background:'#cfe0ec'}}>
     {LN.map(l=><Sequence key={l.n} from={Math.round(l.start*FPS)} durationInFrames={Math.ceil(l.dur*FPS)+6}><Audio src={staticFile(`z25/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <BgmTrack totalFrames={EP25P_DUR}/>
-    {board<1&&<AbsoluteFill><Hall cam={cam} look={look} fov={fov} f={f} ball={ball} bs={bs} chime={chime} people={n>=5?1:0} flock={flock}/></AbsoluteFill>}
+    {board<1&&<AbsoluteFill><Hall cam={cam} look={look} fov={fov} f={f} ball={ball} bs={bs} chime={chime} people={n>=5?1:0} flock={flock} flags={flags} shut={shutCount}/></AbsoluteFill>}
     <TextRoot>
       {n===1&&<Hook t={f-S(1)}/>}
-      {n===1&&f>=40&&<NoOrder t={f-40}/>}
+      {n===1&&f>=wordAt(1,'しかも')-4&&<NoOrder t={f-wordAt(1,'しかも')+4}/>}
             {n===4&&<StatePanel t={f-S(4)+4} close={Math.max(0,closeT)}/>}
       {n===5&&<div style={{position:'absolute',left:0,right:0,top:120,textAlign:'center',opacity:io(f-wordAt(5,'年金'),10),fontFamily:SANS}}>
         <span style={{fontSize:62,fontWeight:900,color:'#fff',WebkitTextStroke:'10px #14284b',paintOrder:'stroke fill'}}>あなたの<span style={{color:'#ffd15a'}}>年金・給付金</span>の窓口も</span></div>}
-      {bPM>0&&<Board o={bPM}><PmBoard t={f-S(3)} qAt={wordAt(3,'ノー')-S(3)}/></Board>}
+      {bPM>0&&<Board o={bPM}><div style={{position:'absolute',inset:0,transform:`scale(${1+0.035*io(f-S(3),190)})`,transformOrigin:'35% 50%'}}><PmBoard t={f-S(3)} qAt={wordAt(3,'ノー')-S(3)}/></div></Board>}
       {bD>0&&<Board o={bD}><DoorRow t={f-S(7)} open={ez(f,wordAt(7,'5枚')+6,wordAt(7,'5枚')+30)} last={ez(f,wordAt(7,'あなた'),wordAt(7,'あなた')+16)+0.6*ez(f,E(7),EP25P_DUR)}/></Board>}
       {hudOn&&board<0.5&&<div style={{opacity:io(f-wordAt(2,'オーストラリア')+4,10)}}><EnteredHud shown={shown} hi={hi} big={n===2?1-io(f-E(2)+10,20):0}/></div>}
       {board<0.5&&<DateTag date={n===4?'2026.12.4〜':n>=5?'2026.12.11':'2026.6〜12'} sub={n===4?'アメリカ':n>=5?'いま':'この半年'}/>}

@@ -38,7 +38,7 @@ export const Chip:React.FC<{at?:number[],rotY?:number,s?:number,lid?:string}>=({
     <RBox w={0.3} h={0.05} d={0.3} r={0.012} at={[0,0.025,0]} color={PROP.DIE} rough={0.5} shadow={false} sink/>
     <RBox w={0.22} h={0.02} d={0.22} r={0.008} at={[0,0.075,0]} color={lid} rough={0.3} shadow={false} sink/>
   </group>;};
-// 国旗：台・ポール・玉・波打つ布。kind = jp / us / cn / eu / uk / plain（plain は color の一色）
+// 国旗：台・ポール・玉・波打つ布。kind = jp / us / cn / eu / uk / au（オーストラリア）/ ca（カナダ）/ plain（plain は color の一色）
 const flagTex=(kind:string,color:string)=>canvasTex('flag'+kind+color,300,200,g=>{
   const W=300,H=200;
   if(kind==='jp'){g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.fillStyle='#c8322a';g.beginPath();g.arc(W/2,H/2,H*0.3,0,Math.PI*2);g.fill();}
@@ -49,6 +49,9 @@ const flagTex=(kind:string,color:string)=>canvasTex('flag'+kind+color,300,200,g=
   else if(kind==='eu'){g.fillStyle='#22439a';g.fillRect(0,0,W,H);g.fillStyle='#f6d34a';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.beginPath();g.arc(W/2+Math.cos(a)*60,H/2+Math.sin(a)*60,8,0,Math.PI*2);g.fill();}}
   else if(kind==='uk'){g.fillStyle='#22307a';g.fillRect(0,0,W,H);g.strokeStyle='#fbfaf6';g.lineWidth=36;g.beginPath();g.moveTo(0,0);g.lineTo(W,H);g.moveTo(W,0);g.lineTo(0,H);g.stroke();
     g.strokeStyle='#c8322a';g.lineWidth=12;g.stroke();g.fillStyle='#fbfaf6';g.fillRect(W/2-30,0,60,H);g.fillRect(0,H/2-30,W,60);g.fillStyle='#c8322a';g.fillRect(W/2-18,0,36,H);g.fillRect(0,H/2-18,W,36);}
+  else if(kind==='au'){g.fillStyle='#1b2a78';g.fillRect(0,0,W,H);const cw=W*0.5,ch=H*0.5;g.save();g.beginPath();g.rect(0,0,cw,ch);g.clip();g.strokeStyle='#fbfaf6';g.lineWidth=16;g.beginPath();g.moveTo(0,0);g.lineTo(cw,ch);g.moveTo(cw,0);g.lineTo(0,ch);g.stroke();g.strokeStyle='#c8322a';g.lineWidth=6;g.stroke();g.fillStyle='#fbfaf6';g.fillRect(cw/2-14,0,28,ch);g.fillRect(0,ch/2-14,cw,28);g.fillStyle='#c8322a';g.fillRect(cw/2-8,0,16,ch);g.fillRect(0,ch/2-8,cw,16);g.restore();
+    const star=(x:number,y:number,r:number,n=7)=>{g.beginPath();for(let i=0;i<n*2;i++){const an=-Math.PI/2+i*Math.PI/n;const rr=i%2?r*0.45:r;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}g.closePath();g.fill();};g.fillStyle='#fbfaf6';star(W*0.25,H*0.76,28);[[0.72,0.2,10],[0.6,0.5,10],[0.85,0.46,10],[0.72,0.82,10]].forEach(q=>star(W*q[0],H*q[1],q[2],5));}
+  else if(kind==='ca'){g.fillStyle='#d4322b';g.fillRect(0,0,W,H);g.fillStyle='#fbfaf6';g.fillRect(W*0.25,0,W*0.5,H);g.fillStyle='#d4322b';g.beginPath();[[0,-1],[0.2,-0.5],[0.55,-0.7],[0.42,-0.1],[0.85,-0.3],[0.62,0.2],[0.8,0.45],[0.12,0.42],[0.08,0.9],[-0.08,0.9],[-0.12,0.42],[-0.8,0.45],[-0.62,0.2],[-0.85,-0.3],[-0.42,-0.1],[-0.55,-0.7],[-0.2,-0.5]].forEach(q=>g.lineTo(W/2+q[0]*52,H/2+q[1]*62-6));g.closePath();g.fill();}
   else{g.fillStyle=color;g.fillRect(0,0,W,H);}
   // 布のしわの陰
   for(let i=0;i<6;i++){const x=i*W/6;const gr=g.createLinearGradient(x,0,x+W/6,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.5,'rgba(0,0,0,0.07)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x,0,W/6,H);}});
