@@ -51,7 +51,11 @@ function parseFile(file){
 
 export function scan(){
   const files=fs.readdirSync(SRC).filter(isKit).sort();
-  return files.flatMap(parseFile);
+  // ジオラマの舞台（src/dio）：部品キット StageKit、舞台の入口 Dioramas、舞台の土台 DioStage、舞台表の型 StageScenes
+  const dio=fs.existsSync(path.join(SRC,'dio'))?fs.readdirSync(path.join(SRC,'dio')).filter(f=>/^(StageKit|Dioramas|DioStage|StageScenes)\.tsx$/.test(f)).sort().map(f=>'dio/'+f):[];
+  // 方針Cの3Dと2Dの図（src/hyb）
+  const hyb=fs.existsSync(path.join(SRC,'hyb'))?fs.readdirSync(path.join(SRC,'hyb')).filter(f=>/^(World3D|AmbientStage|BranchingPath|CoreQuotePanel|NetworkNodes|ScaleComparison|StepMechanism|TimelineProgress)\.tsx$/.test(f)).sort().map(f=>'hyb/'+f):[];
+  return [...files,...dio,...hyb].flatMap(parseFile);
 }
 
 function render(parts){
@@ -99,7 +103,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
     for(const p of hit)console.log(`${p.name}\t${p.file}:${p.line}\t${p.desc}`);
     if(!hit.length)console.log('該当なし（新しく作ってよい。作ったら目録に足す）');
   }else if(opt('--dup')){
-    const f=path.resolve(opt('--dup'));const rel=path.basename(f);
+    const f=path.resolve(opt('--dup'));const rel=path.relative(SRC,f);
     const mine=parseFile(rel);const others=parts.filter(p=>p.file!==rel);
     const tok=s=>s.replace(/[^\p{L}\p{N}]+/gu,' ').toLowerCase();
     let n=0;
