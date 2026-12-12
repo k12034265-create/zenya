@@ -38,11 +38,11 @@ const DOORS=HOUSES.map(h=>({x:h.x+h.w*0.26,z:h.z+0.575+0.012}));
 const CAL=[-2.85,0.006,-3.45];
 const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
   key:{cam:[-3.5,0.33,-3.45],cam2:[-3.46,0.35,-3.3],look:[-3.6,0.29,-3.92],fov:30},
-  cal:{cam:[-1.85,0.56,-2.75],cam2:[-2.0,0.56,-2.72],look:[-2.9,0.4,-3.5],fov:42},
+  cal:{cam:[-1.85,0.56,-2.75],cam2:[-2.08,0.5,-2.95],look:[-2.9,0.4,-3.5],fov:42},
   street:{cam:[0.9,0.85,-2.9],cam2:[0.6,0.82,-2.9],look:[-4.5,0.35,-3.65],fov:44},
   nsa:{cam:[-1.15,0.64,-2.85],cam2:[-1.3,0.64,-2.85],look:[-3.2,0.38,-3.45],fov:42},
   mom:{cam:[-0.95,0.55,-2.6],cam2:[-1.05,0.55,-2.65],look:[-2.15,0.3,-3.62],fov:40},
-  smith:{cam:[-6.75,0.86,-2.8],cam2:[-6.6,0.84,-2.82],look:[-4.5,0.26,-3.8],fov:38},
+  smith:{cam:[-6.45,0.92,-2.82],cam2:[-6.3,0.9,-2.84],look:[-5.3,0.3,-3.75],fov:42},
   calc:{cam:[-2.35,0.95,-2.9],cam2:[-2.42,0.92,-2.92],look:[-2.9,0.62,-3.5],fov:46}};
 const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f>=plan[i+1][0])i++;
   const [f0,id0]=plan[i];const cut=id0.startsWith('!');const id=id0.replace('!','');const nx=plan[i+1];const f1=nx?nx[0]:EP26P_DUR;const S0=SHOT[id];
@@ -61,9 +61,9 @@ const Street:React.FC<{cam:number[],look:number[],fov:number,st:St}>=({cam,look,
     {/* 5行：母親が自分の家の玄関の前でスマホを顔にかざす */}
     {st.mom>0&&<Person2 at={[DOORS[2].x+0.2,0,DOORS[2].z+0.3]} rotY={0.35} s={0.8} t={s} pose="phone" face="smile" hairStyle="bob" hair="#4a3226" top="#e9a7a0" skirt="#5d6b8a"/>}
     {/* 6行：鍵屋2人が玄関の前にしゃがみ、鍵を外す。外した鍵は木箱へ */}
-    {st.smith>0&&<>
-      <Person2 at={[DOORS[0].x+0.02,0,DOORS[0].z+0.42]} rotY={Math.PI} s={0.8} t={s} outfit="work" pose="kneel" face="focus" hairStyle="short" top="#3f6b8f"/>
-      <Person2 at={[DOORS[1].x+0.24,0,DOORS[1].z+0.46]} rotY={Math.PI+0.5} s={0.8} t={s+1} outfit="work" pose="tool" face="flat" hairStyle="buzz" top="#3f6b8f"/>
+    {st.smith>0&&f<S(7)-6&&<>
+      <Person2 at={[DOORS[0].x+0.02,0,DOORS[0].z+0.42]} rotY={Math.PI} s={0.8} t={s} outfit="work" pose="kneel" face="focus" hairStyle="buzz" top="#3f6b8f"/>
+      <Person2 at={[DOORS[1].x-0.04,0,DOORS[1].z+0.36]} rotY={Math.PI} s={0.8} t={s+1} outfit="work" pose="kneel" face="flat" hairStyle="buzz" top="#3f6b8f"/>
     </>}
     {st.crate>0&&<KeyCrate at={[DOORS[0].x+0.45,0,DOORS[0].z+0.36]} s={0.5} n={Math.round(3+3*st.crate)}/>}
     {/* 2行：道の端の電光板。値段が100万円から75万円へ下がる */}
@@ -117,7 +117,7 @@ const Statement:React.FC<{t:number,qAt:number,hideAt:number}>=({t,qAt,hideAt})=>
   </div>;};
 // 5行：スマホの顔認証の鍵
 const PhoneKey:React.FC<{t:number}>=({t})=>{const a=io(t,10);
-  return <div style={{position:'absolute',left:110,top:130,opacity:a,transform:`translateY(${(1-a)*20}px)`,fontFamily:SANS,display:'flex',alignItems:'center',gap:30}}>
+  return <div style={{position:'absolute',left:90,top:110,opacity:a,transform:`translateY(${(1-a)*20}px)`,fontFamily:SANS,display:'flex',alignItems:'center',gap:30,padding:'22px 34px 22px 22px',borderRadius:22,background:'rgba(255,253,246,.72)',backdropFilter:'blur(10px)',boxShadow:'0 10px 26px rgba(0,0,0,.18)'}}>
     <div style={{width:150,height:260,borderRadius:28,background:'#1f2633',border:'6px solid #fff',position:'relative',boxShadow:'0 12px 26px rgba(0,0,0,.3)'}}>
       <div style={{position:'absolute',inset:14,borderRadius:18,background:'linear-gradient(#cfe3f1,#9fc6e6)'}}/>
       {/* 鍵の絵 */}
@@ -145,11 +145,11 @@ const Stacks:React.FC<{t:number,blank:number}>=({t,blank})=><div style={{positio
     </div>;})}
 </div>;
 // 定点：右上の小さい「付け替えカレンダー」
-const MiniCal:React.FC<{past:number,future:number}>=({past,future})=><div style={{position:'absolute',right:30,top:24,width:250,background:'rgba(255,253,246,.94)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
-  <div style={{fontSize:19,fontWeight:900,color:NAVY}}>付け替えカレンダー</div>
-  <div style={{display:'flex',gap:4,marginTop:6}}>{Array.from({length:10},(_,i)=><div key={i} style={{flex:1,height:16,borderRadius:3,background:i<past?NAVY:'#d9dde6'}}/>)}</div>
-  <div style={{display:'flex',gap:4,marginTop:5}}>{Array.from({length:7},(_,i)=><div key={i} style={{flex:1,height:16,borderRadius:3,background:i===6?'#fff':i<future?RED:'#f1d5d2',border:i===6?`2px dashed ${RED}`:'none'}}/>)}</div>
-  <div style={{display:'flex',justifyContent:'space-between',fontSize:15,fontWeight:800,color:SUBC,marginTop:3}}><span>異変 10</span><span>期限 7</span></div>
+const MiniCal:React.FC<{past:number,future:number}>=({past,future})=><div style={{position:'absolute',right:30,top:24,width:330,background:'rgba(255,253,246,.94)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
+  <div style={{fontSize:25,fontWeight:900,color:NAVY}}>付け替えカレンダー</div>
+  <div style={{display:'flex',gap:4,marginTop:6}}>{Array.from({length:10},(_,i)=><div key={i} style={{flex:1,height:22,borderRadius:3,background:i<past?NAVY:'#d9dde6'}}/>)}</div>
+  <div style={{display:'flex',gap:4,marginTop:5}}>{Array.from({length:7},(_,i)=><div key={i} style={{flex:1,height:22,borderRadius:3,background:i===6?'#fff':i<future?RED:'#f1d5d2',border:i===6?`2px dashed ${RED}`:'none'}}/>)}</div>
+  <div style={{display:'flex',justifyContent:'space-between',fontSize:21,fontWeight:900,color:NAVY,marginTop:4}}><span>異変 10</span><span>期限 7</span></div>
 </div>;
 
 // 字幕：句点・読点で区切って、長い文は分ける
