@@ -60,7 +60,7 @@ const clockTex=()=>canvasTex('clock',256,256,g=>{
 // 1) 部屋：床・壁（巾木つき）・天井と明かり
 // =====================================================================
 // 箱型の部屋。w×d、高さ h。open で手前の壁（+z）を外す（カメラ側）。壁の内側の面は x=±w/2, z=-d/2
-export const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:('front'|'left'|'right')[],floor?:'wood'|'tile',lights?:boolean,wall?:string}>=({w=8,d=6,h=2.8,at=[0,0,0],open=['front'],floor='wood',lights=true,wall=ROOM.WALL})=>{
+export const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:('front'|'left'|'right'|'back')[],floor?:'wood'|'tile',lights?:boolean,wall?:string}>=({w=8,d=6,h=2.8,at=[0,0,0],open=['front'],floor='wood',lights=true,wall=ROOM.WALL})=>{
   const T=0.12;const BASE_H=0.09;
   const walls:{k:string,pos:number[],rot:number,len:number}[]=[
     {k:'back',pos:[0,0,-d/2-T/2],rot:0,len:w+T*2},{k:'left',pos:[-w/2-T/2,0,0],rot:Math.PI/2,len:d},{k:'right',pos:[w/2+T/2,0,0],rot:-Math.PI/2,len:d},{k:'front',pos:[0,0,d/2+T/2],rot:Math.PI,len:w+T*2}];

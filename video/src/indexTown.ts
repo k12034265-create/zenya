@@ -1,3 +1,3 @@
 import {registerRoot} from 'remotion';
-import {RootTown} from './TownDemo';
+import {RootTown} from './TownTimesDemo';
 registerRoot(RootTown);
