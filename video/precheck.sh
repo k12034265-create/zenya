@@ -2,6 +2,7 @@
 # 見せる前の自動チェック一括（全編・ショートの書き出し前後に必ず回す。1つでも ×（問題）があれば見せない）
 # 使い方: cd video && GL=swangle ./precheck.sh --entry src/index16f.ts --id Cine16F [--mp4 書き出し済み.mp4] [--step 0.5] [--out precheck_out]
 #   1) check_geom.mjs : 3Dの浮き・めり込み・ちらつき／人が物や人に食い込む(貫通)／人の向きと進行方向のずれ(後ろ向き歩き)  … 書き出し前でも回せる
+#   1b) check_vehicles.mjs : 車・トラック・バスの前の向きと進む向きのずれ（横滑り・後ろ向き）
 #   2) --mp4 を渡したとき: jitter_check.py（揺れ・ちらつき）、解像度(1080p必須)、明るさ・16コマシート
 set -u
 OUT=precheck_out;MP4="";ARGS=()
@@ -10,6 +11,11 @@ mkdir -p "$OUT";RC=0
 node check_geom.mjs "${ARGS[@]}" --out "$OUT/geom" > "$OUT/geom.log" 2>&1; G=$?
 [ $G -ne 0 ] && RC=1
 SUM="幾何検査: $(head -1 "$OUT/geom.txt" 2>/dev/null || echo '実行失敗(geom.log を見る)')"
+# 車・トラック・バスの向きと進む向きのずれ（SceneLint が VehicleLint も出す）
+node check_vehicles.mjs "${ARGS[@]}" --out "$OUT/vehicle" > "$OUT/vehicle.log" 2>&1; V=$?
+[ $V -ne 0 ] && RC=1
+SUM="$SUM
+車の向き: $(head -1 "$OUT/vehicle.txt" 2>/dev/null || echo '実行失敗(vehicle.log を見る)')"
 if [ -n "$MP4" ]; then
   python3 jitter_check.py "$MP4" "$OUT/jitter" > "$OUT/jitter.log" 2>&1; J=$?
   JN=$(grep -o '揺れの疑い [0-9]*' "$OUT/jitter/report.txt" 2>/dev/null | grep -o '[0-9]*$' || echo '?')

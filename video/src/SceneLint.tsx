@@ -5,6 +5,7 @@
 import React,{useLayoutEffect} from 'react';
 import * as THREE from 'three';
 import {useThree,useFrame} from '@react-three/fiber';
+import {VehicleLint} from './VehicleLint';
 
 const EPS=0.004;
 const isSurf=(o:{b:THREE.Box3,flat:number})=>{const z=o.b.getSize(new THREE.Vector3());const a=[z.x,z.y,z.z].sort((p,q)=>q-p);return a[0]*a[1]>2&&a[2]<0.1;}; // 床・壁・天井のような大きい面
@@ -81,7 +82,7 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       if(mot.length)console.log('[MOT]'+JSON.stringify({tag,s:+s.toFixed(2),mot,pen}));}
     if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),n:items.length,items:out}));
   },1);
-  return null;};
+  return <VehicleLint s={s} tag={tag}/>;}; // 車の向き（[VEH]）も同じ場面で出す。check_vehicles.mjs が読む
 
 // 画面に重ねる文字：はみ出し・途中の折り返しを調べる
 export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffect(()=>{const out:any[]=[];const W=window.innerWidth,H=window.innerHeight;

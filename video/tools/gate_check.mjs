@@ -171,6 +171,8 @@ for (const id of S.need) {
     const jn = jm ? jm[1] : '?';
     if (jn !== '0' && !/意図/.test(ev)) bad(id, `揺れの疑い ${jn}か所。拡大で見て、全部意図した動きなら証拠に「意図：…」と書く。本物なら直す`);
     if (/解像度: .*×/.test(s)) bad(id, 'precheck の解像度が×');
+    const vm = s.match(/車の向き:.*問題\(見せない\)\s*(\d+)件/);
+    if (vm && vm[1] !== '0') bad(id, `precheck の車の向き検査で問題 ${vm[1]}件（横滑り・後ろ向きに走る車）`);
     if (measured.mtime && fs.statSync(sum).mtimeMs < measured.mtime - 60e3) bad(id, 'precheck の結果が、渡す動画より古い（書き出し直した後に回し直す）');
     if (ng.length === before) extra.push(`幾何0件・揺れ${jn}`);
   }
