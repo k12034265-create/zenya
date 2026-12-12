@@ -89,7 +89,7 @@ export const PersonLegacy:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:s
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
   const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=old?0.12:0;
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{person:true,walk}}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
     {[-1,1].map(q=><group key={q} position={[q*0.042*kB,LEG,0]} rotation={[q*sw,0,0]}>
