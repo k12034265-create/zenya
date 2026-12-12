@@ -4,7 +4,7 @@ import {AbsoluteFill,Composition} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {SOFT,SoftStage,SoftCam} from './SoftKit';
-import {HouseKey,KeyRing,FloorPlan7,DeskPhone,RoboTaxi,PhoneUI,ChildDesk,ClinicCounter,FrontDoor,Randoseru} from './HomeKit';
+import {HouseKey,KeyRing,FloorPlan7,DeskPhone,RoboTaxi,PhoneUI,ChildDesk,ClinicCounter,FrontDoor,Randoseru,RecoTV,DoorCam,HomeHelper} from './HomeKit';
 import {TextRoot} from './TextFit';
 
 const SANS='"Hiragino Sans","Noto Sans CJK JP","IPAGothic",sans-serif';
@@ -16,6 +16,9 @@ const CLOSE:[string,()=>any,number[],number[],number][]=[
   ['スマホ（はい／いいえ・着信）',()=><><PhoneUI at={[-0.28,0,0]} ui="approve"/><PhoneUI at={[0.28,0,0]} ui="ring"/></>,[0,0.35,1.7],[0,0.22,0],34],
   ['子どもの机・連絡帳・タブレット・ランドセル',()=><ChildDesk screen={1}/>,[1.5,1.6,2.3],[0.15,0.4,0.1],38],
   ['診察の受付（診察券・体温計・看板）',()=><ClinicCounter/>,[0.5,1.5,2.7],[0.3,0.8,0],40],
+  ['居間のテレビ（おすすめ）',()=><RecoTV hi={2}/>,[0.4,1.1,2.9],[0,0.85,0],38],
+  ['玄関ドアベルのカメラ',()=><DoorCam seen={1}/>,[0.6,1.2,1.5],[0,1.05,0],34],
+  ['家庭用ロボ（ドアを開ける）',()=><HomeHelper reach={0.8}/>,[1.5,1.0,2.6],[0,0.75,0],36],
   ['玄関ドア（錠7つ・青＝AIの錠）',()=><FrontDoor n={7} ai={6}/>,[0.5,1.3,3.2],[0,1.05,0],40],
 ];
 export const HomeClose:React.FC<{i:number}>=({i})=>{const c=CLOSE[i];

@@ -116,10 +116,10 @@ export const PersonLegacy:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:s
       <Strut a={[0.108*kB,LEG+0.045,0.065]} b={[0.108*kB,LEG+0.05,0.11]} r={0.009} color="#7a5232"/></group>}
   </group>;};
 // 群衆：n 人を列と行に（少しずつずらす）。色・肌・髪はばらばら。walk に時間を入れると足踏み
-export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1})=>{
+export const Crowd:React.FC<{n?:number,cols?:number,gap?:number,at?:number[],rotY?:number,t?:number,seed?:number,s?:number,go?:number}>=({n=12,cols=4,gap=0.32,at=[0,0,0],rotY=0,t=0,seed=0,s=1,go})=>{
   const P=useMemo(()=>Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;return {x:(c-(cols-1)/2)*gap+(rnd(seed+i)-0.5)*gap*0.35+(r%2)*gap*0.3,z:-r*gap*0.9+(rnd(seed*3+i)-0.5)*gap*0.3,
     cloth:TOWN.CLOTH[Math.floor(rnd(seed*7+i)*TOWN.CLOTH.length)],skin:TOWN.SKIN[Math.floor(rnd(seed*11+i)*TOWN.SKIN.length)],hair:TOWN.HAIR[Math.floor(rnd(seed*13+i)*TOWN.HAIR.length)],ph:rnd(seed*17+i)*6,rot:(rnd(seed*19+i)-0.5)*0.5,kid:rnd(seed*23+i)>0.85,old:rnd(seed*23+i)<0.12,face:FACES[Math.floor(rnd(seed*29+i)*FACES.length)],fem:rnd(seed*31+i)>0.5,hs:(['bob','long','pony','bun'] as HairStyle[])[Math.floor(rnd(seed*37+i)*4)],sk:rnd(seed*41+i)>0.4};}),[n,cols,gap,seed]);
-  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z]} rotY={p.rot} cloth={p.cloth} skin={p.skin} hair={p.old?TOWN.HAIR[3]:p.hair} walk={t?Math.sin(t*3+p.ph)*0.6:0} kid={p.kid} old={p.old} s={s} face={p.face} hairStyle={p.fem?p.hs:'short'} skirt={p.fem&&p.sk?TOWN.CLOTH[(Math.floor(rnd(seed*43+i)*TOWN.CLOTH.length))]:undefined} pants={p.fem&&p.sk?p.skin:undefined}/>)}</group>;};
+  return <group position={at as any} rotation={[0,rotY,0]}>{P.map((p,i)=><Person key={i} at={[p.x,0,p.z+(go!==undefined?go*t:0)]} rotY={go!==undefined?0:p.rot} cloth={p.cloth} skin={p.skin} hair={p.old?TOWN.HAIR[3]:p.hair} walk={go!==undefined?(go>0?(go*t)*14/s+p.ph*0:0):(t?Math.sin(t*3+p.ph)*0.6:0)} kid={p.kid} old={p.old} s={s} face={p.face} hairStyle={p.fem?p.hs:'short'} skirt={p.fem&&p.sk?TOWN.CLOTH[(Math.floor(rnd(seed*43+i)*TOWN.CLOTH.length))]:undefined} pants={p.fem&&p.sk?p.skin:undefined}/>)}</group>;};
 
 // =====================================================================
 // 2) 建物
@@ -234,9 +234,10 @@ const Wheel:React.FC<{p:number[],r?:number,spin?:number}>=({p,r=0.09,spin=0})=>
     {[-1,1].map(s=><mesh key={s} position={[0,0,s*0.036]} rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><cylinderGeometry args={[r*0.55,r*0.55,0.004,20]}/><meshStandardMaterial color="#cfd4d9" metalness={0.3} roughness={0.4}/></mesh>)}
   </group>;
 // 車：角の丸い車体＋上の部屋（窓は不透明の青）＋ライト＋タイヤ。dist は走った距離（タイヤが回る）
+// 【向き】車・トラック・バスの「前」はローカルの +x。進む向きが +x なら rotY=0、-x なら rotY=Math.PI、+z なら rotY=-Math.PI/2、-z なら rotY=Math.PI/2。（rotY=Math.PI/2 は前が -z を向く＝横向きに滑る。VehicleLint が検査する）
 export const Car:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number,s?:number}>=({at=[0,0,0],rotY=0,color=TOWN.CAR[0],dist=0,s=1})=>{
   const L=0.9,W=0.42,R=0.09;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+  return <group userData={{vehicle:'car'}} position={at as any} rotation={[0,rotY,0]} scale={s}>
     <Shade w={L*1.05} d={W*1.15} at={[0,0,0]} h={0.3} o={0.34}/>
     <RBox w={L} h={0.2} d={W} r={0.07} at={[0,R*0.75,0]} color={color} shadow={false}/>
     <RBox w={L*0.55} h={0.17} d={W*0.88} r={0.06} at={[-0.05,R*0.75+0.18,0]} color={color} shadow={false} sink/>
@@ -252,7 +253,7 @@ export const Car:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number,
 // トラック：運転席＋荷台の箱
 export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string,dist?:number}>=({at=[0,0,0],rotY=0,color=TOWN.CAR[1],box='#f2efe8',dist=0})=>{
   const R=0.1;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]}>
+  return <group userData={{vehicle:'truck'}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={1.5} d={0.55} at={[0,0,0]} h={0.5} o={0.34}/>
     <RBox w={0.4} h={0.42} d={0.48} r={0.06} at={[0.5,R*0.6,0]} color={color} shadow={false}/>
     <mesh position={[0.7+0.003,R*0.6+0.3,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.38,0.14]}/><meshStandardMaterial color="#5a7a94" roughness={0.2}/></mesh>
@@ -263,7 +264,7 @@ export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string
 // バス：長い箱＋窓の帯＋扉
 export const Bus:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}>=({at=[0,0,0],rotY=0,color='#f2c14e',dist=0})=>{
   const L=1.8,W=0.52,H=0.6,R=0.1;const spin=dist/R;
-  return <group position={at as any} rotation={[0,rotY,0]}>
+  return <group userData={{vehicle:'bus'}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={L*1.04} d={W*1.15} at={[0,0,0]} h={0.6} o={0.34}/>
     <RBox w={L} h={H} d={W} r={0.08} at={[0,R*0.6,0]} color={color} shadow={false}/>
     {[-1,1].map(q=><mesh key={q} position={[0,R*0.6+H*0.66,q*(W/2+0.003)]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[L-0.2,0.18]}/><meshStandardMaterial map={winGrid('bus',6,1,'#5a7a94',0)} roughness={0.2}/></mesh>)}
