@@ -11,6 +11,7 @@ import {RBox} from './SoftKit';
 
 const WOOD='#a8794f',WOOD2='#8a5f3e',STEEL='#b9bec6',STEEL2='#8d939c',RED='#e0463c';
 
+// 通りに立てる日めくりの台：木の台座の上に DeskCalendar（flip でめくれる）
 export const CalendarStand:React.FC<{at?:number[],rotY?:number,s?:number,flip?:number,post?:number}>=({at=[0,0,0],rotY=0,s=1,flip=0,post=0.22})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <RBox w={0.22} h={0.03} d={0.16} r={0.01} at={[0,0,0]} color={WOOD2} shadow={false}/>
@@ -28,6 +29,7 @@ const KeyHole:React.FC<{x:number,y:number}>=({x,y})=>{const ring=React.useMemo((
     <mesh position={[0,0.01,0]}><planeGeometry args={[0.022,0.17]}/><meshStandardMaterial color="#4a4f58" roughness={0.6}/></mesh>
     {[-0.02,0.02,-0.055].map((yy,i)=><mesh key={i} position={[0.018,yy,0]}><planeGeometry args={[0.022,0.02]}/><meshStandardMaterial color="#4a4f58" roughness={0.6}/></mesh>)}
   </group>;};
+// 鍵の型の板：金属の板に鍵の形の切り抜き4つ。hi で縁が赤く光る
 export const KeyMold:React.FC<{at?:number[],rotY?:number,s?:number,hi?:number,tilt?:number}>=({at=[0,0,0],rotY=0,s=1,hi=0,tilt=0.12})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <group rotation={[-tilt,0,0]}>
@@ -38,6 +40,7 @@ export const KeyMold:React.FC<{at?:number[],rotY?:number,s?:number,hi?:number,ti
     </group>
   </group>;
 
+// 外した古い鍵を入れる木箱（中に鍵 n 本と鍵の山）
 export const KeyCrate:React.FC<{at?:number[],rotY?:number,s?:number,n?:number}>=({at=[0,0,0],rotY=0,s=1,n=4})=>
   <group position={at as any} rotation={[0,rotY,0]} scale={s}>
     <RBox w={0.5} h={0.04} d={0.34} r={0.01} at={[0,0,0]} color={WOOD2} shadow={false}/>
