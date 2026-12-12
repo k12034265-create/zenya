@@ -134,8 +134,8 @@ export const KidSlide:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[
 export const Sandbox:React.FC<{at?:number[],rotY?:number,w?:number,d?:number}>=({at=[0,0,0],rotY=0,w=0.9,d=0.7})=>
   <group position={at as any} rotation={[0,rotY,0]}>
     {[[0,d/2,w,0.05],[0,-d/2,w,0.05],[w/2,0,0.05,d],[-w/2,0,0.05,d]].map((q,i)=><RBox key={i} w={q[2]+0.05} h={0.06} d={q[3]+(q[3]<0.1?0:-0.0)} r={0.01} at={[q[0],0,q[1]]} color="#b98757"/>)}
-    <mesh position={[0,0.03,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.04,d-0.04]}/><meshStandardMaterial color="#e6cf9a" roughness={1}/></mesh>
-    <mesh position={[0.15,0.03,-0.05]} scale={[1,0.45,1]} userData={{allowSink:true}}><sphereGeometry args={[0.13,16,10,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#dcc38c" roughness={1}/></mesh>
+    <mesh position={[0,0.048,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w-0.04,d-0.04]}/><meshStandardMaterial color="#e6cf9a" roughness={1}/></mesh>
+    <mesh position={[0.15,0.048,-0.05]} scale={[1,0.45,1]} userData={{allowSink:true}}><sphereGeometry args={[0.13,16,10,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#dcc38c" roughness={1}/></mesh>
     <mesh position={[-0.2,0.06,0.12]} userData={{allowSink:true}}><cylinderGeometry args={[0.045,0.035,0.06,14]}/><M c="#e0483d" r={0.5}/></mesh>
   </group>;
 
