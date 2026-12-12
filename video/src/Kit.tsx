@@ -69,3 +69,4 @@ export const Timeline:React.FC<any>=({y=560,ptr,zone=0,gray=0,hi=[],o=1,q=false,
   {ptr!==undefined&&<><div style={{position:'absolute',left:TLX(ptr)-4,top:y-80,width:8,height:128,background:'#ffd84a',borderRadius:4,boxShadow:'0 0 20px rgba(255,216,74,.8)'}}/><div style={{position:'absolute',left:TLX(ptr)-22,top:y-112,width:0,height:0,borderLeft:'22px solid transparent',borderRight:'22px solid transparent',borderTop:'34px solid #ffd84a'}}/>{q&&<Txt x={TLX(ptr)} y={y-160} size={84} color="#ffd84a" font={SERIF}>？</Txt>}{ptrLabel&&<Txt x={TLX(ptr)} y={y-150} size={46} color="#ffd84a">{ptrLabel}</Txt>}</>}
 </AbsoluteFill>);
 export {Person,HAYATO,Tag,proj,AiNet,AiNet2,KeyDataSfx,SE_FILES,SE_VOL};
+export * from './Bgm';
