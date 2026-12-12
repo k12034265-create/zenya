@@ -93,10 +93,10 @@ export const AlarmClock:React.FC<{at?:number[],rotY?:number,s?:number,hour?:numb
       <mesh rotation={[Math.PI/2,0,0]} {...SK}><cylinderGeometry args={[R,R,0.05,36]}/><M c={red?MONO.RED:MONO.LIGHT} r={0.6}/></mesh>
       {/* 文字盤（正面から3mm手前）。目盛りは12個の小さな点 */}
       <mesh position={[0,0,0.025+0.003]} {...SK}><circleGeometry args={[R*0.86,36]}/><meshStandardMaterial color="#1b2230" roughness={0.7}/></mesh>
-      {Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return <mesh key={i} position={[Math.sin(a)*R*0.72,Math.cos(a)*R*0.72,0.0295]} {...SK}><boxGeometry args={[0.006,i%3?0.006:0.012,0.002]}/><M c={MONO.WHITE}/></mesh>;})}
-      {/* 針（短針・長針）。同じ面に重ねない：短針は z+0.0315、長針は z+0.0335 */}
-      <group position={[0,0,0.0315]} rotation={[0,0,-hour*Math.PI*2]}><mesh position={[0,R*0.2,0]} {...SK}><boxGeometry args={[0.008,R*0.5,0.002]}/><M c={MONO.WHITE}/></mesh></group>
-      <group position={[0,0,0.0335]} rotation={[0,0,-minute*Math.PI*2]}><mesh position={[0,R*0.3,0]} {...SK}><boxGeometry args={[0.005,R*0.72,0.002]}/><M c={MONO.RED} /></mesh></group>
+      {Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return <mesh key={i} position={[Math.sin(a)*R*0.72,Math.cos(a)*R*0.72,0.031]} {...SK}><boxGeometry args={[0.006,i%3?0.006:0.012,0.002]}/><M c={MONO.WHITE}/></mesh>;})}
+      {/* 針（短針・長針）。同じ面に重ねない：短針は z+0.0335、長針は z+0.0355（目盛りは z+0.031） */}
+      <group position={[0,0,0.0335]} rotation={[0,0,-hour*Math.PI*2]}><mesh position={[0,R*0.2,0]} {...SK}><boxGeometry args={[0.008,R*0.5,0.002]}/><M c={MONO.WHITE}/></mesh></group>
+      <group position={[0,0,0.0355]} rotation={[0,0,-minute*Math.PI*2]}><mesh position={[0,R*0.3,0]} {...SK}><boxGeometry args={[0.005,R*0.72,0.002]}/><M c={MONO.RED} /></mesh></group>
       {/* 頭のベル2つ（ring で小さく震える） */}
       {[-1,1].map(q=><group key={q} position={[q*R*0.6,R*0.86,0]} rotation={[0,0,q*(-0.5)+sh*q]}>
         <mesh position={[0,0.012,0]} {...SK}><sphereGeometry args={[0.032,16,10,0,Math.PI*2,0,Math.PI/2]}/><M c={MONO.OBJ} r={0.4} m={0.3}/></mesh></group>)}
