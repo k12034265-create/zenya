@@ -117,7 +117,7 @@ const Crossing:React.FC<Y>=({s,f})=>{
     {[[-1.3,1.3],[1.3,1.3]].map((q,i)=><TrafficLight key={'c'+i} at={[q[0],0,q[1]]} rotY={0} state={stX(i,q[0])} h={1.4}/>)}
     {XS.map((x,i)=><TrafficLight key={'r'+i} at={[x,0,-1.45]} rotY={Math.PI} state={stX(i+2,x)} h={1.4}/>)}
     {/* 17〜18：クイズの3枚＋ガス灯の信号 */}
-    {[['①\n馬がこわがって\n撤去',2.5],['②\n爆発した',4.4],['③\n警官が寝坊した',6.3]].map(([tx,x]:any,i)=><TextSign key={i} at={[x,0,3.3]} rotY={-0.1} w={1.5} h={0.95} text={tx} k={ez(f,wordAt(17,['いち','に、爆','さん'][i]),wordAt(17,['いち','に、爆','さん'][i])+14)*(1-ez(f,lf(19)-6,lf(19)+14))} bg={i===1&&f>=lf(18)?'#d23a32':'#1d3557'} size={62} glow={0.85}/>)}
+    {/* 17：クイズの選択肢はテロップ（画面側）で出す */}
     {f>=lf(17)&&<GasLampSignal at={[-3.1,0,2.6]} flash={ez(f,wordAt(18,'爆発'),wordAt(18,'爆発')+8)*(1-ez(f,wordAt(18,'爆発')+8,wordAt(18,'爆発')+40))} arm={f<lf(18)?0.0:0.7}/>}
     {f>=lf(17)&&<Person at={[-3.9,0,2.6]} rotY={0.8} s={1.15} cloth="#2f3a5a" face="open" pose={f>=wordAt(18,'爆発')&&f<wordAt(18,'爆発')+60?'coverFace':'stop'} hair={TOWN.HAIR[0]}/>}
     {/* 19：誰もいない向きが青、車の列が赤で待つ */}
@@ -178,6 +178,11 @@ export const Ep23Ch12:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);
     {ch2&&<AbsoluteFill style={{opacity:mixK}}><DioStage time="evening" weather="clear" {...cam2} tag="夕方の交差点" ground="#8f9a86" lights={[]}><Crossing t={f} weather="clear" s={s} f={f}/></DioStage></AbsoluteFill>}
     {pr>0.001&&<PanelRain k={pr} t={f-P14[0]} b0={Math.max(40,wordAt(14,'まれな')-P14[0]-6)}/>}
     {pg>0.001&&<PanelGreen k={pg} t={f-P20[0]} c0={Math.max(6,wordAt(20,'18都市')-P20[0]-8)} s0={Math.max(40,wordAt(20,'3割')-P20[0]-8)}/>}
+    {f>=lf(17)-2&&f<=lf(19)+14&&<AbsoluteFill style={{opacity:1-ez(f,lf(19)-6,lf(19)+14),pointerEvents:'none'}}>
+      <div style={{position:'absolute',top:150,left:0,right:0,display:'flex',justifyContent:'center',gap:36}}>
+        {[['①','馬がこわがって撤去','いち'],['②','爆発した','に、爆'],['③','警官が寝坊した','さん']].map(([no,tx,w]:any,i)=>{const kk=ez(f,wordAt(17,w),wordAt(17,w)+14);const hot=i===1&&f>=lf(18);return <div key={i} style={{opacity:kk,transform:`translateY(${(1-kk)*24}px)`,background:hot?'#d23a32':'rgba(29,53,87,0.94)',color:'#fff6e8',borderRadius:18,padding:'18px 30px',minWidth:430,textAlign:'center',fontFamily:'"Noto Sans JP",sans-serif',fontWeight:900,boxShadow:'0 8px 24px rgba(0,0,0,.3)'}}><div style={{fontSize:64,lineHeight:1}}>{no}</div><div style={{fontSize:44,marginTop:8}}>{tx}</div></div>;})}
+      </div>
+    </AbsoluteFill>}
     <TextRoot>
       <DateTag date={d[0]} sub={d[1]}/>
       {k&&pr+pg<0.5&&<KindLine kind={k.kind} src={k.src} t={f-lf(n)+3}/>}
