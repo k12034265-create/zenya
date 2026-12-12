@@ -20,6 +20,7 @@ import {KindLine,Sub,DateTag} from '../FactKit';
 import {BgmTrack} from '../Bgm';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
+import {PanelPaper,panelK} from './Panels';
 import {ez,mix,io,NAVY,SUBC,chunks} from '../ep21/Ep21Proto';
 
 export const LINT=!!(getInputProps() as any).lint;
@@ -158,11 +159,12 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
 
 export const Ep23Town:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);const k=n?KIND[n]:null;const sub=subAt(f);
   // 雨が上がる：1行の「15日」の少し前に、雨の舞台から晴れの舞台へ重ねて切り替える
+  const pp=panelK(f,S(3)+24,S(4)-6);
   const clearAt=wordAt(1,'15日')-6;const fade=ez(f,clearAt,clearAt+24);
   const tags=[ez(f,wordAt(1,'天気予報')-4,wordAt(1,'天気予報')+14),ez(f,wordAt(2,'信号')-2,wordAt(2,'信号')+16),ez(f,wordAt(2,'電線')-2,wordAt(2,'電線')+16),ez(f,wordAt(2,'薬')-2,wordAt(2,'薬')+16),ez(f,S(5)+20,S(5)+40)];
   const plan:[number,string][]=[[0,'wide'],[wordAt(2,'信号')-52,'i2'],[wordAt(2,'電線')-52,'i3'],[wordAt(2,'薬')-52,'i4'],[S(3)-20,'paper'],[S(4)-20,'board'],[S(5)-20,'row'],[S(6)-40,'i5'],[S(7)-12,'end']];
   const {cam,look,fov}=camAt(f,plan);
-  const paper=ez(f,S(3)+6,S(3)+46);
+  const paper=ez(f,S(3)+6,S(3)+46)*(1-ez(f,S(4)-6,S(4)+14));
   const t7=f-S(6);const glow5=t7>0?0.5+0.5*Math.sin(t7*0.18):0; /* 5つ目の箱の「？」がゆっくり明滅 */
   const hour=10+Math.max(0,t7-10)/90*12;
   const screen=ez(f,S(4)+6,S(4)+30);
@@ -173,10 +175,11 @@ export const Ep23Town:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);
     <BgmTrack totalFrames={EP23P_DUR}/>
     {fade<1&&<AbsoluteFill><PortScene weather="rain" {...P}/></AbsoluteFill>}
     {fade>0&&<AbsoluteFill style={{opacity:fade}}><PortScene weather="clear" {...P}/></AbsoluteFill>}
+    {pp>0.001&&<PanelPaper k={pp} t={f-S(3)-24}/>}
     <TextRoot>
       {n===1&&f<S(2)-4&&<Hook t={f-S(1)}/>}
       {n===2&&<Queue t={f-S(2)}/>}
-      {n===3&&<Card t={f-S(3)-30} x={110} y={150}><div style={{display:'flex',gap:12}}><Pill c={NAVY}>2024年12月4日</Pill><Pill c="#2f7d5b">科学誌ネイチャー</Pill></div>
+      {n===3&&pp<0.5&&<Card t={f-S(3)-30} x={110} y={150}><div style={{display:'flex',gap:12}}><Pill c={NAVY}>2024年12月4日</Pill><Pill c="#2f7d5b">科学誌ネイチャー</Pill></div>
         <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:18}}>グーグル・ディープマインド</div>
         <div style={{fontSize:76,fontWeight:900,color:NAVY,lineHeight:1.15}}>予報のAI<span style={{color:'#b8862e'}}>「GenCast」</span></div></Card>}
       {n===4&&<Card t={f-S(4)-40} x={110} y={150}><div style={{display:'flex'}}><Pill c={NAVY}>ヨーロッパ中期予報センター</Pill></div>
@@ -186,7 +189,7 @@ export const Ep23Town:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);
       {f>=S(7)-6&&<QueueHud t={f-S(7)+6}/>}
       {n===7&&<TitleCard t={f-S(7)}/>}
       {n!==8&&<DateTag date={d[0]} sub={d[1]}/>}
-      {k&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
+      {k&&pp<0.5&&<KindLine kind={k.kind} src={k.src} t={f-S(n)+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>

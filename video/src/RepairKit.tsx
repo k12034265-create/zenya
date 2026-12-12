@@ -230,14 +230,6 @@ export const RecordShelf:React.FC<{at?:number[],rotY?:number,cols?:number,rows?:
     {Array.from({length:n},(_,i)=>{const r=Math.floor(i/cols),c=i%cols;const hh=0.3+((i*7)%5)*0.015;
       return <mesh key={i} position={[-(cols*0.1)/2+0.05+c*0.1,0.1+r*0.42+hh/2+0.02,0.0]} userData={{allowSink:true}}><boxGeometry args={[0.085,hh,0.36]}/><meshStandardMaterial color={COL[(i*5+r)%6]} roughness={0.75}/></mesh>;})}
   </group>;};
-export const Chip:React.FC<{at?:number[],rotY?:number,s?:number}>=({at=[0,0,0],rotY=0,s=1})=>
-  <group position={at as any} rotation={[0,rotY,0]} scale={s}>
-    <Shade w={0.9} d={0.9} at={[0,0,0]} h={0.5} o={0.3}/>
-    <RBox w={0.8} h={0.5} d={0.8} r={0.02} at={[0,0,0]} color="#f1f0ea" shadow={false}/>
-    <RBox w={0.6} h={0.06} d={0.6} r={0.01} at={[0,0.5,0]} color="#1f2430" shadow={false}/>
-    <RBox w={0.34} h={0.03} d={0.34} r={0.006} at={[0,0.56,0]} color={BRASS} shadow={false}/>
-    {Array.from({length:8},(_,i)=>[-1,1].map(q=><RBox key={i+'_'+q} w={0.05} h={0.03} d={0.07} r={0.004} at={[-0.245+i*0.07,0.5,q*0.33]} color={STEEL} shadow={false}/>))}
-  </group>;
 export const GasLampSignal:React.FC<{at?:number[],rotY?:number,flash?:number,arm?:number}>=({at=[0,0,0],rotY=0,flash=0,arm=0})=>
   <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={0.5} d={0.5} at={[0,0,0]} h={1.6} o={0.3} round/>

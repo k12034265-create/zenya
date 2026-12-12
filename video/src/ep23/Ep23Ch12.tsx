@@ -12,7 +12,9 @@ import {GlassOffice,SteppedTower,LowOffice,Apartment} from '../CivicKit';
 import {Paving,JHouse} from '../dio/StageKit';
 import {RackRow} from '../InfraKit';
 import {PowerMeter} from '../DKit3';
-import {WeatherStation,NumPlate,TextSign,RecordShelf,Chip,GasLampSignal,CapeMound} from '../RepairKit';
+import {PanelRain,PanelGreen,panelK} from './Panels';
+import {Chip} from '../PropKit';
+import {WeatherStation,NumPlate,TextSign,RecordShelf,GasLampSignal,CapeMound} from '../RepairKit';
 import {KindLine,Sub,DateTag} from '../FactKit';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
@@ -66,10 +68,10 @@ const Yard:React.FC<Y>=({t,weather,s,f})=>{
     <TextSign at={[-8.0,0,3.4]} rotY={0.45} w={0.9} h={0.45} text="1979" k={a(10,'1979年')*gone(10)} size={170} pole={0.45}/>
     <TextSign at={[-4.8,0,4.2]} rotY={0.45} w={0.9} h={0.45} text="2018" k={a(10,'2018年')*gone(10)} size={170} pole={0.45}/>
     {/* 11：スパコン（数時間）と1枚のチップ（8分） */}
-    <group position={[5.2,0,1.0]} scale={[1,Math.max(0.001,a(11,'スーパー')),1]}><group userData={{lintSkip:true}}><RackRow n={6} at={[0,0,0]} rotY={-0.3} t={s}/></group></group>
+    {a(11,'スーパー')>0.02&&<group position={[5.2,0,1.0]} scale={[1,Math.max(0.001,a(11,'スーパー')),1]}><group userData={{lintSkip:true}}><RackRow n={6} at={[0,0,0]} rotY={-0.3} t={s}/></group></group>}
     <group userData={{lintSkip:true}}><TextSign at={[5.2,1.0,3.0]} rotY={-0.3} w={1.5} h={0.6} text="数時間" k={a(11,'何時間')*gone(11)} pole={0} size={190} bg="#8a2a30"/></group>
-    <Chip at={[9.0,0,2.6]} s={1.4} rotY={-0.5}/>
-    <group userData={{lintSkip:true}}><TextSign at={[9.0,1.15,3.6]} rotY={-0.5} w={1.1} h={0.6} text="8分" k={a(11,'8分')*gone(11)} pole={0} size={220} bg="#2f7d5b"/></group>
+    <Chip at={[9.0,0,2.6]} s={3.2} rotY={-0.5}/>
+    <group userData={{lintSkip:true}}><TextSign at={[9.0,0,3.6]} rotY={-0.5} w={1.1} h={0.6} text="8分" k={a(11,'8分')*gone(11)} pole={1.15} size={220} bg="#2f7d5b"/></group>
     {/* 12：電気メーター（物理の予報 vs エーアイの予報） */}
     {a(12,'電気')>0.01&&<group scale={Math.max(0.001,a(12,'電気'))}>
       <group userData={{lintSkip:true}}><PowerMeter p={[5.6,0,5.8]} rot={-0.2} s={0.8} text="1000" spin={1} unit="電気"/></group>
@@ -79,11 +81,12 @@ const Yard:React.FC<Y>=({t,weather,s,f})=>{
     {/* 13：家ごとの雨の時刻 */}
     {[[-2.6,'9:10'],[0,'9:40'],[2.6,'10:20']].map(([x,tm]:any,i)=><group key={i}>
       <group position={[x,0,6.4]} scale={Math.max(0.001,ez(f,wordAt(13,'予報は')-6,wordAt(13,'予報は')+10))}><JHouse at={[0,0,0]} rotY={Math.PI} roof={['#c8644a','#4d6a8f','#5f8a5a'][i]} wall="#f3e7d6" glow={glow}/></group>
-      <group userData={{lintSkip:true}}><TextSign at={[x,1.4,6.4]} w={0.9} h={0.45} text={tm+'〜'} pole={0} size={120} k={ez(f,wordAt(13,'何時何分')+i*16,wordAt(13,'何時何分')+i*16+14)*gone(13)} bg="#2f4f73"/></group>
-      {ez(f,wordAt(13,'何時何分')+i*16,wordAt(13,'何時何分')+i*16+14)*gone(13)>0.02&&<group userData={{lintSkip:true}}><Cloud at={[x,2.4,6.2]} s={0.45} seed={i}/></group>}</group>)}
+      <group userData={{lintSkip:true}}><TextSign at={[x+1.35,0,7.5]} w={1.2} h={0.6} text={tm+'〜'} pole={1.2} size={120} k={(i===0?1:0)*ez(f,wordAt(13,'何時何分'),wordAt(13,'何時何分')+14)*gone(13)} bg="#2f4f73"/></group>
+      {i===0&&ez(f,wordAt(13,'何時何分'),wordAt(13,'何時何分')+14)*gone(13)>0.02&&<group userData={{lintSkip:true}}><Cloud at={[x,2.6,6.4]} s={0.5} seed={i}/>
+        {Array.from({length:14},(_,j)=>{const ph=((f*0.045+j*0.37)%1);return <mesh key={j} position={[x-0.45+((j*0.131)%0.9),2.5-ph*1.0,6.4+((j*0.17)%0.5)-0.25]}><boxGeometry args={[0.012,0.16,0.012]}/><meshBasicMaterial color="#cfe6ff" transparent opacity={0.85*(1-ph)}/></mesh>;})}</group>}</group>)}
     {/* 14：まれな大雨はまだ苦手 */}
-    {a(14,'まれな')>0.01&&<group position={[0,3.4,-1]} scale={0.7+0.5*a(14,'まれな')}><group userData={{lintSkip:true}}><Cloud at={[0,0,0]} s={1.4} seed={3}/></group></group>}
-    <TextSign at={[-2.2,0,5.0]} w={1.9} h={0.8} text={'まれな大雨\nまだ苦手'} k={a(14,'まれな')*gone(14)} bg="#6e1f24" size={100}/>
+    {a(14,'まれな')>0.01&&<group position={[-3.4,4.2,-3.0]} scale={0.7+0.5*a(14,'まれな')}><group userData={{lintSkip:true}}><Cloud at={[0,0,0]} s={1.4} seed={3}/></group></group>}
+    <TextSign at={[-2.2,0,5.0]} w={1.9} h={0.8} text={'まれな大雨\nまだ苦手'} k={a(14,'まれな')*(1-ez(f,lf(15)-34,lf(15)-12))} bg="#6e1f24" size={100}/>
     {/* 15：修理中の判子（定点の1番） */}
     <TextSign at={[1.2,0,0.8]} w={0.95} h={0.45} text="修理中" k={a(15,'データの多い順',10)} bg="#d23a32" size={130} pole={0.5}/>
   </group>;};
@@ -98,7 +101,7 @@ const Crossing:React.FC<Y>=({s,f})=>{
   const waveG=(i:number)=>((s*1.3-i*0.9)%6+6)%6<3.2;
   const amb=14-ez(f,lf(22),lf(22)+Math.round(LI(22).dur*FPS))*28;      // 救急車の x
   const ambOn=f>=lf(22)-10&&f<lf(23)+10;
-  const stX=(i:number,x:number)=>f>=lf(22)?((amb-x>0&&amb-x<9)?0:2):f>=lf(21)?(waveG(i)?0:2):inFix?0:(f>=lf(20)?1:0);
+  const stX=(i:number,x:number)=>f>=lf(22)?(f<lf(23)+20?0:2):f>=lf(21)?(waveG(i)?0:2):inFix?0:(f>=lf(20)?1:0);
   const XS=[-9,-6,-3,3,6,9];
   return <group>
     <group userData={{lintSkip:true}}><Road at={[0,0,0]} len={44} w={1.8} walk={0.5}/></group>
@@ -114,20 +117,20 @@ const Crossing:React.FC<Y>=({s,f})=>{
     {[[-1.3,1.3],[1.3,1.3]].map((q,i)=><TrafficLight key={'c'+i} at={[q[0],0,q[1]]} rotY={0} state={stX(i,q[0])} h={1.4}/>)}
     {XS.map((x,i)=><TrafficLight key={'r'+i} at={[x,0,-1.45]} rotY={Math.PI} state={stX(i+2,x)} h={1.4}/>)}
     {/* 17〜18：クイズの3枚＋ガス灯の信号 */}
-    {[['いち\n馬がこわがって\n撤去',3.2],['に\n爆発した',5.2],['さん\n警官が寝坊した',7.2]].map(([tx,x]:any,i)=><TextSign key={i} at={[x,0,3.3]} rotY={-0.2} w={1.7} h={1.0} text={tx} k={ez(f,wordAt(17,['いち','に、爆','さん'][i]),wordAt(17,['いち','に、爆','さん'][i])+14)*g2(18)} bg={i===1&&f>=lf(18)?'#d23a32':'#1d3557'} size={80}/>)}
+    {[['いち\n馬がこわがって\n撤去',2.5],['に\n爆発した',4.4],['さん\n警官が寝坊した',6.3]].map(([tx,x]:any,i)=><TextSign key={i} at={[x,0,3.3]} rotY={-0.1} w={1.5} h={0.95} text={tx} k={ez(f,wordAt(17,['いち','に、爆','さん'][i]),wordAt(17,['いち','に、爆','さん'][i])+14)*(1-ez(f,lf(19)-6,lf(19)+14))} bg={i===1&&f>=lf(18)?'#d23a32':'#1d3557'} size={62} glow={0.85}/>)}
     {f>=lf(17)&&<GasLampSignal at={[-3.1,0,2.6]} flash={ez(f,wordAt(18,'爆発'),wordAt(18,'爆発')+8)*(1-ez(f,wordAt(18,'爆発')+8,wordAt(18,'爆発')+40))} arm={f<lf(18)?0.0:0.7}/>}
     {f>=lf(17)&&<Person at={[-3.9,0,2.6]} rotY={0.8} s={1.15} cloth="#2f3a5a" face="open" pose={f>=wordAt(18,'爆発')&&f<wordAt(18,'爆発')+60?'coverFace':'stop'} hair={TOWN.HAIR[0]}/>}
     {/* 19：誰もいない向きが青、車の列が赤で待つ */}
     {[3.1,4.4,5.7].map((z,i)=><Car key={i} at={[0.45,0,z]} rotY={-Math.PI/2} color={TOWN.CAR[i+1]} dist={0}/>)}
     {/* 20：青の長さを交差点ごとに */}
-    {[['青 24秒',-1.55,1.6],['青 41秒',1.55,1.6],['青 33秒',-1.55,-1.6],['青 52秒',1.55,-1.6]].map(([tx,x,z]:any,i)=><group userData={{lintSkip:true}}><TextSign key={i} at={[x*1.9,2.0,z*1.9]} w={1.3} h={0.55} text={tx} pole={0} k={ez(f,wordAt(20,'青の長さ')+i*14,wordAt(20,'青の長さ')+i*14+12)*g2(21)} bg="#2f7d5b" size={118}/></group>)}
+        {[['青 24秒',-1.9,3.5],['青 41秒',4.2,0.6],['青 33秒',-2.9,-3.0],['青 52秒',2.9,-3.0]].map(([tx,x,z]:any,i)=><TextSign key={i} at={[x,0,z]} w={1.3} h={0.55} text={tx} pole={1.5} k={ez(f,wordAt(20,'青の長さ')+i*14,wordAt(20,'青の長さ')+i*14+12)*g2(21)} bg="#2f7d5b" size={110} glow={0.85}/>)}
     {/* 22：救急車が止まらず走る（前＝進む向き） */}
     {ambOn&&<KCar name="ambulance" at={[amb,0,0.45]} rotY={Math.PI} w={0.95}/>}
     <Traffic s={s} z={0} dir={-1} n={2} L={40} v={1.0} seed={4}/>
     {/* 23：赤信号で待つ人 */}
     <Person at={[-1.8,0,1.5]} rotY={Math.PI} s={1.15} cloth={TOWN.CLOTH[4]} face="flat" pose="phone"/>
     <Person at={[-2.2,0,1.5]} rotY={Math.PI} s={1.15} cloth={TOWN.CLOTH[1]} face="smile" hairStyle="bob" hair={TOWN.HAIR[1]}/>
-    <TextSign at={[-0.9,0,-0.6]} w={2.4} h={1.08} text={'赤信号の待ち時間\n人生で数日分 減る'} k={A(23,'待つ時間')} bg="#1d3557" size={78}/>
+    <TextSign at={[-0.9,0,-0.6]} w={2.4} h={1.08} text={'赤信号の待ち時間\n人生で数日分 減る'} k={A(23,'待つ時間')} bg="#1d3557" size={78} glow={0.9}/>
     <Hills c={{f:0,s,time:'evening',weather:'clear',glow:0.5,lamp:true} as DioCtx} z={-30}/>
   </group>;};
 
@@ -144,7 +147,7 @@ const SHOT1:[number,Shot][]=[
 const SHOT2:[number,Shot][]=[
   [CH2,sh([6.5,3.0,9.5],[0,1.0,0],42)],
   [lf(17)-40,sh([4.8,1.8,8.5],[4.4,0.9,3.2],40)],
-  [lf(18)-40,sh([0.8,1.6,6.6],[-3.4,1.0,2.6],36)],
+  [wordAt(18,'ガス灯')-24,sh([0.8,1.6,6.6],[-3.4,1.0,2.6],36)],
   [lf(19)-40,sh([5.0,2.2,8.0],[0.4,0.6,3.2],40)],
   [lf(20)-40,sh([7.0,3.4,9.5],[0,1.6,0],44)],
   [lf(21)-40,sh([5.5,2.6,8.5],[0,1.1,-1.4],46)],
@@ -155,9 +158,9 @@ const KIND:Record<number,{kind:'fact'|'pred',src?:string}|null>={
   10:{kind:'fact',src:'GenCast 論文（学習は1979〜2018年の気象再解析 ERA5）'},11:{kind:'fact',src:'グーグル・ディープマインド GenCast（チップ1枚で約8分）'},
   12:{kind:'fact',src:'ECMWF AIFS（10倍以上速く、電力は約1,000分の1）'},13:{kind:'pred'},
   14:{kind:'fact',src:'npj Climate and Atmospheric Science（2026年12月）'},15:{kind:'pred'},
-  18:{kind:'fact',src:'交通信号の歴史（1868年12月、ロンドン）'},19:{kind:'fact',src:'交通信号の歴史（1869年1月）'},
+  17:{kind:'fact',src:'交通信号の歴史（1868年12月、ロンドン）'},18:{kind:'fact',src:'交通信号の歴史（1869年1月）'},19:{kind:'fact',src:'Google Project Green Light（2025年5月）'},
   20:{kind:'fact',src:'Google Project Green Light（2025年5月時点）'},21:{kind:'pred'},22:{kind:'pred'},23:{kind:'pred'}};
-const DATE:Record<number,[string,string]>={10:['1979〜2018','記録'],11:['2024.12','GenCast'],12:['2025','正式運用'],14:['2026.12','研究'],18:['1868','ロンドン'],19:['1869.1','翌年'],20:['2025.5','18都市']};
+const DATE:Record<number,[string,string]>={10:['1979〜2018','記録'],11:['2024.12','GenCast'],12:['2025','正式運用'],13:['これから','予測'],14:['2026.12','研究'],15:['これから','予測'],17:['1868','ロンドン'],18:['1869.1','翌年'],19:['2026.12.11','いま'],20:['2025.5','18都市'],21:['これから','予測'],22:['これから','予測'],23:['これから','予測']};
 const subAt=(f:number)=>{const s=f/FPS+OFF;for(const l of LN){if(s>=l.start-0.05&&s<l.start+l.dur+0.1){const cs=chunks(l.text.replace(/エーアイ/g,'AI'));const tot=cs.reduce((a:number,c:string)=>a+c.length,0);let t=l.start;for(const c of cs){const d=l.dur*c.length/tot;if(s<t+d)return c;t+=d;}return cs[cs.length-1];}}return '';};
 const lineAt=(f:number)=>{let n=8;LN.forEach(l=>{if(f>=lf(l.n)-3)n=l.n;});return n;};
 
@@ -165,15 +168,19 @@ export const Ep23Ch12:React.FC=()=>{const f=useCurrentFrame();const n=lineAt(f);
   const ch2=f>=CH2-6;const mixK=ez(f,CH2-6,CH2+12);
   // 章1の天気：14行の「まれな大雨」から夕立（雨の舞台へ重ねて切り替える）
   const rainK=ez(f,wordAt(14,'まれな'),wordAt(14,'まれな')+40)*(1-ez(f,lf(15)+30,lf(15)+80));
+  const P14:[number,number]=[lf(14)+24,lf(15)-6],P20:[number,number]=[lf(20)+24,lf(21)-6];
+  const pr=panelK(f,P14[0],P14[1]),pg=panelK(f,P20[0],P20[1]);
   const cam1=camAt(f,SHOT1,CH2),cam2=camAt(f,SHOT2,EP23C_DUR);
   const d=DATE[n]||['2026.12.11','いま'];
   return <AbsoluteFill style={{background:'#8da3b8'}}>
     {mixK<1&&<AbsoluteFill><DioStage time="day" weather="clear" {...cam1} tag="気象台の丘 晴れ" ground="#9bbf7e" lights={[]}><Yard t={f} weather="clear" s={s} f={f}/></DioStage></AbsoluteFill>}
     {mixK<1&&rainK>0&&<AbsoluteFill style={{opacity:rainK}}><DioStage time="day" weather="rain" {...cam1} tag="気象台の丘 雨" ground="#9bbf7e" lights={[]}><Yard t={f} weather="rain" s={s} f={f}/></DioStage></AbsoluteFill>}
     {ch2&&<AbsoluteFill style={{opacity:mixK}}><DioStage time="evening" weather="clear" {...cam2} tag="夕方の交差点" ground="#8f9a86" lights={[]}><Crossing t={f} weather="clear" s={s} f={f}/></DioStage></AbsoluteFill>}
+    {pr>0.001&&<PanelRain k={pr} t={f-P14[0]} b0={Math.max(40,wordAt(14,'まれな')-P14[0]-6)}/>}
+    {pg>0.001&&<PanelGreen k={pg} t={f-P20[0]} c0={Math.max(6,wordAt(20,'18都市')-P20[0]-8)} s0={Math.max(40,wordAt(20,'3割')-P20[0]-8)}/>}
     <TextRoot>
       <DateTag date={d[0]} sub={d[1]}/>
-      {k&&<KindLine kind={k.kind} src={k.src} t={f-lf(n)+3}/>}
+      {k&&pr+pg<0.5&&<KindLine kind={k.kind} src={k.src} t={f-lf(n)+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>
