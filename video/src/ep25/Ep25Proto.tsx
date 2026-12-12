@@ -29,21 +29,21 @@ const LN=T.lines;
 const LI=(n:number)=>LN.find(l=>l.n===n)!;
 export const S=(n:number)=>Math.round(LI(n).start*FPS);
 const E=(n:number)=>Math.round((LI(n).start+LI(n).dur)*FPS);
-const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word);return Math.round((l.start+l.dur*Math.max(0,i)/l.text.length)*FPS);};
-const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
-const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
+export const wordAt=(n:number,word:string)=>{const l=LI(n);const i=l.text.indexOf(word);return Math.round((l.start+l.dur*Math.max(0,i)/l.text.length)*FPS);};
+export const RED='#d23a32',GOLD='#e2b347',PAPER='#fbf7ee',INK='#1b1f2a';
+export const SANS="'Noto Sans CJK JP','Noto Sans JP',sans-serif",SERIF="'Noto Serif CJK JP','Noto Serif JP',serif";
 
 // ======================= 3D：市役所の窓口ホール（中） =======================
 // 舞台の理由（KOH 12/12「窓口の話なのにずっと建物の外」）：台詞の主役は「役所の窓口」→ その物がある所＝市役所の窓口ホールの中。
 // 色の組み：明るい白い壁・タイルの床／各国の窓口は国旗の色の窓口灯／主役＝赤白の遮断機と立入禁止の札／AI＝青白い網の球
-const CX=[-3.3,-1.1,1.1,3.3];          // 窓口4つの x（オーストラリア・イギリス・カナダ・アメリカ）
-const CZ=-1.2;                          // カウンターの z
-const CLR=['#2a4aa0','#c8322a','#d4322b','#3c3b6e'];
-const FLAGS=[{kind:'au',x:CX[0]},{kind:'uk',x:CX[1]},{kind:'ca',x:CX[2]},{kind:'us',x:CX[3]}];
-const BAR=[-2.9,0,0.15];               // 遮断機の支柱（棒は +x へ）
+export const CX=[-3.3,-1.1,1.1,3.3];          // 窓口4つの x（オーストラリア・イギリス・カナダ・アメリカ）
+export const CZ=-1.2;                          // カウンターの z
+export const CLR=['#2a4aa0','#c8322a','#d4322b','#3c3b6e'];
+export const FLAGS=[{kind:'au',x:CX[0]},{kind:'uk',x:CX[1]},{kind:'ca',x:CX[2]},{kind:'us',x:CX[3]}];
+export const BAR=[-2.9,0,0.15];               // 遮断機の支柱（棒は +x へ）
 // 奥の壁の「17州の窓口」の格子：6列×3段（17マス）。左寄せ（右上に2Dの板が出るため）
-const GX=(c:number)=>-4.0+c*0.52, GY=(r:number)=>2.0+r*0.34, GZ=-2.99;
-const SHUT:number[][]=Array.from({length:7},(_,i)=>[GX(i%6),GY(Math.floor(i/6))]);
+export const GX=(c:number)=>-4.0+c*0.52, GY=(r:number)=>2.0+r*0.34, GZ=-2.99;
+export const SHUT:number[][]=Array.from({length:7},(_,i)=>[GX(i%6),GY(Math.floor(i/6))]);
 const SHOT:Record<string,{cam:number[],cam2:number[],look:number[],fov:number}>={
   gate:{cam:[-1.2,1.35,3.6],cam2:[-1.7,1.3,3.1],look:[-2.8,0.95,-1.0],fov:50},
   hall:{cam:[0.0,1.75,4.4],cam2:[0.2,1.7,4.0],look:[0.0,1.1,-1.2],fov:54},
@@ -57,10 +57,10 @@ const camAt=(f:number,plan:[number,string][])=>{let i=0;while(i+1<plan.length&&f
   if(i>0){const P=SHOT[plan[i-1][1]];const m=ez(f,f0,f0+54);cam=mix(P.cam2,cam,m);look=mix(P.look,look,m);fov=P.fov+(fov-P.fov)*m;}
   return {cam,look,fov};};
 // 区間の線形補間（点の列を k で進む）
-const path=(pts:number[][],k:number)=>{const n=pts.length-1;const x=Math.max(0,Math.min(0.9999,k))*n;const i=Math.floor(x);return mix(pts[i],pts[i+1],x-i);};
+export const path=(pts:number[][],k:number)=>{const n=pts.length-1;const x=Math.max(0,Math.min(0.9999,k))*n;const i=Math.floor(x);return mix(pts[i],pts[i+1],x-i);};
 
 // 窓口1つ：カウンター・窓口の人・国旗・上の窓口灯（lit 0〜1で点く）
-const Counter:React.FC<{i:number,lit:number,f:number,clerk:boolean}>=({i,lit,f,clerk})=>{const x=CX[i];
+export const Counter:React.FC<{i:number,lit:number,f:number,clerk:boolean}>=({i,lit,f,clerk})=>{const x=CX[i];
   return <group>
     <Desk at={[x,0,CZ]} w={1.8} d={0.7} top="#e9e2d4" leg="#8d949c"/>
     <Flag at={[x+0.62,0.79,CZ-0.05]} s={0.3} kind={FLAGS[i].kind} t={f/30+i} h={1.5}/>
@@ -100,11 +100,11 @@ const Hall:React.FC<{cam:number[],look:number[],fov:number,f:number,ball:number[
   </ThreeCanvas>;
 
 // ======================= 2D：紙芝居の板 =======================
-const Board:React.FC<{o:number,children:any,dark?:boolean}>=({o,children,dark})=><AbsoluteFill style={{opacity:o,background:dark?'radial-gradient(ellipse at 50% 40%, #1f3a63 0%, #14284b 65%, #0d1b33 100%)':`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:dark?'#fff':INK}}>
+export const Board:React.FC<{o:number,children:any,dark?:boolean}>=({o,children,dark})=><AbsoluteFill style={{opacity:o,background:dark?'radial-gradient(ellipse at 50% 40%, #1f3a63 0%, #14284b 65%, #0d1b33 100%)':`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, ${PAPER} 60%, #efe7d6 100%)`,fontFamily:SANS,color:dark?'#fff':INK}}>
   <AbsoluteFill style={{backgroundImage:`linear-gradient(${dark?'rgba(255,255,255,.04)':'rgba(27,31,42,.035)'} 1px,transparent 1px),linear-gradient(90deg,${dark?'rgba(255,255,255,.04)':'rgba(27,31,42,.035)'} 1px,transparent 1px)`,backgroundSize:'48px 48px'}}/>
   {children}</AbsoluteFill>;
 // 3行：首相の写真と名札、言葉
-const PmBoard:React.FC<{t:number,qAt:number}>=({t,qAt})=>{const a=io(t,12);const tq=t-qAt;
+export const PmBoard:React.FC<{t:number,qAt:number}>=({t,qAt})=>{const a=io(t,12);const tq=t-qAt;
   return <>
     <div style={{position:'absolute',left:170,top:150,width:440,opacity:a,transform:`translateY(${(1-a)*20}px)`}}>
       <div style={{width:440,height:560,borderRadius:14,overflow:'hidden',border:'6px solid #fff',boxShadow:'0 18px 40px rgba(0,0,0,.35)'}}><Img src={staticFile('ep25ph/albanese.jpg')} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'50% 20%'}}/></div>
@@ -122,7 +122,7 @@ const PmBoard:React.FC<{t:number,qAt:number}>=({t,qAt})=>{const a=io(t,12);const
   </>;};
 // 7行：扉5枚（最後は家の玄関）。1枚目が開く
 const DOORS=['命令されていないAI','攻める側がAIを持った','お金を配る窓口','AIの門番と、AIの来客','あなたの家の玄関'];
-const DoorRow:React.FC<{t:number,open:number,last:number}>=({t,open,last})=><div style={{position:'absolute',left:0,right:0,top:150,display:'flex',justifyContent:'center',gap:46}}>
+export const DoorRow:React.FC<{t:number,open:number,last:number}>=({t,open,last})=><div style={{position:'absolute',left:0,right:0,top:150,display:'flex',justifyContent:'center',gap:46}}>
   {DOORS.map((d,i)=>{const a=io(t-i*6,10);const home=i===4;const op=i===0?open:0;const hl=home?last:0;
     return <div key={i} style={{width:260,opacity:a,transform:`translateY(${(1-a)*30}px) scale(${1+0.08*hl})`,transformOrigin:'bottom center'}}>
       <div style={{position:'relative',height:420,perspective:900}}>
@@ -142,26 +142,26 @@ const DoorRow:React.FC<{t:number,open:number,last:number}>=({t,open,last})=><div
 </div>;
 
 // ======================= 2Dの札（3Dの上） =======================
-const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12);
+export const Hook:React.FC<{t:number}>=({t})=>{const a=io(t-4,12);
   return <div style={{position:'absolute',left:110,top:110,opacity:a,transform:`translateY(${(1-a)*20}px)`,fontFamily:SANS}}>
     <div style={{fontSize:60,fontWeight:900,color:'#fff',WebkitTextStroke:'8px #14284b',paintOrder:'stroke fill'}}>半年で、国の役所に入ったAI</div>
     <div style={{fontSize:150,fontWeight:900,lineHeight:1.05,color:'#ffd15a',WebkitTextStroke:'13px #14284b',paintOrder:'stroke fill'}}>4か国</div>
   </div>;};
-const NoOrder:React.FC<{t:number}>=({t})=>{const a=io(t,10);
+export const NoOrder:React.FC<{t:number}>=({t})=>{const a=io(t,10);
   return <div style={{position:'absolute',left:110,top:372,opacity:a,transform:`scale(${1.2-0.2*a})`,transformOrigin:'left center',fontFamily:SANS}}>
     <span style={{fontSize:66,fontWeight:900,color:'#fff',background:RED,padding:'6px 22px',borderRadius:10}}>1回目は、命令なし</span></div>;};
 // 遮断機の札の横に出る「ダメです」の吹き出し（2D）
 const NoTag:React.FC<{t:number,x:number,y:number}>=({t,x,y})=>{const a=io(t,8);
   return <div style={{position:'absolute',left:x,top:y,opacity:a,transform:`scale(${0.8+0.2*a})`,fontFamily:SANS,background:'#fff',border:`5px solid ${RED}`,color:RED,fontSize:44,fontWeight:900,padding:'4px 20px',borderRadius:14,boxShadow:'0 8px 20px rgba(0,0,0,.25)'}}>ダメです</div>;};
 // 定点：右上「AIが入った国」
-const COUNTRIES=[['オーストラリア','公的医療'],['イギリス','年金'],['カナダ','外務省'],['アメリカ','失業保険 17州']];
+export const COUNTRIES=[['オーストラリア','公的医療'],['イギリス','年金'],['カナダ','外務省'],['アメリカ','失業保険 17州']];
 const MiniFlag:React.FC<{k:number,on:boolean}>=({k,on})=><svg width="34" height="23" viewBox="0 0 34 23" style={{borderRadius:3,boxShadow:'0 0 0 1.5px rgba(27,31,42,.45)',opacity:on?1:0.35,flex:'none'}}>
   {k===0&&<><rect width="34" height="23" fill="#1b2a78"/><rect width="16" height="11" fill="#fbfaf6"/><rect x="6" width="4" height="11" fill="#c8322a"/><rect y="4" width="16" height="3" fill="#c8322a"/><circle cx="8" cy="17" r="3" fill="#fbfaf6"/><circle cx="25" cy="8" r="1.4" fill="#fbfaf6"/><circle cx="22" cy="14" r="1.4" fill="#fbfaf6"/><circle cx="28" cy="13" r="1.4" fill="#fbfaf6"/><circle cx="25" cy="19" r="1.4" fill="#fbfaf6"/></>}
   {k===1&&<><rect width="34" height="23" fill="#22307a"/><path d="M0 0L34 23M34 0L0 23" stroke="#fbfaf6" strokeWidth="5"/><path d="M0 0L34 23M34 0L0 23" stroke="#c8322a" strokeWidth="1.8"/><rect x="13" width="8" height="23" fill="#fbfaf6"/><rect y="7.5" width="34" height="8" fill="#fbfaf6"/><rect x="14.8" width="4.4" height="23" fill="#c8322a"/><rect y="9.3" width="34" height="4.4" fill="#c8322a"/></>}
   {k===2&&<><rect width="34" height="23" fill="#d4322b"/><rect x="8.5" width="17" height="23" fill="#fbfaf6"/><path d="M17 4L19 9L23 8L20.5 12.5L22 14L17.8 14.2L17.8 19L16.2 19L16.2 14.2L12 14L13.5 12.5L11 8L15 9Z" fill="#d4322b"/></>}
   {k===3&&<><rect width="34" height="23" fill="#fbfaf6"/>{[0,2,4,6,8,10,12].map(i=><rect key={i} y={i*23/13} width="34" height={23/13} fill="#b8322e"/>)}<rect width="15" height="12.4" fill="#3c3b6e"/></>}
 </svg>;
-const EnteredHud:React.FC<{shown:number,hi:number,big:number}>=({shown,hi,big})=><div style={{position:'absolute',right:30,top:24,width:300,transform:`scale(${1+0.35*big})`,transformOrigin:'top right',background:'rgba(255,253,246,.93)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
+export const EnteredHud:React.FC<{shown:number,hi:number,big:number}>=({shown,hi,big})=><div style={{position:'absolute',right:30,top:24,width:300,transform:`scale(${1+0.35*big})`,transformOrigin:'top right',background:'rgba(255,253,246,.93)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)'}}>
   <div style={{fontSize:19,fontWeight:900,color:NAVY,marginBottom:4}}>AIが入った国の役所</div>
   {COUNTRIES.map((c,i)=>{const on=i<shown;return <div key={i} style={{display:'flex',alignItems:'center',gap:8,height:34,opacity:on?1:0.3,background:i===hi?'#fff3c4':'transparent',borderRadius:6,padding:'0 4px'}}>
     <MiniFlag k={i} on={on}/>
@@ -169,7 +169,7 @@ const EnteredHud:React.FC<{shown:number,hi:number,big:number}>=({shown,hi,big})=
     <span style={{fontSize:15,fontWeight:700,color:SUBC,whiteSpace:'nowrap'}}>{c[1]}</span></div>;})}
 </div>;
 // 4行：アメリカの17州の窓口。7つにシャッターが下りる
-const StatePanel:React.FC<{t:number,close:number}>=({t,close})=>{const a=io(t,12);const nClosed=Math.min(7,Math.floor(close));
+export const StatePanel:React.FC<{t:number,close:number}>=({t,close})=>{const a=io(t,12);const nClosed=Math.min(7,Math.floor(close));
   return <div style={{position:'absolute',right:40,top:232,width:780,opacity:a,transform:`translateX(${(1-a)*40}px)`,background:'rgba(255,253,246,.92)',borderRadius:22,border:`5px solid ${NAVY}`,boxShadow:'0 16px 40px rgba(0,0,0,.25)',padding:'24px 28px',fontFamily:SANS}}>
     <div style={{fontSize:32,fontWeight:900,color:NAVY}}>アメリカ　失業保険の窓口</div>
     <div style={{fontSize:24,fontWeight:800,color:SUBC,marginTop:4}}>12月4日から6日間　AIを使ったとみられる攻撃　<span style={{fontSize:18}}>（AP 2026-12-10）</span></div>
