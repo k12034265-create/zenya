@@ -117,7 +117,7 @@ const Crossing:React.FC<Y>=({s,f})=>{
     {[[-1.3,1.3],[1.3,1.3]].map((q,i)=><TrafficLight key={'c'+i} at={[q[0],0,q[1]]} rotY={0} state={stX(i,q[0])} h={1.4}/>)}
     {XS.map((x,i)=><TrafficLight key={'r'+i} at={[x,0,-1.45]} rotY={Math.PI} state={stX(i+2,x)} h={1.4}/>)}
     {/* 17〜18：クイズの3枚＋ガス灯の信号 */}
-    {[['いち\n馬がこわがって\n撤去',2.5],['に\n爆発した',4.4],['さん\n警官が寝坊した',6.3]].map(([tx,x]:any,i)=><TextSign key={i} at={[x,0,3.3]} rotY={-0.1} w={1.5} h={0.95} text={tx} k={ez(f,wordAt(17,['いち','に、爆','さん'][i]),wordAt(17,['いち','に、爆','さん'][i])+14)*(1-ez(f,lf(19)-6,lf(19)+14))} bg={i===1&&f>=lf(18)?'#d23a32':'#1d3557'} size={62} glow={0.85}/>)}
+    {[['①\n馬がこわがって\n撤去',2.5],['②\n爆発した',4.4],['③\n警官が寝坊した',6.3]].map(([tx,x]:any,i)=><TextSign key={i} at={[x,0,3.3]} rotY={-0.1} w={1.5} h={0.95} text={tx} k={ez(f,wordAt(17,['いち','に、爆','さん'][i]),wordAt(17,['いち','に、爆','さん'][i])+14)*(1-ez(f,lf(19)-6,lf(19)+14))} bg={i===1&&f>=lf(18)?'#d23a32':'#1d3557'} size={62} glow={0.85}/>)}
     {f>=lf(17)&&<GasLampSignal at={[-3.1,0,2.6]} flash={ez(f,wordAt(18,'爆発'),wordAt(18,'爆発')+8)*(1-ez(f,wordAt(18,'爆発')+8,wordAt(18,'爆発')+40))} arm={f<lf(18)?0.0:0.7}/>}
     {f>=lf(17)&&<Person at={[-3.9,0,2.6]} rotY={0.8} s={1.15} cloth="#2f3a5a" face="open" pose={f>=wordAt(18,'爆発')&&f<wordAt(18,'爆発')+60?'coverFace':'stop'} hair={TOWN.HAIR[0]}/>}
     {/* 19：誰もいない向きが青、車の列が赤で待つ */}
