@@ -5,6 +5,7 @@
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {RBox,Shade} from './SoftKit';
+import {Person2,PERSON2_H} from './Person2';
 import {Strut} from './InfraKit';
 
 export const TOWN={
@@ -84,11 +85,11 @@ export const Glasses:React.FC<{H:number,color?:string}>=({H,color='#3a3f48'})=><
 export const PERSON_H=0.62;
 // walk：歩く位相（0で止まる）。wave：片手を上げる 0〜1
 // kid＝子供（頭が大きめ・脚が短い）。old＝老人（少し前かがみ。glasses・cane は老人でなくても付けられる）
-export const Person:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt})=>{
+export const PersonLegacy:React.FC<{at?:number[],rotY?:number,s?:number,cloth?:string,pants?:string,skin?:string,hair?:string,walk?:number,wave?:number,kid?:boolean,old?:boolean,glasses?:boolean,cane?:boolean,bag?:boolean,face?:FaceKind,hairStyle?:HairStyle,skirt?:string}>=({at=[0,0,0],rotY=0,s=1,cloth=TOWN.CLOTH[1],pants='#3b4252',skin=TOWN.SKIN[0],hair,walk=0,wave=0,kid=false,old=false,glasses,cane,bag=false,face='smile',hairStyle,skirt})=>{
   const kL=kid?0.6:1,kB=kid?0.68:1,kH=kid?0.86:1,k=kid?0.72:1;
   const hc=hair??(old?TOWN.HAIR[3]:TOWN.HAIR[0]);const hs=hairStyle??'short';const gl=glasses??old;const cn=cane??old;
   const sw=Math.sin(walk)*(old?0.25:0.45);const LEG=0.24*kL,BODY=0.22*kB,HEAD=0.085*kH;const stoop=old?0.12:0;
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s}>
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{person:true,walk}}>
     <Shade w={0.22*k} d={0.18*k} at={[0,0,0]} h={0.5} round o={0.34}/>
     {/* 脚と靴：腰を軸に前後に振る */}
     {[-1,1].map(q=><group key={q} position={[q*0.042*kB,LEG,0]} rotation={[q*sw,0,0]}>
@@ -380,3 +381,9 @@ export const Cloud:React.FC<{at?:number[],s?:number,drift?:number,seed?:number}>
   <group position={[at[0]+drift,at[1],at[2]]} scale={s} userData={{float:1}}>
     {[[-0.35,0,0,0.3],[0,0.1,0,0.4],[0.38,0,0,0.3],[0.15,-0.02,0.15,0.28],[-0.15,-0.02,-0.12,0.26]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]} scale={[1,0.8,1]}><sphereGeometry args={[r*(0.9+rnd(seed+i)*0.2),20,14]}/><meshStandardMaterial color="#ffffff" roughness={1}/></mesh>)}
   </group>;
+
+// 2026-12-11 KOH「既存の雑な3Dから進化して」：Person は新しい人（Person2.tsx）に置きかえた。
+// 呼び方（at,rotY,s,cloth,pants,skin,hair,walk,wave,kid,old,glasses,cane,bag,face,hairStyle,skirt）はそのまま。
+// 高さは旧と同じ（PERSON_H=0.62）にそろえてある。さらに Person2 の props（outfit,hat,pose,hold…）も使える。
+// 旧い絵が要る時（公開済みの回の再現）は PersonLegacy。
+export const Person:React.FC<React.ComponentProps<typeof Person2>>=(p)=><Person2 {...p} s={(p.s??1)*PERSON_H/PERSON2_H}/>;

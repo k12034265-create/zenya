@@ -38,7 +38,7 @@ export const AiNet2:React.FC<any>=({f=0,p=[0,0,0],s=1,power=1,n=46,dead=0,col='#
     if(beadRef.current!.instanceColor)beadRef.current!.instanceColor.needsUpdate=true;
   },[g,pr,dead]);
   const t=f*0.012;
-  return <group position={p} scale={s}>
+  return <group position={p} scale={s} userData={{float:1}}>
     {/* 背景のごく弱い光：青が主、金は点ほどに */}
     <group position={[0,0,-0.5]}>
       <Glow r={2.2} color={mix(BLUE)} o={0.11*power*(1-dead)}/>
