@@ -42,7 +42,7 @@ export const STAGES:Record<string,Stage>={
   officeNight:{kind:'dio',id:'office',time:'night',era:'now'},officeDay:{kind:'dio',id:'office',time:'day',era:'now'},
   space:{kind:'dio',id:'moon',time:'night',era:'now'},
   countryDay:{kind:'dio',id:'country',time:'day',era:'now'},countryEve:{kind:'dio',id:'country',time:'evening',era:'now'},
-  futureMorn:{kind:'dio',id:'future',time:'morning',era:'near'},
+  futureMorn:{kind:'dio',id:'future',time:'morning',era:'now'},
 };
 type Sh={cam:number[],cam2:number[],look:number[],fov:number};
 const DC:Record<string,Sh>={
@@ -58,6 +58,7 @@ const DC:Record<string,Sh>={
 const OFFICE:Record<string,Sh>={
   wide:{cam:[-6.5,5.2,9.5],cam2:[-5.6,4.8,8.8],look:[0.5,1.0,-1],fov:42},
   street:{cam:[-2.6,0.7,3.2],cam2:[-2.3,0.72,2.7],look:[1.5,0.9,-1.5],fov:48},
+  window:{cam:[-2.0,1.4,3.4],cam2:[-1.8,1.5,3.0],look:[1.8,1.8,-2.5],fov:46},
 };
 const HOME:Record<string,Sh>={
   wide:{cam:[-6.0,4.6,7.5],cam2:[-5.2,4.3,7.0],look:[-1,0.4,-2.5],fov:44},
@@ -73,7 +74,7 @@ const SPACE:Record<string,Sh>={
 };
 const COUNTRY:Record<string,Sh>={
   wide:{cam:[1.5,4.0,7.5],cam2:[2.2,3.8,7.1],look:[1.5,0.4,-3.2],fov:50},
-  far:{cam:[5.0,1.5,4.2],cam2:[5.6,1.5,3.9],look:[13.5,0.7,-6.5],fov:44},
+  far:{cam:[6.0,1.5,4.2],cam2:[6.6,1.5,3.9],look:[15.8,0.7,-6.0],fov:44},
   road:{cam:[-8.8,0.95,2.9],cam2:[-8.2,0.95,2.8],look:[6,0.6,-2],fov:48},
 };
 const FUTURE:Record<string,Sh>={
@@ -97,13 +98,13 @@ const Extras:React.FC<{st:string,line:Line,li:number,f:number}>=({st,line,li,f})
     {S0.id==='moon'&&<Sats f={f} n={line.sh==='many'?16:line.sh==='close'?3:6} s={s} sh={shotOf(st,line.sh)}/>}
     {S0.id==='country'&&<group>
       {/* 田んぼの奥の町はずれに、小さなAIの工場（建屋2棟と屋根の室外機） */}
-      <DcHall at={[13.5,0,-6.8]} rotY={-0.5} t={s} glow={S0.time==='evening'?0.8:0}/>
-      <DcHall at={[15.8,0,-3.6]} rotY={-0.5} w={3.6} t={s+2} units={4} glow={S0.time==='evening'?0.8:0}/>
-      <group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[14,1.9,-5.6]} s={0.22} power={0.7} rings={false}/></group>
+      <DcHall at={[15.6,0,-6.9]} rotY={-0.5} t={s} glow={S0.time==='evening'?0.8:0}/>
+      <DcHall at={[17.9,0,-3.7]} rotY={-0.5} w={3.6} t={s+2} units={4} glow={S0.time==='evening'?0.8:0}/>
+      <group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[16.2,1.9,-5.6]} s={0.22} power={0.7} rings={false}/></group>
     </group>}
     {S0.id==='residential'&&line.sh==='home'&&<group>
       {/* 家の前の室外機と、うちわを持って夕方に外へ出た人 */}
-      <group position={[DOOR[0]+0.45,0,DOOR[2]+0.05]} scale={0.16}><OutdoorUnit fans={1} t={s} pipes={false}/></group>
+      <group position={[DOOR[0]+0.5,0,DOOR[2]+0.05]} scale={0.16}><OutdoorUnit fans={1} t={s} pipes={false}/></group>
       <Person2 at={[DOOR[0]-0.05,0,DOOR[2]+0.3]} rotY={0.35} s={0.8} t={s} pose="shadeEyes" face="flat" hairStyle="short" top="#7a8aa0"/>
     </group>}
     {S0.id==='residential'&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[1.5,2.6,-6]} s={0.16} power={0.6} rings={false}/></group>}

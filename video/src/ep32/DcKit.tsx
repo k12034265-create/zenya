@@ -24,10 +24,10 @@ export const DcHall:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,h?:n
     {/* 縦のすじ（壁のパネル）：面から3mm */}
     {Array.from({length:Math.floor(w/0.5)},(_,i)=><mesh key={i} position={[-w/2+0.25+i*0.5,h*0.5,d/2+0.003]}><planeGeometry args={[0.02,h*0.92]}/><meshStandardMaterial color={WALL2}/></mesh>)}
     {/* 細い窓の帯と扉 */}
-    <mesh position={[0,h*0.78,d/2+0.004]}><planeGeometry args={[w*0.8,0.07]}/><meshStandardMaterial color="#8fb3cf" emissive="#ffd9a0" emissiveIntensity={0.5*glow} roughness={0.3}/></mesh>
+    <mesh position={[0,h*0.78,d/2+0.009]}><planeGeometry args={[w*0.8,0.07]}/><meshStandardMaterial color="#8fb3cf" emissive="#ffd9a0" emissiveIntensity={0.5*glow} roughness={0.3}/></mesh>
     <mesh position={[w*0.32,0.17,d/2+0.004]}><planeGeometry args={[0.26,0.34]}/><meshStandardMaterial color={DARK}/></mesh>
     {/* 屋根の室外機（実寸の CoolingTower を 0.2 倍） */}
-    {Array.from({length:units},(_,i)=><group key={i} position={[-w/2+w/(units)*(i+0.5),h+0.08,-d*0.12]} scale={0.2}><CoolingTower t={t+i*0.37} speed={4} steam={steam}/></group>)}
+    {Array.from({length:units},(_,i)=><group key={i} position={[-w/2+w/(units)*(i+0.5),h+0.08,-d*0.12]} scale={0.2}><CoolingTower t={t+i*0.37} speed={4} steam={steam} ladder={false}/></group>)}
     {/* 横の電気の入口（変圧器の箱） */}
     {[0,1].map(i=><RBox key={i} w={0.3} h={0.32} d={0.36} r={0.03} at={[w/2+0.28,0,-d*0.25+i*0.5]} color="#8d969f"/>)}
   </group>;
@@ -39,13 +39,14 @@ export const GasTurbine:React.FC<{at?:number[],rotY?:number,t?:number,smoke?:num
     <Shade w={1.4} d={0.5} at={[0,0,0]} h={0.5} o={0.32}/>
     {/* 台車と車輪 */}
     <RBox w={1.25} h={0.06} d={0.34} r={0.01} at={[0,0.09,0]} color="#3d434a" shadow={false}/>
-    {[-0.42,-0.3,0.38].map((x,i)=>[-1,1].map(q=><mesh key={i+'_'+q} position={[x,0.06,q*0.15]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.06,0.06,0.05,16]}/><meshStandardMaterial color="#222"/></mesh>))}
+    {[-0.42,-0.3,0.38].map((x,i)=>[-1,1].map(q=><mesh key={i+'_'+q} position={[x,0.06,q*0.2]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.06,0.06,0.05,16]}/><meshStandardMaterial color="#222"/></mesh>))}
+    {[-0.36,0.38].map((x,i)=><mesh key={'ax'+i} position={[x,0.075,0]}><boxGeometry args={[0.03,0.03,0.42]}/><meshStandardMaterial color="#2a2e33"/></mesh>)}
     {/* タービンの箱 */}
     <RBox w={0.95} h={0.34} d={0.32} r={0.03} at={[-0.08,0.15,0]} color="#d9d4c8"/>
     <mesh position={[-0.08,0.33,0.162]}><planeGeometry args={[0.8,0.06]}/><meshStandardMaterial color="#c0392b"/></mesh>
     {/* 吸気の箱と排気の筒 */}
     <RBox w={0.22} h={0.2} d={0.3} r={0.02} at={[0.5,0.15,0]} color="#a8b0b8"/>
-    <mesh position={[-0.42,0.66,0]}><cylinderGeometry args={[0.06,0.07,0.36,20]}/><meshStandardMaterial color="#7d858c" metalness={0.3} roughness={0.5}/></mesh>
+    <mesh position={[-0.42,0.67,0]}><cylinderGeometry args={[0.06,0.07,0.36,20]}/><meshStandardMaterial color="#7d858c" metalness={0.3} roughness={0.5}/></mesh>
     {smoke>0&&<group userData={{float:1,lintSkip:true}}>{puffs.map((p,i)=>p.s>0.02&&<mesh key={i} position={[p.x,p.y,p.z]} scale={p.s*smoke}><sphereGeometry args={[1,18,12]}/><meshStandardMaterial color={p.c<0.35?'#8a7f72':'#a9a29a'} roughness={1} transparent opacity={0.9-0.4*p.c}/></mesh>)}</group>}
   </group>;};
 

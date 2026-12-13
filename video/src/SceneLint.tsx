@@ -52,7 +52,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       if(b.flat<0&&(isSurf(a)||(b.m.geometry as any).type!=='BoxGeometry'))continue; // 丸い物（ペン・円柱）の接点はちらつかない // 床・壁と、そこに置いた箱の底・背中は見えないので問題にしない
       const ax=['x','y','z'][a.flat] as 'x'|'y'|'z';const bmin=b.b.min[ax],bmax=b.b.max[ax],av=a.b.min[ax];
       if(b.flat>=0&&b.flat!==a.flat)continue; // 直角に交わる板どうしはちらつかない
-      {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&ca.equals(cb)&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
+      if(a.flat===1&&b.flat<0&&Math.abs(b.b.min.y-av)<0.0015)continue; // 床の模様（横断歩道・砂など）の上に置いた箱の底は上から見えないのでちらつかない
+      {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&Math.abs(ca.r-cb.r)+Math.abs(ca.g-cb.g)+Math.abs(ca.b-cb.b)<0.03&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
       const near=b.flat===a.flat?Math.abs(b.b.min[ax]-av)<0.003:(Math.abs(bmin-av)<0.0015||Math.abs(bmax-av)<0.0015);if(!near)continue;
       const o2=['x','y','z'].filter(k=>k!==ax) as ('x'|'y'|'z')[];if(o2.every(k=>a.b.min[k]<b.b.max[k]-0.005&&a.b.max[k]>b.b.min[k]+0.005))out.push({k:'ちらつき',d:`${a.desc} と ${b.desc} が同じ面で重なる`});}}
     // 4) 半透明どうしの重なり（並び順が毎コマ入れ替わってちらつく）
