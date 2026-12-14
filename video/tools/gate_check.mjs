@@ -5,11 +5,8 @@
 // 解像度とBGMは表の自己申告を信じず、動画を測る。precheck の結果は出力フォルダを読んで「問題0件」か確かめる。
 //
 // 使い方（video/ で）:
-//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 台本
-//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 試作   --mp4 <試作.mp4>
-//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 本編   --mp4 <本編.mp4>
-//   node tools/gate_check.mjs <見せる前ゲート.md> --stage ショート --mp4 <ショート.mp4>
-//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 公開
+//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成 --mp4 <本編.mp4>
+//   node tools/gate_check.mjs <見せる前ゲート.md> --stage 公開 --mp4 <ショート.mp4>
 // 結果: 0 = 通過（「ゲート通過」の1行を出し、同じフォルダに ゲート通過_<段階>.txt を書く）／1 = 止める（直す所を出す）
 // 通過の1行は、KOHに見せる返信の1行目にそのまま貼る。1行が無い物は見せない。
 import fs from 'node:fs';
@@ -17,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {bgmCheck} from './bgm_level.mjs';
+import {renderCheck} from './render_check.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -25,23 +23,21 @@ const stage = opt('stage');
 const mp4 = opt('mp4');
 
 // 段階ごとの必須項目。表から行を消しても抜けられないよう、ここに固定する。
+// 2026-12-14 KOH「どんどん削ろう」：段階は「完成」「公開」の2つ、機械が測る・読む項目だけ。旧5段階は git の履歴に。
 const STAGES = {
-  '台本': {need: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11'], video: null},
-  '試作': {need: ['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11'], video: [1920, 1080]},
-  '本編': {need: ['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','H1'], video: [1920, 1080]},
-  'ショート': {need: ['S0','S1','S2','S3','S4','S5','S6'], video: [1080, 1920]},
-  '公開': {need: ['U1','U2','U3','U4','U5'], video: null},
+  '完成': {need: ['C1','C2','C3','C4'], video: [1920, 1080]},
+  '公開': {need: ['P0','P1','P2','P3','P4'], video: [1080, 1920]},
 };
 // 「対象外」にできない項目（どの回でも必ずやる）
-const NO_SKIP = new Set(['T1','T2','T11','V1','V3','V4','V6','V11','S0','S1','S2','S3','S4','U1','U2','U4']);
-const AUTO_RES = new Set(['V3','S2']);   // 解像度は測る
-const AUTO_BGM = new Set(['V4','S3']);   // BGMは測る
-const PRECHECK = new Set(['V1','S1']);   // precheck の出力を読む
-const GEMINI = new Set(['T11','V11']);   // Gemini の結果ファイル
-const KOH_OK = new Set(['S0','U1']);     // KOHのOK（日時つき）
+const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4']);
+const AUTO_RES = new Set(['C2','P2']);   // 解像度は測る
+const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
+const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
+const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
+const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
 
 if (!gateFile || !stage || !STAGES[stage]) {
-  console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 台本|試作|本編|ショート|公開 [--mp4 動画]');
+  console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画');
   process.exit(2);
 }
 if (!fs.existsSync(gateFile)) { console.error(`ゲートのファイルがありません: ${gateFile}`); process.exit(2); }
@@ -103,7 +99,9 @@ if (mp4) {
   const st = fs.statSync(mp4);
   const fd = fs.openSync(mp4, 'r'); const buf = Buffer.alloc(Math.min(st.size, 8 << 20)); fs.readSync(fd, buf, 0, buf.length, 0); fs.closeSync(fd);
   const sha = crypto.createHash('sha256').update(buf).update(String(st.size)).digest('hex').slice(0, 10);
-  measured = {wh, dur, bgm, mtime: st.mtimeMs, sha};
+  // 書き出したら確かめる（黒・止まり・無音・音量・長さずれ・一覧画像）。表の行は要らない、毎回自動
+  const rc = renderCheck(mp4, {sheet: path.join(dir, `一覧_${stage}.jpg`)});
+  measured = {wh, dur, bgm, mtime: st.mtimeMs, sha, rc};
 }
 
 // --- 行ごとに調べる ---
@@ -173,6 +171,11 @@ for (const id of S.need) {
   if (ng.length === before) okCount++;
 }
 
+if (measured.rc) {
+  for (const m of measured.rc.ng) bad('R', `書き出し: ${m}`);
+  for (const m of measured.rc.warn) console.log(`  ! ${m}`);
+}
+
 const jst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const head = `${stage}（${path.basename(dir)}）`;
 if (ng.length) {
@@ -180,7 +183,7 @@ if (ng.length) {
   for (const l of ng) console.log('  ' + l);
   process.exit(1);
 }
-const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') +
+const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') + (measured.rc ? `・${measured.rc.info[0]}` : '') +
   (measured.sha ? `（動画 ${measured.sha}）` : '') + ` gate_check ${jst} JST`;
 fs.writeFileSync(path.join(dir, `ゲート通過_${stage}.txt`), line + '\n');
 console.log(line);
