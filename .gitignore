@@ -1,2 +1,8 @@
 video/lint_result.json
 video/public/se/
+
+# 公開前の台本はこの公開リポジトリに置かない（台本は zenya-notes）
+video/src/ep01L/lines.ts
+video/src/ep01L/timeline.json
+video/src/ep01L/job_full.json
+video/public/z01L/
