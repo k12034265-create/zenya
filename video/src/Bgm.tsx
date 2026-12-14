@@ -8,13 +8,14 @@ import {Audio, Sequence, staticFile} from 'remotion';
 export const BGM_SEC = 134.4; // bgm.mp3 は 134.46秒。少し短く区切る
 export const BGM_FILE = 'bgm/bgm.mp3'; // video/public/bgm/bgm.mp3（tools/fetch_bgm.sh で置く）
 
-export const bgmVolume = (t: number, totalSec: number) => {
-  const base = t < 30 ? 0.16 : t < 32 ? 0.16 - ((t - 30) / 2) * 0.07 : 0.09;
+// head/body を渡すと音量を変えられる（声より25dB以上小さくする回など）。渡さなければ従来どおり 0.16 / 0.09。
+export const bgmVolume = (t: number, totalSec: number, head = 0.16, body = 0.09) => {
+  const base = t < 30 ? head : t < 32 ? head - ((t - 30) / 2) * (head - body) : body;
   const tail = Math.min(1, Math.max(0, (totalSec - t) / 2.5)); // 最後の2.5秒だけフェード
   return base * tail;
 };
 
-export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string}> = ({totalFrames, fps = 30, src = BGM_FILE}) => {
+export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string; head?: number; body?: number}> = ({totalFrames, fps = 30, src = BGM_FILE, head = 0.16, body = 0.09}) => {
   const seg = Math.floor(BGM_SEC * fps);
   const totalSec = totalFrames / fps;
   const n = Math.ceil(totalFrames / seg);
@@ -22,7 +23,7 @@ export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string
     <>
       {Array.from({length: n}, (_, k) => (
         <Sequence key={'bgm' + k} from={k * seg} durationInFrames={seg} layout="none">
-          <Audio src={staticFile(src)} volume={(fr: number) => bgmVolume((fr + k * seg) / fps, totalSec)} />
+          <Audio src={staticFile(src)} volume={(fr: number) => bgmVolume((fr + k * seg) / fps, totalSec, head, body)} />
         </Sequence>
       ))}
     </>

@@ -210,14 +210,20 @@ const kindOf=(l:Line):{kind:string,src?:string}|null=>{const o:any=l.ov;
   if(o.k==='fact')return {kind:'fact',src:o.org};
   return null;};
 
+// 音：声＋BGM＋効果音。BGMは声より25dB以上小さく（3秒の短期ラウドネスで全行の最小差を測って決めた、12/14）。
+const BGM_HEAD=0.05,BGM_BODY=0.036;
+const Sound:React.FC=()=><>
+    {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z01L/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
+    <BgmTrack totalFrames={EP_DUR} head={BGM_HEAD} body={BGM_BODY}/>
+    {LINES.map((l,i)=>l.sfx?<KeyDataSfx key={'x'+i} at={S(i)+6} kind={l.sfx}/>:null)}
+  </>;
+export const Ep01LAudio:React.FC=()=><AbsoluteFill><Sound/></AbsoluteFill>;
 export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);const line=LINES[li];const t=f-S(li);const ch=chapterOf(li);
   const board=line.ov.k==='board';const sub=subAt(f);const kd=kindOf(line);
   let recs=0;for(let i=0;i<=li;i++)recs=Math.max(recs,LINES[i].rec??0);
   const iClk=LINES.findIndex(l=>l.text.startsWith('右上の時計'));const showClock=li>=iClk;
   return <AbsoluteFill style={{background:'#cfd8e3'}}>
-    {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z01L/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
-    <BgmTrack totalFrames={EP_DUR}/>
-    {LINES.map((l,i)=>l.sfx?<KeyDataSfx key={'x'+i} at={S(i)+6} kind={l.sfx}/>:null)}
+    <Sound/>
     {!(board&&t>12)&&<AbsoluteFill><Scene3D f={f}/></AbsoluteFill>}
     <TextRoot>
       {line.ov.k!=='none'&&<Overlay key={li} o={line.ov} t={t-4}/>}
@@ -232,6 +238,7 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
 export const Ep01LBg:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill><Scene3D f={f}/></AbsoluteFill>;};
 export const RootEp01L=()=><>
   <Composition id="Ep01LBg" component={Ep01LBg} durationInFrames={EP_DUR} fps={FPS} width={1920} height={1080}/>
+  <Composition id="Ep01LAudio" component={Ep01LAudio} durationInFrames={EP_DUR} fps={FPS} width={320} height={180}/>
   <Composition id="Ep01L" component={Ep01L} durationInFrames={EP_DUR} fps={FPS} width={1920} height={1080}/>
   <Composition id="Ep01LProto" component={Ep01L} durationInFrames={Math.min(EP_DUR,Math.round(62*FPS))} fps={FPS} width={1920} height={1080}/>
 </>;
