@@ -211,10 +211,17 @@ const kindOf=(l:Line):{kind:string,src?:string}|null=>{const o:any=l.ov;
   return null;};
 
 // 音：声＋BGM＋効果音。BGMは声より25dB以上小さく（3秒の短期ラウドネスで全行の最小差を測って決めた、12/14）。
-const BGM_HEAD=0.05,BGM_BODY=0.036;
+// BGM（12/15〜）：Sunoで作った打楽器なしの曲 suno01（6分46秒、曲ファイルはどのrepoにも入れない＝public/bgm/suno01.wav を手で置く）。
+// 曲の長さごとに並べ、継ぎ目は2秒のクロスフェード。音量は声との最小差25dB以上（3秒の短期ラウドネスで全行を測って決めた）。
+const BGM_HEAD=0.045,BGM_BODY=0.035,SUNO_SEC=403.9,XF=60;
+const SunoBgm:React.FC=()=>{const seg=Math.floor(SUNO_SEC*FPS);const n=Math.ceil(EP_DUR/seg);const tot=EP_DUR/FPS;
+  return <>{Array.from({length:n},(_,k)=><Sequence key={'sb'+k} from={k*seg} durationInFrames={Math.min(seg+XF,EP_DUR-k*seg)} layout="none">
+    <Audio src={staticFile('bgm/suno01.wav')} volume={(fr:number)=>{const t=(fr+k*seg)/FPS;const base=t<30?BGM_HEAD:t<32?BGM_HEAD-(t-30)/2*(BGM_HEAD-BGM_BODY):BGM_BODY;
+      const fin=k>0?Math.min(1,fr/XF):1;const fout=fr>seg?Math.max(0,(seg+XF-fr)/XF):1;const tail=Math.min(1,Math.max(0,(tot-t)/2.5));return base*fin*fout*tail;}}/>
+  </Sequence>)}</>;};
 const Sound:React.FC=()=><>
     {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z01L/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
-    <BgmTrack totalFrames={EP_DUR} head={BGM_HEAD} body={BGM_BODY}/>
+    <SunoBgm/>
     {LINES.map((l,i)=>l.sfx?<KeyDataSfx key={'x'+i} at={S(i)+6} kind={l.sfx}/>:null)}
   </>;
 export const Ep01LAudio:React.FC=()=><AbsoluteFill><Sound/></AbsoluteFill>;
