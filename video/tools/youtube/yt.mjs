@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// YouTube を公式APIで扱う小さな道具（Studio の画面を自動操作しないため）。追加の npm は要らない（Node 18+ の fetch だけ）。
+// 鍵と合鍵（client_secret.json・token.json）は Mac の ~/Movies/超知能/youtube/ に置き、git には入れない。
+//
+//   node yt.mjs auth                 … ブラウザでログインして「許可」（最初の1回と、合鍵が切れた時）
+//   node yt.mjs whoami               … いまの合鍵がどのチャンネルか（上げる前に名前とIDを確かめる）
+//   node yt.mjs stats                … 全動画の再生・高評価・コメント数と登録者数を取り、前回からの増減を出す（stats/日付.json）
+//   node yt.mjs analytics <videoId>  … 1本の視聴時間・平均視聴時間・維持率・登録の増減（公開からの日数つき）
+//   node yt.mjs check <meta.json>    … 投稿の準備の検査（タイトル・説明欄のバイト数・チャプター・出典・AIの1行）
+//   node yt.mjs upload <mp4> <meta.json> … check を通してから、必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
+//   node yt.mjs schedule <videoId> <ISO日時> … 非公開の動画を予約公開にする（KOHのOKのあと）
+//   node yt.mjs thumb <videoId> <jpg> … サムネを設定する
+// meta.json: {"title":"…","description":"…","tags":["…"],"categoryId":"28","madeForKids":false,"containsSyntheticMedia":false,"short":false}
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import {execFile} from 'node:child_process';
+
+const HOME = process.env.YT_HOME || path.join(os.homedir(), 'Movies', '超知能', 'youtube');
+const SECRET = path.join(HOME, 'client_secret.json');
+const TOKEN = path.join(HOME, 'token.json');
+const CHANNEL_ID = 'UCN-rCDW7p2tsoUx8xyU9Nkg'; // 超知能の前夜。別のチャンネルの合鍵なら止める
+const SCOPES = ['https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
+
+fs.mkdirSync(HOME, {recursive: true});
+const die = (m) => { console.error(m); process.exit(1); };
+
+function client() {
+  if (!fs.existsSync(SECRET)) {
+    // ダウンロードしたばかりの鍵を見つけたら、決まった場所へ移す（Downloads に残さない）
+    const dl = path.join(os.homedir(), 'Downloads');
+    const f = fs.existsSync(dl) && fs.readdirSync(dl).filter((n) => /^client_secret_.*\.json$/.test(n))
+      .map((n) => path.join(dl, n)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+    if (!f) die(`鍵がありません: ${SECRET}（Google Cloud の「JSON をダウンロード」で保存してから、もう一度）`);
+    fs.renameSync(f, SECRET); fs.chmodSync(SECRET, 0o600);
+    console.log(`鍵を ${SECRET} に移しました`);
+  }
+  const j = JSON.parse(fs.readFileSync(SECRET, 'utf8'));
+  return j.installed || j.web;
+}
+
+async function tokenPost(params) {
+  const r = await fetch('https://oauth2.googleapis.com/token', {method: 'POST', body: new URLSearchParams(params)});
+  const j = await r.json();
+  if (!r.ok) die(`合鍵の取得に失敗: ${j.error} ${j.error_description || ''}（node yt.mjs auth をやり直す）`);
+  return j;
+}
+
+async function auth() {
+  const c = client();
+  const verifier = crypto.randomBytes(48).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  const state = crypto.randomBytes(16).toString('hex');
+  const server = http.createServer();
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const redirect = `http://127.0.0.1:${server.address().port}`;
+  const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: c.client_id, redirect_uri: redirect, response_type: 'code', scope: SCOPES.join(' '),
+    access_type: 'offline', prompt: 'consent', code_challenge: challenge, code_challenge_method: 'S256', state,
+  });
+  console.log('ブラウザでログインして「許可」を押してください。開かなければこのURLを開く:\n' + url);
+  execFile(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], () => {});
+  const code = await new Promise((ok, ng) => server.on('request', (req, res) => {
+    const q = new URL(req.url, redirect).searchParams;
+    if (!q.get('code') && !q.get('error')) { res.end(); return; }
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end('<p style="font:20px sans-serif">終わりました。このタブは閉じてかまいません。</p>');
+    server.close();
+    if (q.get('state') !== state) ng(new Error('state が合わない'));
+    else if (q.get('error')) ng(new Error(q.get('error')));
+    else ok(q.get('code'));
+  }));
+  const t = await tokenPost({code, client_id: c.client_id, client_secret: c.client_secret, redirect_uri: redirect,
+    grant_type: 'authorization_code', code_verifier: verifier});
+  t.expires_at = Date.now() + t.expires_in * 1000;
+  fs.writeFileSync(TOKEN, JSON.stringify(t, null, 1), {mode: 0o600});
+  console.log('合鍵を保存しました。');
+  await whoami();
+}
+
+async function access() {
+  if (!fs.existsSync(TOKEN)) die('合鍵がありません。先に node yt.mjs auth');
+  const t = JSON.parse(fs.readFileSync(TOKEN, 'utf8'));
+  if (t.expires_at && Date.now() < t.expires_at - 60e3) return t.access_token;
+  const c = client();
+  const n = await tokenPost({refresh_token: t.refresh_token, client_id: c.client_id, client_secret: c.client_secret, grant_type: 'refresh_token'});
+  Object.assign(t, n, {expires_at: Date.now() + n.expires_in * 1000});
+  fs.writeFileSync(TOKEN, JSON.stringify(t, null, 1), {mode: 0o600});
+  return t.access_token;
+}
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, {...opt, headers: {Authorization: `Bearer ${await access()}`, ...(opt.headers || {})}});
+  const txt = await r.text();
+  if (!r.ok) die(`API エラー ${r.status}: ${txt.slice(0, 400)}`);
+  return txt ? JSON.parse(txt) : {};
+}
+const YT = 'https://www.googleapis.com/youtube/v3';
+
+async function myChannel() {
+  const j = await api(`${YT}/channels?part=snippet,statistics,contentDetails&mine=true`);
+  const ch = j.items?.[0];
+  if (!ch) die('この合鍵にチャンネルがありません');
+  return ch;
+}
+async function whoami() {
+  const ch = await myChannel();
+  console.log(`チャンネル: ${ch.snippet.title}（${ch.id}）登録者 ${ch.statistics.subscriberCount}`);
+  if (ch.id !== CHANNEL_ID) die(`× 超知能の前夜（${CHANNEL_ID}）ではありません。auth をやり直して正しいチャンネルを選ぶ`);
+  return ch;
+}
+
+async function stats() {
+  const ch = await whoami();
+  const uploads = ch.contentDetails.relatedPlaylists.uploads;
+  const ids = []; let page = '';
+  do {
+    const j = await api(`${YT}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}${page ? '&pageToken=' + page : ''}`);
+    ids.push(...j.items.map((i) => i.contentDetails.videoId)); page = j.nextPageToken;
+  } while (page);
+  const vids = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const j = await api(`${YT}/videos?part=snippet,statistics,contentDetails,status&id=${ids.slice(i, i + 50).join(',')}`);
+    vids.push(...j.items.map((v) => ({id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, privacy: v.status.privacyStatus,
+      duration: v.contentDetails.duration, views: +v.statistics.viewCount || 0, likes: +v.statistics.likeCount || 0, comments: +v.statistics.commentCount || 0})));
+  }
+  const dir = path.join(HOME, 'stats'); fs.mkdirSync(dir, {recursive: true});
+  const prevF = fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().pop();
+  const prev = prevF ? JSON.parse(fs.readFileSync(path.join(dir, prevF), 'utf8')) : null;
+  const now = {at: new Date().toISOString(), subscribers: +ch.statistics.subscriberCount, videos: vids};
+  fs.writeFileSync(path.join(dir, now.at.replace(/[:.]/g, '-') + '.json'), JSON.stringify(now, null, 1));
+  const pv = new Map((prev?.videos || []).map((v) => [v.id, v]));
+  const d = (a, b) => (b == null ? '' : ` (${a - b >= 0 ? '+' : ''}${a - b})`);
+  console.log(`登録者 ${now.subscribers}${d(now.subscribers, prev?.subscribers)}${prev ? `  前回 ${prev.at}` : ''}`);
+  for (const v of vids.sort((a, b) => b.published.localeCompare(a.published)))
+    console.log(`${v.published.slice(0, 10)} ${v.privacy.padEnd(8)} 再生${v.views}${d(v.views, pv.get(v.id)?.views)} 高評価${v.likes} コメント${v.comments}  ${v.title}  ${v.id}`);
+}
+
+async function analytics(id) {
+  if (!id) die('使い方: node yt.mjs analytics <videoId>');
+  const v = (await api(`${YT}/videos?part=snippet,contentDetails&id=${id}`)).items?.[0];
+  if (!v) die('動画が見つからない');
+  const start = v.snippet.publishedAt.slice(0, 10), end = new Date().toISOString().slice(0, 10);
+  const q = new URLSearchParams({ids: 'channel==MINE', startDate: start, endDate: end, filters: `video==${id}`,
+    metrics: 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost,likes,comments,shares'});
+  const j = await api(`https://youtubeanalytics.googleapis.com/v2/reports?${q}`);
+  const h = (j.columnHeaders || []).map((c) => c.name); const row = (j.rows || [])[0] || [];
+  const hours = ((Date.now() - Date.parse(v.snippet.publishedAt)) / 36e5).toFixed(0);
+  console.log(`${v.snippet.title}（公開から${hours}時間）`);
+  h.forEach((k, i) => console.log(`  ${k}: ${row[i] ?? '-'}`));
+  // 維持率の曲線（見られている割合が急に落ちる所を探す用）
+  const rq = new URLSearchParams({ids: 'channel==MINE', startDate: start, endDate: end, filters: `video==${id}`,
+    dimensions: 'elapsedVideoTimeRatio', metrics: 'audienceWatchRatio'});
+  const rr = await api(`https://youtubeanalytics.googleapis.com/v2/reports?${rq}`);
+  const curve = (rr.rows || []).map(([t, w]) => [+t, +w]);
+  if (curve.length) {
+    const at30 = curve.find(([t]) => t * parseDur(v.contentDetails.duration) >= 30);
+    console.log(`  最初の30秒で残っている割合: ${at30 ? Math.round(at30[1] * 100) + '%' : '-'}`);
+    fs.writeFileSync(path.join(HOME, `retention_${id}.json`), JSON.stringify(curve));
+  }
+}
+const parseDur = (iso) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+
+// 投稿の準備の検査：タイトル100字・説明欄5,000バイト・チャプター（0:00から3つ以上、各10秒以上）・出典URL・AIで作った1行
+function checkMeta(meta) {
+  const ng = []; const d = meta.description || ''; const t = meta.title || '';
+  if (!t) ng.push('タイトルが空'); if (t.length > 100) ng.push(`タイトルが${t.length}字（100字まで）`);
+  const b = Buffer.byteLength(d); if (b > 5000) ng.push(`説明欄が${b}バイト（5,000バイトまで。日本語はおよそ1,600字）`);
+  if (/[<>]/.test(d + t)) ng.push('タイトルか説明欄に < > がある（YouTubeが受け付けない）');
+  const ch = [...d.matchAll(/^\s*((?:\d+:)?\d{1,2}:\d{2})\s+\S/gm)].map((m) => m[1].split(':').reduce((a, x) => a * 60 + +x, 0));
+  if (!meta.short) {
+    if (ch.length < 3) ng.push(`チャプターが${ch.length}個（0:00から3つ以上）`);
+    else if (ch[0] !== 0) ng.push('チャプターの最初が0:00でない');
+    else if (ch.some((x, i) => i && x - ch[i - 1] < 10)) ng.push('10秒未満のチャプターがある');
+  }
+  if (!/https?:\/\//.test(d) && !meta.short) ng.push('出典のURLが1つも無い');
+  if (!/AI/.test(d.split('\n').slice(-3).join('\n'))) ng.push('説明欄の最後の3行に「AIを使って制作」の1行が無い');
+  return ng;
+}
+async function check(metaF) {
+  const ng = checkMeta(JSON.parse(fs.readFileSync(metaF, 'utf8')));
+  if (ng.length) { console.log('投稿の準備NG:'); ng.forEach((m) => console.log('  × ' + m)); process.exit(1); }
+  console.log('投稿の準備OK');
+}
+
+async function upload(mp4, metaF) {
+  if (!mp4 || !metaF) die('使い方: node yt.mjs upload <mp4> <meta.json>');
+  const meta = JSON.parse(fs.readFileSync(metaF, 'utf8'));
+  const ng = checkMeta(meta); if (ng.length) die('投稿の準備NG: ' + ng.join(' / '));
+  await whoami();
+  const body = {
+    snippet: {title: meta.title, description: meta.description || '', tags: meta.tags || [], categoryId: meta.categoryId || '28', defaultLanguage: 'ja', defaultAudioLanguage: 'ja'},
+    status: {privacyStatus: 'private', selfDeclaredMadeForKids: !!meta.madeForKids, containsSyntheticMedia: !!meta.containsSyntheticMedia},
+  };
+  const size = fs.statSync(mp4).size;
+  const init = await fetch(`https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status`, {
+    method: 'POST', headers: {Authorization: `Bearer ${await access()}`, 'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Length': String(size), 'X-Upload-Content-Type': 'video/mp4'}, body: JSON.stringify(body)});
+  if (!init.ok) die(`アップロード開始に失敗 ${init.status}: ${(await init.text()).slice(0, 400)}`);
+  const loc = init.headers.get('location');
+  const r = await fetch(loc, {method: 'PUT', headers: {Authorization: `Bearer ${await access()}`, 'Content-Type': 'video/mp4', 'Content-Length': String(size)},
+    body: fs.createReadStream(mp4), duplex: 'half'});
+  const j = await r.json();
+  if (!r.ok) die(`アップロード失敗 ${r.status}: ${JSON.stringify(j).slice(0, 400)}`);
+  console.log(`非公開で上げました: https://youtu.be/${j.id}  （公開・予約は KOH のOKのあと schedule で）`);
+}
+
+async function schedule(id, when) {
+  if (!id || !when || Number.isNaN(Date.parse(when))) die('使い方: node yt.mjs schedule <videoId> <ISO日時 例 2026-12-16T17:00:00+09:00>');
+  await whoami();
+  const v = (await api(`${YT}/videos?part=status&id=${id}`)).items?.[0];
+  if (!v) die('動画が見つからない');
+  const status = {...v.status, privacyStatus: 'private', publishAt: new Date(when).toISOString()};
+  await api(`${YT}/videos?part=status`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, status})});
+  console.log(`予約しました: ${id} → ${when}`);
+}
+
+async function thumb(id, jpg) {
+  if (!id || !jpg) die('使い方: node yt.mjs thumb <videoId> <jpg>');
+  await whoami();
+  const r = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${id}`, {method: 'POST',
+    headers: {Authorization: `Bearer ${await access()}`, 'Content-Type': jpg.endsWith('.png') ? 'image/png' : 'image/jpeg'}, body: fs.readFileSync(jpg)});
+  if (!r.ok) die(`サムネ設定に失敗 ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  console.log('サムネを設定しました');
+}
+
+const [cmd, ...a] = process.argv.slice(2);
+const cmds = {auth, whoami, stats, analytics, check, upload, schedule, thumb};
+if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|schedule|thumb（先頭のコメントを見る）');
+await cmds[cmd](...a);
