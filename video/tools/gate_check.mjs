@@ -14,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {bgmCheck} from './bgm_level.mjs';
+import {renderCheck} from './render_check.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -98,7 +99,9 @@ if (mp4) {
   const st = fs.statSync(mp4);
   const fd = fs.openSync(mp4, 'r'); const buf = Buffer.alloc(Math.min(st.size, 8 << 20)); fs.readSync(fd, buf, 0, buf.length, 0); fs.closeSync(fd);
   const sha = crypto.createHash('sha256').update(buf).update(String(st.size)).digest('hex').slice(0, 10);
-  measured = {wh, dur, bgm, mtime: st.mtimeMs, sha};
+  // 書き出したら確かめる（黒・止まり・無音・音量・長さずれ・一覧画像）。表の行は要らない、毎回自動
+  const rc = renderCheck(mp4, {sheet: path.join(dir, `一覧_${stage}.jpg`)});
+  measured = {wh, dur, bgm, mtime: st.mtimeMs, sha, rc};
 }
 
 // --- 行ごとに調べる ---
@@ -168,6 +171,11 @@ for (const id of S.need) {
   if (ng.length === before) okCount++;
 }
 
+if (measured.rc) {
+  for (const m of measured.rc.ng) bad('R', `書き出し: ${m}`);
+  for (const m of measured.rc.warn) console.log(`  ! ${m}`);
+}
+
 const jst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const head = `${stage}（${path.basename(dir)}）`;
 if (ng.length) {
@@ -175,7 +183,7 @@ if (ng.length) {
   for (const l of ng) console.log('  ' + l);
   process.exit(1);
 }
-const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') +
+const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') + (measured.rc ? `・${measured.rc.info[0]}` : '') +
   (measured.sha ? `（動画 ${measured.sha}）` : '') + ` gate_check ${jst} JST`;
 fs.writeFileSync(path.join(dir, `ゲート通過_${stage}.txt`), line + '\n');
 console.log(line);
