@@ -146,7 +146,7 @@ const Board:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
 const Bars:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const mx=o.max??Math.max(...o.rows.map((r:any)=>r[1]));
   return <div style={{position:'absolute',right:280,top:120,width:900,opacity:a,...glassBox,padding:'24px 32px'}}>
     <div style={{fontSize:34,fontWeight:900,color:NAVY,lineHeight:1.3}}>{o.title}</div>
-    {o.rows.map((r:any,i:number)=>{const g=ez(t,8+i*14,40+i*14);return <div key={i} style={{marginTop:18}}>
+    {o.rows.map((r:any,i:number)=>{const g=ez(t,2+i*8,18+i*8);return <div key={i} style={{marginTop:18}}>
       <div style={{fontSize:28,fontWeight:800,color:SUBC}}>{r[0]}</div>
       <div style={{display:'flex',alignItems:'center',gap:16,marginTop:6}}>
         <div style={{height:54,width:Math.max(10,620*r[1]/mx*g),background:i===o.rows.length-1?RED:'#7f93b5',borderRadius:8}}/>
@@ -199,9 +199,9 @@ const Clock24:React.FC<{hr:number,recs:number,now:number,t:number}>=({hr,recs,no
 const KIND_L:Record<string,[string,string]>={story:['物語（作り話）','#5a6270'],fact:['記録（実際にあったこと）',TEAL],pred:['予測',' #7a5cc7'.trim()],meta:['この動画の見立て','#e08a2e']};
 const KindTag:React.FC<{kind:string,src?:string,t:number}>=({kind,src,t})=>{const L=KIND_L[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
-    <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.92)',borderRadius:6,padding:'4px 14px 4px 4px',maxWidth:'100%'}}>
-      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:19,padding:'3px 10px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
-      {src&&<span style={{fontSize:18,color:SUBC,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
+    <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.98)',borderRadius:8,padding:'5px 16px 5px 5px',maxWidth:'100%',boxShadow:'0 3px 10px rgba(0,0,0,.28)'}}>
+      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:24,padding:'4px 12px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
+      {src&&<span style={{fontSize:22,fontWeight:700,color:INK,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
     </div></div>;};
 const kindOf=(l:Line):{kind:string,src?:string}|null=>{const o:any=l.ov;
   if(l.story)return {kind:'story'};
