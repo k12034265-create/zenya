@@ -1,0 +1,13 @@
+{
+  "license": "CC0-1.0 (Free Game 3D Assets) https://3d.freegameui.net/license",
+  "models": {
+    "convenience": "tokyo-convenience-store-kit",
+    "taxi": "tokyo-taxi-sedan-kit",
+    "kei_car": "town-parked-kei-car",
+    "vending": "town-vending-machine",
+    "utility_pole": "japan-town-utility-pole-kit-astra-v001",
+    "street_tree": "town-street-tree-kit",
+    "bus_stop": "town-bus-stop-kit",
+    "clinic_shop": "town-neighborhood-clinic-shopfront"
+  }
+}
