@@ -202,7 +202,8 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 横断歩道を渡る通勤の人（行きと帰りで列を分ける） */}
     {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.42:-1.42]} to={[x,0,up?-1.42:1.42]}/>;})}
     {/* 歩道を歩く人 */}
-    {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[14,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
+    {/* 歩道を歩く人は車の通り(x=±0.4)を渡らない（2026-12-15 車と人の貫通を直す） */}
+    {[0,1,2,3,4,5].map(i=>{const R=i%2?1:-1;const z=R*-1.45;const far=R*14,near=R*2.0;return <Walker key={'w'+i} i={i+3} s={s} dur={14} from={i%2?[far,0,z]:[near,0,z]} to={i%2?[near,0,z]:[far,0,z]} bag/>;})}
     {/* 大通り（x）の車：赤信号で横断歩道の手前に止まる */}
     {[0,1,2].map(i=>i===0?<Taxi key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0}/>:<Car key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0} color={TOWN.CAR[i]}/>)}
     <Bus at={[3.4,0,0.45]} rotY={Math.PI}/>{[0,1].map(i=><Car key={'r'+i} at={[5.0+i*1.1,0,0.45]} rotY={Math.PI} color={TOWN.CAR[(i+3)%5]}/>)}
@@ -244,9 +245,9 @@ const CampusSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     <BikeRack at={[-4.4,0,1.2]} rotY={0.3} n={7}/>
     <Lamps pts={CP_LAMPS} on={c.lamp}/>
     {/* 芝生の学生（立ち話・本を読む） */}
-    {[[3.0,1.0,-0.4,'readBook'],[3.4,1.2,-2.8,'none'],[4.6,2.2,2.6,'point'],[4.2,2.5,0.4,'none']].map((q:any,i)=><Person key={'g'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} cloth={TOWN.CLOTH[(i*3+1)%8]} hairStyle={i%2?'pony':'short'} hair={TOWN.HAIR[i%3]} face={i%2?'laugh':'smile'} bag={i===1}/>)}
+    {[[3.0,1.0,-0.4,'readBook'],[3.4,1.2,-2.8,'none'],[4.6,1.6,2.6,'point'],[4.1,1.85,0.4,'none']].map((q:any,i)=><Person key={'g'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} cloth={TOWN.CLOTH[(i*3+1)%8]} hairStyle={i%2?'pony':'short'} hair={TOWN.HAIR[i%3]} face={i%2?'laugh':'smile'} bag={i===1}/>)}
     {/* 歩く学生：広場を横切る・本館へ向かう */}
-    {[0,1,2,3,4,5].map(i=>{const a=i%3;const P=[[[-6,0,2.6],[6,0,2.6]],[[-1.6,0,4],[-1.6,0,-2.6]],[[6,0,-3.2],[-6,0,-3.2]]][a];const rev=i>=3;const off=rev?0.25:-0.25;
+    {[0,1,2,3,4,5].map(i=>{const a=i%3;const P=[[[-4.6,0,2.6],[4.6,0,2.6]],[[-1.2,0,4],[-1.2,0,-2.6]],[[4.8,0,-3.2],[-4.8,0,-3.2]]][a];/* 建物・木・街灯・ベンチの荷物を通り抜けない長さ（2026-12-15） */const rev=i>=3;const off=rev?0.25:-0.25;
       const fr=P[rev?1:0].map((v,j)=>j===(a===1?0:2)?v+off:v),to=P[rev?0:1].map((v,j)=>j===(a===1?0:2)?v+off:v);
       return <Walker key={'w'+i} i={i+2} s={s} dur={a===1?14:22} from={fr} to={to} bag/>;})}
     {/* 奥の町（研究所の外） */}
@@ -287,8 +288,8 @@ const StationSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math.ma
     <BikeRack at={[-5.0,0,0.2]} n={8}/><BikeRack at={[5.2,0,0.2]} n={7} seed={3}/>
     <Lamps pts={ST_LAMPS.slice(0,5)} on={c.lamp}/>
     {/* 駅から出てくる人・駅へ向かう人（行きと帰りで列を分ける） */}
-    {[0,1,2,3,4,5,6,7].map(i=>{const side=i%4<2?-1:1;const out=i%2===0;const x0=side*0.35+(out?-0.12:0.12);
-      const P0=[x0,0,-0.55],P1=[side*(2.2+(i%3)*0.8),0,2.0];return <Walker key={i} i={i} s={s} dur={12} from={out?P0:P1} to={out?P1:P0} bag/>;})}
+    {[0,1,2,3,4,5,6,7].map(i=>{const side=i%4<2?-1:1;const out=i%2===0;/* 出る人は内側(x±0.3→±2.3〜3.1)、入る人は外側(x±3.6〜4.1→±0.9)で線を交差させない（2026-12-15） */
+      const P0=out?[side*0.3,0,-0.55]:[side*0.9,0,-0.55],P1=out?[side*(2.3+(i%3)*0.4),0,2.0]:[side*(3.6+(i%2)*0.5),0,1.6];return <Walker key={i} i={i} s={s} dur={12} from={out?P0:P1} to={out?P1:P0} bag/>;})}
     {[[-2.3,1.9],[-1.9,1.95],[2.4,2.1]].map((q,i)=><Person key={'q'+i} at={[q[0]-2.9,0,q[1]+0.2]} rotY={Math.PI/2} s={1.15} cloth={TOWN.CLOTH[(i*5+1)%8]} face="flat" pose={(i===1?'phone':'none') as any} bag/>)}
     {/* 駅の後ろ・左右の町 */}
     {Array.from({length:10},(_,i)=>{const x=-13+i*2.9;const k=i*5;return <Apt key={'ba'+i} at={[x,0,-9.5-rnd(k)*1.5]} floors={4+Math.floor(rnd(k+1)*5)} glow={glow} wall={WALLS[i%6]}/>;})}

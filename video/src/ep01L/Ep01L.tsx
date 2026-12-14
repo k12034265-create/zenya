@@ -92,12 +92,12 @@ const Extras:React.FC<{st:string,line:Line,li:number,f:number}>=({st,line,li,f})
       <mesh position={[-1.25,1.75,77.15]}><boxGeometry args={[12.2,3.5,0.1]}/><meshStandardMaterial color="#d4d8de" roughness={0.9}/></mesh>
       <mesh position={[-1.25,1.75,82.85]}><boxGeometry args={[12.2,3.5,0.1]}/><meshStandardMaterial color="#d4d8de" roughness={0.9}/></mesh>
       <mesh position={[-1.25,3.5,80]}><boxGeometry args={[12.2,0.1,5.8]}/><meshStandardMaterial color="#e6e8ec" roughness={0.9}/></mesh>
-      <group position={[4.72,1.3,80]} rotation={[0,-Math.PI/2,0]}><Breaker p={[0,0,0]} s={0.42} ang={0}/></group>
+      <group ref={(g:any)=>{g&&g.traverse((o:any)=>{o.userData.allowSink=true;});}} position={[4.72,1.3,80]} rotation={[0,-Math.PI/2,0]}>{/* 赤ランプが盤面に少し埋まる作り（わざと） */}<Breaker p={[0,0,0]} s={0.42} ang={0}/></group>
       <group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0.2,2.75,80]} s={0.22} power={0.55} rings={true}/></group>
     </group>}
     {S0.kind==='dc'&&!st.startsWith('hall')&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[-0.1,2.3,-1.6]} s={0.32} power={0.6} rings={true}/></group>}
     {S0.id==='office'&&<group userData={{float:true,lintSkip:true}}>{[0,1,2].map(k=><NetBall key={k} f={f+k*23} p={[0.2+k*0.9,1.6+0.3*k+0.06*Math.sin(s+k),-1.6-k*0.6]} s={0.12} power={0.6} rings={false}/>)}</group>}
-    {S0.id==='campus'&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[-2.2,2.6,-4.2]} s={0.2} power={0.6} rings={false}/></group>}
+    {S0.id==='campus'&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[-1.1,2.7,-4.0]} s={0.2} power={0.6} rings={false}/></group>}
     {S0.id==='residential'&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[1.5,2.6,-6]} s={0.16} power={0.55} rings={false}/></group>}
   </group>;};
 
