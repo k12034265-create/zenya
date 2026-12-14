@@ -77,7 +77,7 @@ const HAYATO={top:'#4e6a8a',pants:'#3a4250',hairStyle:'short' as any,face:'flat'
 const Hayato:React.FC<{line:Line,li:number,f:number}>=({line,li,f})=>{const s=f/FPS;if(!line.story)return null;const st=line.st,sh=line.sh,hr=line.hr??0;
   if(st.startsWith('hall')){if(hr>=21)return <Person2 at={[3.6,0,80.0]} rotY={Math.PI/2} s={1} t={s} pose={hr>=21&&line.text.includes('下ろし')?'none':'point'} {...HAYATO}/>;
     return <Person2 at={[-1.2,0,80.0]} rotY={-Math.PI/2-0.35} s={1} t={s} pose="clipboard" {...HAYATO}/>;}
-  if(st.startsWith('dc')&&(sh==='road'||sh==='wide'))return <Person2 at={[1.6,0,4.2]} rotY={-0.9} s={1} t={s} pose={hr===3?'sip':'clipboard'} {...HAYATO}/>;
+  if(st.startsWith('dc')&&(sh==='road'||sh==='wide'))return <Person2 at={[1.6,0,4.6]} rotY={-0.9} s={1} t={s} pose={hr===3?'sip':'clipboard'} {...HAYATO}/>;
   if(st==='resNight'||st==='resEve'){if(sh!=='home')return null;return <Person2 at={[-3.0,0,1.25]} rotY={-Math.PI/2+0.35} s={0.8} t={s} pose="phoneCall" {...HAYATO}/>;}
   return null;};
 

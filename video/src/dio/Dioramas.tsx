@@ -76,7 +76,8 @@ const Lamps:React.FC<{pts:number[][],on:boolean,rotY?:number[]}>=({pts,on,rotY=[
 // ======================================================================
 // 1) 住宅街：大通り（x方向）沿いの2階建ての家並み・ブロック塀・電柱・公園（ぶらんこ・すべり台・シーソー・砂場）・桜
 // ======================================================================
-const RES_LAMPS=[[-7.2,1.62,0.5,1,2.8,4.2],[-1.5,1.62,0.5,1,2.8,4.2],[3.2,1.62,0.5,1,2.8,4.2],[7.5,1.62,0.5,1,2.8,4.2],[2.8,1.62,-1.3,1,2.6,4]];
+// 手前の街灯は歩道の奥のふち(z0.2)に立てて、歩く人の列(z0.48/0.68)と重ねない（2026-12-15）
+const RES_LAMPS=[[-7.2,1.62,0.2,1,2.8,4.2],[-1.5,1.62,0.2,1,2.8,4.2],[3.2,1.62,0.2,1,2.8,4.2],[7.5,1.62,0.2,1,2.8,4.2],[2.8,1.62,-1.3,1,2.6,4]];
 const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
   const rows=useMemo(()=>{const a:any[]=[];
     const R=[{z:-0.6,rot:0},{z:-2.05,rot:Math.PI},{z:-4.45,rot:0},{z:-6.35,rot:Math.PI},{z:-8.85,rot:0}];
@@ -119,7 +120,7 @@ const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
     <Person at={[3.9,0,-0.9]} rotY={-1.2} s={1.15} cloth={TOWN.CLOTH[4]} hairStyle="bob" face="smile" pose={'phone' as any}/>
     <Sitter at={[5.0,0.245,-0.25]} rotY={-Math.PI/2} s={1.15} cloth={TOWN.CLOTH[7]} hair={TOWN.HAIR[3]} face="smile" seatPose="book"/>
     {/* 歩道を歩く人（親子・犬の散歩の代わりに買い物帰り）と、自転車 */}
-    {[0,1,2,3].map(i=><Walker key={i} i={i+1} s={s} dur={26} from={i%2?[12,0,0.42]:[-12,0,0.68]} to={i%2?[-12,0,0.42]:[12,0,0.68]} kid={i===2}/>)}
+    {[0,1,2,3].map(i=><Walker key={i} i={i+1} s={s} dur={26} from={i%2?[12,0,0.48]:[-12,0,0.68]} to={i%2?[-12,0,0.48]:[12,0,0.68]} kid={i===2}/>)}
     {[0,1,2].map(i=><Walker key={'b'+i} i={i+6} s={s} dur={30} from={i%2?[-12,0,2.58]:[12,0,2.32]} to={i%2?[12,0,2.58]:[-12,0,2.32]} old={i===1}/>)}
     {(()=>{const x=-12+((s*0.9)%24);return <Rider at={[x,0,0.95]} dist={s*0.9} bike="#3f86c8" cloth={TOWN.CLOTH[2]} hair={TOWN.HAIR[0]}/>;})()}
     {(()=>{const x=12-((s*0.8+9)%24);return <Rider at={[x,0,2.05]} rotY={Math.PI} dist={s*0.8} bike="#e0483d" cloth={TOWN.CLOTH[1]} hairStyle="long" hair={TOWN.HAIR[2]} skirt={TOWN.CLOTH[6]}/>;})()}
@@ -202,8 +203,8 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 横断歩道を渡る通勤の人（行きと帰りで列を分ける） */}
     {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.42:-1.42]} to={[x,0,up?-1.42:1.42]}/>;})}
     {/* 歩道を歩く人 */}
-    {/* 歩道を歩く人は車の通り(x=±0.4)を渡らない（2026-12-15 車と人の貫通を直す） */}
-    {[0,1,2,3,4,5].map(i=>{const R=i%2?1:-1;const z=R*-1.45;const far=R*14,near=R*2.0;return <Walker key={'w'+i} i={i+3} s={s} dur={14} from={i%2?[far,0,z]:[near,0,z]} to={i%2?[near,0,z]:[far,0,z]} bag/>;})}
+    {/* 歩道を歩く人は車の通り(x=±0.4)を渡らず、x=±10.2 で折り返す（奥のビルの入口枠を通り抜けない）（2026-12-15） */}
+    {[0,1,2,3,4,5].map(i=>{const R=i%2?1:-1;const z=R*-1.45;const far=R*10.2,near=R*2.0;return <Walker key={'w'+i} i={i+3} s={s} dur={11} from={i%2?[far,0,z]:[near,0,z]} to={i%2?[near,0,z]:[far,0,z]} bag/>;})}
     {/* 大通り（x）の車：赤信号で横断歩道の手前に止まる */}
     {[0,1,2].map(i=>i===0?<Taxi key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0}/>:<Car key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0} color={TOWN.CAR[i]}/>)}
     <Bus at={[3.4,0,0.45]} rotY={Math.PI}/>{[0,1].map(i=><Car key={'r'+i} at={[5.0+i*1.1,0,0.45]} rotY={Math.PI} color={TOWN.CAR[(i+3)%5]}/>)}
@@ -301,7 +302,7 @@ const StationSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math.ma
 // ======================================================================
 // 6) 病院・役所の通り：大きな病院と救急車・市役所（時計塔と旗）・郵便局・交番・消防署と消防車・薬局・イチョウ並木・お年寄り・ベビーカー
 // ======================================================================
-const CV_LAMPS=[[-6,1.62,-1.0,1,2.6,4],[-1,1.62,-1.0,1,2.6,4],[4,1.62,-1.0,1,2.6,4],[-3.5,1.62,1.0,1,2.6,4],[1.5,1.62,1.0,1,2.6,4],[6.5,1.62,1.0,1,2.6,4]];
+const CV_LAMPS=[[-6,1.62,-1.0,1,2.6,4],[-1,1.62,-1.0,1,2.6,4],[4,1.62,-1.0,1,2.6,4],[-3.5,1.62,1.45,1,2.6,4],[1.5,1.62,1.45,1,2.6,4],[6.5,1.62,1.45,1,2.6,4]];
 const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
   return <group>
     <Rd at={[0,0,0]} len={46} w={1.6} walk={0.8}/>
@@ -321,14 +322,15 @@ const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     <ShopHouse at={[0.2,0,2.1]} rotY={Math.PI} w={1.4} awn={1} goods="none" glow={lit} seed={70}/>
     <ShopHouse at={[5.6,0,2.1]} rotY={Math.PI} w={1.4} awn={2} goods="cafe" glow={lit} seed={71}/>
     {[7.6,9.6].map((x,i)=><JHouse key={i} at={[x,0,2.6]} rotY={Math.PI} roof={ROOFS[i]} wall={WALLS[i+1]} glow={glow}/>)}
-    {/* イチョウ並木 */}
-    {[-9,-6.5,-4,-1.5,1,3.5,6,8.5].map((x,i)=><group key={'gk'+i}><Ginkgo at={[x+0.6,0,-1.15]} s={0.85} seed={i}/><Ginkgo at={[x-0.4,0,1.15]} s={0.85} seed={i+9}/></group>)}
+    {/* イチョウ並木（奥の歩道だけ。手前の歩道はベビーカーが通るので木を置かない 2026-12-15） */}
+    {[-9,-6.5,-4,-1.5,1,3.5,6,8.5].map((x,i)=><group key={'gk'+i}><Ginkgo at={[x+0.6,0,-1.15]} s={0.85} seed={i}/></group>)}
     <Lamps pts={CV_LAMPS} on={c.lamp}/>
     {/* 人：信号待ち・お年寄り・看護師・ベビーカー */}
-    {[[1.65,-0.95],[1.85,-1.05],[2.65,1.05]].map((q,i)=><Person key={'wt'+i} at={[q[0],0,q[1]]} rotY={q[1]<0?0:Math.PI} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} old={i===1} face={i===1?'smile':'flat'} bag={i===0}/>)}
-    {[0,1,2].map(i=><Walker key={'ow'+i} i={i+4} s={s} dur={40} from={i%2?[12,0,-0.95]:[-12,0,-0.7]} to={i%2?[-12,0,-0.95]:[12,0,-0.7]} old={i===0}/>)}
-    <Person at={[-3.3,0,-1.0]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
-    <Person at={[-3.0,0,-1.25]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
+    {/* イチョウ・街灯に重ならない立ち位置（2026-12-15） */}
+    {[[2.15,-0.9],[2.45,-1.0],[2.4,0.95]].map((q,i)=><Person key={'wt'+i} at={[q[0],0,q[1]]} rotY={q[1]<0?0:Math.PI} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} old={i===1} face={i===1?'smile':'flat'} bag={i===0}/>)}
+    {[0,1,2].map(i=><Walker key={'ow'+i} i={i+4} s={s} dur={40} from={i%2?[12,0,-0.5]:[-12,0,-0.35]} to={i%2?[-12,0,-0.5]:[12,0,-0.35]} old={i===0}/>)}
+    <Person at={[-2.7,0,-1.0]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
+    <Person at={[-2.4,0,-1.2]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
     {(()=>{const x=10-((s*0.32)%20);return <group><Stroller at={[x-0.12,0,0.95]} rotY={Math.PI} dist={s*0.32}/><Person at={[x+0.18,0,0.95]} rotY={-Math.PI/2} s={1.15} walk={s*7} hairStyle="long" hair={TOWN.HAIR[1]} cloth={TOWN.CLOTH[4]} skirt={TOWN.CLOTH[7]} pants={TOWN.SKIN[0]} face="smile"/></group>;})()}
     <Traffic s={s} z={0} dir={-1} n={2} L={36} v={1.2} seed={4}/>
     {/* 奥の町 */}
@@ -565,7 +567,7 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     {[[-2.9,1.25,Math.PI*0.8],[2.9,1.25,-Math.PI*0.8]].map((q,i)=><group key={'bn'+i}><Bench at={[q[0],0,q[1]]} rotY={q[2]}/><Sitter at={[q[0]-0.15*Math.cos(q[2]),0.27,q[1]+0.15*Math.sin(q[2])-0.05*Math.cos(q[2])]} rotY={q[2]} s={1.15} cloth={TOWN.CLOTH[(i*3+1)%8]} face="smile" seatPose={i?'phone':undefined}/></group>)}
     {[[-1.9,0.7,0],[-1.4,0.95,1],[-1.65,0.3,2],[1.9,0.6,3],[2.35,0.35,4],[1.7,-0.15,5],[0.4,1.9,6],[0.85,2.15,7],[-0.1,2.2,8],[2.6,-1.9,9],[2.15,-2.3,10],[-2.4,-2.0,11],[-1.9,-2.45,12]].map(([x,z,i])=>{const cx=x<0?(z>1.2?-1.65:z<-1?-2.15:-1.65):(z<-1?2.4:z>1.5?0.5:2.0),cz=z>1.5?2.1:z<-1?-2.2:0.45;const rot=Math.atan2(cx-x,cz-z)+0.0;const kid=i===1||i===7||i===10;return <Person key={'sp'+i} at={[x,0,z]} rotY={rot} s={kid?1.0:1.15} kid={kid} pose={i===0||i===4?'point':undefined} face={(['happy','smile','surprised','laugh'] as any)[i%4]} cloth={TOWN.CLOTH[(i*3+2)%8]} hair={TOWN.HAIR[i%3]} skin={TOWN.SKIN[i%3]}/>;})}
     {/* 遠くの人影（簡易）：奥の歩道と広場の遠い側 */}
-    {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.2,-7.4,-9.2][row]+rnd(i)*0.5;return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
+    {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.6,-7.6,-9.2][row]+rnd(i)*0.4;/* 手前の列は歩く人(z-5.9)と重ならない位置（2026-12-15） */return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
     {[[-0.95,1.35,-Math.PI/2,'phone'],[-0.55,1.35,Math.PI/2,'none'],[1.05,-2.95,-Math.PI/2,'think'],[1.45,-2.95,Math.PI/2,'none'],[-1.3,-3.0,Math.PI*0.9,'tablet'],[2.75,0.75,Math.PI,'phoneCall']].map((q:any,i)=><Person key={'tk'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} t={s} face={(['smile','laugh','happy','open'] as any)[i%4]} cloth={TOWN.CLOTH[(i*5+3)%8]} hair={TOWN.HAIR[(i+1)%3]} skin={TOWN.SKIN[(i+2)%3]} hairStyle={i%2?'bob':'short'} bag={i===4}/>)}
     {[0,1,2,3,4,5].map(i=>{const z=[2.75,3.0,-5.6,-5.9,2.75,-5.6][i];const d=i%2?-1:1;return <Walker key={'fw'+i} i={i+1} s={s} dur={20+i*2} from={[-12*d,0,z]} to={[12*d,0,z]}/>;})}
     {/* 広場の前を曲がる小道（歩行者と配達ロボ用の弧） */}

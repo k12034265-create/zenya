@@ -919,7 +919,7 @@ export const CurvePlanter:React.FC<{at?:number[],r?:number,a0?:number,len?:numbe
   return <group position={at as any}>
     <mesh geometry={geo} userData={{allowSink:true,lintSkip:true}}>{/* 弧の外箱が広場の内側まで覆い、立つ人と誤検出になるため lint から外す */}<meshStandardMaterial attach="material-0" color="#7cbf6a" roughness={1}/><meshStandardMaterial attach="material-1" color="#f4f6f8" roughness={0.5}/></mesh>
     {Array.from({length:n},(_,i)=>{const a=-(a0+(i+0.5)/n*len);const k=0.8+rnd(i+seed)*0.5;const fl=rnd(i*7+seed)<0.3;
-      return <mesh key={i} position={[Math.cos(a)*r,h+0.05*k,Math.sin(a)*r]} scale={k} userData={{allowSink:true}}><icosahedronGeometry args={[0.09,1]}/><M c={fl?['#f28fb0','#f6d04d','#e8584a'][i%3]:['#5aa05a','#6db45f','#4f9650'][i%3]}/></mesh>;})}
+      return <mesh key={i} position={[Math.cos(a)*r,h+0.05*k,Math.sin(a)*r]} scale={k} userData={{allowSink:true,float:true}}>{/* 植え込み(lint外)の上に載る花 */}<icosahedronGeometry args={[0.09,1]}/><M c={fl?['#f28fb0','#f6d04d','#e8584a'][i%3]:['#5aa05a','#6db45f','#4f9650'][i%3]}/></mesh>;})}
   </group>;};
 
 // ---------------- 少し先の未来（2026-12-11 KOH「今の街もすこし未来っぽく」） ----------------
