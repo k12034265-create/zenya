@@ -6,10 +6,11 @@
 //   node yt.mjs whoami               … いまの合鍵がどのチャンネルか（上げる前に名前とIDを確かめる）
 //   node yt.mjs stats                … 全動画の再生・高評価・コメント数と登録者数を取り、前回からの増減を出す（stats/日付.json）
 //   node yt.mjs analytics <videoId>  … 1本の視聴時間・平均視聴時間・維持率・登録の増減（公開からの日数つき）
-//   node yt.mjs upload <mp4> <meta.json> … 必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
+//   node yt.mjs check <meta.json>    … 投稿の準備の検査（タイトル・説明欄のバイト数・チャプター・出典・AIの1行）
+//   node yt.mjs upload <mp4> <meta.json> … check を通してから、必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
 //   node yt.mjs schedule <videoId> <ISO日時> … 非公開の動画を予約公開にする（KOHのOKのあと）
 //   node yt.mjs thumb <videoId> <jpg> … サムネを設定する
-// meta.json: {"title":"…","description":"…","tags":["…"],"categoryId":"28","madeForKids":false,"containsSyntheticMedia":false}
+// meta.json: {"title":"…","description":"…","tags":["…"],"categoryId":"28","madeForKids":false,"containsSyntheticMedia":false,"short":false}
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -162,12 +163,33 @@ async function analytics(id) {
 }
 const parseDur = (iso) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
 
+// 投稿の準備の検査：タイトル100字・説明欄5,000バイト・チャプター（0:00から3つ以上、各10秒以上）・出典URL・AIで作った1行
+function checkMeta(meta) {
+  const ng = []; const d = meta.description || ''; const t = meta.title || '';
+  if (!t) ng.push('タイトルが空'); if (t.length > 100) ng.push(`タイトルが${t.length}字（100字まで）`);
+  const b = Buffer.byteLength(d); if (b > 5000) ng.push(`説明欄が${b}バイト（5,000バイトまで。日本語はおよそ1,600字）`);
+  if (/[<>]/.test(d + t)) ng.push('タイトルか説明欄に < > がある（YouTubeが受け付けない）');
+  const ch = [...d.matchAll(/^\s*((?:\d+:)?\d{1,2}:\d{2})\s+\S/gm)].map((m) => m[1].split(':').reduce((a, x) => a * 60 + +x, 0));
+  if (!meta.short) {
+    if (ch.length < 3) ng.push(`チャプターが${ch.length}個（0:00から3つ以上）`);
+    else if (ch[0] !== 0) ng.push('チャプターの最初が0:00でない');
+    else if (ch.some((x, i) => i && x - ch[i - 1] < 10)) ng.push('10秒未満のチャプターがある');
+  }
+  if (!/https?:\/\//.test(d) && !meta.short) ng.push('出典のURLが1つも無い');
+  if (!/AI/.test(d.split('\n').slice(-3).join('\n'))) ng.push('説明欄の最後の3行に「AIを使って制作」の1行が無い');
+  return ng;
+}
+async function check(metaF) {
+  const ng = checkMeta(JSON.parse(fs.readFileSync(metaF, 'utf8')));
+  if (ng.length) { console.log('投稿の準備NG:'); ng.forEach((m) => console.log('  × ' + m)); process.exit(1); }
+  console.log('投稿の準備OK');
+}
+
 async function upload(mp4, metaF) {
   if (!mp4 || !metaF) die('使い方: node yt.mjs upload <mp4> <meta.json>');
-  await whoami();
   const meta = JSON.parse(fs.readFileSync(metaF, 'utf8'));
-  if (Buffer.byteLength(meta.description || '') > 5000) die('説明欄が5,000バイトを超えている');
-  if ((meta.title || '').length > 100) die('タイトルが100字を超えている');
+  const ng = checkMeta(meta); if (ng.length) die('投稿の準備NG: ' + ng.join(' / '));
+  await whoami();
   const body = {
     snippet: {title: meta.title, description: meta.description || '', tags: meta.tags || [], categoryId: meta.categoryId || '28', defaultLanguage: 'ja', defaultAudioLanguage: 'ja'},
     status: {privacyStatus: 'private', selfDeclaredMadeForKids: !!meta.madeForKids, containsSyntheticMedia: !!meta.containsSyntheticMedia},
@@ -205,6 +227,6 @@ async function thumb(id, jpg) {
 }
 
 const [cmd, ...a] = process.argv.slice(2);
-const cmds = {auth, whoami, stats, analytics, upload, schedule, thumb};
+const cmds = {auth, whoami, stats, analytics, check, upload, schedule, thumb};
 if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|schedule|thumb（先頭のコメントを見る）');
 await cmds[cmd](...a);
