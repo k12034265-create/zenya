@@ -212,11 +212,16 @@ export const InspectSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const per=2.4
     <group userData={{float:true}}><Stamp at={[-0.35,DESK_TOP,0.05]} press={press} lift={0.32}/></group>
     <Ball f={f} p={[-0.35,DESK_TOP+0.7-press*0.18,0.05]} s={0.16} power={0.7}/>
     {/* 検査官：奥の机で別の作業（背中を向ける） */}
-    <Desk at={[2.6,0,-2.4]} w={1.5}/><OfficeChair at={[2.6,0,-1.8]} rotY={Math.PI}/>
-    <Person2 at={[2.6,0,-1.8]} rotY={Math.PI} s={1} t={s} sit={0.47} pose="typing" top="#f2f0ea" pants="#3a3f4a" hairStyle={'bob' as any}/>
-    <Bx p={[2.6,DESK_TOP+0.2,-2.6]} s={[0.55,0.34,0.03]} c="#2b2e34"/>
+    <Desk at={[2.6,0,-2.4]} w={1.5}/><OfficeChair at={[2.6,0,-3.0]} rotY={0}/>
+    <Person2 at={[2.6,0,-2.95]} rotY={0} s={1} t={s} sit={0.47} pose="typing" top="#f2f0ea" pants="#3a3f4a" hairStyle={'bob' as any}/>
+    <Bx p={[2.95,DESK_TOP+0.2,-2.3]} s={[0.5,0.32,0.03]} c="#2b2e34"/>
     <Whiteboard at={[-2.5,0.9,-3.45]} w={2.2}/>
-    <Plant at={[-3.8,0,2.6]}/>
+    <Plant at={[-3.8,0,2.6]}/><Plant at={[3.9,0,-3.0]} s={1.2}/>
+    <Window at={[-4.5,0,-0.6]} rotY={Math.PI/2} w={2.2} h={1.4}/>
+    {/* 安全チーム：机のそばで書類を見る2人と、ホワイトボードを指す1人 */}
+    <Person2 at={[1.5,0,0.75]} rotY={-2.3} s={1} t={s} pose="clipboard" top="#7d93ad" pants="#2f3542" hairStyle={'short' as any}/>
+    <Person2 at={[-1.55,0,0.65]} rotY={2.2} s={1} t={s+1.3} pose="think" top="#c98b6b" pants="#3a3f4a" hairStyle={'long' as any}/>
+    <Person2 at={[-1.7,0,-2.7]} rotY={0.5} s={1} t={s+0.6} pose="point" top="#e8e2d6" pants="#3d4656" hairStyle={'bob' as any}/>
   </group>;};
 export const INSPECT_SHOTS:Shot[]=[
   {cam:[0,1.6,2.4],cam2:[0,1.45,2.0],look:[-0.1,0.9,0],fov:40},
