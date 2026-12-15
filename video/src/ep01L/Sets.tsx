@@ -350,6 +350,49 @@ export const CLOCK_SHOTS:Shot[]=[
   {cam:[-2.0,1.2,3.4],cam2:[-1.6,1.3,3.0],look:[0,2.0,-2],fov:44},
 ];
 
+// 夜の研究室：研究者ひとりと、机の上で働く5つの小さな球（「5人の眠らない部下」）
+export const FiveSet:React.FC<SetProps>=({f})=>{const s=f/30;
+  return <group>
+    <RoomShell w={8} d={6} h={2.8} open={['front']} floor="wood" lights={false} wall="#5a6aa8"/>
+    <Window at={[-2.2,0,-3]} w={1.6} h={1.1}/>
+    <RBox w={4.2} h={0.08} d={0.8} r={0.03} at={[0.4,DESK_TOP-0.04,-1.4]} color="#e2b98a"/>
+    {[-1.3,1.6].map((x,i)=><Bx key={'lg'+i} p={[x+0.4*0,DESK_TOP/2-0.02,-1.4]} s={[0.08,DESK_TOP-0.04,0.7]} c="#b8875a"/>)}
+    {[0,1,2,3,4].map(i=>{const x=-1.2+i*0.82;const on=0.6+0.4*Math.abs(Math.sin(s*3+i));return <group key={i}>
+      <Bx p={[x,DESK_TOP+0.01,-1.3]} s={[0.42,0.02,0.3]} c="#3a3f4a"/>
+      <group position={[x,DESK_TOP+0.15,-1.46]} rotation={[-0.25,0,0]}><Bx p={[0,0,0]} s={[0.42,0.28,0.02]} c="#3a3f4a"/>
+        <mesh position={[0,0,0.012]}><planeGeometry args={[0.38,0.24]}/><meshBasicMaterial color={['#9fd0ff','#9fe0a8','#ffd59a','#c9b4ff','#8fe3e0'][i]} transparent opacity={on} toneMapped={false}/></mesh></group>
+      <Ball f={f+i*23} p={[x,DESK_TOP+0.62+0.04*Math.sin(s*2+i),-1.3]} s={0.13} power={0.7}/>
+    </group>;})}
+    <Person2 at={[-0.95,0,0.35]} rotY={0.7} s={1} t={s} pose="sip" top="#8aa0b8" pants="#3a3f4a"/>
+    <pointLight position={[0.4,1.6,-0.6]} intensity={2.2} distance={5} color="#cfe3ff"/>
+    {[[-3.4,-2.4],[3.4,-2.4]].map(([x,z],i)=><ClayPlant key={'fp'+i} at={[x,0,z]} s={1.1}/>)}
+  </group>;};
+export const FIVE_SHOTS:Shot[]=[
+  {cam:[0.4,1.7,2.6],cam2:[0.4,1.6,2.1],look:[0.2,1.0,-1.3],fov:44},
+  {cam:[3.4,1.6,2.8],cam2:[3.0,1.55,2.4],look:[0,1.0,-1.2],fov:44},
+];
+// テレビにつなぐ小さな箱：'one'＝1台、'all'＝15台がケーブルでつながり、上に小さな球が灯る
+export const TvBoxSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const all=variant==='all';const n=all?15:1;
+  return <group>
+    <RoomShell w={7} d={5.5} h={2.7} open={['front']} floor="wood" wall="#f1d4ae"/>
+    <Window at={[2.0,0,-2.75]} w={1.5} h={1.1}/>
+    <RBox w={2.2} h={0.45} d={0.5} r={0.05} at={[-0.6,0,-2.3]} color="#c79a6b"/>
+    <group position={[-0.6,0.45,-2.35]}><RBox w={1.5} h={0.88} d={0.06} r={0.03} at={[0,0.08,0]} color="#22262e"/>
+      <mesh position={[0,0.52,0.035]}><planeGeometry args={[1.38,0.76]}/><meshBasicMaterial color="#2b3a5c" toneMapped={false}/></mesh></group>
+    <RBox w={2.6} h={0.06} d={1.4} r={0.03} at={[0.2,0.38,-0.4]} color="#e8c99c"/>
+    {[[-0.95,-0.95],[1.35,-0.95],[-0.95,0.15],[1.35,0.15]].map(([x,z],i)=><Bx key={'tl'+i} p={[x,0.19,z]} s={[0.07,0.38,0.07]} c="#b8875a"/>)}
+    {Array.from({length:n},(_,i)=>{const c=all?i%5:2,r=all?Math.floor(i/5):1;const x=-0.7+c*0.42,z=-0.8+r*0.38;const sh=all?sm(3+lk*30-i*0.5):1;
+      return <group key={i} position={[x,0.44,z]} scale={Math.max(0.001,sh)}><RBox w={0.26} h={0.06} d={0.18} r={0.02} at={[0,0,0]} color="#2f343e"/>
+        <mesh position={[0.09,0.031,0.06]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[0.012,10]}/><meshBasicMaterial color={(Math.floor(s*4)+i)%3?'#5dff8a':'#9ff0b8'} toneMapped={false}/></mesh>
+        {all&&c<4&&<mesh position={[0.21,0.03,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.006,0.006,0.16,6]}/><meshBasicMaterial color="#8fd7ff" toneMapped={false}/></mesh>}
+      </group>;})}
+    {all&&lk>0.45&&<Ball f={f} p={[0.14,1.15,-0.42]} s={0.16+0.06*sm((lk-0.45)*3)} power={0.4}/>}
+    <ClayPlant at={[2.8,0,-2.2]} s={1.1}/>
+  </group>;};
+export const TVBOX_SHOTS:Shot[]=[
+  {cam:[0.4,1.35,1.5],cam2:[0.3,1.25,1.15],look:[0.1,0.5,-0.55],fov:42},
+  {cam:[-2.0,1.4,1.8],cam2:[-1.7,1.35,1.5],look:[0.2,0.6,-0.6],fov:44},
+];
 export const SETS:Record<string,{C:React.FC<SetProps>,shots:Shot[],time:'morning'|'day'|'evening'|'night',ground:string}>={
   aisle:{C:AisleSet,shots:AISLE_SHOTS,time:'night',ground:'#2b3140'},
   core:{C:CoreSet,shots:CORE_SHOTS,time:'night',ground:'#2b3140'},
@@ -362,4 +405,6 @@ export const SETS:Record<string,{C:React.FC<SetProps>,shots:Shot[],time:'morning
   break:{C:BreakSet,shots:BREAK_SHOTS,time:'night',ground:'#b9a183'},
   bedroom:{C:BedroomSet,shots:BEDROOM_SHOTS,time:'night',ground:'#3f4658'},
   clock:{C:ClockSet,shots:CLOCK_SHOTS,time:'night',ground:'#1f2636'},
+  five:{C:FiveSet,shots:FIVE_SHOTS,time:'night',ground:'#3f4658'},
+  tvbox:{C:TvBoxSet,shots:TVBOX_SHOTS,time:'day',ground:'#b9a183'},
 };
