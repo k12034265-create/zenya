@@ -117,7 +117,7 @@ export const BoothSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const s
     <Bx p={[0,2.3,0]} s={[3.3,0.08,3.1]} c="#eceff3"/>
     <Pedestal p={[0,0,0]}/>
     <Ball f={f*(1+shell*1.5)} p={[0,1.45,0]} s={0.34} power={0.6}/>
-    {shell>0.01&&<mesh position={[0,1.45,0]} scale={0.34*1.25*(0.7+0.3*shell)} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color="#8c9096" roughness={0.95} transparent opacity={0.88*shell}/></mesh>}
+    {shell>0.01&&<mesh position={[0,1.45,0]} scale={0.34*1.25*(0.7+0.3*shell)} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color="#cfe6ff" roughness={0.15} metalness={0.1} transparent opacity={0.38*shell} depthWrite={false}/></mesh>}
     <SecurityCam at={[0,3.28,1.2]} rotY={Math.PI} blink={red}/>
     <mesh position={[0,3.0,1.25]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.05,16,12]}/><meshBasicMaterial color={red?'#ff3b30':'#5a2a26'} toneMapped={false}/></mesh>
     {/* ブースの外で見守る研究者と観葉植物 */}
@@ -194,9 +194,9 @@ export const FloorSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const n
     <Desk at={boss} w={1.8} d={0.9} top="#8a5f3e"/>
     <Ball f={f} p={ball} s={0.3} power={0.65} rings/>
     {/* 封筒：机の上から球へ。1つ 3.2秒、ずらして12個 */}
-    {desks.map((d,i)=>{const u=((s+i*0.71)%3.2)/3.2;const a=[d[0],DESK_TOP+0.05,d[2]];const top=[ (a[0]+ball[0])/2,2.9,(a[2]+ball[2])/2];
-      const p=u<0.5?lerp(a,top,sm(u*2)):lerp(top,ball,sm((u-0.5)*2));const o=u>0.92?0:1;
-      return o?<group key={'e'+i} userData={{float:true,lintSkip:true}}><Envelope at={p} rotY={u*3} open={0}/></group>:null;})}
+    {desks.map((d,i)=>{const u=((s+i*0.71)%3.2)/3.2;const a=[d[0],DESK_TOP+0.05,d[2]];const top=[ (a[0]+ball[0])/2,2.55,(a[2]+ball[2])/2];
+      const p=u<0.5?lerp(a,top,sm(u*2)):lerp(top,ball,sm((u-0.5)*2));const sc=Math.max(0.001,Math.min(1,u/0.1,(0.96-u)/0.1));
+      return u<0.96?<group key={'e'+i} userData={{float:true,lintSkip:true}}><group position={p as any} scale={sc}><Envelope at={[0,0,0]} rotY={u*3} open={0}/></group></group>:null;})}
     <Beam a={[boss[0],DESK_TOP+0.1,boss[2]]} b={ball} c="#ffc94a" r={0.02} o={0.5+0.4*Math.abs(Math.sin(s*2))}/>
   </group>;};
 export const FLOOR_SHOTS:Shot[]=[
@@ -218,7 +218,7 @@ export const InspectSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const per=2.4
     <PaperStack at={[0.85,DESK_TOP,0]} n={4+Math.min(12,n)}/>
     {Array.from({length:Math.min(6,n)},(_,i)=><StampMark key={i} at={[0.85+((i*13)%5-2)*0.02,DESK_TOP+0.005*(4+Math.min(12,n)),0.05]} s={2.0}/>)}
     <group userData={{float:true}}><Stamp at={[-0.35,DESK_TOP,0.05]} press={press} lift={0.32}/></group>
-    <Ball f={f} p={[-0.35,DESK_TOP+0.7-press*0.18,0.05]} s={0.16} power={0.7}/>
+    <Ball f={f} p={[0.05,DESK_TOP+0.62,-0.3]} s={0.16} power={0.6+press*0.3}/><Beam a={[0.05,DESK_TOP+0.62,-0.3]} b={[-0.35,DESK_TOP+0.3,0.05]} c="#9fe3ff" r={0.008} o={0.3+0.5*press}/>
     {/* 検査官：奥の机で別の作業（背中を向ける） */}
     <Desk at={[2.6,0,-2.4]} w={1.5}/><OfficeChair at={[2.6,0,-3.0]} rotY={0}/>
     <Person2 at={[2.6,0,-2.95]} rotY={0} s={1} t={s} sit={0.47} pose="typing" top="#f2f0ea" pants="#3a3f4a" hairStyle={'bob' as any}/>
@@ -265,15 +265,15 @@ export const CORRIDOR_SHOTS:Shot[]=[
 // =========================================================
 export const StageSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;
   return <group>
-    <RoomShell w={14} d={12} h={4.2} open={['front']} floor="wood" lights={false} wall="#2c3142"/>
+    <RoomShell w={14} d={12} h={4.2} open={['front']} floor="wood" lights={false} wall="#4d5486"/>
     <Bx p={[0,0.25,-4.0]} s={[8,0.5,3.6]} c="#4b3a35"/>
-    <Bx p={[0,2.4,-5.9]} s={[7.2,3.6,0.1]} c="#1d2233"/>
+    <Bx p={[0,2.4,-5.9]} s={[7.2,3.6,0.1]} c="#24345e"/>
     {Array.from({length:7},(_,i)=>{const h=(0.4+i*0.38)*sm(lk*2.4-i*0.12);return <mesh key={i} position={[-2.4+i*0.8,0.9+h/2,-5.84]}><planeGeometry args={[0.5,Math.max(0.001,h)]}/><meshBasicMaterial color={i===6?'#ff6a4a':'#6ec3ff'} toneMapped={false}/></mesh>;})}
     <Podium at={[1.6,0.5,-3.2]}/>
-    <Person2 at={[1.6,0.5,-3.7]} rotY={0} s={1} t={s} pose="speech" top="#2f3542" pants="#2a2e38"/>
+    <Person2 at={[0.75,0.5,-3.1]} rotY={0.25} s={1.3} t={s} pose="speech" top="#2f3542" pants="#2a2e38"/><Person2 at={[2.6,0.5,-3.6]} rotY={-0.3} s={1.2} t={s+1} pose="clap" top="#8a6f9e" pants="#2a2e38" hairStyle={"bob" as any}/>
     {Array.from({length:3},(_,r)=>Array.from({length:7},(_,c)=><Person2 key={r+'_'+c} at={[-3.6+c*1.2+(r%2)*0.3,0,0.6+r*1.3]} rotY={Math.PI} s={0.98} t={s+r*0.7+c*0.3} sit={0.45} pose={(r+c)%2?'clap':'none'} top={['#c9b79a','#7f93ad','#a76f5a','#6e8a74','#d8d2c6'][(r*3+c)%5]} pants="#3a3f4a"/>))}
     {Array.from({length:3},(_,r)=>Array.from({length:7},(_,c)=><Bx key={'s'+r+c} p={[-3.6+c*1.2+(r%2)*0.3,0.22,0.6+r*1.3+0.05]} s={[0.5,0.44,0.5]} c="#59303a"/>))}
-    <pointLight position={[1.6,3.6,-1.5]} intensity={3} distance={8} color="#fff1d6"/>
+    <pointLight position={[1.2,3.6,-1.2]} intensity={6} distance={9} color="#fff1d6"/><Ball f={f} p={[-1.4,2.6,-5.2]} s={0.55} power={0.75} rings/>
   </group>;};
 export const STAGE_SHOTS:Shot[]=[
   {cam:[0,2.4,6.6],cam2:[0,2.2,5.6],look:[0.6,1.3,-3.6],fov:44},
@@ -295,21 +295,28 @@ export const BreakSet:React.FC<SetProps>=({f})=>{const s=f/30;
     <ClayChair at={[0.75,0,-0.4]} rotY={-Math.PI/2} color="#e57f6b"/>
     <ClayChair at={[-0.4,0,-1.05]} color="#7fb3c9"/>
     <Person2 at={[-0.4,0,-1.0]} rotY={0} s={1} t={s} sit={0.44} pose="sip" {...HAY}/>
-    <Mug at={[-0.1,DESK_TOP,-0.25]} color="#f4f0e6"/>
+    <group position={[-0.3,DESK_TOP,-0.62]}>
+      <mesh position={[0,0.07,0]}><cylinderGeometry args={[0.075,0.055,0.14,28]}/><meshStandardMaterial color="#f7f3ea" roughness={0.6}/></mesh>
+      <mesh position={[0,0.1,0]}><cylinderGeometry args={[0.0755,0.0735,0.035,28]}/><meshStandardMaterial color="#e2483c" roughness={0.6}/></mesh>
+      <mesh position={[0,0.141,0]}><cylinderGeometry args={[0.068,0.068,0.004,28]}/><meshStandardMaterial color="#e9c27a" roughness={0.8}/></mesh>
+      <mesh position={[0.06,0.2,0.0]} rotation={[0,0,-0.35]}><cylinderGeometry args={[0.004,0.004,0.24,8]}/><meshStandardMaterial color="#c99a62"/></mesh>
+      <mesh position={[0.075,0.2,0.012]} rotation={[0,0,-0.3]}><cylinderGeometry args={[0.004,0.004,0.24,8]}/><meshStandardMaterial color="#c99a62"/></mesh>
+      {[0,1,2].map(i=>{const u=((s*0.5+i/3)%1);return <mesh key={i} position={[(i-1)*0.025,0.16+u*0.3,0]} scale={0.03+u*0.05}><sphereGeometry args={[1,10,8]}/><meshBasicMaterial color="#ffffff" transparent opacity={0.35*(1-u)} depthWrite={false}/></mesh>;})}
+    </group>
     {[[-2.8,-2.1],[-2.8,1.2]].map(([x,z],i)=><ClayPlant key={'kp'+i} at={[x,0,z]} s={1.1}/>)}
   </group>;};
 export const BREAK_SHOTS:Shot[]=[
   {cam:[0.9,1.25,2.9],cam2:[0.7,1.2,2.5],look:[-0.4,0.95,-0.4],fov:40},
   {cam:[-2.2,1.5,2.6],cam2:[-1.9,1.45,2.3],look:[0,0.9,-0.8],fov:44},
 ];
-export const BedroomSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const night=variant!=='eve';const glow=0.6+0.4*Math.abs(Math.sin(s*3));
+export const BedroomSet:React.FC<SetProps>=({f,lk,variant,line})=>{const call=!!(line&&String((line as any).text||'').includes('妻から'));const s=f/30;const night=variant!=='eve';const glow=0.6+0.4*Math.abs(Math.sin(s*3));
   return <group>
     <RoomShell w={6} d={5} h={2.5} open={['front']} floor="wood" lights={false} wall={night?'#3f4658':'#d9c9b3'}/>
     <Window at={[1.2,0,-2.5]} w={1.4} h={1.1}/>
     <Bed at={[-1.4,0,-1.0]} rotY={0}/>
-    <Person2 at={[-0.94,0,-0.7]} rotY={Math.PI/2-0.2} s={1} t={s} sit={0.44} pose="phone" {...HAY}/>
+    <Person2 at={[-0.98,0,-0.7]} rotY={Math.PI/2-0.2} s={1} t={s} sit={0.38} pose={call?"phoneCall":"phone"} {...HAY}/>
     
-    <pointLight position={[-0.6,1.0,-0.7]} intensity={1.2*glow} distance={2.5} color="#bfe0ff"/>
+    <pointLight position={[-0.6,1.0,-0.7]} intensity={2.0*glow} distance={2.5} color="#bfe0ff"/>
     <Bx p={[1.9,0.3,-1.9]} s={[0.6,0.6,0.5]} c="#8a6a4e"/>
     {night&&<pointLight position={[1.9,1.2,-1.9]} intensity={0.8} distance={4} color="#ffc98a"/>}
   </group>;};
@@ -322,7 +329,7 @@ export const BEDROOM_SHOTS:Shot[]=[
 // =========================================================
 // 10) 3Dの24時間時計（つかみ・答え合わせ）：針が逆に回り、0〜3時の区間が赤く囲われる
 // =========================================================
-export const ClockSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const back=variant==='rewind';const hr=back?24-sm(lk)*24:(variant==='stop'?0:(s%24));
+export const ClockSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const back=variant==='rewind';const hr=back?24-sm(lk)*24:(variant==='stop'?sm(lk)*1.2:(s%24));
   const ang=-(hr/24)*Math.PI*2;const red=back?sm(lk*1.5-0.5):0;
   return <group>
     <RoomShell w={12} d={10} h={4} open={['front']} floor="tile" lights={false} wall="#2e4374"/>
@@ -332,6 +339,7 @@ export const ClockSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const b
       <mesh position={[0,0,0.062]} rotation={[0,0,Math.PI/2]}><ringGeometry args={[0.55,1.6,64,1,0,Math.PI*2*3/24]}/><meshBasicMaterial color="#e0463c" transparent opacity={0.85*red} toneMapped={false}/></mesh>
       {Array.from({length:24},(_,i)=>{const a=Math.PI/2-i/24*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*1.45,Math.sin(a)*1.45,0.07]} rotation={[0,0,a]}><boxGeometry args={[i%3===0?0.22:0.1,0.035,0.01]}/><M c="#1b1f2a"/></mesh>;})}
       <group rotation={[0,0,ang]}><mesh position={[0,0.62,0.09]}><boxGeometry args={[0.07,1.24,0.02]}/><M c="#14284b"/></mesh></group>
+      <group rotation={[0,0,-s*Math.PI/2]}><mesh position={[0,0.7,0.11]}><boxGeometry args={[0.025,1.4,0.012]}/><meshBasicMaterial color="#e0463c" toneMapped={false}/></mesh></group>
       <mesh position={[0,0,0.1]}><cylinderGeometry args={[0.09,0.09,0.04,24]}/><M c="#14284b"/></mesh>
     </group>
     <Ball f={f} p={[2.6,3.0,-1.6]} s={0.22} power={0.6}/>

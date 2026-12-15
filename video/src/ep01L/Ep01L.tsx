@@ -110,15 +110,19 @@ const CUT=6.5*FPS;
 const cutOf=(f:number,a:number,b:number)=>{const n=Math.max(1,Math.round((b-a)/CUT));const L=(b-a)/n;const seg=Math.min(n-1,Math.floor((f-a)/L));return {seg,k:ez(f,a+seg*L,a+(seg+1)*L+6)};};
 const DC_ORDER=['wide','road','high','sky','roof'];
 const pick=(i:number,n:number)=>{const v=Math.floor(i);return Number.isFinite(v)?((v%n)+n)%n:0;};
+// 右上に一覧の札が出る行は、カメラを右へずらして主役を左に寄せる（札と主役が重ならない）
+const sideShift=(line:any,pos:number[],look:number[])=>{const o=line.ov;if(!o||o.k!=='list'||(o.items&&o.items.length>=10))return {pos,look};
+  const dx=look[0]-pos[0],dz=look[2]-pos[2];const D=Math.hypot(dx,dz)||1;const rx=-dz/D,rz=dx/D;const d=0.24*Math.hypot(dx,look[1]-pos[1],dz);
+  return {pos:[pos[0]+rx*d,pos[1],pos[2]+rz*d],look:[look[0]+rx*d,look[1],look[2]+rz*d]};};
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
   const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
   if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[pick(ra+seg,SE.shots.length)];
     const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
-    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{pos:mix(sh.cam,sh.cam2,k),look:sh.look,fov:sh.fov}} ground={false} sky={id==='clock'}>
+    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={false} sky={id==='clock'}>
       <C f={f} k={k} lk={lk} line={line} variant={variant}/></ClayFocusShot>;}
   // v6：外の舞台もクレイ調（ClayWorld）。同じ舞台が続くときは約6.5秒ごとに3つの角度を順に使う
   const W0=WORLD_OF[line.st];if(W0){const Wd=WORLD[W0.id];const sh=Wd.shots[pick(ra+seg,Wd.shots.length)];const C=Wd.C;
-    return <ClayFocusShot w={1920} h={1080} time={W0.time} cam={{pos:mix(sh.cam,sh.cam2,k),look:sh.look,fov:sh.fov}} ground={W0.id!=='hall'} sky={W0.id!=='hall'}>
+    return <ClayFocusShot w={1920} h={1080} time={W0.time} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={W0.id!=='hall'} sky={W0.id!=='hall'}>
       <C f={f} lk={lk} story={!!line.story} hr={line.hr??0} text={line.text} lit={W0.lit}/></ClayFocusShot>;}
   const st=STAGES[line.st];
   let shName=line.sh;
@@ -184,7 +188,7 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
     </div></div>;};
 const REC_C=['#4fd1c5','#7fb3ff','#f2b84b','#b892ff','#ff9e7a','#8fd18a'];
 const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o.hi;
-  return <AbsoluteFill style={{opacity:a,background:'radial-gradient(ellipse at 50% 45%, rgba(24,32,52,.80), rgba(10,14,26,.94))',padding:'70px 110px 210px'}}>
+  return <AbsoluteFill style={{opacity:a,background:'radial-gradient(ellipse at 50% 45%, rgba(24,32,52,1), rgba(10,14,26,1))',padding:'70px 110px 210px'}}>
     <div style={{display:'flex',alignItems:'baseline',gap:22,transform:`translateY(${(1-a)*16}px)`}}>
       <div style={{fontSize:30,fontWeight:900,color:'#4fd1c5',letterSpacing:2}}>RECORDS</div>
       <div style={{fontSize:50,fontWeight:900,color:'#fff'}}>{o.title}</div></div>

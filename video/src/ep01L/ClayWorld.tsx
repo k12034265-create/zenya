@@ -76,7 +76,7 @@ const Hall:React.FC<WProps>=({f,lk,story,hr,text})=>{const t=f/30;
     <group position={[0,0,-7]} userData={{bgOnly:true}}><ClayRoom w={6} d={9.5} h={3.2} wall="#dde1ea" floor="#cfd3da" floorKind="tile" window={false} left right/></group>
     {[-1,1].map(q=><group key={q}>{Array.from({length:8},(_,k)=><ClayRack key={k} at={[q*1.25,0,-6.2+k*0.66]} rotY={-q*Math.PI/2} t={t} k={k+(q+1)*5}/>)}</group>)}
     {[0,1,2,3].map(i=><mesh key={i} position={[0,3.15,-6+i*1.6]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[0.9,0.2]}/><meshBasicMaterial color="#f4f8ff"/></mesh>)}
-    <group position={[0,1.3,-6.9]} scale={0.3}><Breaker p={[0,0,0]} ang={text.includes('下ろし')?1:0}/></group>
+    <group position={[0,1.3,-6.9]} scale={0.3}><Breaker p={[0,0,0]} ang={0}/></group>
     <Ball f={f} p={[0,2.6,-4.2]} s={0.24} power={0.5+lk*0.3} rings/>
     {story&&(hr>=21?<Person2 at={[-0.4,0,-6.1]} rotY={Math.PI-0.35} s={1} t={t} pose={text.includes('下ろし')?'none':'point'} {...HAY}/>
       :<Person2 at={[0.3,0,-2.6]} rotY={Math.PI+0.3} s={1} t={t} pose="clipboard" {...HAY}/>)}
