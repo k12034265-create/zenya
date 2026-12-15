@@ -97,7 +97,7 @@ export const CoreSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const pe
 const Pedestal:React.FC<{p:number[]}>=({p})=><group position={p as any}><mesh position={[0,0.35,0]}><cylinderGeometry args={[0.34,0.42,0.7,32]}/><M c="#4a5466"/></mesh><mesh position={[0,0.71,0]}><cylinderGeometry args={[0.36,0.36,0.02,32]}/><meshBasicMaterial color="#6fc8ff" toneMapped={false}/></mesh></group>;
 export const CORE_SHOTS:Shot[]=[
   {cam:[2.6,1.9,4.2],cam2:[1.8,1.75,3.4],look:[0,1.4,0],fov:42},
-  {cam:[-3.6,1.5,1.0],cam2:[-3.0,1.5,0.7],look:[0,1.5,-0.2],fov:38},
+  {cam:[-3.0,1.7,3.0],cam2:[-2.6,1.65,2.6],look:[0,1.4,-0.6],fov:40},
   {cam:[0,3.0,4.8],cam2:[0,2.6,4.3],look:[0,1.1,-0.6],fov:46},
 ];
 
@@ -137,9 +137,23 @@ export const MeetingSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;
     {/* 壁の画面 */}
     <Bx p={[0.6,1.65,-3.44]} s={[3.6,1.9,0.08]} c="#23283a"/>
     <mesh position={[0.6,1.65,-3.39]}><planeGeometry args={[3.4,1.72]}/><meshBasicMaterial color="#f4f7fb" toneMapped={false}/></mesh>
-    {Array.from({length:8},(_,i)=>{const h=(0.55+((i*37)%7)*0.08)*(0.3+0.7*sm(lk*3-i*0.12));return <group key={i}>
-      <mesh position={[-0.75+i*0.39,0.95+h/2,-3.38]}><planeGeometry args={[0.26,Math.max(0.001,h)]}/><meshBasicMaterial color="#5fbf73" toneMapped={false}/></mesh>
-      <mesh position={[-0.75+i*0.39,2.35,-3.38]}><circleGeometry args={[0.07,20]}/><meshBasicMaterial color={sm(lk*3-i*0.12)>0.9?'#3aa45a':'#d6dbe2'} toneMapped={false}/></mesh></group>;})}
+    {(()=>{// 行ごとに画面のグラフを替える（棒・右上がりの線・前後の2本・輪）
+      const tx=line?.text??'';let hs=7;for(let i=0;i<tx.length;i++)hs=(hs*31+tx.charCodeAt(i))%9973;const kind=hs%4;const g=(i:number)=>0.3+0.7*sm(lk*3-i*0.12);
+      const Z=-3.38,X0=-0.75,Y0=0.95;
+      if(kind===0)return Array.from({length:8},(_,i)=>{const h=(0.45+((i*37+hs)%7)*0.1)*g(i);return <group key={i}>
+        <mesh position={[X0+i*0.39,Y0+h/2,Z]}><planeGeometry args={[0.26,Math.max(0.001,h)]}/><meshBasicMaterial color="#5fbf73" toneMapped={false}/></mesh>
+        <mesh position={[X0+i*0.39,2.35,Z]}><circleGeometry args={[0.07,20]}/><meshBasicMaterial color={g(i)>0.95?'#3aa45a':'#d6dbe2'} toneMapped={false}/></mesh></group>;});
+      if(kind===1){const n=10;const pts=Array.from({length:n},(_,i)=>[X0+i*0.3,Y0+0.08+Math.pow(i/(n-1),2.2)*1.15]);const k=Math.max(1,Math.floor(g(0)*n));
+        return <group>{pts.slice(0,k).map((p,i)=><mesh key={i} position={[p[0],p[1],Z]}><circleGeometry args={[0.05,16]}/><meshBasicMaterial color="#e0574a" toneMapped={false}/></mesh>)}
+          {pts.slice(1,k).map((p,i)=>{const q=pts[i];const dx=p[0]-q[0],dy=p[1]-q[1];return <mesh key={'l'+i} position={[(p[0]+q[0])/2,(p[1]+q[1])/2,Z+0.002]} rotation={[0,0,Math.atan2(dy,dx)]}><planeGeometry args={[Math.hypot(dx,dy),0.025]}/><meshBasicMaterial color="#e0574a" toneMapped={false}/></mesh>;})}
+          <mesh position={[0.6,Y0,Z]}><planeGeometry args={[3.0,0.015]}/><meshBasicMaterial color="#9aa3b0" toneMapped={false}/></mesh></group>;}
+      if(kind===2){const A=0.45*g(0),B=1.2*g(2);return <group>
+        <mesh position={[0.1,Y0+A/2,Z]}><planeGeometry args={[0.6,Math.max(0.001,A)]}/><meshBasicMaterial color="#9fb6d0" toneMapped={false}/></mesh>
+        <mesh position={[1.1,Y0+B/2,Z]}><planeGeometry args={[0.6,Math.max(0.001,B)]}/><meshBasicMaterial color="#e0574a" toneMapped={false}/></mesh>
+        <mesh position={[0.6,Y0,Z]}><planeGeometry args={[2.4,0.015]}/><meshBasicMaterial color="#9aa3b0" toneMapped={false}/></mesh></group>;}
+      const fr=0.15+0.7*g(0)*((hs%5)/5*0.5+0.5);return <group position={[0.6,1.62,Z]}>
+        <mesh><ringGeometry args={[0.42,0.62,64]}/><meshBasicMaterial color="#dfe4ea" toneMapped={false}/></mesh>
+        <mesh position={[0,0,0.002]} rotation={[0,0,Math.PI/2]}><ringGeometry args={[0.42,0.62,64,1,0,Math.PI*2*fr]}/><meshBasicMaterial color="#3aa45a" toneMapped={false}/></mesh></group>;})()}
     {/* 長い机と椅子 */}
     <Desk at={[0.6,0,0]} w={3.2} d={1.1}/>
     {[-0.6,0.6,1.8].map((x,i)=><OfficeChair key={i} at={[x,0,0.95]} rotY={Math.PI}/>)}
