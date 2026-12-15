@@ -78,12 +78,12 @@ const Hall:React.FC<WProps>=({f,lk,story,hr,text})=>{const t=f/30;
     {[0,1,2,3].map(i=><mesh key={i} position={[0,3.15,-6+i*1.6]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[0.9,0.2]}/><meshBasicMaterial color="#f4f8ff"/></mesh>)}
     <group position={[0,1.3,-6.9]} scale={0.3}><Breaker p={[0,0,0]} ang={text.includes('下ろし')?1:0}/></group>
     <Ball f={f} p={[0,2.6,-4.2]} s={0.24} power={0.5+lk*0.3} rings/>
-    {story&&(hr>=21?<Person2 at={[0.15,0,-5.7]} rotY={Math.PI} s={1} t={t} pose={text.includes('下ろし')?'none':'point'} {...HAY}/>
+    {story&&(hr>=21?<Person2 at={[-0.4,0,-6.1]} rotY={Math.PI-0.35} s={1} t={t} pose={text.includes('下ろし')?'none':'point'} {...HAY}/>
       :<Person2 at={[0.3,0,-2.6]} rotY={Math.PI+0.3} s={1} t={t} pose="clipboard" {...HAY}/>)}
   </group>;};
 const HALL_SHOTS:WShot[]=[
   {cam:[0,1.55,1.6],cam2:[0,1.5,0.6],look:[0,1.2,-7],fov:42},
-  {cam:[0.8,1.4,-3.0],cam2:[0.7,1.38,-3.4],look:[0,1.25,-6.9],fov:40},
+  {cam:[0.5,1.0,-3.9],cam2:[0.45,1.0,-4.2],look:[-0.25,1.0,-6.9],fov:52},
   {cam:[-0.7,2.3,-0.4],cam2:[-0.6,2.2,-0.9],look:[0.2,0.9,-5.5],fov:44},
 ];
 
