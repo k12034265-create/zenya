@@ -120,7 +120,7 @@ export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+re
   if(kind==='wood'){const n=4;for(let i=0;i<n;i++){g.fillStyle=tone(0.86+R()*0.2);g.fillRect(0,i*N/n,N,N/n-3);g.fillStyle=tone(0.62);g.fillRect(0,(i+1)*N/n-3,N,3);
       const off=R()*N;g.fillRect(off,i*N/n,3,N/n);for(let j=0;j<14;j++){g.strokeStyle=tone(0.9+R()*0.06);g.lineWidth=1.2;g.beginPath();const y=i*N/n+R()*N/n;g.moveTo(0,y);g.bezierCurveTo(N*0.3,y+R()*6-3,N*0.6,y+R()*6-3,N,y);g.stroke();}}}
   if(kind==='plaster'){// 大きくふんわりしたむら（しみ）＋ごく細かい粒。継ぎ目が出ないよう端は折り返して描く
-    for(let i=0;i<70;i++){const x=R()*N,y=R()*N,r=40+R()*110,dk=R()<0.6;const a=0.018+R()*0.025;
+    for(let i=0;i<40;i++){const x=R()*N,y=R()*N,r=80+R()*140,dk=R()<0.4;const a=0.006+R()*0.008;
       for(const ox of [-N,0,N])for(const oy of [-N,0,N]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);gr.addColorStop(0,`rgba(${dk?'60,45,35':'255,255,255'},${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x+ox-r,y+oy-r,2*r,2*r);}}
     for(let i=0;i<900;i++){g.fillStyle=`rgba(${R()<0.5?'0,0,0':'255,255,255'},${0.01+R()*0.015})`;g.fillRect(R()*N,R()*N,1.5,1.5);}}
   if(kind==='stone'){const s=N/6;for(let y=0;y<6;y++)for(let x=0;x<7;x++){const ox=(y%2)*s/2;g.fillStyle=tone(0.9+R()*0.14);g.beginPath();g.roundRect(x*s-ox+3,y*s+3,s-6,s-6,14);g.fill();}}
@@ -193,10 +193,10 @@ export const ClayChair:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=
 export const ClayBed:React.FC<{at?:number[],rotY?:number,blanket?:string}>=({at=[0,0,0],rotY=0,blanket='#9ec3e6'})=>
   <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={1.15} d={2.1} at={[0,0,0]} h={0.6} o={0.3}/>
-    <RBox w={1.05} h={0.3} d={2.0} r={0.06} at={[0,0,0]} color="#c79a6b" shadow={false}/>
-    <RBox w={1.0} h={0.16} d={1.94} r={0.07} at={[0,0.3,0]} color="#f7f3ee" shadow={false}/>
-    <RBox w={1.04} h={0.1} d={1.3} r={0.06} at={[0,0.42,0.33]} color={blanket} shadow={false}/>
-    <RBox w={0.62} h={0.13} d={0.34} r={0.07} at={[0,0.44,-0.72]} color="#ffffff" shadow={false}/>
+    <RBox w={1.05} h={0.2} d={2.0} r={0.06} at={[0,0,0]} color="#c79a6b" shadow={false}/>
+    <RBox w={1.0} h={0.16} d={1.94} r={0.07} at={[0,0.2,0]} color="#f7f3ee" shadow={false}/>
+    <RBox w={1.04} h={0.1} d={1.3} r={0.06} at={[0,0.32,0.33]} color={blanket} shadow={false}/>
+    <RBox w={0.62} h={0.13} d={0.34} r={0.07} at={[0,0.34,-0.72]} color="#ffffff" shadow={false}/>
     <RBox w={1.05} h={0.7} d={0.08} r={0.05} at={[0,0,-1.0]} color="#b8875a" shadow={false}/>
   </group>;
 export const ClayShelf:React.FC<{at?:number[],rotY?:number,w?:number,color?:string}>=({at=[0,0,0],rotY=0,w=1.0,color='#d8b48a'})=>{

@@ -262,8 +262,8 @@ export const BedroomSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const
     <RoomShell w={6} d={5} h={2.5} open={['front']} floor="wood" lights={false} wall={night?'#3f4658':'#d9c9b3'}/>
     <Window at={[1.2,0,-2.5]} w={1.4} h={1.1}/>
     <Bed at={[-1.4,0,-1.0]} rotY={0}/>
-    <Person2 at={[-1.02,0,-0.7]} rotY={Math.PI/2-0.2} s={1} t={s} sit={0.47} pose="phone" {...HAY}/>
-    <mesh position={[-0.72,0.98,-0.74]} rotation={[0,Math.PI/2-0.2,0]} userData={{float:true,lintSkip:true}}><planeGeometry args={[0.07,0.13]}/><meshBasicMaterial color="#cfe8ff" toneMapped={false} transparent opacity={glow}/></mesh>
+    <Person2 at={[-0.94,0,-0.7]} rotY={Math.PI/2-0.2} s={1} t={s} sit={0.44} pose="phone" {...HAY}/>
+    
     <pointLight position={[-0.6,1.0,-0.7]} intensity={1.2*glow} distance={2.5} color="#bfe0ff"/>
     <Bx p={[1.9,0.3,-1.9]} s={[0.6,0.6,0.5]} c="#8a6a4e"/>
     {night&&<pointLight position={[1.9,1.2,-1.9]} intensity={0.8} distance={4} color="#ffc98a"/>}
