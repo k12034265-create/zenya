@@ -169,12 +169,18 @@ const Station:React.FC<WProps>=({f})=>{const t=f/30;
   </group>;};
 const STATION_SHOTS:WShot[]=[{cam:[0,1.5,6.2],cam2:[0,1.45,5.5],look:[0,1.2,-1.5],fov:38},{cam:[4,1.2,4.2],cam2:[3.6,1.2,3.8],look:[-0.5,1.0,0],fov:36},{cam:[-3.6,2.2,5],cam2:[-3.2,2.1,4.5],look:[0.4,1.0,-1.6],fov:40}];
 
+// 未来の塔の窓（横長の丸い窓が並ぶ模様）
+let _wt:THREE.CanvasTexture|null=null;
+const winTex=()=>{if(_wt)return _wt;const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d')!;g.fillStyle='#ffffff';g.fillRect(0,0,512,256);
+  for(let y=0;y<5;y++)for(let x=0;x<8;x++){g.fillStyle=(x*7+y*3)%5===0?'#ffe2a6':'#a9cbe6';g.beginPath();g.roundRect(x*64+10,y*51+14,44,26,10);g.fill();}
+  
+  _wt=new THREE.CanvasTexture(c);_wt.wrapS=_wt.wrapT=THREE.RepeatWrapping;_wt.repeat.set(1,1.4);_wt.colorSpace=THREE.SRGBColorSpace;return _wt;};
 // ---------- 未来の街（朝）：丸い塔・光の輪・空飛ぶ乗り物・光の粒 ----------
 const Future:React.FC<WProps>=({f})=>{const t=f/30;
   const T:[number,number,number,number,string][]=[[-3.4,-3.6,0.8,4.6,'#e8eef8'],[0,-5,1.1,6.2,'#f3ece2'],[3.4,-3.8,0.9,5.0,'#e9f3ec'],[-6,-6,0.9,3.8,'#f2e6f0'],[6,-6.4,1.0,4.2,'#eef0e4']];
   return <group>
     {T.map(([x,z,r,h,c],i)=><group key={i} position={[x,0,z]}>
-      <mesh position={[0,h/2,0]}><cylinderGeometry args={[r*0.85,r,h,32]}/><M c={c}/></mesh>
+      <mesh position={[0,h/2,0]}><cylinderGeometry args={[r*0.85,r,h,32]}/><meshStandardMaterial color={c} map={winTex()} roughness={0.85}/></mesh>
       <mesh position={[0,h+0.02,0]}><sphereGeometry args={[r*0.85,32,16,0,Math.PI*2,0,Math.PI/2]}/><M c="#bfe2f4" e="#9fdcff" ei={0.25}/></mesh>
       {[0.35,0.65].map((k,j)=><mesh key={j} position={[0,h*k,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[r*1.05,0.04,10,48]}/><meshBasicMaterial color="#9fe3ff"/></mesh>)}
       {[0,1,2,3].map(j=><mesh key={'p'+j} position={[Math.cos(j*1.57+i)*r*1.9,1.2+j*0.35,Math.sin(j*1.57+i)*r*1.9]}><sphereGeometry args={[0.26,16,12]}/><M c="#8cc77e"/></mesh>)}
@@ -184,8 +190,8 @@ const Future:React.FC<WProps>=({f})=>{const t=f/30;
       <mesh position={[0,0.1,0]} scale={[0.9,0.5,0.6]}><sphereGeometry args={[0.3,20,12]}/><M c="#9fd8ff" e="#9fd8ff" ei={0.3}/></mesh></group>;})}
     <ClayPlane w={14} d={7} at={[0,0,1.2]} kind="tile" color="#efe8dc" rep={4}/>
     <ClaySparkles t={t} n={120} area={[16,7,12]} color="#fff6d8" size={0.05}/>
-    {[[-1.8,0.8],[2.0,0.6]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i+2} s={0.85} t={t}/>)}
-    {Array.from({length:6},(_,i)=><Person2 key={i} at={[-2.8+i*1.1,0,1.4+(i%2)*0.8]} rotY={i%2?-2.6:2.4} walk={i%3===0?0:t*1.1+i} pose={i%3===0?'wave2':'none'} s={1} t={t} age={i===2?'kid':i===5?'old':'adult'} outfit={(['tee','dress','hoodie','cardigan','sport','coat'] as any)[i]} hairStyle={(['curly','long','spiky','bob','short','receding'] as any)[i]}/>)}
+    {[[-2.6,-1.6],[2.6,-1.4]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i+2} s={0.85} t={t}/>)}
+    {Array.from({length:6},(_,i)=><Person2 key={i} at={[-2.8+i*1.1,0,-0.2+(i%2)*0.7]} rotY={i%2?-2.6:2.4} walk={i%3===0?0:t*1.1+i} pose={i%3===0?'wave2':'none'} s={1} t={t} age={i===2?'kid':i===5?'old':'adult'} outfit={(['tee','dress','hoodie','cardigan','sport','coat'] as any)[i]} hairStyle={(['curly','long','spiky','bob','short','receding'] as any)[i]}/>)}
     <Ball f={f} p={[0,4.0,-3]} s={0.42} power={0.7} rings/>
   </group>;};
 const FUTURE_SHOTS:WShot[]=[{cam:[0,1.5,6.6],cam2:[0,1.48,5.8],look:[0,2.0,-2],fov:40},{cam:[4.2,1.1,4.6],cam2:[3.7,1.1,4.1],look:[0,1.4,0],fov:36},{cam:[-4.4,3.0,6.0],cam2:[-3.9,2.8,5.4],look:[0.4,2.4,-3],fov:42}];
