@@ -8,12 +8,15 @@ import {Desk,OfficeChair,GlassPartition,Envelope,Stamp,StampMark,SecurityCam,Win
 import {Person2} from '../Person2';
 import {NetBall} from '../hyb/World3D';
 import {Podium} from '../StoryKit';
-import {ClayRoom,ClayRack,ClayBed,ClayPlane,AoStrip,clayTex} from './Clay';
+import {ClayRoom,ClayRack,ClayBed,ClayPlane,ClayPlant,ClayDesk,ClayChair,AoStrip,clayTex} from './Clay';
+import {VendingMachine} from '../MarketKit';
+import {Fridge} from '../LifeKit';
+import {Mug} from '../RoomKit';
 import {RBox} from '../SoftKit';
 // v6（12/15 KOH「本家に寄せて質感を」）：部屋の殻・サーバーの列・ベッドをクレイ調の部品に置きかえる（呼び方は前のまま）
 const lighten=(c:string,k=0.55)=>{const a=new THREE.Color(c),b=new THREE.Color('#ebe4d8');return '#'+a.lerp(b,k).getHexString();};
 const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:string[],floor?:'wood'|'tile',lights?:boolean,wall?:string}>=({w=8,d=6,h=2.8,at=[0,0,0],open=['front'],floor='wood',wall='#e3e6ea'})=>{
-  const wc=lighten(wall,new THREE.Color(wall).getHSL({h:0,s:0,l:0}).l<0.45?0.55:0.15);
+  const wc=lighten(wall,new THREE.Color(wall).getHSL({h:0,s:0,l:0}).l<0.45?0.28:0.15);
   return <group position={at as any}>
     <group userData={{bgOnly:true}}>
       <ClayPlane w={w} d={d} at={[0,0,0]} kind={floor==='wood'?'wood':'tile'} color={floor==='wood'?'#b98f68':'#dcd8d0'} rep={floor==='wood'?Math.max(2,Math.round(w/3)):Math.max(3,Math.round(w/1.6))}/>
@@ -76,12 +79,12 @@ export const CoreSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const pe
   const speed=0.5+lv*0.35;const pulse=ph<0.35?sm(ph/0.35):ph<0.6?1:1-sm((ph-0.6)/0.4);
   const panels=[[1.9,1.5,-0.6],[-1.9,1.5,-0.6],[0,1.5,-2.0]];
   if(variant==='three'){const P=[[-1.5,1.5,0],[1.5,1.5,0],[0,1.6,-1.6]];
-    return <group><RoomShell w={10} d={8} h={3.4} open={['front']} floor="tile" lights={false} wall="#2d3443"/>
+    return <group><RoomShell w={10} d={8} h={3.4} open={['front']} floor="tile" lights={false} wall="#33466e"/>
       {P.map((p,i)=><group key={i}><Pedestal p={[p[0],0,p[2]]}/><Ball f={f+i*31} p={p} s={0.32} power={0.6} rings/></group>)}
       {P.map((p,i)=>{const q=P[(i+1)%3];const on=((Math.floor(s/1.6)+i)%3)===0;return on?<Beam key={'b'+i} a={p} b={q} c="#ff7a6a" r={0.01} o={0.7}/>:null;})}
     </group>;}
   return <group>
-    <RoomShell w={10} d={8} h={3.4} open={['front']} floor="tile" lights={false} wall="#2d3443"/>
+    <RoomShell w={10} d={8} h={3.4} open={['front']} floor="tile" lights={false} wall="#33466e"/>
     <Pedestal p={[0,0,0]}/>
     <Ball f={f} p={[0,1.5,0]} s={0.42+lv*0.02} power={0.55+lv*0.07} rings={false}/>
     {[0,1,2].map(i=><mesh key={i} position={[0,1.5,0]} rotation={[s*speed*(i===0?1:0.7)+i*1.1,s*speed*(i===1?1.3:0.5),i*0.9]} userData={{float:true,lintSkip:true}}>
@@ -106,7 +109,7 @@ export const CORE_SHOTS:Shot[]=[
 // =========================================================
 export const BoothSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const shell=variant==='shell'?sm(lk*4):0;const red=Math.floor(s*1.5)%2===0;
   return <group>
-    <RoomShell w={10} d={8} h={3.3} open={['front']} floor="tile" lights wall="#d9dde3"/>
+    <RoomShell w={10} d={8} h={3.3} open={['front']} floor="tile" lights wall="#bfe3d6"/>
     {/* ブース：ガラスの壁3面＋白い枠 */}
     <GlassPartition at={[0,0,-1.5]} w={3.2} h={1.9} sill={0.3}/>
     <GlassPartition at={[-1.6,0,0]} rotY={Math.PI/2} w={3} h={1.9} sill={0.3}/>
@@ -117,6 +120,10 @@ export const BoothSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const s
     {shell>0.01&&<mesh position={[0,1.45,0]} scale={0.34*1.25*(0.7+0.3*shell)} userData={{float:true,lintSkip:true}}><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color="#8c9096" roughness={0.95} transparent opacity={0.88*shell}/></mesh>}
     <SecurityCam at={[0,3.28,1.2]} rotY={Math.PI} blink={red}/>
     <mesh position={[0,3.0,1.25]} userData={{float:true,lintSkip:true}}><sphereGeometry args={[0.05,16,12]}/><meshBasicMaterial color={red?'#ff3b30':'#5a2a26'} toneMapped={false}/></mesh>
+    {/* ブースの外で見守る研究者と観葉植物 */}
+    <Person2 at={[2.5,0,0.9]} rotY={-Math.PI/2+0.3} s={1} t={s} pose="clipboard" top="#8aa0b8" pants="#3a3f4a"/>
+    <Person2 at={[-2.6,0,1.2]} rotY={Math.PI/2-0.3} s={1} t={s+2} pose="think" top="#b78f6a" pants="#3a3f4a" hairStyle="bob"/>
+    {[[-4.3,-3.4],[4.3,-3.4],[-4.3,2.2]].map(([x,z],i)=><ClayPlant key={'bp'+i} at={[x,0,z]} s={1.2}/>)}
     {/* 外の机：検査の画面 */}
     <Desk at={[3.4,0,1.4]} rotY={-Math.PI/2} w={1.4}/><Bx p={[3.5,DESK_TOP+0.25,1.4]} s={[0.04,0.4,0.7]} c="#2b2e34"/>
     <mesh position={[3.47,DESK_TOP+0.25,1.4]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[0.62,0.34]}/><meshBasicMaterial color="#9fe0a8" toneMapped={false}/></mesh>
@@ -132,7 +139,7 @@ export const BOOTH_SHOTS:Shot[]=[
 // =========================================================
 export const MeetingSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;
   return <group>
-    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="wood" wall="#ece6dc"/>
+    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="wood" wall="#f3e2c8"/>
     <Window at={[-4.5,0,-1.0]} rotY={Math.PI/2} w={2.2} h={1.4}/><Window at={[-4.5,0,1.6]} rotY={Math.PI/2} w={2.2} h={1.4}/>
     {/* 壁の画面 */}
     <Bx p={[0.6,1.65,-3.44]} s={[3.6,1.9,0.08]} c="#23283a"/>
@@ -175,13 +182,14 @@ export const FloorSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const n
   for(let r=0;r<3;r++)for(let c=0;c<4;c++)desks.push([-3.3+c*2.2,0,-2.2+r*1.7]);
   const ball=[0.2,2.55,-0.6];const boss=[3.6,0,2.0];
   return <group>
-    <RoomShell w={11} d={8} h={3.1} open={['front']} floor="wood" lights={!night} wall={night?'#5c6474':'#ece6dc'}/>
+    <RoomShell w={11} d={8} h={3.1} open={['front']} floor="wood" lights={!night} wall={night?'#43507a':'#f5d2a8'}/>
     {[-3.5,-0.5,2.5].map((x,i)=><Window key={i} at={[x,0,-4]} w={2.0} h={1.3}/>)}
     {desks.map((d,i)=><group key={i}><Desk at={d} w={1.5} d={0.75}/><OfficeChair at={[d[0],0,d[2]+0.62]} rotY={Math.PI}/>
       <Bx p={[d[0],DESK_TOP+0.2,d[2]-0.2]} s={[0.55,0.34,0.03]} c="#2b2e34"/>
       <mesh position={[d[0],DESK_TOP+0.2,d[2]-0.18]}><planeGeometry args={[0.5,0.29]}/><meshBasicMaterial color={night?(i%3===0?'#9fd0ff':'#33404f'):'#dfeaf5'} toneMapped={false}/></mesh>
-      {!night&&i%2===0&&<Person2 at={[d[0],0,d[2]+0.62]} rotY={Math.PI} s={1} t={s+i} sit={0.47} pose="typing" top={['#d9d2c4','#8aa0b8','#b78f6a','#6e8a74'][i%4]} pants="#3a3f4a"/>}
+      {!night&&i%3!==2&&<Person2 at={[d[0],0,d[2]+0.62]} rotY={Math.PI} s={1} t={s+i} sit={0.47} pose="typing" top={['#d9d2c4','#8aa0b8','#b78f6a','#6e8a74'][i%4]} pants="#3a3f4a"/>}
     </group>)}
+    {[[-5.1,-3.4],[5.1,-3.4],[-5.1,1.2],[1.0,-3.5],[-2.0,-3.5]].map(([x,z],i)=><ClayPlant key={'pl'+i} at={[x,0,z]} s={1.1+(i%2)*0.3}/>)}
     {/* 社長の机（手前右） */}
     <Desk at={boss} w={1.8} d={0.9} top="#8a5f3e"/>
     <Ball f={f} p={ball} s={0.3} power={0.65} rings/>
@@ -203,7 +211,7 @@ export const FLOOR_SHOTS:Shot[]=[
 export const InspectSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const per=2.4;const n=Math.floor(s/per);const ph=(s%per)/per;
   const press=ph<0.3?sm(ph/0.3):ph<0.45?1:1-sm((ph-0.45)/0.3);const papX=-0.35+(ph>0.6?sm((ph-0.6)/0.4)*1.0:0);
   return <group>
-    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="tile" wall="#e3e6ea"/>
+    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="tile" wall="#c9d2f2"/>
     <Desk at={[0,0,0]} w={2.4} d={1.0} top="#d8d3ca"/>
     <PaperStack at={[-0.85,DESK_TOP,0]} n={14}/>
     <group position={[papX,DESK_TOP,0]}><mesh position={[0,0.004,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.3,0.4]}/><M c={ROOM.PAPER}/></mesh>{press>0.95||ph>0.45?<StampMark at={[0,0,0.05]} s={2.4}/>:null}</group>
@@ -276,6 +284,24 @@ export const STAGE_SHOTS:Shot[]=[
 // =========================================================
 // 9) ハヤトの寝室（夕方・夜）：ベッドに座るハヤト、光るスマホ
 // =========================================================
+// 休憩室（午前3時・ハヤトがカップ麺）：暖かい黄色の小部屋、自販機と冷蔵庫、窓の外は夜
+export const BreakSet:React.FC<SetProps>=({f})=>{const s=f/30;
+  return <group>
+    <RoomShell w={6.4} d={5} h={2.7} open={['front']} floor="wood" wall="#f2c879"/>
+    <Window at={[-1.4,0,-2.5]} w={1.6} h={1.1}/>
+    <group userData={{unit:true}}><VendingMachine at={[1.9,0,-2.1]} lit={1}/></group>
+    <group userData={{unit:true}}><Fridge at={[2.9,0,-2.1]}/></group>
+    <ClayDesk at={[-0.4,0,-0.4]} w={1.2} d={0.75} color="#e2b98a" monitor={false}/>
+    <ClayChair at={[0.75,0,-0.4]} rotY={-Math.PI/2} color="#e57f6b"/>
+    <ClayChair at={[-0.4,0,-1.05]} color="#7fb3c9"/>
+    <Person2 at={[-0.4,0,-1.0]} rotY={0} s={1} t={s} sit={0.44} pose="sip" {...HAY}/>
+    <Mug at={[-0.1,DESK_TOP,-0.25]} color="#f4f0e6"/>
+    {[[-2.8,-2.1],[-2.8,1.2]].map(([x,z],i)=><ClayPlant key={'kp'+i} at={[x,0,z]} s={1.1}/>)}
+  </group>;};
+export const BREAK_SHOTS:Shot[]=[
+  {cam:[0.9,1.25,2.9],cam2:[0.7,1.2,2.5],look:[-0.4,0.95,-0.4],fov:40},
+  {cam:[-2.2,1.5,2.6],cam2:[-1.9,1.45,2.3],look:[0,0.9,-0.8],fov:44},
+];
 export const BedroomSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const night=variant!=='eve';const glow=0.6+0.4*Math.abs(Math.sin(s*3));
   return <group>
     <RoomShell w={6} d={5} h={2.5} open={['front']} floor="wood" lights={false} wall={night?'#3f4658':'#d9c9b3'}/>
@@ -299,9 +325,10 @@ export const BEDROOM_SHOTS:Shot[]=[
 export const ClockSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const back=variant==='rewind';const hr=back?24-sm(lk)*24:(variant==='stop'?0:(s%24));
   const ang=-(hr/24)*Math.PI*2;const red=back?sm(lk*1.5-0.5):0;
   return <group>
-    <RoomShell w={12} d={10} h={4} open={['front']} floor="tile" lights={false} wall="#1f2636"/>
+    <RoomShell w={12} d={10} h={4} open={['front']} floor="tile" lights={false} wall="#2e4374"/>
     <group position={[0,2.0,-2]}>
-      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[1.7,1.7,0.12,96]}/><M c="#f4efe4"/></mesh>
+      <mesh position={[0,0,0.0]}><torusGeometry args={[1.72,0.09,20,96]}/><M c="#4fd1c5"/></mesh>
+      <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[1.7,1.7,0.12,96]}/><M c="#fbf6ea" e="#fbf6ea" ei={0.45}/></mesh>
       <mesh position={[0,0,0.062]} rotation={[0,0,Math.PI/2]}><ringGeometry args={[0.55,1.6,64,1,0,Math.PI*2*3/24]}/><meshBasicMaterial color="#e0463c" transparent opacity={0.85*red} toneMapped={false}/></mesh>
       {Array.from({length:24},(_,i)=>{const a=Math.PI/2-i/24*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*1.45,Math.sin(a)*1.45,0.07]} rotation={[0,0,a]}><boxGeometry args={[i%3===0?0.22:0.1,0.035,0.01]}/><M c="#1b1f2a"/></mesh>;})}
       <group rotation={[0,0,ang]}><mesh position={[0,0.62,0.09]}><boxGeometry args={[0.07,1.24,0.02]}/><M c="#14284b"/></mesh></group>
@@ -324,6 +351,7 @@ export const SETS:Record<string,{C:React.FC<SetProps>,shots:Shot[],time:'morning
   inspect:{C:InspectSet,shots:INSPECT_SHOTS,time:'day',ground:'#9aa0a8'},
   corridor:{C:CorridorSet,shots:CORRIDOR_SHOTS,time:'day',ground:'#3a4150'},
   stage:{C:StageSet,shots:STAGE_SHOTS,time:'evening',ground:'#2c3142'},
+  break:{C:BreakSet,shots:BREAK_SHOTS,time:'night',ground:'#b9a183'},
   bedroom:{C:BedroomSet,shots:BEDROOM_SHOTS,time:'night',ground:'#3f4658'},
   clock:{C:ClockSet,shots:CLOCK_SHOTS,time:'night',ground:'#1f2636'},
 };
