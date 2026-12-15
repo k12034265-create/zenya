@@ -147,8 +147,8 @@ const Num:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,9);const m=String(o.
   let shown:any=o.v;if(m){const val=parseFloat(m[2]);const dec=(m[2].split('.')[1]||'').length;shown=m[1]+(val*k).toFixed(dec)+m[3];}
   return <div style={{position:'absolute',right:40,top:190,width:577,opacity:a,transform:`translateX(${(1-a)*30}px)`,...glassBox,padding:'26px 34px'}}>
     <div style={{fontSize:21,fontWeight:800,color:SOFTC,lineHeight:1.35}}>{o.label}</div>
-    <div style={{fontSize:108,fontWeight:900,lineHeight:1.05,color:String(o.v).startsWith('−')?RED:NAVY,marginTop:6,whiteSpace:'nowrap'}}>{shown}<span style={{fontSize:57}}>{o.unit||''}</span></div>
-    {o.sub&&<div style={{fontSize:28,fontWeight:900,color:RED,marginTop:4}}>{o.sub}</div>}
+    <div style={{fontSize:108,fontWeight:900,lineHeight:1.05,color:String(o.v).startsWith('−')?'#ff7a6e':'#ffffff',marginTop:6,whiteSpace:'nowrap'}}>{shown}<span style={{fontSize:57}}>{o.unit||''}</span></div>
+    {o.sub&&<div style={{fontSize:28,fontWeight:900,color:'#ff8a7e',marginTop:4}}>{o.sub}</div>}
   </div>;};
 const Fact:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
   return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${TEAL}`,padding:'22px 32px'}}>
@@ -172,15 +172,15 @@ const Bars:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const mx=o.max?
       <div style={{fontSize:20,fontWeight:800,color:SOFTC}}>{r[0]}</div>
       <div style={{display:'flex',alignItems:'center',gap:16,marginTop:6}}>
         <div style={{height:38,width:Math.max(10,430*r[1]/mx*g),background:i===o.rows.length-1?RED:'#7f93b5',borderRadius:8}}/>
-        <div style={{fontSize:31,fontWeight:900,color:i===o.rows.length-1?RED:NAVY,opacity:io(t-20-i*14,8),whiteSpace:'nowrap'}}>{r[2]}</div></div></div>;})}
+        <div style={{fontSize:31,fontWeight:900,color:i===o.rows.length-1?'#ff7a6e':'#ffffff',opacity:io(t-20-i*14,8),whiteSpace:'nowrap'}}>{r[2]}</div></div></div>;})}
   </div>;};
 const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.items.length>4;
   return <div style={{position:'absolute',right:40,top:190,width:many?820:900,opacity:a,...glassBox,padding:'22px 30px'}}>
     <div style={{fontSize:27,fontWeight:900,color:'#fff'}}>{o.title}</div>
     <div style={{display:'grid',gridTemplateColumns:many?'1fr 1fr 1fr':'1fr',gap:many?10:14,marginTop:14}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-6-i*(many?5:10),8);const hot=o.hi===i+1;
-        return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'rgba(255,255,255,.08)':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
-          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:TEAL}}>● </span>}{x}</div>;})}
+        return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'rgba(255,255,255,.08)':'transparent',color:hot?'#fff':'#f2f4f8',borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
+          {many&&<span style={{color:hot?'#fff':'#4fd1c5'}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:'#4fd1c5'}}>● </span>}{x}</div>;})}
     </div></div>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
   return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
@@ -260,7 +260,7 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
     <TextRoot>
       {line.ov.k!=='none'&&<Overlay key={li} o={line.ov} t={t-4}/>}
       {showClock&&<Clock24 hr={line.hr??0} recs={recs} now={line.rec??0} t={f-S(iClk)}/>}
-      {kd&&<KindTag kind={kd.kind} src={kd.src} t={t+3}/>}
+      {kd&&kd.kind!=='story'&&<KindTag kind={kd.kind} src={kd.src} t={t+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>
