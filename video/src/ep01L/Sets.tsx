@@ -4,12 +4,31 @@
 // 色：くすみ色・つや消し（roughness 0.8〜0.9）。
 import React from 'react';
 import * as THREE from 'three';
-import {ServerHall} from '../InfraKit';
-import {RoomShell,Desk,OfficeChair,GlassPartition,Envelope,Stamp,StampMark,SecurityCam,Window,Plant,PaperStack,Whiteboard,ROOM,DESK_TOP} from '../RoomKit';
+import {Desk,OfficeChair,GlassPartition,Envelope,Stamp,StampMark,SecurityCam,Window,Plant,PaperStack,Whiteboard,ROOM,DESK_TOP} from '../RoomKit';
 import {Person2} from '../Person2';
 import {NetBall} from '../hyb/World3D';
 import {Podium} from '../StoryKit';
-import {Bed} from '../PropKit';
+import {ClayRoom,ClayRack,ClayBed,ClayPlane,AoStrip,clayTex} from './Clay';
+// v6（12/15 KOH「本家に寄せて質感を」）：部屋の殻・サーバーの列・ベッドをクレイ調の部品に置きかえる（呼び方は前のまま）
+const lighten=(c:string,k=0.55)=>{const a=new THREE.Color(c),b=new THREE.Color('#ebe4d8');return '#'+a.lerp(b,k).getHexString();};
+const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:string[],floor?:'wood'|'tile',lights?:boolean,wall?:string}>=({w=8,d=6,h=2.8,at=[0,0,0],open=['front'],floor='wood',wall='#e3e6ea'})=>{
+  const wc=lighten(wall,new THREE.Color(wall).getHSL({h:0,s:0,l:0}).l<0.45?0.55:0.15);
+  return <group position={at as any}>
+    <group userData={{bgOnly:true}}>
+      <ClayPlane w={w} d={d} at={[0,0,0]} kind={floor==='wood'?'wood':'tile'} color={floor==='wood'?'#c99a6b':'#dcd8d0'} rep={floor==='wood'?Math.max(2,Math.round(w/3)):Math.max(3,Math.round(w/1.6))}/>
+      <ClayPlane w={w} d={h} at={[0,0,-d/2]} kind="plaster" color={wc} rep={2} wall/>
+      {!open.includes('left')&&<ClayPlane w={d} d={h} at={[-w/2,0,0]} kind="plaster" color={wc} rep={2} wall rotY={Math.PI/2}/>}
+      {!open.includes('right')&&<ClayPlane w={d} d={h} at={[w/2,0,0]} kind="plaster" color={wc} rep={2} wall rotY={-Math.PI/2}/>}
+    </group>
+    <AoStrip len={w} at={[0,0,-d/2+0.02]} wid={0.7}/><AoStrip len={w} at={[0,0,-d/2]} wid={0.5} on="wall"/>
+    {!open.includes('left')&&<AoStrip len={d} at={[-w/2+0.02,0,0]} rotY={Math.PI/2} wid={0.7}/>}
+    {!open.includes('right')&&<AoStrip len={d} at={[w/2-0.02,0,0]} rotY={-Math.PI/2} wid={0.7}/>}
+  </group>;};
+const ServerHall:React.FC<{rows?:number,racks?:number,t?:number,alert?:number,air?:number,at?:number[],ceiling?:number}>=({rows=2,racks=8,t=0,at=[0,0,0]})=>{
+  const zs=Array.from({length:rows},(_,i)=>(i-(rows-1)/2)*(0.8+1.2));
+  return <group position={at as any}>{zs.map((z,i)=><group key={i}>{Array.from({length:racks},(_,k)=><ClayRack key={k} at={[(k-(racks-1)/2)*0.64,0,z]} rotY={i%2===0?0:Math.PI} t={t} k={k+i*7}/>)}
+    <AoStrip len={racks*0.64} at={[0,0,z+(i%2===0?0.4:-0.4)]} rotY={i%2===0?0:Math.PI} wid={0.5}/></group>)}</group>;};
+const Bed:React.FC<{at?:number[],rotY?:number}>=({at,rotY})=><ClayBed at={at} rotY={rotY}/>;
 
 export type Shot={cam:number[],cam2:number[],look:number[],fov:number};
 export type SetProps={f:number,k:number,lk:number,line:any,variant?:string};
@@ -32,7 +51,7 @@ export const AisleSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;const on=M
     <RoomShell w={12} d={7} h={3.3} open={['front']} floor="tile" lights={false} wall="#3a4352"/>
     <ServerHall rows={2} racks={10} t={s} alert={0} air={1} ceiling={3.25}/>
     {Array.from({length:10},(_,i)=><mesh key={i} position={[-5+i*1.1,3.2,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[0.8,0.18]}/><meshBasicMaterial color={i<on?'#e9f3ff':'#3b4656'} toneMapped={false}/></mesh>)}
-    {line?.story&&<Person2 at={[-4.6,0,0.25]} rotY={Math.PI/2-0.25} s={1} t={s} pose="clipboard" {...HAY}/>}
+    {line?.story&&<Person2 at={[-2.6,0,0.3]} rotY={Math.PI/2-0.25} s={1} t={s} pose="clipboard" {...HAY}/>}
     <Ball f={f} p={[3.4,2.55,0]} s={0.24} power={0.5+lk*0.3} rings/>
   </group>;};
 export const AISLE_SHOTS:Shot[]=[

@@ -15,6 +15,7 @@ export const CLAY={
   dusk:{sky:['#f3b98f','#f7dcc0'],hemi:['#ffe9d6','#a98f86',1.1],sun:['#ffcf9e',1.25],ground:'#c4d79a',fog:'#f2d7c2'},
   night:{sky:['#2a3768','#6a6fa8'],hemi:['#c3cdff','#4a4566',1.0],sun:['#ffe4b8',0.7],ground:'#7d9a8c',fog:'#4a5482'},
   room:{sky:['#f3ece2','#f3ece2'],hemi:['#fff6ea','#bfa58a',1.2],sun:['#fff3e2',1.2],ground:'#d9c3a3',fog:'#f3ece2'},
+  roomNight:{sky:['#3a4470','#3a4470'],hemi:['#dfe4ff','#6a6480',1.05],sun:['#cdd8ff',0.8],ground:'#8a8fa8',fog:'#5a6290'},
 } as const;
 export type ClayTime=keyof typeof CLAY;
 const PASTEL={wall:['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0'],roof:['#d9705f','#6f8fb8','#7fae8a','#c98b5b','#9b84b8','#e0a14f']};
@@ -60,7 +61,7 @@ export const ClayLights:React.FC<{time:ClayTime,sky?:boolean,ground?:boolean}>=(
     <hemisphereLight args={[L.hemi[0],L.hemi[1],L.hemi[2]]}/>
     <directionalLight position={[4,7,5]} color={L.sun[0]} intensity={L.sun[1]}/>
     <directionalLight position={[-5,3,-4]} color="#cfe0ff" intensity={0.25}/>
-    {ground&&<mesh rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><circleGeometry args={[40,48]}/><meshStandardMaterial color={L.ground} roughness={1}/></mesh>}
+    {ground&&<mesh rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true,bgOnly:true}}><circleGeometry args={[40,48]}/><meshStandardMaterial color={L.ground} roughness={1}/></mesh>}
   </>;};
 
 // 奥行きのぼけ：同じカメラで「奥」と「手前」を2枚に描き、奥だけをぼかして重ねる
@@ -101,7 +102,7 @@ export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+re
 
 // 模様つきの板（床・道・壁）
 export const ClayPlane:React.FC<{w:number,d:number,at?:number[],kind:ClayTexKind,color:string,rep?:number,wall?:boolean,rotY?:number}>=({w,d,at=[0,0,0],kind,color,rep=4,wall=false,rotY=0})=>
-  <mesh position={[at[0],at[1]+(wall?d/2:0.003),at[2]]} rotation={wall?[0,rotY,0]:[-Math.PI/2,0,rotY]} userData={{lintSkip:true}}>
+  <mesh position={[at[0],at[1]+(wall?d/2:0.003),at[2]]} rotation={wall?[0,rotY,0]:[-Math.PI/2,0,rotY]} userData={{lintSkip:true,bgOnly:true}}>
     <planeGeometry args={[w,d]}/><meshStandardMaterial map={clayTex(kind,color,rep)} roughness={0.95}/></mesh>;
 
 // すみの影（床と壁・物と床が接する所をふんわり暗く）
@@ -234,3 +235,26 @@ export const CornerChip:React.FC<{top:string,main:string,sub?:string,children?:R
     {children}
     <div><div style={{fontSize:18,opacity:0.75}}>{top}</div><div style={{fontSize:34,fontWeight:800,lineHeight:1.1}}>{main}</div>{sub&&<div style={{fontSize:18,opacity:0.75}}>{sub}</div>}</div>
   </div>;
+
+// ピントの合う距離までを手前としてくっきり、全体を奥としてぼかして重ねる（1つの場面を2回描く）
+// 手前の描画では、床・壁（userData.bgOnly）を隠し、カメラの far を focus にする
+const FrontCull:React.FC<{focus:number}>=({focus})=>{const {scene,camera}=useThree();
+  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.near=0.05;c.far=focus;c.updateProjectionMatrix();
+    scene.traverse((o:any)=>{let p=o,hide=false;while(p){if(p.userData&&p.userData.bgOnly){hide=true;break;}p=p.parent;}if(hide)o.visible=false;});});
+  return null;};
+const Cam2:React.FC<{pos:number[],look:number[],fov:number}>=({pos,look,fov})=>{const {camera}=useThree();
+  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);c.fov=fov;c.near=0.05;c.far=200;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});return null;};
+export const ClayFocusShot:React.FC<{w:number,h:number,time:ClayTime,cam:{pos:number[],look:number[],fov?:number},focus?:number,blur?:number,sky?:boolean,ground?:boolean,children:React.ReactNode}>=({w,h,time,cam,focus,blur=3.5,sky=true,ground=true,children})=>{
+  const fov=cam.fov??32;const fd=focus??Math.hypot(cam.pos[0]-cam.look[0],cam.pos[1]-cam.look[1],cam.pos[2]-cam.look[2])*1.15;
+  return <div style={{position:'absolute',inset:0}}>
+    <div style={{position:'absolute',inset:-20,filter:`blur(${blur}px)`}}>
+      <ThreeCanvas width={w+40} height={h+40} gl={{antialias:true}}>
+        <Cam2 pos={cam.pos} look={cam.look} fov={fov}/><ClayLights time={time} sky={sky} ground={ground}/>
+        <Person2Clay.Provider value={1}>{children}</Person2Clay.Provider>
+      </ThreeCanvas></div>
+    <div style={{position:'absolute',inset:-20}}>
+      <ThreeCanvas width={w+40} height={h+40} gl={{antialias:true,alpha:true}}>
+        <Cam2 pos={cam.pos} look={cam.look} fov={fov}/><ClayLights time={time} sky={false} ground={false}/>
+        <Person2Clay.Provider value={1}>{children}</Person2Clay.Provider><FrontCull focus={fd}/>
+      </ThreeCanvas></div>
+  </div>;};

@@ -19,6 +19,8 @@ import {KeyDataSfx} from '../KeySfx';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
 import {SETS} from './Sets';
+import {ClayFocusShot,ClayTime} from './Clay';
+const setTime=(id:string,t:string):ClayTime=>id==='clock'?'night':t==='night'?'roomNight':'room';
 
 export const LINT=!!(getInputProps() as any).lint;
 export const FPS=30;
@@ -109,8 +111,9 @@ const DC_ORDER=['wide','road','high','sky','roof'];
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
   const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
   if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[(ra+seg)%SE.shots.length];
-    const C=SE.C;return <DioStage time={SE.time} cam={mix(sh.cam,sh.cam2,k)} look={sh.look} fov={sh.fov} tag={'舞台 '+id} ground={SE.ground} lights={[]}>
-      <C f={f} k={k} lk={lk} line={line} variant={variant}/></DioStage>;}
+    const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
+    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{pos:mix(sh.cam,sh.cam2,k),look:sh.look,fov:sh.fov}} ground={false} sky={id==='clock'}>
+      <C f={f} k={k} lk={lk} line={line} variant={variant}/></ClayFocusShot>;}
   const st=STAGES[line.st];
   let shName=line.sh;
   if(seg>0){if(st.kind==='dc'&&!line.st.startsWith('hall')){const i0=Math.max(0,DC_ORDER.indexOf(line.sh));shName=DC_ORDER[(i0+seg)%DC_ORDER.length];}
@@ -123,60 +126,62 @@ const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[
 
 // ======================= 2Dの図（型） =======================
 const Out=(c=NAVY,w=10):React.CSSProperties=>({WebkitTextStroke:`${w}px ${c}`,paintOrder:'stroke fill'});
-const glassBox:React.CSSProperties={background:'rgba(255,253,246,.9)',backdropFilter:'blur(10px)',borderRadius:20,boxShadow:'0 14px 34px rgba(20,30,50,.25)',fontFamily:SANS,color:INK};
+// v6：本家に寄せて、暗い地に白い字の角丸の小さな札（大きな白い板はやめる）
+const glassBox:React.CSSProperties={background:'rgba(30,34,48,.84)',borderRadius:18,boxShadow:'0 10px 26px rgba(10,15,30,.28)',fontFamily:SANS,color:'#fff'};
+const SOFTC='#c9d3e6';
 const hl=(text:string,hi?:string,col=GOLD)=>{if(!hi||!text.includes(hi))return text;const [x,...r]=text.split(hi);return <>{x}<span style={{color:col}}>{hi}</span>{r.join(hi)}</>;};
-const Big:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,9);const b=io(t-8,9);
-  return <div style={{position:'absolute',left:90,top:110,fontFamily:SANS,maxWidth:1250}}>
-    <div style={{opacity:a,transform:`translateY(${(1-a)*18}px)`,fontSize:64,fontWeight:900,color:'#fff',...Out(NAVY,10)}}>{hl(o.a,o.hi)}</div>
-    {o.b&&<div style={{opacity:b,transform:`translateY(${(1-b)*18}px)`,fontSize:104,fontWeight:900,lineHeight:1.12,color:'#fff',marginTop:6,...Out(NAVY,14)}}>{hl(o.b,o.hi,o.hi==='AI'?'#8fe0ff':GOLD)}</div>}
-  </div>;};
+const Big:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,9);const b=io(t-6,9);
+  return <div style={{position:'absolute',left:36,top:36,fontFamily:SANS,maxWidth:1000,opacity:a,transform:`translateY(${(1-a)*12}px)`}}>
+    <div style={{display:'inline-block',background:'rgba(30,34,48,.82)',borderRadius:14,padding:'10px 20px 12px',boxShadow:'0 6px 18px rgba(0,0,0,.2)',borderLeft:`6px solid ${GOLD}`}}>
+      {o.b&&<div style={{fontSize:26,fontWeight:700,color:SOFTC}}>{o.a}</div>}
+      <div style={{opacity:o.b?b:1,fontSize:46,fontWeight:900,lineHeight:1.2,color:'#fff'}}>{hl(o.b||o.a,o.hi)}</div>
+    </div></div>;};
 // 数字：数えて上がる（単調）。v が数字で始まらないときは文字のまま
 const Num:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,9);const m=String(o.v).match(/^([+−-]?)(\d+(?:\.\d+)?)(.*)$/);const k=ez(t,4,34);
   let shown:any=o.v;if(m){const val=parseFloat(m[2]);const dec=(m[2].split('.')[1]||'').length;shown=m[1]+(val*k).toFixed(dec)+m[3];}
-  return <div style={{position:'absolute',right:280,top:120,width:780,opacity:a,transform:`translateX(${(1-a)*30}px)`,...glassBox,padding:'26px 34px'}}>
-    <div style={{fontSize:30,fontWeight:800,color:SUBC,lineHeight:1.35}}>{o.label}</div>
-    <div style={{fontSize:150,fontWeight:900,lineHeight:1.05,color:String(o.v).startsWith('−')?RED:NAVY,marginTop:6,whiteSpace:'nowrap'}}>{shown}<span style={{fontSize:80}}>{o.unit||''}</span></div>
-    {o.sub&&<div style={{fontSize:40,fontWeight:900,color:RED,marginTop:4}}>{o.sub}</div>}
+  return <div style={{position:'absolute',right:40,top:190,width:577,opacity:a,transform:`translateX(${(1-a)*30}px)`,...glassBox,padding:'26px 34px'}}>
+    <div style={{fontSize:21,fontWeight:800,color:SOFTC,lineHeight:1.35}}>{o.label}</div>
+    <div style={{fontSize:108,fontWeight:900,lineHeight:1.05,color:String(o.v).startsWith('−')?RED:NAVY,marginTop:6,whiteSpace:'nowrap'}}>{shown}<span style={{fontSize:57}}>{o.unit||''}</span></div>
+    {o.sub&&<div style={{fontSize:28,fontWeight:900,color:RED,marginTop:4}}>{o.sub}</div>}
   </div>;};
 const Fact:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
-  return <div style={{position:'absolute',right:280,top:110,width:860,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${TEAL}`,padding:'22px 32px'}}>
-    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:TEAL,color:'#fff',fontWeight:900,fontSize:26,padding:'3px 14px',borderRadius:8}}>記録</span><span style={{fontSize:30,fontWeight:900,color:SUBC}}>{o.date}</span></div>
-    <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10}}>{o.org}</div>
-    <div style={{fontSize:56,fontWeight:900,lineHeight:1.2,marginTop:6}}>{o.title}</div>
-    {o.body&&<div style={{fontSize:32,fontWeight:700,lineHeight:1.45,marginTop:12,whiteSpace:'pre-line'}}>{o.body}</div>}
+  return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${TEAL}`,padding:'22px 32px'}}>
+    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:TEAL,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>記録</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.date}</span></div>
+    <div style={{fontSize:21,fontWeight:800,color:SOFTC,marginTop:10}}>{o.org}</div>
+    <div style={{fontSize:40,fontWeight:900,lineHeight:1.2,marginTop:6}}>{o.title}</div>
+    {o.body&&<div style={{fontSize:23,fontWeight:700,lineHeight:1.45,marginTop:12,whiteSpace:'pre-line'}}>{o.body}</div>}
   </div>;};
 // 全画面の紙芝居の板（大事な引用・要約だけ）
 const Board:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
-  return <AbsoluteFill style={{opacity:a,background:`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, #f6efe0 65%, #ebe2cf 100%)`,fontFamily:SANS,color:INK}}>
-    <AbsoluteFill style={{backgroundImage:'linear-gradient(rgba(27,31,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,31,42,.035) 1px,transparent 1px)',backgroundSize:'48px 48px'}}/>
-    <div style={{position:'absolute',left:170,right:170,top:150,transform:`scale(${1+0.025*io(t,240)})`,transformOrigin:'30% 40%'}}>
-      <div style={{fontSize:36,fontWeight:800,color:SUBC}}>{o.head}</div>
-      <div style={{fontSize:96,fontWeight:900,lineHeight:1.3,marginTop:34,whiteSpace:'pre-line',opacity:io(t-8,12)}}>{o.q}</div>
-      {o.sub&&<div style={{fontSize:44,fontWeight:900,color:RED,marginTop:40,opacity:io(t-22,10)}}>{o.sub}</div>}
-    </div></AbsoluteFill>;};
+  return <div style={{position:'absolute',right:120,top:150,width:880,opacity:a,transform:`translateY(${(1-a)*24}px) rotate(-1.2deg) scale(${1+0.02*io(t,240)})`,background:'#fffdf8',borderRadius:10,padding:'34px 44px 38px',boxShadow:'0 18px 40px rgba(20,25,40,.32)',fontFamily:SANS,color:INK,
+    backgroundImage:'linear-gradient(rgba(27,31,42,.04) 1px,transparent 1px)',backgroundSize:'100% 44px'}}>
+    <div style={{fontSize:24,fontWeight:700,color:'#7a8090',borderBottom:'2px solid #e6e1d6',paddingBottom:10}}>{o.head}</div>
+    <div style={{fontSize:52,fontWeight:900,lineHeight:1.38,marginTop:20,whiteSpace:'pre-line',opacity:io(t-6,12)}}>{o.q}</div>
+    {o.sub&&<div style={{fontSize:28,fontWeight:900,color:RED,marginTop:20,opacity:io(t-18,10)}}>{o.sub}</div>}
+  </div>;};
 const Bars:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const mx=o.max??Math.max(...o.rows.map((r:any)=>r[1]));
-  return <div style={{position:'absolute',right:280,top:120,width:900,opacity:a,...glassBox,padding:'24px 32px'}}>
-    <div style={{fontSize:34,fontWeight:900,color:NAVY,lineHeight:1.3}}>{o.title}</div>
+  return <div style={{position:'absolute',right:40,top:190,width:666,opacity:a,...glassBox,padding:'24px 32px'}}>
+    <div style={{fontSize:24,fontWeight:900,color:'#fff',lineHeight:1.3}}>{o.title}</div>
     {o.rows.map((r:any,i:number)=>{const g=ez(t,2+i*8,18+i*8);return <div key={i} style={{marginTop:18}}>
-      <div style={{fontSize:28,fontWeight:800,color:SUBC}}>{r[0]}</div>
+      <div style={{fontSize:20,fontWeight:800,color:SOFTC}}>{r[0]}</div>
       <div style={{display:'flex',alignItems:'center',gap:16,marginTop:6}}>
-        <div style={{height:54,width:Math.max(10,620*r[1]/mx*g),background:i===o.rows.length-1?RED:'#7f93b5',borderRadius:8}}/>
-        <div style={{fontSize:44,fontWeight:900,color:i===o.rows.length-1?RED:NAVY,opacity:io(t-20-i*14,8),whiteSpace:'nowrap'}}>{r[2]}</div></div></div>;})}
+        <div style={{height:38,width:Math.max(10,430*r[1]/mx*g),background:i===o.rows.length-1?RED:'#7f93b5',borderRadius:8}}/>
+        <div style={{fontSize:31,fontWeight:900,color:i===o.rows.length-1?RED:NAVY,opacity:io(t-20-i*14,8),whiteSpace:'nowrap'}}>{r[2]}</div></div></div>;})}
   </div>;};
 const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.items.length>4;
-  return <div style={{position:'absolute',right:280,top:110,width:many?820:900,opacity:a,...glassBox,padding:'22px 30px'}}>
-    <div style={{fontSize:38,fontWeight:900,color:NAVY}}>{o.title}</div>
+  return <div style={{position:'absolute',right:40,top:190,width:many?820:900,opacity:a,...glassBox,padding:'22px 30px'}}>
+    <div style={{fontSize:27,fontWeight:900,color:'#fff'}}>{o.title}</div>
     <div style={{display:'grid',gridTemplateColumns:many?'1fr 1fr 1fr':'1fr',gap:many?10:14,marginTop:14}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-6-i*(many?5:10),8);const hot=o.hi===i+1;
-        return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'#eef1f6':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
+        return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'rgba(255,255,255,.08)':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
           {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:TEAL}}>● </span>}{x}</div>;})}
     </div></div>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
-  return <div style={{position:'absolute',right:280,top:120,width:860,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
-    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:30,fontWeight:900,color:SUBC}}>{o.when}</span></div>
-    <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10}}>{o.who}</div>
-    <div style={{fontSize:58,fontWeight:900,lineHeight:1.22,marginTop:6}}>{o.v}</div>
-    {o.sub&&<div style={{fontSize:32,fontWeight:800,color:SUBC,marginTop:10}}>{o.sub}</div>}
+  return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
+    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.when}</span></div>
+    <div style={{fontSize:21,fontWeight:800,color:SOFTC,marginTop:10}}>{o.who}</div>
+    <div style={{fontSize:41,fontWeight:900,lineHeight:1.22,marginTop:6}}>{o.v}</div>
+    {o.sub&&<div style={{fontSize:23,fontWeight:800,color:SOFTC,marginTop:10}}>{o.sub}</div>}
   </div>;};
 const Overlay:React.FC<{o:Ov,t:number}>=({o,t})=>{switch(o.k){
   case 'big':return <Big o={o} t={t}/>;case 'num':return <Num o={o} t={t}/>;case 'fact':return <Fact o={o} t={t}/>;
@@ -192,27 +197,28 @@ const subAt=(f:number)=>{const s=f/FPS;for(let i=0;i<LN.length;i++){const l=LN[i
 
 // ======================= 定点：右上の「24時間の時計」 =======================
 // 針＝物語の時刻（hr）。12の目盛り＝12の記録（出たものは赤）。いまの記録は金色で少し大きく
-const Clock24:React.FC<{hr:number,recs:number,now:number,t:number}>=({hr,recs,now,t})=>{const R=92,cx=110,cy=110;const ang=(hr%12)/12*Math.PI*2-Math.PI/2;
+const Clock24:React.FC<{hr:number,recs:number,now:number,t:number}>=({hr,recs,now,t})=>{const R=46,cx=56,cy=56;const ang=(hr%12)/12*Math.PI*2-Math.PI/2;
   const lab=hr>=24?'24時間後':hr===0?'午前0時':hr<12?`午前${hr}時`:hr===12?'正午':`午後${hr-12}時`;
-  return <div style={{position:'absolute',right:28,top:20,width:220,background:'rgba(255,253,246,.94)',borderRadius:16,border:`3px solid ${NAVY}`,padding:'8px 0 6px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.25)',opacity:io(t,10)}}>
-  <svg width={220} height={220} viewBox="0 0 220 220" style={{display:'block'}}>
-    <circle cx={cx} cy={cy} r={R+6} fill="#fffdf6" stroke={NAVY} strokeWidth={4}/>
+  // v6：本家と同じ小さな目印（台詞が「右上の時計」なので右上に置く）（暗い角丸の札に、小さな時計と時刻・記録の数）
+  return <div style={{position:'absolute',right:36,top:30,display:'flex',alignItems:'center',gap:14,background:'rgba(30,34,48,.82)',borderRadius:16,padding:'8px 20px 8px 8px',fontFamily:SANS,boxShadow:'0 6px 18px rgba(0,0,0,.22)',opacity:io(t,10)}}>
+  <svg width={112} height={112} viewBox="0 0 112 112" style={{display:'block'}}>
+    <circle cx={cx} cy={cy} r={R+4} fill="#fffdf6"/>
     {Array.from({length:12},(_,i)=>{const a=(i+1)/12*Math.PI*2-Math.PI/2;const x=cx+Math.cos(a)*R*0.8,y=cy+Math.sin(a)*R*0.8;const on=i<recs;const cur=i+1===now;
-      return <g key={i}><circle cx={x} cy={y} r={cur?17:14} fill={cur?GOLD:on?RED:'#e3e6ee'}/><text x={x} y={y+6} textAnchor="middle" fontSize={cur?18:16} fontWeight={900} fill={cur?INK:on?'#fff':'#9aa1b0'}>{i+1}</text></g>;})}
-    <line x1={cx} y1={cy} x2={cx+Math.cos(ang)*R*0.52} y2={cy+Math.sin(ang)*R*0.52} stroke={NAVY} strokeWidth={8} strokeLinecap="round"/>
-    <circle cx={cx} cy={cy} r={7} fill={NAVY}/>
+      return <circle key={i} cx={x} cy={y} r={cur?8:6} fill={cur?GOLD:on?RED:'#dde1ea'}/>;})}
+    <line x1={cx} y1={cy} x2={cx+Math.cos(ang)*R*0.55} y2={cy+Math.sin(ang)*R*0.55} stroke={NAVY} strokeWidth={6} strokeLinecap="round"/>
+    <circle cx={cx} cy={cy} r={5} fill={NAVY}/>
   </svg>
-  <div style={{textAlign:'center',fontSize:24,fontWeight:900,color:NAVY,marginTop:-2}}>{lab}</div>
-  <div style={{textAlign:'center',fontSize:16,fontWeight:800,color:SUBC}}>記録 {recs} / 12</div>
+  <div><div style={{fontSize:34,fontWeight:900,color:'#fff',lineHeight:1.15,whiteSpace:'nowrap'}}>{lab}</div>
+    <div style={{fontSize:20,fontWeight:700,color:SOFTC,whiteSpace:'nowrap'}}>記録 <span style={{color:GOLD,fontWeight:900}}>{recs}</span> / 12</div></div>
 </div>;};
 
 // 左下の札：物語／記録／予測／見立て
 const KIND_L:Record<string,[string,string]>={story:['物語（作り話）','#5a6270'],fact:['記録（実際にあったこと）',TEAL],pred:['予測',' #7a5cc7'.trim()],meta:['この動画の見立て','#e08a2e']};
 const KindTag:React.FC<{kind:string,src?:string,t:number}>=({kind,src,t})=>{const L=KIND_L[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
-    <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.98)',borderRadius:8,padding:'5px 16px 5px 5px',maxWidth:'100%',boxShadow:'0 3px 10px rgba(0,0,0,.28)'}}>
-      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:24,padding:'4px 12px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
-      {src&&<span style={{fontSize:22,fontWeight:700,color:INK,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
+    <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(30,34,48,.78)',borderRadius:10,padding:'4px 14px 4px 4px',maxWidth:'100%',boxShadow:'0 3px 10px rgba(0,0,0,.2)'}}>
+      <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:20,padding:'3px 10px',borderRadius:6,whiteSpace:'nowrap'}}>{L[0]}</span>
+      {src&&<span style={{fontSize:19,fontWeight:700,color:'#e8ecf4',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>出典：{src}</span>}
     </div></div>;};
 const kindOf=(l:Line):{kind:string,src?:string}|null=>{const o:any=l.ov;
   if(l.story)return {kind:'story'};
@@ -232,7 +238,9 @@ const SunoBgm:React.FC=()=>{const seg=Math.floor(SUNO_SEC*FPS);const n=Math.ceil
   </Sequence>)}</>;};
 const Sound:React.FC=()=><>
     {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z01L/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
-    <SunoBgm/>
+    {/* BGM（12/15 v6〜）：Sunoの4曲を章ごとに並べた1本の音（public/bgm/ep01L/bgm_full.wav、作り方は作業用 mk.py）。
+        声より18dB下、2秒以上の間は+3dB、夜9時ブレーカーの直前に1秒の無音。曲ファイルはどのrepoにも入れない */}
+    <Audio src={staticFile('bgm/ep01L/bgm_full.wav')}/>
     {LINES.map((l,i)=>l.sfx?<KeyDataSfx key={'x'+i} at={S(i)+6} kind={l.sfx}/>:null)}
   </>;
 export const Ep01LAudio:React.FC=()=><AbsoluteFill><Sound/></AbsoluteFill>;
@@ -242,12 +250,11 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
   const iClk=LINES.findIndex(l=>l.text.startsWith('右上の時計'));const showClock=li>=iClk;
   return <AbsoluteFill style={{background:'#cfd8e3'}}>
     <Sound/>
-    {!(board&&t>12)&&<AbsoluteFill><Scene3D f={f}/></AbsoluteFill>}
+    <AbsoluteFill><Scene3D f={f}/></AbsoluteFill>
     <TextRoot>
       {line.ov.k!=='none'&&<Overlay key={li} o={line.ov} t={t-4}/>}
-      {!board&&showClock&&<Clock24 hr={line.hr??0} recs={recs} now={line.rec??0} t={f-S(iClk)}/>}
-      {!board&&ch>0&&f-chStart(li)<150&&<DateTag date={CH_NAMES[ch]} sub={ch===11?'':'物語と、記録と、予測'}/>}
-      {kd&&!board&&<KindTag kind={kd.kind} src={kd.src} t={t+3}/>}
+      {showClock&&<Clock24 hr={line.hr??0} recs={recs} now={line.rec??0} t={f-S(iClk)}/>}
+      {kd&&<KindTag kind={kd.kind} src={kd.src} t={t+3}/>}
       {sub&&<Sub text={sub}/>}
       {LINT&&<HtmlLint s={f/FPS} tag="文字"/>}
     </TextRoot>
