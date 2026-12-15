@@ -25,13 +25,24 @@ export type ClayTime=keyof typeof CLAY;
 const PASTEL={wall:['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0'],roof:['#d9705f','#6f8fb8','#7fae8a','#c98b5b','#9b84b8','#e0a14f']};
 
 // 角の丸い家（壁・丸めた屋根・窓・戸）。at は底の中心
-export const ClayHouse:React.FC<{at?:number[],w?:number,d?:number,h?:number,k?:number,rotY?:number,lit?:number}>=({at=[0,0,0],w=1.1,d=0.9,h=0.8,k=0,rotY=0,lit=0})=>{
-  const wall=PASTEL.wall[k%6],roof=PASTEL.roof[(k*5+1)%6];
-  return <group position={at as any} rotation={[0,rotY,0]}>
+export const ClayHouse:React.FC<{at?:number[],w?:number,d?:number,h?:number,k?:number,rotY?:number,lit?:number}>=({at=[0,0,0],w:w0=1.1,d=0.9,h:h0=0.8,k=0,rotY=0,lit=0})=>{
+  // 家の形を k で混ぜる：0 横向きの三角屋根／1 正面が三角（妻入り）／2 2階建て＋煙突／3 平屋根＋ひさし
+  const kind=k%4;const wall=PASTEL.wall[k%6],roof=PASTEL.roof[(k*5+1)%6];
+  const w=kind===2?w0*0.85:kind===3?w0*1.15:w0;const h=kind===2?h0*1.45:kind===3?h0*0.9:h0;
+  const win=lit?'#ffd98a':'#9cc1dc';
+  const rows=kind===2?[0.36,0.72]:[0.58];
+  return <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <RBox w={w} h={h} d={d} r={0.09} color={wall} rough={0.95}/>
-    <mesh position={[0,h-0.01,0]} geometry={roofGeo(d*1.16,d*0.5,w*1.1)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>
-    {[-1,1].map(q=><mesh key={q} position={[q*w*0.24,h*0.58,d/2+0.006]}><planeGeometry args={[w*0.2,h*0.24]}/><meshStandardMaterial color={lit?'#ffd98a':'#9cc1dc'} emissive={lit?'#ffcf70':'#000'} emissiveIntensity={lit} roughness={0.4}/></mesh>)}
-    <RBox w={w*0.2} h={h*0.42} d={0.03} r={0.02} at={[0,0,d/2-0.005]} color="#a8754f" shadow={false} sink/>
+    {kind===0&&<mesh position={[0,h-0.04,0]} geometry={roofGeo(d*1.2,d*0.52,w*1.12)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>}
+    {kind===1&&<mesh position={[0,h-0.04,0]} rotation={[0,Math.PI/2,0]} geometry={roofGeo(w*1.18,w*0.5,d*1.12)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>}
+    {kind===2&&<><mesh position={[0,h-0.04,0]} geometry={roofGeo(d*1.2,d*0.6,w*1.12)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>
+      <RBox w={0.14} h={0.36} d={0.14} r={0.03} at={[w*0.28,h+0.12,-d*0.18]} color="#b98b6e" shadow={false}/></>}
+    {kind===3&&<><RBox w={w*1.06} h={0.1} d={d*1.06} r={0.05} at={[0,h-0.02,0]} color={roof} shadow={false}/>
+      <RBox w={w*0.42} h={0.05} d={0.22} r={0.025} at={[0,h*0.43,d/2+0.08]} color={roof} shadow={false}/></>}
+    {rows.map((y,ri)=>[-1,1].map(q=><mesh key={ri+'_'+q} position={[q*w*0.25,h*y,d/2+0.006]}>
+      {kind===1?<circleGeometry args={[Math.min(w,h)*0.1,24]}/>:<planeGeometry args={[w*0.2,h*(kind===2?0.16:0.24)]}/>}
+      <meshStandardMaterial color={win} emissive={lit?'#ffcf70':'#000'} emissiveIntensity={lit} roughness={0.4}/></mesh>))}
+    <RBox w={w*0.2} h={(kind===2?h0:h)*0.42} d={0.03} r={0.02} at={[0,0,d/2-0.005]} color={['#a8754f','#7d8fa8','#8a6a52','#6f8f6a'][kind]} shadow={false} sink/>
   </group>;};
 
 // 丸い塊を3〜4個重ねた木
@@ -48,7 +59,7 @@ const TREE_G=['#7a9e6a','#6c925f','#88a874','#5f8758','#93ad78','#71966a'];
 export const ClayTree:React.FC<{at?:number[],s?:number,k?:number,t?:number}>=({at=[0,0,0],s=1,k=0,t=0})=>{
   const g=TREE_G[(k*5+1)%TREE_G.length];const sw=Math.sin(t*1.3+k)*0.012;const pine=k%3===2;
   const B:[number,number,number,number][]=[[0,0.95,0,0.42],[0.24,0.8,0.08,0.3],[-0.22,0.82,-0.05,0.3],[0.03,1.2,0.02,0.27]];
-  return <group position={at as any} scale={s}>
+  return <group userData={{unit:true}} position={at as any} scale={s}>
     <Shade w={0.7} d={0.7} at={[0,0,0]} h={1} round o={0.28}/>
     <mesh position={[0,0.3,0]}><cylinderGeometry args={[0.05,0.075,0.6,12]}/><meshStandardMaterial color="#8a6a52" roughness={1}/></mesh>
     {pine?<group rotation={[0,0,sw]}>{[0,1,2].map(i=><mesh key={i} position={[0,0.62+i*0.36,0]}><coneGeometry args={[0.46-i*0.12,0.62,20]}/><meshStandardMaterial color={shadeC(g,0.88+i*0.06)} roughness={1}/></mesh>)}</group>
@@ -153,7 +164,7 @@ export const ClayRoom:React.FC<{w?:number,d?:number,h?:number,wall?:string,floor
 
 // ===================== 家具（角の丸い・つや消し） =====================
 export const ClayDesk:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,color?:string,monitor?:boolean|string,lamp?:boolean}>=({at=[0,0,0],rotY=0,w=1.3,d=0.7,color='#d8b48a',monitor=true,lamp=false})=>{
-  const H=0.74;return <group position={at as any} rotation={[0,rotY,0]}>
+  const H=0.74;return <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*1.05} d={d*1.1} at={[0,0,0]} h={0.8} o={0.3}/>
     <RBox w={w} h={0.06} d={d} r={0.03} at={[0,H-0.06,0]} color={color} shadow={false}/>
     {[-1,1].map(q=><RBox key={q} w={0.07} h={H-0.06} d={d*0.85} r={0.03} at={[q*(w/2-0.06),0,0]} color={shadeC(color,0.85)} shadow={false}/>)}
@@ -169,7 +180,7 @@ export const ClayDesk:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,co
       <pointLight position={[0,0.36,0]} color="#ffd89a" intensity={0.6} distance={1.6}/></group>}
   </group>;};
 export const ClayChair:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[0,0,0],rotY=0,color='#7f9fc9'})=>
-  <group position={at as any} rotation={[0,rotY,0]}>
+  <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={0.5} d={0.5} at={[0,0,0]} h={0.5} round o={0.28}/>
     <mesh position={[0,0.22,0]}><cylinderGeometry args={[0.03,0.03,0.4,10]}/><meshStandardMaterial color="#c9ccd2"/></mesh>
     <mesh position={[0,0.02,0]}><cylinderGeometry args={[0.2,0.22,0.03,20]}/><meshStandardMaterial color="#c9ccd2"/></mesh>
@@ -177,7 +188,7 @@ export const ClayChair:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=
     <RBox w={0.44} h={0.46} d={0.07} r={0.04} at={[0,0.5,-0.2]} color={color} shadow={false}/>
   </group>;
 export const ClayBed:React.FC<{at?:number[],rotY?:number,blanket?:string}>=({at=[0,0,0],rotY=0,blanket='#9ec3e6'})=>
-  <group position={at as any} rotation={[0,rotY,0]}>
+  <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={1.15} d={2.1} at={[0,0,0]} h={0.6} o={0.3}/>
     <RBox w={1.05} h={0.3} d={2.0} r={0.06} at={[0,0,0]} color="#c79a6b" shadow={false}/>
     <RBox w={1.0} h={0.16} d={1.94} r={0.07} at={[0,0.3,0]} color="#f7f3ee" shadow={false}/>
@@ -187,19 +198,19 @@ export const ClayBed:React.FC<{at?:number[],rotY?:number,blanket?:string}>=({at=
   </group>;
 export const ClayShelf:React.FC<{at?:number[],rotY?:number,w?:number,color?:string}>=({at=[0,0,0],rotY=0,w=1.0,color='#d8b48a'})=>{
   const R=rnd(Math.round(w*100)+3);const books=Array.from({length:3},(_,r)=>Array.from({length:7},()=>({w:0.06+R()*0.05,h:0.2+R()*0.08,c:['#d9705f','#6f8fb8','#7fae8a','#e0a14f','#9b84b8','#f2d2c4'][Math.floor(R()*6)]})));
-  return <group position={at as any} rotation={[0,rotY,0]}>
+  return <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <RBox w={w} h={1.4} d={0.34} r={0.03} at={[0,0,0]} color={color}/>
     {books.map((row,r)=>{let x=-w/2+0.08;return row.map((b,i)=>{const cx=x+b.w/2;x+=b.w+0.01;return x<w/2-0.06?<RBox key={r+'-'+i} w={b.w} h={b.h} d={0.24} r={0.012} at={[cx,0.08+r*0.44,0.06]} color={b.c} shadow={false} sink/>:null;});})}
   </group>;};
 export const ClayPlant:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=>
-  <group position={at as any} scale={s}>
+  <group userData={{unit:true}} position={at as any} scale={s}>
     <Shade w={0.4} d={0.4} at={[0,0,0]} h={0.4} round o={0.25}/>
     <mesh position={[0,0.14,0]}><cylinderGeometry args={[0.14,0.11,0.28,20]}/><meshStandardMaterial color="#e3a77a" roughness={0.95}/></mesh>
     {[[0,0.48,0,0.2],[0.12,0.4,0.05,0.14],[-0.11,0.42,-0.03,0.14]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[r,18,12]}/><meshStandardMaterial color={i?'#86c07a':'#76b46d'} roughness={0.95}/></mesh>)}
   </group>;
 // サーバーの棚（角の丸い・小さな光）
 export const ClayRack:React.FC<{at?:number[],rotY?:number,t?:number,k?:number}>=({at=[0,0,0],rotY=0,t=0,k=0})=>
-  <group position={at as any} rotation={[0,rotY,0]}>
+  <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <RBox w={0.62} h={1.9} d={0.8} r={0.05} at={[0,0,0]} color="#2c313b" rough={0.75}/>
     {Array.from({length:8},(_,i)=><group key={i} position={[0,0.22+i*0.2,0.402]}>
       <mesh><planeGeometry args={[0.5,0.14]}/><meshStandardMaterial color="#1b1f27" roughness={0.6}/></mesh>
@@ -208,14 +219,14 @@ export const ClayRack:React.FC<{at?:number[],rotY?:number,t?:number,k?:number}>=
   </group>;
 // 街灯・ベンチ・道
 export const ClayLamp:React.FC<{at?:number[],on?:number}>=({at=[0,0,0],on=0})=>
-  <group position={at as any}>
+  <group userData={{unit:true}} position={at as any}>
     <Shade w={0.3} d={0.3} at={[0,0,0]} h={1} round o={0.25}/>
     <mesh position={[0,0.9,0]}><cylinderGeometry args={[0.035,0.05,1.8,12]}/><meshStandardMaterial color="#5d6b7d" roughness={0.7}/></mesh>
     <mesh position={[0,1.86,0]}><sphereGeometry args={[0.13,18,12]}/><meshStandardMaterial color="#fff4d6" emissive="#ffd98a" emissiveIntensity={on*1.4}/></mesh>
     {on>0&&<pointLight position={[0,1.7,0]} color="#ffd89a" intensity={on*1.2} distance={4}/>}
   </group>;
 export const ClayBench:React.FC<{at?:number[],rotY?:number}>=({at=[0,0,0],rotY=0})=>
-  <group position={at as any} rotation={[0,rotY,0]}>
+  <group userData={{unit:true}} position={at as any} rotation={[0,rotY,0]}>
     <Shade w={1.2} d={0.5} at={[0,0,0]} h={0.5} o={0.25}/>
     <RBox w={1.1} h={0.07} d={0.4} r={0.03} at={[0,0.4,0]} color="#c48b5a" shadow={false}/>
     <RBox w={1.1} h={0.3} d={0.06} r={0.03} at={[0,0.5,-0.18]} color="#c48b5a" shadow={false}/>
@@ -255,9 +266,14 @@ export const CornerChip:React.FC<{top:string,main:string,sub?:string,children?:R
 // 手前の描画では、床・壁（userData.bgOnly）を隠し、カメラの far を focus にする
 const FrontCull:React.FC<{focus:number}>=({focus})=>{const {scene,camera}=useThree();
   // 物ごと（mesh ごと）に、中心がピントの距離より奥なら手前の層から外す（途中で切れないように丸ごと）
-  React.useLayoutEffect(()=>{const cp=camera.position;const v=new THREE.Vector3();scene.updateMatrixWorld(true);
+  React.useLayoutEffect(()=>{const cp=camera.position;const v=new THREE.Vector3();const cache=new Map<any,THREE.Vector3>();scene.updateMatrixWorld(true);
     scene.traverse((o:any)=>{let p=o,hide=false;while(p){if(p.userData&&p.userData.bgOnly){hide=true;break;}p=p.parent;}
-      if(!hide&&o.isMesh&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;v.copy(bs.center).applyMatrix4(o.matrixWorld);if(v.distanceTo(cp)>focus)hide=true;}
+      if(!hide&&o.isMesh&&o.geometry){
+        // 家・木・人などのまとまり（userData.unit / person）は丸ごと同じ層へ（屋根だけぼける、などを防ぐ）
+        let u=o.parent,unit=null;while(u){if(u.userData&&(u.userData.unit||u.userData.person)){unit=u;}u=u.parent;}
+        if(unit){if(!cache.has(unit)){const bb=new THREE.Box3().setFromObject(unit);cache.set(unit,bb.getCenter(new THREE.Vector3()));}v.copy(cache.get(unit));}
+        else{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;v.copy(bs.center).applyMatrix4(o.matrixWorld);}
+        if(v.distanceTo(cp)>focus)hide=true;}
       if(hide&&(o.isMesh||o.isPoints||o.isLine))o.visible=false;});});
   return null;};
 const Cam2:React.FC<{pos:number[],look:number[],fov:number}>=({pos,look,fov})=>{const {camera}=useThree();

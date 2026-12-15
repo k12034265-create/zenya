@@ -42,6 +42,9 @@ const Street:React.FC<{f:number}>=({f})=>{const t=f/30;return <AbsoluteFill>
   <SmallTag x={1250} y={380} text="ハヤト（28）" sub="通知に気づく" o={Math.min(1,f/12)}/>
   <CornerChip top="記録" main="0 / 12" sub="午前0時"/>
 </AbsoluteFill>;};
-const C={Lab,Bed,Night,Street};
+const House:React.FC<{f:number}>=({f})=><AbsoluteFill>
+  <ClayShot w={W} h={H} time="day" cam={{pos:[1.2,1.6,3.6],look:[0,0.7,-0.6],fov:48}} blur={0}
+    back={<>{[0,1,2,3].map(k=><ClayHouse key={k} at={[-2.4+k*1.6,0,-0.6]} k={k}/>)}</>} front={null}/></AbsoluteFill>;
+const C={Lab,Bed,Night,Street,House};
 export const ClayTest:React.FC<{k?:keyof typeof C}>=({k='Street'})=>{const f=useCurrentFrame();const X=C[k];return <AbsoluteFill style={{background:'#000'}}><X f={f}/></AbsoluteFill>;};
 registerRoot(()=><Composition id="ClayTest" component={ClayTest as any} durationInFrames={90} fps={30} width={W} height={H} defaultProps={{k:'Street'}}/>);

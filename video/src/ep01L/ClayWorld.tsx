@@ -131,6 +131,7 @@ const OFFICE_SHOTS:WShot[]=[
 // ---------- 駅前（朝） ----------
 const Station:React.FC<WProps>=({f})=>{const t=f/30;
   return <group>
+    <group userData={{unit:true}}>
     <RBox w={5} h={2.2} d={2.4} r={0.18} at={[0,0,-3]} color="#efe3cf"/>
     <mesh position={[0,2.19,-3]} geometry={roofGeo(2.8,1.1,5.4)}><M c="#c96b5a"/></mesh>
     <mesh position={[0,1.7,-1.79]}><circleGeometry args={[0.34,32]}/><M c="#fffdf6"/></mesh>
@@ -142,6 +143,7 @@ const Station:React.FC<WProps>=({f})=>{const t=f/30;
       <mesh><planeGeometry args={[0.7,1.3]}/><meshStandardMaterial color="#cfe6f5" transparent opacity={0.45} roughness={0.15}/></mesh>
       <mesh position={[i?-0.3:0.3,0,0.01]}><boxGeometry args={[0.04,0.26,0.02]}/><M c="#d9dde3"/></mesh></group>)}
     <mesh position={[0,0.72,-1.74]}><boxGeometry args={[0.04,1.34,0.02]}/><M c="#5d6673"/></mesh>
+    </group>
     <ClayPlane w={12} d={6} at={[0,0,0.8]} kind="stone" color="#e6dccb" rep={3}/>
     {[[-3.8,-0.6],[3.8,-0.4],[-5,1.6],[5,1.8]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i} s={0.9} t={t}/>)}
     {Array.from({length:7},(_,i)=><Person2 key={i} at={[-2.6+i*0.85,0,0.2+(i%3)*0.55]} rotY={i%2?2.8:-2.9} walk={t*1.2+i} s={1} t={t} outfit={(['suit','blazer','hoodie','coat','shirt','cardigan','suit'] as any)[i]} hairStyle={(['short','bob','spiky','long','side','pony','buzz'] as any)[i]} age={i===4?'teen':'adult'}/>)}
