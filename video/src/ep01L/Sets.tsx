@@ -9,13 +9,14 @@ import {Person2} from '../Person2';
 import {NetBall} from '../hyb/World3D';
 import {Podium} from '../StoryKit';
 import {ClayRoom,ClayRack,ClayBed,ClayPlane,AoStrip,clayTex} from './Clay';
+import {RBox} from '../SoftKit';
 // v6（12/15 KOH「本家に寄せて質感を」）：部屋の殻・サーバーの列・ベッドをクレイ調の部品に置きかえる（呼び方は前のまま）
 const lighten=(c:string,k=0.55)=>{const a=new THREE.Color(c),b=new THREE.Color('#ebe4d8');return '#'+a.lerp(b,k).getHexString();};
 const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:string[],floor?:'wood'|'tile',lights?:boolean,wall?:string}>=({w=8,d=6,h=2.8,at=[0,0,0],open=['front'],floor='wood',wall='#e3e6ea'})=>{
   const wc=lighten(wall,new THREE.Color(wall).getHSL({h:0,s:0,l:0}).l<0.45?0.55:0.15);
   return <group position={at as any}>
     <group userData={{bgOnly:true}}>
-      <ClayPlane w={w} d={d} at={[0,0,0]} kind={floor==='wood'?'wood':'tile'} color={floor==='wood'?'#c99a6b':'#dcd8d0'} rep={floor==='wood'?Math.max(2,Math.round(w/3)):Math.max(3,Math.round(w/1.6))}/>
+      <ClayPlane w={w} d={d} at={[0,0,0]} kind={floor==='wood'?'wood':'tile'} color={floor==='wood'?'#b98f68':'#dcd8d0'} rep={floor==='wood'?Math.max(2,Math.round(w/3)):Math.max(3,Math.round(w/1.6))}/>
       <ClayPlane w={w} d={h} at={[0,0,-d/2]} kind="plaster" color={wc} rep={2} wall/>
       {!open.includes('left')&&<ClayPlane w={d} d={h} at={[-w/2,0,0]} kind="plaster" color={wc} rep={2} wall rotY={Math.PI/2}/>}
       {!open.includes('right')&&<ClayPlane w={d} d={h} at={[w/2,0,0]} kind="plaster" color={wc} rep={2} wall rotY={-Math.PI/2}/>}
@@ -23,6 +24,13 @@ const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open?:strin
     <AoStrip len={w} at={[0,0,-d/2+0.02]} wid={0.7}/><AoStrip len={w} at={[0,0,-d/2]} wid={0.5} on="wall"/>
     {!open.includes('left')&&<AoStrip len={d} at={[-w/2+0.02,0,0]} rotY={Math.PI/2} wid={0.7}/>}
     {!open.includes('right')&&<AoStrip len={d} at={[w/2-0.02,0,0]} rotY={-Math.PI/2} wid={0.7}/>}
+    {/* 幅木（壁の足元の細い板）と、壁どうしの角・天井ぎわのふんわりした影 */}
+    <RBox w={w} h={0.09} d={0.03} r={0.012} at={[0,0,-d/2+0.016]} color={lighten(wc,0.35)} shadow={false}/>
+    {!open.includes('left')&&<RBox w={0.03} h={0.09} d={d} r={0.012} at={[-w/2+0.016,0,0]} color={lighten(wc,0.35)} shadow={false}/>}
+    {!open.includes('right')&&<RBox w={0.03} h={0.09} d={d} r={0.012} at={[w/2-0.016,0,0]} color={lighten(wc,0.35)} shadow={false}/>}
+    {!open.includes('left')&&<group position={[-w/2,h/2,-d/2+0.006]} rotation={[0,0,-Math.PI/2]}><AoStrip len={h} at={[0,0,0]} wid={0.45} on="wall"/></group>}
+    {!open.includes('right')&&<group position={[w/2,h/2,-d/2+0.006]} rotation={[0,0,Math.PI/2]}><AoStrip len={h} at={[0,0,0]} wid={0.45} on="wall"/></group>}
+    <group position={[0,h,-d/2+0.006]} rotation={[0,0,Math.PI]}><AoStrip len={w} at={[0,0,0]} wid={0.35} on="wall"/></group>
   </group>;};
 const ServerHall:React.FC<{rows?:number,racks?:number,t?:number,alert?:number,air?:number,at?:number[],ceiling?:number}>=({rows=2,racks=8,t=0,at=[0,0,0]})=>{
   const zs=Array.from({length:rows},(_,i)=>(i-(rows-1)/2)*(0.8+1.2));

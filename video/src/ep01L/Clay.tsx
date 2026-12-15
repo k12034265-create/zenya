@@ -38,7 +38,7 @@ export const ClayHouse:React.FC<{at?:number[],w?:number,d?:number,h?:number,k?:n
     {kind===2&&<><mesh position={[0,h-0.04,0]} geometry={roofGeo(d*1.2,d*0.6,w*1.12)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>
       <RBox w={0.14} h={0.36} d={0.14} r={0.03} at={[w*0.28,h+0.12,-d*0.18]} color="#b98b6e" shadow={false}/></>}
     {kind===3&&<><RBox w={w*1.06} h={0.1} d={d*1.06} r={0.05} at={[0,h-0.02,0]} color={roof} shadow={false}/>
-      <RBox w={w*0.42} h={0.05} d={0.22} r={0.025} at={[0,h*0.43,d/2+0.08]} color={roof} shadow={false}/></>}
+      <RBox w={w*0.27} h={0.05} d={0.2} r={0.025} at={[0,h*0.43,d/2+0.07]} color={roof} shadow={false}/></>}
     {rows.map((y,ri)=>[-1,1].map(q=><mesh key={ri+'_'+q} position={[q*w*0.25,h*y,d/2+0.006]}>
       {kind===1?<circleGeometry args={[Math.min(w,h)*0.1,24]}/>:<planeGeometry args={[w*0.2,h*(kind===2?0.16:0.24)]}/>}
       <meshStandardMaterial color={win} emissive={lit?'#ffcf70':'#000'} emissiveIntensity={lit} roughness={0.4}/></mesh>))}
@@ -117,9 +117,12 @@ export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+re
   const N=512;const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d')!;const R=rnd(kind.length*977+base.length*31);
   const col=new THREE.Color(base);const tone=(m:number)=>'#'+col.clone().multiplyScalar(m).getHexString();
   g.fillStyle=base;g.fillRect(0,0,N,N);
-  if(kind==='wood'){const n=6;for(let i=0;i<n;i++){g.fillStyle=tone(0.94+R()*0.1);g.fillRect(0,i*N/n,N,N/n-3);g.fillStyle=tone(0.8);g.fillRect(0,(i+1)*N/n-3,N,3);
+  if(kind==='wood'){const n=4;for(let i=0;i<n;i++){g.fillStyle=tone(0.86+R()*0.2);g.fillRect(0,i*N/n,N,N/n-3);g.fillStyle=tone(0.62);g.fillRect(0,(i+1)*N/n-3,N,3);
       const off=R()*N;g.fillRect(off,i*N/n,3,N/n);for(let j=0;j<14;j++){g.strokeStyle=tone(0.9+R()*0.06);g.lineWidth=1.2;g.beginPath();const y=i*N/n+R()*N/n;g.moveTo(0,y);g.bezierCurveTo(N*0.3,y+R()*6-3,N*0.6,y+R()*6-3,N,y);g.stroke();}}}
-  if(kind==='plaster'){for(let i=0;i<1800;i++){g.fillStyle=`rgba(${R()<0.5?'0,0,0':'255,255,255'},${0.012+R()*0.02})`;const r=2+R()*7;g.beginPath();g.arc(R()*N,R()*N,r,0,7);g.fill();}}
+  if(kind==='plaster'){// 大きくふんわりしたむら（しみ）＋ごく細かい粒。継ぎ目が出ないよう端は折り返して描く
+    for(let i=0;i<70;i++){const x=R()*N,y=R()*N,r=40+R()*110,dk=R()<0.6;const a=0.018+R()*0.025;
+      for(const ox of [-N,0,N])for(const oy of [-N,0,N]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);gr.addColorStop(0,`rgba(${dk?'60,45,35':'255,255,255'},${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x+ox-r,y+oy-r,2*r,2*r);}}
+    for(let i=0;i<900;i++){g.fillStyle=`rgba(${R()<0.5?'0,0,0':'255,255,255'},${0.01+R()*0.015})`;g.fillRect(R()*N,R()*N,1.5,1.5);}}
   if(kind==='stone'){const s=N/6;for(let y=0;y<6;y++)for(let x=0;x<7;x++){const ox=(y%2)*s/2;g.fillStyle=tone(0.9+R()*0.14);g.beginPath();g.roundRect(x*s-ox+3,y*s+3,s-6,s-6,14);g.fill();}}
   if(kind==='grass'){for(let i=0;i<5000;i++){g.fillStyle=tone(0.88+R()*0.2);g.fillRect(R()*N,R()*N,2,4+R()*4);}}
   if(kind==='tile'){const s=N/4;for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=tone(0.95+R()*0.06);g.fillRect(x*s+2,y*s+2,s-4,s-4);}}
@@ -129,7 +132,7 @@ export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+re
 // 模様つきの板（床・道・壁）
 export const ClayPlane:React.FC<{w:number,d:number,at?:number[],kind:ClayTexKind,color:string,rep?:number,wall?:boolean,rotY?:number}>=({w,d,at=[0,0,0],kind,color,rep=4,wall=false,rotY=0})=>
   <mesh position={[at[0],at[1]+(wall?d/2:0.003),at[2]]} rotation={wall?[0,rotY,0]:[-Math.PI/2,0,rotY]} userData={{lintSkip:true,bgOnly:true}}>
-    <planeGeometry args={[w,d]}/><meshStandardMaterial map={clayTex(kind,color,rep)} roughness={0.95}/></mesh>;
+    <planeGeometry args={[w,d]}/><meshStandardMaterial map={clayTex(kind,color,rep)} roughness={kind==='wood'?0.6:kind==='tile'?0.5:0.95}/></mesh>;
 
 // すみの影（床と壁・物と床が接する所をふんわり暗く）
 let aoTex:THREE.CanvasTexture|null=null;
