@@ -254,15 +254,15 @@ export const BedroomSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const
     <RoomShell w={6} d={5} h={2.5} open={['front']} floor="wood" lights={false} wall={night?'#3f4658':'#d9c9b3'}/>
     <Window at={[1.2,0,-2.5]} w={1.4} h={1.1}/>
     <Bed at={[-1.4,0,-1.0]} rotY={0}/>
-    <Person2 at={[-0.85,0,-0.7]} rotY={-Math.PI/2+0.2} s={1} t={s} sit={0.42} pose="phone" {...HAY}/>
-    <mesh position={[-1.18,0.95,-0.66]} rotation={[0,-Math.PI/2+0.2,0]} userData={{float:true,lintSkip:true}}><planeGeometry args={[0.07,0.13]}/><meshBasicMaterial color="#cfe8ff" toneMapped={false} transparent opacity={glow}/></mesh>
-    <pointLight position={[-1.2,1.0,-0.5]} intensity={1.2*glow} distance={2.5} color="#bfe0ff"/>
+    <Person2 at={[-1.02,0,-0.7]} rotY={Math.PI/2-0.2} s={1} t={s} sit={0.47} pose="phone" {...HAY}/>
+    <mesh position={[-0.72,0.98,-0.74]} rotation={[0,Math.PI/2-0.2,0]} userData={{float:true,lintSkip:true}}><planeGeometry args={[0.07,0.13]}/><meshBasicMaterial color="#cfe8ff" toneMapped={false} transparent opacity={glow}/></mesh>
+    <pointLight position={[-0.6,1.0,-0.7]} intensity={1.2*glow} distance={2.5} color="#bfe0ff"/>
     <Bx p={[1.9,0.3,-1.9]} s={[0.6,0.6,0.5]} c="#8a6a4e"/>
     {night&&<pointLight position={[1.9,1.2,-1.9]} intensity={0.8} distance={4} color="#ffc98a"/>}
   </group>;};
 export const BEDROOM_SHOTS:Shot[]=[
   {cam:[1.6,1.5,2.4],cam2:[1.2,1.45,2.0],look:[-1.0,0.8,-0.8],fov:44},
-  {cam:[-2.3,1.25,0.6],cam2:[-2.1,1.2,0.35],look:[-0.85,0.9,-0.7],fov:40},
+  {cam:[0.9,1.2,0.7],cam2:[0.7,1.15,0.45],look:[-0.95,0.85,-0.75],fov:40},
   {cam:[-2.6,2.0,1.8],cam2:[-2.4,1.9,1.5],look:[0,0.6,-1.2],fov:46},
 ];
 

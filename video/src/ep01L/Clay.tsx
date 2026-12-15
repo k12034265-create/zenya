@@ -35,13 +35,24 @@ export const ClayHouse:React.FC<{at?:number[],w?:number,d?:number,h?:number,k?:n
   </group>;};
 
 // 丸い塊を3〜4個重ねた木
+// でこぼこした粘土の塊（決まった種で毎回同じ形）
+const lumpG=new Map<string,THREE.BufferGeometry>();
+const lumpGeo=(r:number,seed:number)=>{const key=r.toFixed(3)+'_'+seed;let g=lumpG.get(key);if(g)return g;
+  g=new THREE.IcosahedronGeometry(r,4);const P=g.attributes.position as THREE.BufferAttribute;const v=new THREE.Vector3();
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).normalize();
+    const n=Math.sin(v.x*5.1+seed)*Math.sin(v.y*4.3+seed*1.7)*Math.sin(v.z*4.7+seed*0.6)*0.6+Math.sin(v.x*11+v.z*9+seed)*0.25;
+    v.multiplyScalar(r*(1+0.07*n)*(v.y<-0.3?0.92:1));P.setXYZ(i,v.x,v.y,v.z);}
+  g.computeVertexNormals();lumpG.set(key,g);return g;};
+// 木：丸い木(k偶数・多め)と、とがった針葉樹(k%3===2)。くすんだ緑を木ごとに少しずつ変える
+const TREE_G=['#7a9e6a','#6c925f','#88a874','#5f8758','#93ad78','#71966a'];
 export const ClayTree:React.FC<{at?:number[],s?:number,k?:number,t?:number}>=({at=[0,0,0],s=1,k=0,t=0})=>{
-  const g=['#7fbf72','#8fca7a','#6fb06a','#9ccf82'][k%4];const sw=Math.sin(t*1.3+k)*0.015;
-  const B:[number,number,number,number][]=[[0,0.95,0,0.42],[0.24,0.78,0.08,0.3],[-0.22,0.8,-0.05,0.3],[0.02,1.22,0.02,0.28]];
+  const g=TREE_G[(k*5+1)%TREE_G.length];const sw=Math.sin(t*1.3+k)*0.012;const pine=k%3===2;
+  const B:[number,number,number,number][]=[[0,0.95,0,0.42],[0.24,0.8,0.08,0.3],[-0.22,0.82,-0.05,0.3],[0.03,1.2,0.02,0.27]];
   return <group position={at as any} scale={s}>
     <Shade w={0.7} d={0.7} at={[0,0,0]} h={1} round o={0.28}/>
-    <mesh position={[0,0.32,0]}><cylinderGeometry args={[0.06,0.09,0.64,12]}/><meshStandardMaterial color="#9a6b4a" roughness={0.95}/></mesh>
-    <group rotation={[0,0,sw]}>{B.map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[r,24,16]}/><meshStandardMaterial color={i%2?g:shadeC(g,0.92)} roughness={0.95}/></mesh>)}</group>
+    <mesh position={[0,0.3,0]}><cylinderGeometry args={[0.05,0.075,0.6,12]}/><meshStandardMaterial color="#8a6a52" roughness={1}/></mesh>
+    {pine?<group rotation={[0,0,sw]}>{[0,1,2].map(i=><mesh key={i} position={[0,0.62+i*0.36,0]}><coneGeometry args={[0.46-i*0.12,0.62,20]}/><meshStandardMaterial color={shadeC(g,0.88+i*0.06)} roughness={1}/></mesh>)}</group>
+    :<group rotation={[0,0,sw]}>{B.map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]} geometry={lumpGeo(r,k*7+i)}><meshStandardMaterial color={i%2?g:shadeC(g,0.9)} roughness={1}/></mesh>)}</group>}
   </group>;};
 const shadeC=(c:string,k:number)=>{const o=new THREE.Color(c);o.multiplyScalar(k);return '#'+o.getHexString();};
 
