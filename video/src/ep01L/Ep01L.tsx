@@ -264,7 +264,7 @@ const Sound:React.FC=()=><>
     {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z01L/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     {/* BGM（12/15 v6〜）：Sunoの4曲を章ごとに並べた1本の音（public/bgm/ep01L/bgm_full.wav、作り方は作業用 mk.py）。
         声より18dB下、2秒以上の間は+3dB、夜9時ブレーカーの直前に1秒の無音。曲ファイルはどのrepoにも入れない */}
-    <Audio src={staticFile('bgm/ep01L/bgm_full.wav')}/>
+    <Audio src={staticFile('bgm/ep01L/bgm_full.wav')} volume={(fr)=>fr<870?1.41:fr<930?1.41-0.41*(fr-870)/60:1}/>
     {LINES.map((l,i)=>l.sfx?<KeyDataSfx key={'x'+i} at={S(i)+6} kind={l.sfx}/>:null)}
   </>;
 export const Ep01LAudio:React.FC=()=><AbsoluteFill><Sound/></AbsoluteFill>;
