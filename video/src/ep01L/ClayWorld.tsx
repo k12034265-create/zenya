@@ -117,8 +117,7 @@ const Civic:React.FC<WProps>=({f})=>{const t=f/30;
     <RBox w={1.0} h={1.4} d={0.08} r={0.04} at={[0,0.5,-1.68]} color="#a07a52" shadow={false} sink/>
     {Array.from({length:4},(_,i)=><RBox key={i} w={3.0-i*0.2} h={0.12} d={0.4} r={0.04} at={[0,i*0.12,-0.6-i*0.3]} color="#ece6d8" shadow={false}/>)}
     {[-3.6,3.6].map((x,i)=><group key={i} position={[x,0,-0.4]}><mesh position={[0,1.6,0]}><cylinderGeometry args={[0.03,0.03,3.2,8]}/><M c="#9aa4b2"/></mesh>
-      <mesh position={[0.32,2.9,0]} rotation={[0,Math.sin(t*2+i)*0.2,0]}><planeGeometry args={[0.6,0.4]}/><meshStandardMaterial color={i?'#ffffff':'#f4f1ea'} side={THREE.DoubleSide}/></mesh>
-      {i===0&&<mesh position={[0.32,2.9,0.003]}><circleGeometry args={[0.1,20]}/><meshBasicMaterial color="#d23a32"/></mesh>}</group>)}
+      <mesh position={[0.32,2.9,0]} rotation={[0,Math.sin(t*2+i)*0.2,0]}><planeGeometry args={[0.6,0.4]}/><meshStandardMaterial color={i?'#7f9cc4':'#e9e3d6'} side={THREE.DoubleSide}/></mesh></group>)}
     {[[-5,-1.6],[5,-1.8],[-4.4,1.6],[4.6,1.4]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i} s={1.0} t={t}/>)}
     <ClayPath at={[0,0,2]} len={4} w={2.2}/>
     <Person2 at={[-2.2,0,0.6]} rotY={2.6} walk={t*1.2} s={1} t={t} outfit="suit"/><Person2 at={[2.0,0,1.2]} rotY={-2.7} s={1} t={t} pose="phone" hold="phone" outfit="blazer" hairStyle="bob"/>
