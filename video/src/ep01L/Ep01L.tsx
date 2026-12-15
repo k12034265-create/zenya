@@ -18,6 +18,7 @@ import {BgmTrack} from '../Bgm';
 import {KeyDataSfx} from '../KeySfx';
 import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
+import {SETS} from './Sets';
 
 export const LINT=!!(getInputProps() as any).lint;
 export const FPS=30;
@@ -101,14 +102,24 @@ const Extras:React.FC<{st:string,line:Line,li:number,f:number}>=({st,line,li,f})
     {S0.id==='residential'&&<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[1.5,2.6,-6]} s={0.16} power={0.55} rings={false}/></group>}
   </group>;};
 
+// 1カット4〜8秒（Gemini 12/15）：同じ舞台が続くときは、約6.5秒ごとに別の角度へスパッと切り替える。1カットの中は1方向だけ動く
+const CUT=6.5*FPS;
+const cutOf=(f:number,a:number,b:number)=>{const n=Math.max(1,Math.round((b-a)/CUT));const L=(b-a)/n;const seg=Math.min(n-1,Math.floor((f-a)/L));return {seg,k:ez(f,a+seg*L,a+(seg+1)*L+6)};};
+const DC_ORDER=['wide','road','high','sky','roof'];
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
-  const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const k=ez(f,a,b+10);
-  const sh=shotOf(line.st,line.sh);const cam=mix(sh.cam,sh.cam2,k),look=sh.look,fov=sh.fov;
+  const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
+  if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[(ra+seg)%SE.shots.length];
+    const C=SE.C;return <DioStage time={SE.time} cam={mix(sh.cam,sh.cam2,k)} look={sh.look} fov={sh.fov} tag={'舞台 '+id} ground={SE.ground} lights={[]}>
+      <C f={f} k={k} lk={lk} line={line} variant={variant}/></DioStage>;}
   const st=STAGES[line.st];
+  let shName=line.sh;
+  if(seg>0){if(st.kind==='dc'&&!line.st.startsWith('hall')){const i0=Math.max(0,DC_ORDER.indexOf(line.sh));shName=DC_ORDER[(i0+seg)%DC_ORDER.length];}
+    else if(st.kind==='dio'){const D=dioById(st.id!);const names=Object.keys(D.views);const i0=Math.max(0,names.indexOf((ALIAS[st.id!]||{})[line.sh]||line.sh));shName=names[(i0+seg)%names.length];}}
+  const sh=shotOf(line.st,shName);const cam=mix(sh.cam,sh.cam2,k),look=sh.look,fov=sh.fov;
   if(st.kind==='dc'){const T0=TIME_LOOK[st.time];const glow=st.time==='night'?0.9:st.time==='evening'?0.5:0;
     return <DioStage time={st.time} cam={cam} look={look} fov={fov} tag={'AIの工場 '+st.time} ground="#a9b98c" lights={[]}>
-      <DcCampus c={{f,s:f/30+3,time:st.time,weather:'clear',glow,lamp:!!T0.lamp}} smoke={0}/><Extras st={line.st} line={line} li={li} f={f}/></DioStage>;}
-  return <Diorama id={st.id!} era="now" time={st.time} cam={cam} look={look} fov={fov}><Extras st={line.st} line={line} li={li} f={f}/></Diorama>;};
+      <DcCampus c={{f,s:f/30+3,time:st.time,weather:'clear',glow,lamp:!!T0.lamp}} smoke={0}/><Extras st={line.st} line={{...line,sh:shName}} li={li} f={f}/></DioStage>;}
+  return <Diorama id={st.id!} era="now" time={st.time} cam={cam} look={look} fov={fov}><Extras st={line.st} line={{...line,sh:shName}} li={li} f={f}/></Diorama>;};
 
 // ======================= 2Dの図（型） =======================
 const Out=(c=NAVY,w=10):React.CSSProperties=>({WebkitTextStroke:`${w}px ${c}`,paintOrder:'stroke fill'});
