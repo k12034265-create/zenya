@@ -109,7 +109,7 @@ export const CORE_SHOTS:Shot[]=[
 // =========================================================
 export const BoothSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const shell=variant==='shell'?sm(lk*4):0;const red=Math.floor(s*1.5)%2===0;
   return <group>
-    <RoomShell w={10} d={8} h={3.3} open={['front']} floor="tile" lights wall="#bfe3d6"/>
+    <RoomShell w={10} d={8} h={3.3} open={['front']} floor="tile" lights wall="#9fd6c3"/>
     {/* ブース：ガラスの壁3面＋白い枠 */}
     <GlassPartition at={[0,0,-1.5]} w={3.2} h={1.9} sill={0.3}/>
     <GlassPartition at={[-1.6,0,0]} rotY={Math.PI/2} w={3} h={1.9} sill={0.3}/>
@@ -139,7 +139,7 @@ export const BOOTH_SHOTS:Shot[]=[
 // =========================================================
 export const MeetingSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;
   return <group>
-    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="wood" wall="#f3e2c8"/>
+    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="wood" wall="#f1d4ae"/>
     <Window at={[-4.5,0,-1.0]} rotY={Math.PI/2} w={2.2} h={1.4}/><Window at={[-4.5,0,1.6]} rotY={Math.PI/2} w={2.2} h={1.4}/>
     {/* 壁の画面 */}
     <Bx p={[0.6,1.65,-3.44]} s={[3.6,1.9,0.08]} c="#23283a"/>
@@ -182,7 +182,7 @@ export const FloorSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const n
   for(let r=0;r<3;r++)for(let c=0;c<4;c++)desks.push([-3.3+c*2.2,0,-2.2+r*1.7]);
   const ball=[0.2,2.55,-0.6];const boss=[3.6,0,2.0];
   return <group>
-    <RoomShell w={11} d={8} h={3.1} open={['front']} floor="wood" lights={!night} wall={night?'#43507a':'#f5d2a8'}/>
+    <RoomShell w={11} d={8} h={3.1} open={['front']} floor="wood" lights={!night} wall={night?'#43507a':'#efbf8c'}/>
     {[-3.5,-0.5,2.5].map((x,i)=><Window key={i} at={[x,0,-4]} w={2.0} h={1.3}/>)}
     {desks.map((d,i)=><group key={i}><Desk at={d} w={1.5} d={0.75}/><OfficeChair at={[d[0],0,d[2]+0.62]} rotY={Math.PI}/>
       <Bx p={[d[0],DESK_TOP+0.2,d[2]-0.2]} s={[0.55,0.34,0.03]} c="#2b2e34"/>
@@ -211,7 +211,7 @@ export const FLOOR_SHOTS:Shot[]=[
 export const InspectSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const per=2.4;const n=Math.floor(s/per);const ph=(s%per)/per;
   const press=ph<0.3?sm(ph/0.3):ph<0.45?1:1-sm((ph-0.45)/0.3);const papX=-0.35+(ph>0.6?sm((ph-0.6)/0.4)*1.0:0);
   return <group>
-    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="tile" wall="#c9d2f2"/>
+    <RoomShell w={9} d={7} h={3.0} open={['front']} floor="tile" wall="#a9b8e8"/>
     <Desk at={[0,0,0]} w={2.4} d={1.0} top="#d8d3ca"/>
     <PaperStack at={[-0.85,DESK_TOP,0]} n={14}/>
     <group position={[papX,DESK_TOP,0]}><mesh position={[0,0.004,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.3,0.4]}/><M c={ROOM.PAPER}/></mesh>{press>0.95||ph>0.45?<StampMark at={[0,0,0.05]} s={2.4}/>:null}</group>
