@@ -129,7 +129,7 @@ export const MeetingSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;
     {/* 壁の画面 */}
     <Bx p={[0.6,1.65,-3.44]} s={[3.6,1.9,0.08]} c="#23283a"/>
     <mesh position={[0.6,1.65,-3.39]}><planeGeometry args={[3.4,1.72]}/><meshBasicMaterial color="#f4f7fb" toneMapped={false}/></mesh>
-    {Array.from({length:8},(_,i)=>{const h=(0.55+((i*37)%7)*0.08)*sm(lk*3-i*0.12);return <group key={i}>
+    {Array.from({length:8},(_,i)=>{const h=(0.55+((i*37)%7)*0.08)*(0.3+0.7*sm(lk*3-i*0.12));return <group key={i}>
       <mesh position={[-0.75+i*0.39,0.95+h/2,-3.38]}><planeGeometry args={[0.26,Math.max(0.001,h)]}/><meshBasicMaterial color="#5fbf73" toneMapped={false}/></mesh>
       <mesh position={[-0.75+i*0.39,2.35,-3.38]}><circleGeometry args={[0.07,20]}/><meshBasicMaterial color={sm(lk*3-i*0.12)>0.9?'#3aa45a':'#d6dbe2'} toneMapped={false}/></mesh></group>;})}
     {/* 長い机と椅子 */}
@@ -262,7 +262,7 @@ export const BedroomSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const
   </group>;};
 export const BEDROOM_SHOTS:Shot[]=[
   {cam:[1.6,1.5,2.4],cam2:[1.2,1.45,2.0],look:[-1.0,0.8,-0.8],fov:44},
-  {cam:[0.2,1.05,0.4],cam2:[0.0,1.05,0.2],look:[-1.1,0.95,-0.7],fov:38},
+  {cam:[-2.3,1.25,0.6],cam2:[-2.1,1.2,0.35],look:[-0.85,0.9,-0.7],fov:40},
   {cam:[-2.6,2.0,1.8],cam2:[-2.4,1.9,1.5],look:[0,0.6,-1.2],fov:46},
 ];
 
