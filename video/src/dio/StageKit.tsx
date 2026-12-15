@@ -141,7 +141,7 @@ export const Sandbox:React.FC<{at?:number[],rotY?:number,w?:number,d?:number}>=(
 
 // ---------------- 乗り物 ----------------
 const Tire:React.FC<{p:number[],r:number,spin:number,w?:number}>=({p,r,spin,w=0.012})=><group position={p as any} rotation={[0,0,-spin]}>
-  <mesh rotation={[Math.PI/2,0,0]} userData={{allowSink:true}}><torusGeometry args={[r,w,8,24]}/><M c="#2b2e34"/></mesh>
+  {/* 輪は進む向き(x)と上(y)の面に立てる。torus はもともと XY 面なので回さない（2026-12-15 寝た輪が回っていたのを直す） */}<mesh userData={{allowSink:true}}><torusGeometry args={[r,w,8,24]}/><M c="#2b2e34"/></mesh>
   {[0,1,2].map(k=><mesh key={k} rotation={[0,0,k*Math.PI/3]} userData={{allowSink:true}}><boxGeometry args={[r*2,0.004,0.004]}/><M c="#c9ced4" m={0.5}/></mesh>)}
 </group>;
 // 自転車：前は +x。dist は走った距離
