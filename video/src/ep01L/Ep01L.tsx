@@ -20,6 +20,7 @@ import {TextRoot} from '../TextFit';
 import {HtmlLint} from '../SceneLint';
 import {SETS} from './Sets';
 import {ClayFocusShot,ClayTime} from './Clay';
+import {WORLD,WORLD_OF} from './ClayWorld';
 const setTime=(id:string,t:string):ClayTime=>id==='clock'?'night':t==='night'?'roomNight':'room';
 
 export const LINT=!!(getInputProps() as any).lint;
@@ -114,6 +115,10 @@ const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[
     const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
     return <ClayFocusShot w={1920} h={1080} time={tm} cam={{pos:mix(sh.cam,sh.cam2,k),look:sh.look,fov:sh.fov}} ground={false} sky={id==='clock'}>
       <C f={f} k={k} lk={lk} line={line} variant={variant}/></ClayFocusShot>;}
+  // v6：外の舞台もクレイ調（ClayWorld）。同じ舞台が続くときは約6.5秒ごとに3つの角度を順に使う
+  const W0=WORLD_OF[line.st];if(W0){const Wd=WORLD[W0.id];const sh=Wd.shots[(ra+seg)%Wd.shots.length];const C=Wd.C;
+    return <ClayFocusShot w={1920} h={1080} time={W0.time} cam={{pos:mix(sh.cam,sh.cam2,k),look:sh.look,fov:sh.fov}} ground={W0.id!=='hall'} sky={W0.id!=='hall'}>
+      <C f={f} lk={lk} story={!!line.story} hr={line.hr??0} text={line.text} lit={W0.lit}/></ClayFocusShot>;}
   const st=STAGES[line.st];
   let shName=line.sh;
   if(seg>0){if(st.kind==='dc'&&!line.st.startsWith('hall')){const i0=Math.max(0,DC_ORDER.indexOf(line.sh));shName=DC_ORDER[(i0+seg)%DC_ORDER.length];}
