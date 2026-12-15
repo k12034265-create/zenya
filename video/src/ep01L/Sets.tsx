@@ -123,7 +123,7 @@ export const BoothSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const s
   </group>;};
 export const BOOTH_SHOTS:Shot[]=[
   {cam:[3.6,2.6,4.6],cam2:[3.0,2.5,4.0],look:[0,1.3,0],fov:40},
-  {cam:[-1.0,1.6,3.8],cam2:[-0.5,1.9,3.4],look:[0,2.9,1.2],fov:44},
+  {cam:[-3.4,1.6,3.0],cam2:[-3.0,1.62,2.6],look:[0,1.6,0],fov:40},
   {cam:[0.2,1.5,3.2],cam2:[0.1,1.5,2.7],look:[0,1.45,0],fov:36},
 ];
 
