@@ -65,7 +65,7 @@ export const AisleSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;const on=M
 export const AISLE_SHOTS:Shot[]=[
   {cam:[-5.6,0.85,0],cam2:[-4.2,0.92,0],look:[4,1.2,0],fov:52},
   {cam:[-5.9,1.65,1.0],cam2:[-5.5,1.6,0.8],look:[-1,1.1,-0.2],fov:44},
-  {cam:[1.2,2.9,4.2],cam2:[0.2,2.8,4.0],look:[0,1.0,0],fov:46},
+  {cam:[5.7,1.5,0.35],cam2:[5.0,1.45,0.3],look:[-3,1.1,0],fov:46},
 ];
 
 // =========================================================

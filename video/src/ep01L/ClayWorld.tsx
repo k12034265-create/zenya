@@ -16,6 +16,9 @@ const Ball:React.FC<{f:number,p:number[],s:number,power?:number,rings?:boolean}>
   <mesh position={p as any} userData={{lintSkip:true}}><sphereGeometry args={[s*2.1,24,16]}/><meshBasicMaterial color="#8fe0ff" transparent opacity={0.08} depthWrite={false}/></mesh></group>;
 const M:React.FC<{c:string,e?:string,ei?:number,r?:number}>=({c,e,ei=0,r=0.9})=><meshStandardMaterial color={c} roughness={r} emissive={e||'#000'} emissiveIntensity={ei}/>;
 
+const Beam:React.FC<{a:number[],b:number[],c:string,r?:number,o?:number}>=({a,b,c,r=0.012,o=0.9})=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const mid=A.clone().add(B).multiplyScalar(0.5);const len=A.distanceTo(B);
+  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());
+  return <mesh position={mid} quaternion={q} userData={{float:true,lintSkip:true}}><cylinderGeometry args={[r,r,len,8]}/><meshBasicMaterial color={c} transparent opacity={o}/></mesh>;};
 // ---------- AIの工場（データセンター）：角の丸い大きな建物、屋上の冷却ファン、光る窓の帯、塀と木 ----------
 const Factory:React.FC<WProps>=({f,lk,story,hr,lit})=>{const t=f/30;
   return <group>
@@ -24,29 +27,46 @@ const Factory:React.FC<WProps>=({f,lk,story,hr,lit})=>{const t=f/30;
     <RBox w={7.2} h={2.4} d={4.2} r={0.22} at={[-0.4,0,-2.2]} color="#e7e3dc" rough={0.95}/>
     <RBox w={7.3} h={0.18} d={4.3} r={0.08} at={[-0.4,2.4,-2.2]} color="#bfc6d0" shadow={false} sink/>
     {/* 光る窓の帯（サーバーの光） */}
-    {[0,1].map(r=><mesh key={r} position={[-0.4,0.75+r*0.8,-0.09]}><planeGeometry args={[6.4,0.28]}/><M c="#9fd8ff" e="#7fd0ff" ei={0.35+lit*0.6}/></mesh>)}
+    {[0,1].map(r=>Array.from({length:9},(_,i)=><mesh key={r+'_'+i} position={[-3.45+i*0.68+(i>5?0.35:0),0.75+r*0.8,-0.09]}><planeGeometry args={[0.56,0.3]}/><M c="#9fd8ff" e="#7fd0ff" ei={0.3+lit*0.6+((i*7+r*3)%5===0?0.4*Math.max(0,Math.sin(t*2+i)):0)}/></mesh>))}
+    {/* 壁の継ぎ目（縦の細い線）と足元の帯 */}
+    {Array.from({length:8},(_,i)=><mesh key={'s'+i} position={[-3.6+i*0.9,1.2,-0.095]}><planeGeometry args={[0.02,2.3]}/><M c="#cfc9bf"/></mesh>)}
+    <RBox w={7.25} h={0.22} d={4.25} r={0.06} at={[-0.4,0,-2.2]} color="#bdb6aa" shadow={false} sink/>
+    {/* 会社のしるし（丸と輪） */}
+    <mesh position={[-2.6,1.95,-0.08]}><circleGeometry args={[0.26,32]}/><M c="#2f5d8a"/></mesh>
+    <mesh position={[-2.6,1.95,-0.075]}><ringGeometry args={[0.12,0.17,32]}/><meshBasicMaterial color="#9fe3ff"/></mesh>
+    {/* 横の変電設備：電柱と電線 */}
+    {[0,1,2].map(i=><group key={'p'+i} position={[5.4+i*1.5,0,-0.4-i*1.4]}>
+      <mesh position={[0,1.5,0]}><cylinderGeometry args={[0.05,0.07,3,10]}/><M c="#8a8f98"/></mesh>
+      <RBox w={0.8} h={0.06} d={0.06} r={0.02} at={[0,2.7,0]} color="#8a8f98" shadow={false} sink/></group>)}
+    {[-0.35,0.35].map((dx,j)=><Beam key={'w'+j} a={[4.6+dx,2.75,0.2]} b={[8.4+dx,2.75,-3.2]} c="#3c414a" r={0.008} o={1}/>)}
+    <RBox w={0.6} h={0.5} d={0.4} r={0.06} at={[4.6,1.1,-1.05]} color="#a9b3bf" shadow={false}/>
     {/* 屋上の冷却ファン */}
     {Array.from({length:6},(_,i)=><group key={i} position={[-3.0+i*1.05,2.58,-2.6]}>
       <RBox w={0.86} h={0.32} d={0.86} r={0.08} at={[0,0,0]} color="#d1d6de" shadow={false} sink/>
       <mesh position={[0,0.33,0]} rotation={[0,t*4+i,0]}><cylinderGeometry args={[0.34,0.34,0.02,24]}/><M c="#8b95a5"/></mesh>
       {[0,1,2].map(k=><mesh key={k} position={[0,0.345,0]} rotation={[0,t*6+i+k*2.09,0]}><boxGeometry args={[0.6,0.012,0.08]}/><M c="#5d6878"/></mesh>)}</group>)}
     {/* 入り口 */}
-    <RBox w={1.2} h={1.5} d={0.12} r={0.05} at={[1.6,0,-0.08]} color="#7b8aa0" shadow={false} sink/>
+    <RBox w={1.3} h={1.55} d={0.1} r={0.04} at={[1.6,0,-0.1]} color="#5d6673" shadow={false} sink/>
+    <mesh position={[1.6,0.74,-0.04]}><planeGeometry args={[1.12,1.38]}/><M c="#ffe9bf" e="#ffd98a" ei={0.3+lit*0.4}/></mesh>
+    <mesh position={[1.6,0.74,-0.03]}><boxGeometry args={[0.035,1.36,0.02]}/><M c="#5d6673"/></mesh>
     <mesh position={[1.6,1.62,-0.05]}><planeGeometry args={[1.5,0.22]}/><M c="#2f3a4c" e="#ffd27a" ei={0.15}/></mesh>
     {/* 塀・木・街灯・送電の小屋 */}
     {Array.from({length:12},(_,i)=><RBox key={i} w={0.08} h={0.7} d={0.08} r={0.03} at={[-4.6+i*0.85,0,1.2]} color="#9aa4b2" shadow={false}/>)}
     <RBox w={9.4} h={0.05} d={0.05} r={0.02} at={[0.1,0.6,1.2]} color="#9aa4b2" shadow={false} sink/>
     <RBox w={1.4} h={1.1} d={1.1} r={0.12} at={[4.6,0,-1.6]} color="#d8c9a8"/>
-    {[[-5.2,-0.5],[5.0,0.6],[-3.6,2.6],[4.2,-4.6],[-5.6,-4.4]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i} s={1.05} t={t}/>)}
-    <ClayLamp at={[0.6,0,1.9]} on={lit}/><ClayLamp at={[3.4,0,3.4]} on={lit}/>
+    {[[-5.2,-0.5],[5.0,0.6],[-5.4,3.6],[4.2,-4.6],[-5.6,-4.4]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i} s={1.05} t={t}/>)}
+    <ClayLamp at={[-0.8,0,1.9]} on={lit}/><ClayLamp at={[3.4,0,3.4]} on={lit}/>
     {/* AI（アカツキ）：建物の上で光る */}
     <Ball f={f} p={[-0.6,3.7+0.06*Math.sin(t),-2.2]} s={0.55} power={0.55+lk*0.3}/>
     {story&&<Person2 at={[2.3,0,1.9]} rotY={-0.55} s={1} t={t} pose={hr===3?'sip':'clipboard'} {...HAY}/>}
   </group>;};
 const FACTORY_SHOTS:WShot[]=[
   {cam:[6.4,2.6,8.6],cam2:[5.6,2.4,7.8],look:[0,1.4,-1.5],fov:36},
-  {cam:[4.6,1.4,6.0],cam2:[4.1,1.38,5.5],look:[1.4,1.2,0.2],fov:34},
+  {cam:[0.2,1.35,4.6],cam2:[0.4,1.3,4.1],look:[1.7,1.0,0.0],fov:36},
   {cam:[-6.0,1.7,7.8],cam2:[-5.4,1.7,7.2],look:[-0.4,2.0,-2],fov:38},
+  {cam:[-1.2,5.2,3.2],cam2:[-0.8,5.0,2.6],look:[-0.6,2.6,-2.4],fov:40},
+  {cam:[9.0,1.1,3.2],cam2:[8.4,1.15,2.8],look:[4.6,1.6,-1.0],fov:38},
+  {cam:[-4.2,0.7,3.0],cam2:[-3.6,0.75,2.8],look:[0.5,1.4,-0.5],fov:40},
 ];
 
 // ---------- 機械の部屋（サーバーの列と、突き当たりの主電源ブレーカー） ----------
