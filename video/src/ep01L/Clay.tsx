@@ -6,7 +6,11 @@ import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {RBox,Shade} from '../SoftKit';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-const roofG=new Map<string,THREE.BufferGeometry>();const roofGeo=(a:number,d:number)=>{const k=a.toFixed(3)+d.toFixed(3);if(!roofG.has(k))roofG.set(k,new RoundedBoxGeometry(d,a,a,4,0.07));return roofG.get(k)!;};
+// 三角の屋根（角を丸めた三角柱）。幅 span（奥行き方向）、高さ rise、長さ len（横方向）。底辺の中心が原点
+export const roofG0=0;const roofG=new Map<string,THREE.BufferGeometry>();export const roofGeo=(span:number,rise:number,len:number)=>{const k=[span,rise,len].map(v=>v.toFixed(3)).join();
+  if(!roofG.has(k)){const b=0.05;const sh=new THREE.Shape();sh.moveTo(-span/2+b,b);sh.lineTo(span/2-b,b);sh.lineTo(0,rise-b*1.4);sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:len-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:4});g.translate(0,0,-(len-2*b)/2);g.rotateY(Math.PI/2);g.computeVertexNormals();roofG.set(k,g);}
+  return roofG.get(k)!;};
 import {Person2Clay} from '../Person2';
 import {ZSANS} from '../zfonts';
 
@@ -25,7 +29,7 @@ export const ClayHouse:React.FC<{at?:number[],w?:number,d?:number,h?:number,k?:n
   const wall=PASTEL.wall[k%6],roof=PASTEL.roof[(k*5+1)%6];
   return <group position={at as any} rotation={[0,rotY,0]}>
     <RBox w={w} h={h} d={d} r={0.09} color={wall} rough={0.95}/>
-    <group position={[0,h-0.02,0]}><mesh rotation={[Math.PI/4,0,0]} geometry={roofGeo(d*0.8,w*1.12)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh></group>
+    <mesh position={[0,h-0.01,0]} geometry={roofGeo(d*1.16,d*0.5,w*1.1)}><meshStandardMaterial color={roof} roughness={0.9}/></mesh>
     {[-1,1].map(q=><mesh key={q} position={[q*w*0.24,h*0.58,d/2+0.006]}><planeGeometry args={[w*0.2,h*0.24]}/><meshStandardMaterial color={lit?'#ffd98a':'#9cc1dc'} emissive={lit?'#ffcf70':'#000'} emissiveIntensity={lit} roughness={0.4}/></mesh>)}
     <RBox w={w*0.2} h={h*0.42} d={0.03} r={0.02} at={[0,0,d/2-0.005]} color="#a8754f" shadow={false} sink/>
   </group>;};
@@ -185,9 +189,9 @@ export const ClayPlant:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=>
 // サーバーの棚（角の丸い・小さな光）
 export const ClayRack:React.FC<{at?:number[],rotY?:number,t?:number,k?:number}>=({at=[0,0,0],rotY=0,t=0,k=0})=>
   <group position={at as any} rotation={[0,rotY,0]}>
-    <RBox w={0.62} h={1.9} d={0.8} r={0.05} at={[0,0,0]} color="#c9cfda"/>
+    <RBox w={0.62} h={1.9} d={0.8} r={0.05} at={[0,0,0]} color="#2c313b" rough={0.75}/>
     {Array.from({length:8},(_,i)=><group key={i} position={[0,0.22+i*0.2,0.402]}>
-      <mesh><planeGeometry args={[0.5,0.14]}/><meshStandardMaterial color="#7d889c" roughness={0.8}/></mesh>
+      <mesh><planeGeometry args={[0.5,0.14]}/><meshStandardMaterial color="#1b1f27" roughness={0.6}/></mesh>
       {[0,1,2].map(j=>{const on=Math.sin(t*3+i*1.7+j*2.3+k)>0.1;return <mesh key={j} position={[0.17-j*0.05,0,0.002]}><circleGeometry args={[0.012,8]}/><meshBasicMaterial color={on?(j===0?'#8ff0b0':'#9fd8ff'):'#4b5466'}/></mesh>;})}
     </group>)}
   </group>;
@@ -239,8 +243,11 @@ export const CornerChip:React.FC<{top:string,main:string,sub?:string,children?:R
 // ピントの合う距離までを手前としてくっきり、全体を奥としてぼかして重ねる（1つの場面を2回描く）
 // 手前の描画では、床・壁（userData.bgOnly）を隠し、カメラの far を focus にする
 const FrontCull:React.FC<{focus:number}>=({focus})=>{const {scene,camera}=useThree();
-  React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.near=0.05;c.far=focus;c.updateProjectionMatrix();
-    scene.traverse((o:any)=>{let p=o,hide=false;while(p){if(p.userData&&p.userData.bgOnly){hide=true;break;}p=p.parent;}if(hide)o.visible=false;});});
+  // 物ごと（mesh ごと）に、中心がピントの距離より奥なら手前の層から外す（途中で切れないように丸ごと）
+  React.useLayoutEffect(()=>{const cp=camera.position;const v=new THREE.Vector3();scene.updateMatrixWorld(true);
+    scene.traverse((o:any)=>{let p=o,hide=false;while(p){if(p.userData&&p.userData.bgOnly){hide=true;break;}p=p.parent;}
+      if(!hide&&o.isMesh&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;v.copy(bs.center).applyMatrix4(o.matrixWorld);if(v.distanceTo(cp)>focus)hide=true;}
+      if(hide&&(o.isMesh||o.isPoints||o.isLine))o.visible=false;});});
   return null;};
 const Cam2:React.FC<{pos:number[],look:number[],fov:number}>=({pos,look,fov})=>{const {camera}=useThree();
   React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);c.fov=fov;c.near=0.05;c.far=200;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});return null;};
