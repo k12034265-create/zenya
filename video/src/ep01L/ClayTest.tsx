@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill,Composition,useCurrentFrame,registerRoot} from 'remotion';
 import {ClayShot,ClayHouse,ClayTree,ClayRoom,ClayDesk,ClayChair,ClayBed,ClayShelf,ClayPlant,ClayRack,ClayLamp,ClayBench,ClayPath,ClaySparkles,GlowLine,SmallTag,CornerChip,ClayPlane} from './Clay';
+import {Truck} from '../TownKit';
 import {Person2} from '../Person2';
 const W=1920,H=1080;
 const Town:React.FC<{t:number,lit?:number}>=({t,lit=0})=><>
@@ -45,6 +46,9 @@ const Street:React.FC<{f:number}>=({f})=>{const t=f/30;return <AbsoluteFill>
 const House:React.FC<{f:number}>=({f})=><AbsoluteFill>
   <ClayShot w={W} h={H} time="day" cam={{pos:[1.2,1.6,3.6],look:[0,0.7,-0.6],fov:48}} blur={0}
     back={<>{[0,1,2,3].map(k=><ClayHouse key={k} at={[-2.4+k*1.6,0,-0.6]} k={k}/>)}</>} front={null}/></AbsoluteFill>;
-const C={Lab,Bed,Night,Street,House};
+const TruckT:React.FC<{f:number}>=({f})=><AbsoluteFill>
+  <ClayShot w={W} h={H} time="day" cam={{pos:[2.2,1.1,2.4],look:[0,0.35,0],fov:34}} blur={0}
+    back={<><Truck at={[-0.6,0,-0.2]} rotY={0.5} color="#4f86c6" box="#f2efe8"/><Truck at={[1.4,0,-1.6]} rotY={2.6} color="#d9584a" box="#e8833a"/></>} front={null}/></AbsoluteFill>;
+const C={Lab,Bed,Night,Street,House,TruckT};
 export const ClayTest:React.FC<{k?:keyof typeof C}>=({k='Street'})=>{const f=useCurrentFrame();const X=C[k];return <AbsoluteFill style={{background:'#000'}}><X f={f}/></AbsoluteFill>;};
 registerRoot(()=><Composition id="ClayTest" component={ClayTest as any} durationInFrames={90} fps={30} width={W} height={H} defaultProps={{k:'Street'}}/>);

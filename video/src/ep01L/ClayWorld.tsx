@@ -98,7 +98,7 @@ const Res:React.FC<WProps>=({f,story,hr,lit})=>{const t=f/30;
     {lit>0.5&&<ClaySparkles t={t} n={90} area={[16,6,10]} size={0.06}/>}
     <Ball f={f} p={[2.2,3.3,-6]} s={0.3} power={0.5} rings={false}/>
     {story&&<Person2 at={[-0.4,0,1.3]} rotY={0.35} s={1} t={t} pose={hr>=21||hr===0?'phoneCall':'phone'} hold="phone" {...HAY}/>}
-    {!story&&<><Person2 at={[1.8,0,1.0]} rotY={-1.4} walk={t*1.2} s={1} t={t} outfit="cardigan" hairStyle="bob"/><Person2 at={[-2.6,0,1.6]} rotY={1.5} walk={t*1.1+1} s={1} t={t} age="kid" outfit="hoodie"/></>}
+    {!story&&<><Person2 at={[1.8,0,1.0]} rotY={-1.4} walk={t*1.2} s={1} t={t} outfit="cardigan" hairStyle="bob"/><Person2 at={[-2.6,0,0.5]} rotY={1.5} walk={t*1.1+1} s={1} t={t} age="kid" outfit="hoodie"/></>}
   </group>;};
 const RES_SHOTS:WShot[]=[
   {cam:[1.0,1.3,4.4],cam2:[0.7,1.28,3.9],look:[-0.4,1.0,0.6],fov:34},

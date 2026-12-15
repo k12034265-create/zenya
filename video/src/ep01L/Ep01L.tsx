@@ -182,6 +182,24 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
         return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'rgba(255,255,255,.08)':'transparent',color:hot?'#fff':'#f2f4f8',borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
           {many&&<span style={{color:hot?'#fff':'#4fd1c5'}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:'#4fd1c5'}}>● </span>}{x}</div>;})}
     </div></div>;};
+const REC_C=['#4fd1c5','#7fb3ff','#f2b84b','#b892ff','#ff9e7a','#8fd18a'];
+const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o.hi;
+  return <AbsoluteFill style={{opacity:a,background:'radial-gradient(ellipse at 50% 45%, rgba(24,32,52,.80), rgba(10,14,26,.94))',padding:'70px 110px 210px'}}>
+    <div style={{display:'flex',alignItems:'baseline',gap:22,transform:`translateY(${(1-a)*16}px)`}}>
+      <div style={{fontSize:30,fontWeight:900,color:'#4fd1c5',letterSpacing:2}}>RECORDS</div>
+      <div style={{fontSize:50,fontWeight:900,color:'#fff'}}>{o.title}</div></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gridTemplateRows:'repeat(3,1fr)',gap:22,marginTop:26,height:'calc(100% - 96px)'}}>
+      {o.items.map((x:string,i:number)=>{const b=io(t-8-i*5,10);const hot=hi===i+1;const dim=hi&&!hot;const c=hot?'#ff6b5e':REC_C[i%REC_C.length];
+        return <div key={i} style={{opacity:b*(dim?0.45:1),transform:`translateY(${(1-b)*26}px) scale(${hot?1+0.05*io(t-40,12):0.94+0.06*b}) rotate(${((i*37)%5-2)*0.5}deg)`,
+          background:hot?'#fff4ef':'#f6f1e6',borderRadius:18,boxShadow:hot?'0 0 0 6px #ff6b5e, 0 14px 30px rgba(0,0,0,.45)':'0 10px 24px rgba(0,0,0,.4)',
+          display:'flex',flexDirection:'column',justifyContent:'space-between',padding:'16px 20px',position:'relative',overflow:'hidden'}}>
+          <div style={{position:'absolute',left:0,top:0,right:0,height:10,background:c}}/>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginTop:6}}>
+            <div style={{width:58,height:58,borderRadius:29,background:c,color:'#fff',fontSize:32,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{i+1}</div>
+            <div style={{fontSize:20,fontWeight:800,color:'#8a8170'}}>記録 {i+1}</div></div>
+          <div style={{fontSize:x.length>7?40:48,fontWeight:900,color:'#232733',lineHeight:1.2}}>{x}</div>
+        </div>;})}
+    </div></AbsoluteFill>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
   return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
     <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.when}</span></div>
@@ -191,7 +209,7 @@ const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.ki
   </div>;};
 const Overlay:React.FC<{o:Ov,t:number}>=({o,t})=>{switch(o.k){
   case 'big':return <Big o={o} t={t}/>;case 'num':return <Num o={o} t={t}/>;case 'fact':return <Fact o={o} t={t}/>;
-  case 'board':return <Board o={o} t={t}/>;case 'bars':return <Bars o={o} t={t}/>;case 'list':return <List o={o} t={t}/>;
+  case 'board':return <Board o={o} t={t}/>;case 'bars':return <Bars o={o} t={t}/>;case 'list':return o.items.length>=10?<Records12 o={o} t={t}/>:<List o={o} t={t}/>;
   case 'pred':return <Pred o={o} t={t}/>;default:return null;}};
 
 
