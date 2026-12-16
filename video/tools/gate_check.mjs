@@ -151,6 +151,9 @@ for (const id of S.need) {
     const jn = jm ? jm[1] : '?';
     if (jn !== '0' && !/意図/.test(ev)) bad(id, `揺れの疑い ${jn}か所。拡大で見て、全部意図した動きなら証拠に「意図：…」と書く。本物なら直す`);
     if (/解像度: .*×/.test(s)) bad(id, 'precheck の解像度が×');
+    if (/明るさ: .*×/.test(s)) bad(id, 'precheck の明るさが×（暗い画面が多い・長い）');
+    if (/冒頭の否定: 未実施/.test(s) || !/冒頭の否定:/.test(s)) bad(id, 'precheck に --script（台本）を付けて冒頭の否定まで回していない');
+    else if (/冒頭の否定: .*×/.test(s)) bad(id, 'precheck の冒頭の否定が×（冒頭30秒に「〜ではありません」が2回以上）');
     const vm = s.match(/車の向き:.*問題\(見せない\)\s*(\d+)件/);
     if (vm && vm[1] !== '0') bad(id, `precheck の車の向き検査で問題 ${vm[1]}件（横滑り・後ろ向きに走る車）`);
     if (measured.mtime && fs.statSync(sum).mtimeMs < measured.mtime - 60e3) bad(id, 'precheck の結果が、渡す動画より古い（書き出し直した後に回し直す）');

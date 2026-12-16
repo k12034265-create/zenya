@@ -2,7 +2,7 @@
 // 書き出したら確かめる（数値の検査と、目で見る一覧画像）。gate_check.mjs が毎回自動で呼ぶ。単体でも使える。
 //   真っ黒のコマ（blackdetect）／止まったままのコマ（freezedetect）／声のはずの所の無音（silencedetect）
 //   全体の音量（統合ラウドネス、YouTube は -14 LUFS 前後にそろえる）／最後で映像と音の長さのずれ
-//   声とBGMの差（目安25dB以上。混ぜた後の音から推定するので「推定」と書く。いまは知らせるだけで止めない）
+//   声とBGMの差（推定）。24dBより大きいとBGMが聞こえない＝止める（2026-12-15 KOH「BGMが聞こえない」28dB、見本集 #6）。14dBより小さいと知らせる
 //   30秒ごとに1枚抜いた一覧画像（区切りの見落とし・字化け・端の切れを目で見る用）
 // 使い方: node tools/render_check.mjs 動画.mp4 [--sheet 一覧.jpg]
 // 結果: 1行目に要約。問題があれば exit 1。
@@ -20,7 +20,8 @@ export const LIMITS = {
   silenceSec: 3.0,   // これ以上の無音は止める（一瞬の無音の演出は3秒未満）
   lufs: [-17, -11],  // 統合ラウドネスの許容（目安 -14）
   avDiff: 0.5,       // 映像と音の長さのずれ（秒）
-  voiceGap: 25,      // 声とBGMの差の目安（dB）。いまは知らせるだけ
+  voiceGapMax: 24,   // 声とBGMの差がこれより大きい＝BGMが聞こえない（止める）。KOH承認の設計は約20dB
+  voiceGapMin: 14,   // これより小さい＝BGMが声の邪魔（知らせるだけ）
 };
 
 export function renderCheck(file, {sheet} = {}) {
@@ -63,7 +64,8 @@ export function renderCheck(file, {sheet} = {}) {
     const voiced = L.filter((v) => v > bgm + 8);
     if (voiced.length > 20) gap = pct(voiced, 0.5) - bgm;
   }
-  if (!Number.isNaN(gap) && gap < LIMITS.voiceGap) warn.push(`声とBGMの差 約${gap.toFixed(0)}dB（目安${LIMITS.voiceGap}dB以上、推定）`);
+  if (!Number.isNaN(gap) && gap > LIMITS.voiceGapMax) ng.push(`声とBGMの差 約${gap.toFixed(0)}dB＝BGMが聞こえない（${LIMITS.voiceGapMin}〜${LIMITS.voiceGapMax}dBに、推定）`);
+  else if (!Number.isNaN(gap) && gap < LIMITS.voiceGapMin) warn.push(`声とBGMの差 約${gap.toFixed(0)}dB＝BGMが大きめ（${LIMITS.voiceGapMin}〜${LIMITS.voiceGapMax}dB、推定）`);
 
   if (sheet) {
     const n = Math.max(1, Math.ceil(dur / 30)); const cols = 6; const rows = Math.ceil(n / cols);

@@ -441,7 +441,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
     </group>;};
   const H=HEAD;
   const sweaterHem=outfit==='sweater'||outfit==='hoodie';
-  return <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{person:true,walk:walk||run||(pose==='cheerJump'||jump?1:0),name:p.name??'Person2'}}>
+  return <group position={at as any} rotation={[0,rotY,0]} scale={s} userData={{person:true,walk:walk||run||(pose==='cheerJump'||jump?1:0),name:p.name??'Person2',sit}}>
     <Shade w={0.24*kB} d={0.2*kB} at={[0,0,0]} h={0.5} round o={0.32}/>
     <group position={[0,hipY,0]}>
       {[0,1].map(leg)}
