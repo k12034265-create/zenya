@@ -62,7 +62,7 @@ export const AisleSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;const on=M
     <RoomShell w={12} d={7} h={3.3} open={['front']} floor="tile" lights={false} wall="#cfd8e6"/>
     <ServerHall rows={2} racks={10} t={s} alert={0} air={1} ceiling={3.25}/>
     {Array.from({length:10},(_,i)=><mesh key={i} position={[-5+i*1.1,3.2,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[0.8,0.18]}/><meshBasicMaterial color={i<on?'#e9f3ff':'#3b4656'} toneMapped={false}/></mesh>)}
-    {line?.story&&<Person2 at={[-2.6,0,0.3]} rotY={Math.PI/2-0.25} s={1} t={s} pose="clipboard" {...HAY}/>}
+    {line?.story&&<Person2 at={[-2.6,0,0.05]} rotY={Math.PI/2} s={1} t={s} pose="clipboard" {...HAY}/>}
     <Ball f={f} p={[3.4,2.55,0]} s={0.24} power={0.5+lk*0.3} rings/>
   </group>;};
 export const AISLE_SHOTS:Shot[]=[
@@ -389,7 +389,7 @@ export const FiveSet:React.FC<SetProps>=({f})=>{const s=f/30;
         <mesh position={[0,0,0.012]}><planeGeometry args={[0.38,0.24]}/><meshBasicMaterial color={['#9fd0ff','#9fe0a8','#ffd59a','#c9b4ff','#8fe3e0'][i]} transparent opacity={on} toneMapped={false}/></mesh></group>
       <Ball f={f+i*23} p={[x,DESK_TOP+0.62+0.04*Math.sin(s*2+i),-1.3]} s={0.13} power={0.7}/>
     </group>;})}
-    <Person2 at={[-0.95,0,0.35]} rotY={0.7} s={1} t={s} pose="sip" top="#8aa0b8" pants="#3a3f4a"/>
+    <Person2 at={[-2.5,0,0.1]} rotY={0.9} s={1} t={s} pose="sip" top="#8aa0b8" pants="#3a3f4a"/>
     <pointLight position={[0.4,1.6,-0.6]} intensity={2.2} distance={5} color="#cfe3ff"/>
     {[[-3.4,-2.4],[3.4,-2.4]].map(([x,z],i)=><ClayPlant key={'fp'+i} at={[x,0,z]} s={1.1}/>)}
   </group>;};
