@@ -202,13 +202,13 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 横断歩道を渡る通勤の人（行きと帰りで列を分ける） */}
     {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.42:-1.42]} to={[x,0,up?-1.42:1.42]}/>;})}
     {/* 歩道を歩く人 */}
-    {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[14,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
+    {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[10.6,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
     {/* 大通り（x）の車：赤信号で横断歩道の手前に止まる */}
     {[0,1,2].map(i=>i===0?<Taxi key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0}/>:<Car key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0} color={TOWN.CAR[i]}/>)}
     <Bus at={[3.4,0,0.45]} rotY={Math.PI}/>{[0,1].map(i=><Car key={'r'+i} at={[5.0+i*1.1,0,0.45]} rotY={Math.PI} color={TOWN.CAR[(i+3)%5]}/>)}
     {/* z方向の通りの車は流れる（-z へは x=-0.4、+z へは x=+0.4） */}
-    {[0,1,2].map(i=>{const d=(s*1.4+i*9)%27;const z=13-d;return i===1?<Taxi key={'zt'+i} at={[-0.4,0,z]} rotY={Math.PI/2} dist={s*1.4}/>:<Car key={'z'+i} at={[-0.4,0,z]} rotY={Math.PI/2} dist={s*1.4} color={TOWN.CAR[(i+1)%5]}/>;})}
-    {[0,1].map(i=>{const d=(s*1.3+i*13)%27;const z=-14+d;return <Car key={'zz'+i} at={[0.4,0,z]} rotY={-Math.PI/2} dist={s*1.3} color={TOWN.CAR[(i+2)%5]}/>;})}
+    {/* 縦の道も赤で止まる（歩く人が渡る間は車が通らない） 2026-12-17 */}{[0,1,2].map(i=>{const z=2.45+i*1.1;return i===1?<Taxi key={'zt'+i} at={[-0.4,0,z]} rotY={Math.PI/2}/>:<Car key={'z'+i} at={[-0.4,0,z]} rotY={Math.PI/2} color={TOWN.CAR[(i+1)%5]}/>;})}
+    {[0,1].map(i=>{const z=-2.45-i*1.1;return <Car key={'zz'+i} at={[0.4,0,z]} rotY={-Math.PI/2} color={TOWN.CAR[(i+2)%5]}/>;})}
     <Hills c={c} z={-55}/>
     {c.weather==='clear'&&c.time!=='night'&&<><Cloud at={[-8+c.f*0.004,9,-24]} s={2.6} seed={3}/><Cloud at={[9+c.f*0.003,10,-28]} s={3} seed={4}/></>}
   </group>;};
@@ -556,7 +556,7 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     <mesh position={[0,0.006,-1]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[3.6,64]}/><meshStandardMaterial color="#eef1ef" roughness={0.6}/></mesh>
     {[1.75,2.6].map((r,i)=><GlowPath key={'gp'+i} at={P} r={r} w={0.04} y={0.012+i*0.006} on={glow}/>)}
     {[0,1,2,3].map(i=><GlowPath key={'ga'+i} at={P} r={3.5} a0={i*Math.PI/2+0.35} len={Math.PI/2-0.7} w={0.05} y={0.024+(i%2)*0.006} on={glow}/>)}
-    {[1,3,5,7].map(k=><CurvePlanter key={'cp'+k} at={P} r={3.15} a0={k*Math.PI/4-0.5} len={1.0} seed={k}/>)}
+    {[1,3].map(k=><CurvePlanter key={'cp'+k} at={P} r={3.15} a0={k*Math.PI/4-0.5} len={1.0} seed={k}/>)}
     <HoloRing at={P} r={1.3} t={s}/>
     <Holo><mesh position={[0,2.6,-1]} scale={0.62}><sphereGeometry args={[1,48,32]}/><meshBasicMaterial color="#0f2a40" transparent opacity={0.72} side={THREE.BackSide} depthWrite={false}/></mesh>
       <AiNet2 f={f} p={[0,2.6,-1]} s={0.55} power={0.8}/></Holo>

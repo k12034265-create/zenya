@@ -16,6 +16,14 @@ const descOf=(m:THREE.Mesh,b:THREE.Box3)=>{const mat=m.material as any;const c=m
 const overlapXZ=(a:THREE.Box3,b:THREE.Box3,m=0)=>a.min.x<b.max.x-m&&a.max.x>b.min.x+m&&a.min.z<b.max.z-m&&a.max.z>b.min.z+m;
 const gap=(a:THREE.Box3,b:THREE.Box3)=>{const dx=Math.max(0,a.min.x-b.max.x,b.min.x-a.max.x),dy=Math.max(0,a.min.y-b.max.y,b.min.y-a.max.y),dz=Math.max(0,a.min.z-b.max.z,b.min.z-a.max.z);return Math.max(dx,dy,dz);};
 
+// 弧や曲線の押し出し（ExtrudeGeometry など）は外枠の箱が中身より大きいので、箱が重なっただけで貫通にしない。
+// 箱・球・カプセル・円柱以外は、人の芯の中を上から9本の線で調べ、本当に形に当たったときだけ貫通にする。
+const SIMPLE=new Set(['BoxGeometry','SphereGeometry','CapsuleGeometry','CylinderGeometry','IcosahedronGeometry']);
+const exactHit=(m:THREE.Mesh,core:THREE.Box3):boolean=>{if(SIMPLE.has((m.geometry as any).type))return true;
+  const rc=new THREE.Raycaster();const hits:THREE.Intersection[]=[];
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++){const x=core.min.x+(core.max.x-core.min.x)*(a/2),z=core.min.z+(core.max.z-core.min.z)*(b/2);
+    rc.set(new THREE.Vector3(x,core.max.y,z),new THREE.Vector3(0,-1,0));rc.far=core.max.y-core.min.y;hits.length=0;m.raycast(rc,hits);if(hits.length)return true;}
+  return false;};
 export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,camera}=useThree();
   useFrame(()=>{
     scene.updateMatrixWorld(true);
@@ -94,7 +102,7 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
           if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
           const z=b.getSize(new THREE.Vector3());const d=[z.x,z.y,z.z].sort((p,q)=>q-p);if((d[0]>9&&d[1]>3)||d[2]<0.003)return; // 床・壁・紙のように薄い面は対象外
           const dx=Math.min(core.max.x,b.max.x)-Math.max(core.min.x,b.min.x),dy=Math.min(core.max.y,b.max.y)-Math.max(core.min.y,b.min.y),dz=Math.min(core.max.z,b.max.z)-Math.max(core.min.z,b.min.z);
-          const th=0.04*sc;if(dx>th&&dy>th&&dz>th)pen.push({i,who:'人'+i,with:descOf(m,b),part:nameOf(m),depth:[+dx.toFixed(2),+dy.toFixed(2),+dz.toFixed(2)]});});});
+          const th=0.04*sc;if(dx>th&&dy>th&&dz>th&&exactHit(m,core))pen.push({i,who:'人'+i,with:descOf(m,b),part:nameOf(m),depth:[+dx.toFixed(2),+dy.toFixed(2),+dz.toFixed(2)]});});});
       // 座った人の浮き・食い込み（userData.sit＝座面の高さ。腰の真下でいちばん高い面と比べる。2026-12-16 ベッドで浮いて座る、見本集 #1）
       ps.forEach((o,i)=>{if(o.userData.sit===undefined||o.userData.sit===null)return;const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();o.matrixWorld.decompose(wp,wq,ws);
         const ps0=o.parent?o.parent.getWorldScale(new THREE.Vector3()).y:1;const seat=wp.y+o.userData.sit*ps0;const sc=ws.y;
@@ -133,7 +141,7 @@ export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffec
     const fit=parseFloat(e.closest('[data-fit]')?.getAttribute('data-fit')||'1');if(fit<0.85)out.push({k:'自動で大きく縮めた（文を短くする）',d:t.slice(0,20)+' ×'+fit});
     for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}
     // 字と札の地の明るさの差（暗い札に暗い字・淡い札に白い字、2026-12-15 見本集 #5）。地の色が無い字（字幕のフチ字）は見ない
-    {const fg=rgba(getComputedStyle(e).color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
+    {const cs=getComputedStyle(e);const stroked=parseFloat((cs as any).webkitTextStrokeWidth||'0')>0;const fg=stroked?null:rgba(cs.color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
       if(fg&&bg){const cr=contrast(fg,bg);if(cr<3)out.push({k:'字が地に溶ける',d:`${t.slice(0,16)} 明るさの差${cr.toFixed(1)}（3以上に。暗い地は白い字）`});}
       if(card&&!cards.has(card)){const r=card.getBoundingClientRect();if(r.top<H*0.8&&r.width<W*0.9){cards.add(card);rects.push({t:t.slice(0,12),r:[r.left/W,r.top/H,r.right/W,r.bottom/H].map(v=>+v.toFixed(3))});}}}});
   if(rects.length)console.log('[CARD]'+JSON.stringify({tag,s:+s.toFixed(2),cards:rects}));
