@@ -38,3 +38,29 @@ export const shadeC=(c:string,k:number)=>{const o=new THREE.Color(c);o.multiplyS
 export const CLAY_LEAF=['#7a9e6a','#6c925f','#88a874','#5f8758','#93ad78','#71966a'];
 export const CLAY_PINE=['#4f7f5c','#5a8a63','#46755a'];
 export const CLAY_TRUNK='#8a6a52';
+
+// ===================== 質感（うっすら模様）：ep01L の Clay.tsx から共通へ =====================
+// 毎回同じ模様になるよう乱数は種から作る（コマごとにちらつかない）
+const trnd=(seed:number)=>{let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return ((x>>>0)%10000)/10000;};};
+const texCache=new Map<string,THREE.CanvasTexture>();
+export type ClayTexKind='wood'|'plaster'|'stone'|'grass'|'tile'|'carpet';
+export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+rep;if(texCache.has(k))return texCache.get(k)!;
+  const N=512;const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d')!;const R=trnd(kind.length*977+base.length*31);
+  const col=new THREE.Color(base);const tone=(m:number)=>'#'+col.clone().multiplyScalar(m).getHexString();
+  g.fillStyle=base;g.fillRect(0,0,N,N);
+  if(kind==='wood'){const n=4;for(let i=0;i<n;i++){g.fillStyle=tone(0.86+R()*0.2);g.fillRect(0,i*N/n,N,N/n-3);g.fillStyle=tone(0.62);g.fillRect(0,(i+1)*N/n-3,N,3);
+      const off=R()*N;g.fillRect(off,i*N/n,3,N/n);for(let j=0;j<14;j++){g.strokeStyle=tone(0.9+R()*0.06);g.lineWidth=1.2;g.beginPath();const y=i*N/n+R()*N/n;g.moveTo(0,y);g.bezierCurveTo(N*0.3,y+R()*6-3,N*0.6,y+R()*6-3,N,y);g.stroke();}}}
+  if(kind==='plaster'){// 大きくふんわりしたむら（しみ）＋ごく細かい粒。継ぎ目が出ないよう端は折り返して描く
+    for(let i=0;i<40;i++){const x=R()*N,y=R()*N,r=80+R()*140,dk=R()<0.4;const a=0.006+R()*0.008;
+      for(const ox of [-N,0,N])for(const oy of [-N,0,N]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);gr.addColorStop(0,`rgba(${dk?'60,45,35':'255,255,255'},${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x+ox-r,y+oy-r,2*r,2*r);}}
+    for(let i=0;i<900;i++){g.fillStyle=`rgba(${R()<0.5?'0,0,0':'255,255,255'},${0.01+R()*0.015})`;g.fillRect(R()*N,R()*N,1.5,1.5);}}
+  if(kind==='stone'){const s=N/6;for(let y=0;y<6;y++)for(let x=0;x<7;x++){const ox=(y%2)*s/2;g.fillStyle=tone(0.9+R()*0.14);g.beginPath();g.roundRect(x*s-ox+3,y*s+3,s-6,s-6,14);g.fill();}}
+  if(kind==='grass'){for(let i=0;i<5000;i++){g.fillStyle=tone(0.88+R()*0.2);g.fillRect(R()*N,R()*N,2,4+R()*4);}}
+  if(kind==='tile'){const s=N/4;for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=tone(0.95+R()*0.06);g.fillRect(x*s+2,y*s+2,s-4,s-4);}}
+  if(kind==='carpet'){for(let i=0;i<9000;i++){g.fillStyle=tone(0.9+R()*0.16);g.fillRect(R()*N,R()*N,2,2);}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;texCache.set(k,t);return t;};
+
+
+// すみの影の帯（床と壁が接する所をふんわり暗く）。帯の y=0 側が濃い
+let aoT:THREE.CanvasTexture|null=null;
+export const aoTex=()=>{if(aoT)return aoT;const c=document.createElement('canvas');c.width=8;c.height=128;const g=c.getContext('2d')!;const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(60,35,20,0.36)');gr.addColorStop(1,'rgba(60,35,20,0)');g.fillStyle=gr;g.fillRect(0,0,8,128);aoT=new THREE.CanvasTexture(c);return aoT;};

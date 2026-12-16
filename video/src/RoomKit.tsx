@@ -7,11 +7,12 @@
 //  ・半透明は窓ガラス・観察室のガラスの1枚だけ（重ねない、入れ替えない）。文字は3Dに書かない
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
-import {RBox,Shade} from './SoftKit';
+import {clayTex} from './ClayBase';
+import {RBox,Shade,rgeo} from './SoftKit';
 import {Strut,Pipe} from './InfraKit';
 
 export const ROOM={
-  WALL:'#efe9df',WALL2:'#e4ddd1',BASE:'#cfc6b8',FLOOR:'#c9a77f',FLOOR2:'#b8936a',CEIL:'#f6f4ef',
+  WALL:'#f3e4cf',WALL2:'#ead7bf',BASE:'#d9b994',FLOOR:'#c9a77f',FLOOR2:'#b8936a',CEIL:'#f6f4ef',
   WOOD:'#c99560',WOOD2:'#a8743f',METAL:'#8d949c',METAL2:'#5d636b',BLACK:'#2b2e34',WHITE:'#f7f5f0',PAPER:'#fbf8f1',
   INK:'#9aa0a8',RED:'#d9423b',GREEN:'#6fae6a',LEAF:'#5f9b58',POT:'#c8754a',GLASS:'#cfe3ee',
   BOOK:['#b5473f','#3f6aa0','#d9a441','#5d8a5a','#7a5a8f','#e6dccb','#2f4a63','#c26a3a'],
@@ -69,15 +70,17 @@ export const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.001,0]}><planeGeometry args={[w,d]}/>
       {floor==='wood'?<meshStandardMaterial map={plankTex(Math.max(2,Math.round(w/2)))} roughness={0.85}/>:<meshStandardMaterial color="#e6e2da" roughness={0.9}/>}</mesh>
     {walls.filter(W=>!open.includes(W.k as any)).map(W=><group key={W.k} position={W.pos as any} rotation={[0,W.rot,0]}>
-      <mesh position={[0,h/2,0]}><boxGeometry args={[W.len,h,T]}/><meshStandardMaterial color={wall} roughness={0.95}/></mesh>
+      <mesh position={[0,h/2,0]} geometry={rgeo(W.len,h,T,0.05)}><meshStandardMaterial map={clayTex('plaster',wall,Math.max(1,Math.round(W.len/3)))} roughness={0.95}/></mesh>
       {/* 巾木：壁の内側の面に接する細い板 */}
       <mesh position={[0,BASE_H/2,T/2+0.008]}><boxGeometry args={[W.len-(W.k==='left'||W.k==='right'?0:T*2),BASE_H,0.016]}/><meshStandardMaterial color={ROOM.BASE} roughness={0.7}/></mesh>
     </group>)}
-    {lights&&<mesh rotation={[Math.PI/2,0,0]} position={[0,h,0]}><planeGeometry args={[w+0.3,d+0.3]}/><meshBasicMaterial color="#ebe8e1" side={THREE.DoubleSide}/></mesh>}
+    {lights&&<mesh rotation={[Math.PI/2,0,0]} position={[0,h,0]}><planeGeometry args={[w+0.3,d+0.3]}/><meshBasicMaterial color="#f4ead9" side={THREE.DoubleSide}/></mesh>}
     {/* 天井の明かり：天井の面の下に四角い照明（天井は見えないので照明の枠だけ吊る） */}
+    {/* 天井の明かり：丸い笠の吊り下げ照明（2026-12-16 蛍光灯の四角をやめた） */}
     {lights&&[-1,1].map(s=>[-1,1].map(q=><group key={s+'_'+q} position={[s*w/4,h,q*d/5]}>
-      <RBox w={1.2} h={0.05} d={0.3} r={0.015} at={[0,-0.05,0]} color={ROOM.WHITE} shadow={false}/>
-      <mesh position={[0,-0.053,0]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[1.12,0.22]}/><meshBasicMaterial color="#fffdf6" toneMapped={false}/></mesh>
+      <mesh position={[0,-0.14,0]}><cylinderGeometry args={[0.006,0.006,0.28,6]}/><meshStandardMaterial color="#8a7a6a"/></mesh>
+      <mesh position={[0,-0.3,0]}><sphereGeometry args={[0.17,28,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#f6e7cf" roughness={0.9} side={THREE.DoubleSide}/></mesh>
+      <mesh position={[0,-0.31,0]}><sphereGeometry args={[0.07,16,12]}/><meshBasicMaterial color="#fff3d6" toneMapped={false}/></mesh>
     </group>))}
   </group>;};
 
@@ -138,12 +141,12 @@ export const GlassPartition:React.FC<{at?:number[],rotY?:number,w?:number,h?:num
 // 3) 机・椅子
 // =====================================================================
 // 机：天板（角丸）＋金属の脚＋横の棒。上面は ROOM.DESK_H+ROOM.DESK_T（＝DESK_TOP）
-export const Desk:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,top?:string,leg?:string,drawer?:boolean}>=({at=[0,0,0],rotY=0,w=1.6,d=0.8,top=ROOM.WOOD,leg=ROOM.METAL2,drawer=false})=>{
-  const {DESK_H,DESK_T}=ROOM;const L=0.045;
+export const Desk:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,top?:string,leg?:string,drawer?:boolean}>=({at=[0,0,0],rotY=0,w=1.6,d=0.8,top=ROOM.WOOD,leg=ROOM.WOOD2,drawer=false})=>{
+  const {DESK_H,DESK_T}=ROOM;const L=0.06;
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*1.02} d={d*1.04} at={[0,0,0]} h={DESK_TOP} o={0.26}/>
-    <RBox w={w} h={DESK_T} d={d} r={0.018} at={[0,DESK_H,0]} color={top} shadow={false}/>
-    {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,z],i)=><RBox key={i} w={L} h={DESK_H} d={L} r={0.01} at={[x*(w/2-0.07),0,z*(d/2-0.07)]} color={leg} shadow={false}/>)}
+    <RBox w={w} h={DESK_T} d={d} r={Math.min(0.03,DESK_T*0.45)} at={[0,DESK_H,0]} color={top} shadow={false}/>
+    {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,z],i)=><RBox key={i} w={L} h={DESK_H} d={L} r={0.025} at={[x*(w/2-0.07),0,z*(d/2-0.07)]} color={leg} shadow={false}/>)}
     {/* 脚どうしの横の棒（奥と左右） */}
     <RBox w={w-0.14} h={0.03} d={0.025} r={0.008} at={[0,DESK_H-0.12,-(d/2-0.07)]} color={leg} shadow={false}/>
     {[-1,1].map(s=><RBox key={s} w={0.025} h={0.03} d={d-0.14} r={0.008} at={[s*(w/2-0.07),0.12,0]} color={leg} shadow={false}/>)}
@@ -151,7 +154,7 @@ export const Desk:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,top?:s
       <mesh position={[w/2-0.3,DESK_H-0.07,d/2-0.08+0.008]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[0.008,0.008,0.1,8]}/><meshStandardMaterial color={ROOM.METAL}/></mesh></group>}
   </group>;};
 // 事務の椅子：座面・背もたれ（ひじ掛けなし）・ガスの柱・5本足・キャスター
-export const OfficeChair:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[0,0,0],rotY=0,color=ROOM.BLACK})=>{
+export const OfficeChair:React.FC<{at?:number[],rotY?:number,color?:string}>=({at=[0,0,0],rotY=0,color='#7f9fc9'})=>{
   const SEAT=0.46;
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.5} round o={0.3}/>

@@ -326,7 +326,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   const age:Age=p.age??(p.kid?'kid':p.old?'old':'adult');
   const kid=age==='kid'||age==='toddler';const old=age==='old';
   const kL=age==='toddler'?0.45:age==='kid'?0.62:age==='teen'?0.92:1;const kB=age==='toddler'?0.6:age==='kid'?0.7:age==='teen'?0.93:1;const kH=age==='toddler'?0.9:age==='kid'?0.88:age==='teen'?0.97:1;
-  const hgt=p.height??1;const LK=kL*hgt,BK=kB*(0.5+hgt*0.5);
+  const hgt=p.height??1;const LK=kL*hgt*(1-0.16*CL),BK=kB*(0.5+hgt*0.5);const TH=1+0.42*CL; // TH：クレイ調の手足の太さ
   const build=p.build??'normal';
   const outfit:Outfit=p.outfit??'tee';
   // クレイ調のときは、髪・服の色を立ち位置からばらけさせる（指定がある所は指定どおり）
@@ -372,7 +372,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
     if(bend){h+=-bend*0.25;k+=bend*0.45;}
     return [h,k,f];};
   const LA=[legA(0),legA(1)];
-  const T=0.115*LK,S=0.105*LK,FH=0.022*LK,KR=0.03*kB;
+  const T=0.115*LK,S=0.105*LK,FH=0.022*LK,KR=0.03*kB*TH;
   // 足の一番低い点（腰の関節からの高さ）
   const lowOf=(a:LegA)=>{const [h,k,f]=a;const ky=-Math.cos(h)*T,kz=-Math.sin(h)*T;const ay=ky-Math.cos(h+k)*S,az=kz-Math.sin(h+k)*S;
     const fa=f;const pts=[[ -0.02,-FH],[0.065*kB,-FH],[0.065*kB,-FH*0.3]].map(([z,y])=>ay+(y*Math.cos(fa)+z*Math.sin(fa)));
@@ -402,7 +402,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   const vestG=useMemo(()=>p.vest?new THREE.LatheGeometry(band(build,BK,0.03*BK,0.2*BK,0.011),40,0.32,Math.PI*2-0.64):null,[p.vest,build,BK]);
   const hold=p.hold??(bl>0.6?P?.hold:F?.hold);const holdR=p.holdR??(bl>0.5?P?.holdR:F?.holdR);const holdL=p.holdL??(bl>0.5?P?.holdL:F?.holdL);
   const gripOf=(q:number):Grip=>(q<0?p.gripL:p.gripR)??((q<0?cur?.gL:cur?.gR)??(holdR&&q>0||holdL&&q<0?'hold':(cheer>0.3||wave>0.3)&&q>0?'open':'relax'));
-  const hand=(q:number)=><Hand2 q={q} skin={skin} grip={gripOf(q)} k={kB} glove={outfit==='work'&&p.vest?'#e9e4c8':undefined}/>;
+  const hand=(q:number)=><Hand2 q={q} skin={skin} grip={gripOf(q)} k={kB*(1+0.25*CL)} glove={outfit==='work'&&p.vest?'#e9e4c8':undefined}/>;
   // 腕：肩から。長袖なら前腕も服の色
   const arm=(q:number)=>{const A=q<0?A_L:A_R;const up=q>0?wave*2.6:0;const ch=cheer*2.7;const cq=cn&&q>0?0.35:0;const rb=-bend*0.9;
     const o=pose==='handshake'&&q<0?0:osc*(q>0||pose==='clap'?1:-1);
@@ -414,12 +414,12 @@ export const Person2:React.FC<Person2Props>=(p)=>{
     const rz=q*(0.1+(build==='heavy'?0.08:0)+up+ch+A[1]+w2*0.2);
     const UA=0.088*BK,FA=0.082*BK;
     return <group key={q} position={[q*SX,SY,0]} rotation={[rx,0,rz]}>
-      <mesh position={[0,-UA*0.5,0]} {...SK}><capsuleGeometry args={[0.024*BK*(build==='heavy'?1.12:1),UA*0.75,6,12]}/><M c={sleeveC}/></mesh>
-      <mesh position={[-q*0.006,-0.008,0]} {...SK}><sphereGeometry args={[0.026*BK*(build==='heavy'?1.12:1),14,10]}/><M c={sleeveC}/></mesh>
-      {!longSleeve&&<mesh position={[0,-UA*0.62,0]} {...SK}><capsuleGeometry args={[0.021*BK,UA*0.45,6,10]}/><M c={skin} r={0.7}/></mesh>}
+      <mesh position={[0,-UA*0.5,0]} {...SK}><capsuleGeometry args={[0.024*BK*TH*(build==='heavy'?1.12:1),UA*0.75,6,12]}/><M c={sleeveC}/></mesh>
+      <mesh position={[-q*0.006,-0.008,0]} {...SK}><sphereGeometry args={[0.026*BK*TH*(build==='heavy'?1.12:1),14,10]}/><M c={sleeveC}/></mesh>
+      {!longSleeve&&<mesh position={[0,-UA*0.62,0]} {...SK}><capsuleGeometry args={[0.021*BK*TH,UA*0.45,6,10]}/><M c={skin} r={0.7}/></mesh>}
       <group position={[0,-UA,0]} rotation={[A[2]+runEl+(pose==='typing'||pose==='operate'?o:0)+(pose==='handshake'?o:0)+wb*0.8,0,q*A[3]+(pose==='clap'?-q*osc:0)+w2]}>
-        <mesh position={[0,-FA*0.45,0]} {...SK}><capsuleGeometry args={[0.021*BK*(build==='heavy'?1.1:1),FA*0.75,6,12]}/><M c={longSleeve?sleeveC:skin} r={0.72}/></mesh>
-        {longSleeve&&<mesh position={[0,-FA*0.86,0]} rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[0.019*BK,0.005*BK,6,16]}/><M c={outfit==='suit'||outfit==='blazer'?'#f4f6f8':shade(sleeveC,0.9)}/></mesh>}
+        <mesh position={[0,-FA*0.45,0]} {...SK}><capsuleGeometry args={[0.021*BK*TH*(build==='heavy'?1.1:1),FA*0.75,6,12]}/><M c={longSleeve?sleeveC:skin} r={0.72}/></mesh>
+        {longSleeve&&<mesh position={[0,-FA*0.86,0]} rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[0.019*BK*TH,0.005*BK,6,16]}/><M c={outfit==='suit'||outfit==='blazer'?'#f4f6f8':shade(sleeveC,0.9)}/></mesh>}
         {p.watch&&q<0&&<mesh position={[0,-FA*0.8,0]} rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[0.019*BK,0.006*BK,6,16]}/><M c="#2b2e34"/></mesh>}
         <group position={[0,-FA*0.95,0]} rotation={[(q<0?P?.wL:P?.wR)??0,0,0]}>
           {hand(q)}
@@ -521,7 +521,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
         {hold==='baby'&&bl>0.5&&<group position={[-0.01,0.165*kB,0.11*kB]} rotation={[0.15,0,0.3]} scale={1.15}><Baby skin={skin}/></group>}
         {hold==='sign'&&bl>0.6&&<group position={[0,0.335*BK,0.035*BK]}><RBox w={0.36*BK} h={0.16*BK} d={0.01} r={0.006} at={[0,0,0]} color="#f7f3e8" shadow={false} sink/><RBox w={0.37*BK} h={0.012*BK} d={0.013} r={0.003} at={[0,-0.004,0]} color="#a8743f" shadow={false} sink/></group>}
         {/* 首と頭 */}
-        <mesh position={[0,BODY+0.008,0]} {...SK}><cylinderGeometry args={[0.024*kB,0.027*kB,0.04*kB,12]}/><M c={skin} r={0.7}/></mesh>
+        <mesh position={[0,BODY+0.008,0]} {...SK}><cylinderGeometry args={[0.024*kB*TH,0.027*kB*TH,0.04*kB,12]}/><M c={skin} r={0.7}/></mesh>
         <group position={[0,BODY+0.012+H*0.95*hk,0]} rotation={[-lean*0.6+hn,ht,hl]} scale={hk}>
           <mesh {...SK}><sphereGeometry args={[H,28,20]}/><M c={skin} r={CL>0?0.92:0.7}/></mesh>
           {CL>0&&[-1,1].map(q=><mesh key={'blush'+q} position={[q*H*0.52,-H*0.22,H*0.84]} scale={[1,0.62,0.35]}><sphereGeometry args={[H*0.17,12,8]}/><meshStandardMaterial color="#f19a9a" roughness={0.95} transparent opacity={0.55*CL}/></mesh>)}
