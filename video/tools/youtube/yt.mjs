@@ -102,10 +102,10 @@ async function api(url, opt = {}) {
 }
 const YT = 'https://www.googleapis.com/youtube/v3';
 // 取得した数字は30日より古いものを消す（プライバシーポリシーの約束）
-function prune(dir) {
+function prune(dir, pre = '') {
   if (!fs.existsSync(dir)) return;
   const lim = Date.now() - 30 * 864e5;
-  for (const f of fs.readdirSync(dir)) { const q = path.join(dir, f); if (f.endsWith('.json') && fs.statSync(q).mtimeMs < lim) fs.unlinkSync(q); }
+  for (const f of fs.readdirSync(dir)) { const q = path.join(dir, f); if (f.endsWith('.json') && f.startsWith(pre) && fs.statSync(q).mtimeMs < lim) fs.unlinkSync(q); }
 }
 
 
@@ -229,7 +229,7 @@ async function review(only) {
     if (comments.length) console.log(`  最新コメント ${comments.length}件:\n    - ` + comments.slice(0, 5).join('\n    - '));
   }
   const dir = path.join(HOME, 'review'); fs.mkdirSync(dir, {recursive: true});
-  const f = path.join(dir, `${today}.json`); fs.writeFileSync(f, JSON.stringify(out, null, 1)); prune(dir); prune(HOME);
+  const f = path.join(dir, `${today}.json`); fs.writeFileSync(f, JSON.stringify(out, null, 1)); prune(dir); prune(HOME, 'retention_');
   console.log(`\n保存: ${f}`);
 }
 const parseDur = (iso) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
