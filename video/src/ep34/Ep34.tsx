@@ -211,10 +211,11 @@ const SFX:[string,'paper'|'marimba'][]=[['人間なら1時間半','paper'],['画
 // 一瞬の無音（BGMを抜く）：罠にかかる直前・2030年の結論の直前
 const HUSH=['しかけ役のAIは','ミサキの8時間のうち、マウス'];
 const BGM_SRC='bgm/suno01.m4a',BGM_LEN=405;
+const BGM_GAIN=2.8; // 声とBGMの差を約29dB→約20dBに（ゲートの検査 2026-12-17）
 const bgmVol=(t:number,total:number,hush:number[])=>{let v=t<30?0.045:t<32?0.045-(t-30)/2*0.013:0.032;for(const h of hush){if(t>h-1.4&&t<h+0.1)v*=Math.max(0,Math.min(1,Math.abs(t-(h-0.65))/0.75-0.2));}
   return v*Math.min(1,Math.max(0,(total-t)/2.5));};
 const Bgm34:React.FC=()=>{const seg=Math.floor(BGM_LEN*FPS);const n=Math.ceil(EP34_DUR/seg);const total=EP34_DUR/FPS;const hush=HUSH.map(h=>LN[idxOf(h)].start);
-  return <>{Array.from({length:n},(_,k)=><Sequence key={'b'+k} from={k*seg} durationInFrames={seg} layout="none"><Audio src={staticFile(BGM_SRC)} volume={(fr:number)=>bgmVol((fr+k*seg)/FPS,total,hush)}/></Sequence>)}</>;};
+  return <>{Array.from({length:n},(_,k)=><Sequence key={'b'+k} from={k*seg} durationInFrames={seg} layout="none"><Audio src={staticFile(BGM_SRC)} volume={(fr:number)=>BGM_GAIN*bgmVol((fr+k*seg)/FPS,total,hush)}/></Sequence>)}</>;};
 const meterAt=(li:number)=>{if(chapterOf(li)===11)return 0.25;let m=0;for(let i=0;i<=li;i++)if(LINES[i].m!==undefined)m=LINES[i].m!;return m;};
 const yearOf=(m:number)=>m>=4.5?'2030年（試算）':m>=3?'2028年（試算）':m>=1?'2027年（試算）':'いま';
 
