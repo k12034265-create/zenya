@@ -133,7 +133,7 @@ export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffec
     const fit=parseFloat(e.closest('[data-fit]')?.getAttribute('data-fit')||'1');if(fit<0.85)out.push({k:'自動で大きく縮めた（文を短くする）',d:t.slice(0,20)+' ×'+fit});
     for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}
     // 字と札の地の明るさの差（暗い札に暗い字・淡い札に白い字、2026-12-15 見本集 #5）。地の色が無い字（字幕のフチ字）は見ない
-    {const fg=rgba(getComputedStyle(e).color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
+    {const cs=getComputedStyle(e);const stroked=parseFloat((cs as any).webkitTextStrokeWidth||'0')>0;const fg=stroked?null:rgba(cs.color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
       if(fg&&bg){const cr=contrast(fg,bg);if(cr<3)out.push({k:'字が地に溶ける',d:`${t.slice(0,16)} 明るさの差${cr.toFixed(1)}（3以上に。暗い地は白い字）`});}
       if(card&&!cards.has(card)){const r=card.getBoundingClientRect();if(r.top<H*0.8&&r.width<W*0.9){cards.add(card);rects.push({t:t.slice(0,12),r:[r.left/W,r.top/H,r.right/W,r.bottom/H].map(v=>+v.toFixed(3))});}}}});
   if(rects.length)console.log('[CARD]'+JSON.stringify({tag,s:+s.toFixed(2),cards:rects}));

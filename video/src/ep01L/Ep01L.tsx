@@ -209,7 +209,7 @@ const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o
     <MiniTree x={1700} y={890} s={0.95} c="#6fa57a"/><MiniHouse x={1740} y={870} s={1.05} wall="#f0e0c4" roof="#7a9cc9" flip/><MiniTree x={1850} y={830} s={1.1} c="#4f7d5c" pine/>
     {/* 題名：木の看板 */}
     <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',transform:`translateY(${(1-a)*-20}px)`}}>
-      <div style={{background:'linear-gradient(#b0804f,#8d6038)',borderRadius:18,padding:'10px 46px 14px',boxShadow:'0 8px 0 #6b4628, 0 16px 24px rgba(0,0,0,.4)',border:'4px solid #c99a66'}}>
+      <div style={{background:'linear-gradient(#b0804f,#8d6038) #9a6a40',borderRadius:18,padding:'10px 46px 14px',boxShadow:'0 8px 0 #6b4628, 0 16px 24px rgba(0,0,0,.4)',border:'4px solid #c99a66'}}>
         <span style={{fontSize:62,fontWeight:900,color:'#fff6e3',letterSpacing:2,textShadow:'0 3px 0 rgba(0,0,0,.25)'}}>{(o.title||'').replace('12の記録','')}<span style={{color:'#ffb347'}}>12</span>の記録</span></div></div>
     <div style={{position:'absolute',left:190,right:190,top:196,bottom:196,display:'grid',gridTemplateColumns:'repeat(4,1fr)',gridTemplateRows:'repeat(3,1fr)',gap:'30px 34px'}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-8-i*5,10);const pop=b<1?1+0.12*Math.sin(b*Math.PI):1;const hot=hi===i+1;const dim=hi&&!hot;const c=REC_C[i%REC_C.length];
@@ -218,13 +218,13 @@ const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o
           background:hot?'#fff4ec':'#fbf5e8',borderRadius:24,position:'relative',
           boxShadow:hot?'0 0 0 7px #ff6b5e, 0 0 40px 8px rgba(255,107,94,.55), 0 9px 0 #e6c9b8':'0 9px 0 #e2d3b6, 0 18px 26px rgba(0,0,0,.45)',
           display:'flex',alignItems:'center',justifyContent:'center',padding:'10px 14px 6px'}}>
-          <div style={{position:'absolute',left:-16,top:-18,width:66,height:66,borderRadius:33,background:hot?'#ff6b5e':c,color:'#fff',fontSize:36,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 5px 0 rgba(0,0,0,.18), inset 0 -5px 0 rgba(0,0,0,.12)',border:'4px solid #fff8ea'}}>{i+1}</div>
+          <div style={{position:'absolute',left:-16,top:-18,width:66,height:66,borderRadius:33,background:hot?'#ff6b5e':c,color:'#fff',fontSize:36,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 5px 0 rgba(0,0,0,.18), inset 0 -5px 0 rgba(0,0,0,.12)',border:'4px solid #fff8ea'}}><span style={Out('#3a2c22',6)}>{i+1}</span></div>
           <div style={{fontSize:62,fontWeight:900,color:'#22304f',lineHeight:1.08,textAlign:'center',letterSpacing:-2,whiteSpace:'nowrap'}}>{lines.map((L,k)=><div key={k}>{L}</div>)}</div>
         </div>;})}</div>
   </AbsoluteFill>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
   return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
-    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.when}</span></div>
+    <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:meta?'#b5621a':c,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.when}</span></div>
     <div style={{fontSize:21,fontWeight:800,color:SOFTC,marginTop:10}}>{o.who}</div>
     <div style={{fontSize:41,fontWeight:900,lineHeight:1.22,marginTop:6}}>{o.v}</div>
     {o.sub&&<div style={{fontSize:23,fontWeight:800,color:SOFTC,marginTop:10}}>{o.sub}</div>}
