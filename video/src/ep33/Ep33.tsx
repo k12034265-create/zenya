@@ -212,9 +212,9 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
     <div style={{display:'grid',gridTemplateColumns:many?'1fr 1fr 1fr':'1fr',gap:many?10:14,marginTop:14}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-6-i*(many?5:10),8);const hot=o.hi===i+1;
         return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'#eef1f6':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
-          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:TEAL}}>● </span>}{x}</div>;})}
+          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:hot?'#fff':TEAL}}>● </span>}{x}</div>;})}
     </div></div>;};
-const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
+const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#b5600c':'#6a4cb7';
   return <div style={{position:'absolute',right:80,top:155,width:860,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
     <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'3px 14px',borderRadius:8}}>{meta?'うちの予想':'予測'}</span><span style={{fontSize:30,fontWeight:900,color:SUBC}}>{o.when}</span></div>
     <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10}}>{o.who}</div>
@@ -228,14 +228,14 @@ const Overlay:React.FC<{o:Ov,t:number}>=({o,t})=>{switch(o.k){
 
 
 // ======================= 定点：右上「4つのブレーカー」 =======================
-const ST_TXT:Record<string,[string,string]>={h:['人の手','#2f9e8f'],a:['自動','#3f78c9'],b:['工事中','#e08a2e'],q:['？','#8a8f9a'],i:['AIの内側','#7a5cc7'],'-':['—','#b7bcc6']};
+const ST_TXT:Record<string,[string,string]>={h:['人の手','#1f6f64'],a:['自動','#2f5fa6'],b:['工事中','#9a560f'],q:['？','#4f545e'],i:['AIの内側','#5a3fa6'],'-':['—','#6b7180']};
 const SwitchChip:React.FC<{sw:string,t:number}>=({sw,t})=>
   <div style={{position:'absolute',right:30,top:22,width:430,background:'rgba(255,253,246,.94)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.2)',opacity:io(t,10)}}>
     <div style={{fontSize:22,fontWeight:900,color:NAVY}}>AIを止めるスイッチ</div>
     <div style={{display:'flex',gap:6,marginTop:6}}>{NAMES.map((n,i)=>{const [tx,c]=ST_TXT[sw[i]]||ST_TXT['-'];return <div key={i} style={{flex:1,borderRadius:6,background:'#f1f3f7',borderTop:`5px solid ${BCOL[i]}`,padding:'4px 2px',textAlign:'center'}}>
       <div style={{fontSize:18,fontWeight:900,color:INK}}>{n}</div><div style={{fontSize:16,fontWeight:900,color:c,whiteSpace:'nowrap'}}>{tx}</div></div>;})}</div>
   </div>;
-const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['うちの予想','#e08a2e'],story:['作り話','#c2577a']}[kind];
+const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['うちの予想','#b5600c'],story:['作り話','#c2577a']}[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
     <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.92)',borderRadius:6,padding:'4px 14px 4px 4px'}}>
       <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:19,padding:'3px 10px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
