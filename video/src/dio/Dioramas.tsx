@@ -164,7 +164,7 @@ const ShopStreetSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=Math
     {[0,1,2,3,4,5].map(i=><Walker key={i} i={i} s={s} dur={24} from={i%2?[0.32,0,-14]:[-0.32,0,4]} to={i%2?[0.32,0,4]:[-0.32,0,-14]} kid={i===4} old={i===3}/>)}
     {[[-0.66,0.6,'happy'],[0.66,-3.0,'open'],[-0.66,-6.4,'smile']].map((q:any,i)=><Person key={'st'+i} at={[q[0],0,q[1]]} rotY={q[0]<0?-Math.PI/2:Math.PI/2} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} hairStyle={i===1?'bun':'short'} face={q[2]} bag/>)}
     <Person at={[-0.15,0,1.9]} rotY={Math.PI*0.9} s={1.0} kid cloth={TOWN.CLOTH[1]} face="laugh" wave={0.5+0.5*Math.sin(s*3)}/>
-    <Person at={[0.15,0,2.0]} rotY={Math.PI*1.05} s={1.15} cloth={TOWN.CLOTH[0]} hairStyle="long" hair={TOWN.HAIR[1]} skirt={TOWN.CLOTH[6]} pants={TOWN.SKIN[0]} face="smile" bag/>
+    <Person at={[0.03,0,2.15]} rotY={Math.PI*1.05} s={1.15} cloth={TOWN.CLOTH[0]} hairStyle="long" hair={TOWN.HAIR[1]} skirt={TOWN.CLOTH[6]} pants={TOWN.SKIN[0]} face="smile" bag/>
     <Hills c={c} z={-50}/>
   </group>;};
 
