@@ -202,13 +202,13 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 横断歩道を渡る通勤の人（行きと帰りで列を分ける） */}
     {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.42:-1.42]} to={[x,0,up?-1.42:1.42]}/>;})}
     {/* 歩道を歩く人 */}
-    {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[14,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
+    {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[10.6,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
     {/* 大通り（x）の車：赤信号で横断歩道の手前に止まる */}
     {[0,1,2].map(i=>i===0?<Taxi key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0}/>:<Car key={i} at={[-2.9-i*1.1,0,-0.45]} rotY={0} color={TOWN.CAR[i]}/>)}
     <Bus at={[3.4,0,0.45]} rotY={Math.PI}/>{[0,1].map(i=><Car key={'r'+i} at={[5.0+i*1.1,0,0.45]} rotY={Math.PI} color={TOWN.CAR[(i+3)%5]}/>)}
     {/* z方向の通りの車は流れる（-z へは x=-0.4、+z へは x=+0.4） */}
-    {[0,1,2].map(i=>{const d=(s*1.4+i*9)%27;const z=13-d;return i===1?<Taxi key={'zt'+i} at={[-0.4,0,z]} rotY={Math.PI/2} dist={s*1.4}/>:<Car key={'z'+i} at={[-0.4,0,z]} rotY={Math.PI/2} dist={s*1.4} color={TOWN.CAR[(i+1)%5]}/>;})}
-    {[0,1].map(i=>{const d=(s*1.3+i*13)%27;const z=-14+d;return <Car key={'zz'+i} at={[0.4,0,z]} rotY={-Math.PI/2} dist={s*1.3} color={TOWN.CAR[(i+2)%5]}/>;})}
+    {/* 縦の道も赤で止まる（歩く人が渡る間は車が通らない） 2026-12-17 */}{[0,1,2].map(i=>{const z=2.45+i*1.1;return i===1?<Taxi key={'zt'+i} at={[-0.4,0,z]} rotY={Math.PI/2}/>:<Car key={'z'+i} at={[-0.4,0,z]} rotY={Math.PI/2} color={TOWN.CAR[(i+1)%5]}/>;})}
+    {[0,1].map(i=>{const z=-2.45-i*1.1;return <Car key={'zz'+i} at={[0.4,0,z]} rotY={-Math.PI/2} color={TOWN.CAR[(i+2)%5]}/>;})}
     <Hills c={c} z={-55}/>
     {c.weather==='clear'&&c.time!=='night'&&<><Cloud at={[-8+c.f*0.004,9,-24]} s={2.6} seed={3}/><Cloud at={[9+c.f*0.003,10,-28]} s={3} seed={4}/></>}
   </group>;};
@@ -556,7 +556,7 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     <mesh position={[0,0.006,-1]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[3.6,64]}/><meshStandardMaterial color="#eef1ef" roughness={0.6}/></mesh>
     {[1.75,2.6].map((r,i)=><GlowPath key={'gp'+i} at={P} r={r} w={0.04} y={0.012+i*0.006} on={glow}/>)}
     {[0,1,2,3].map(i=><GlowPath key={'ga'+i} at={P} r={3.5} a0={i*Math.PI/2+0.35} len={Math.PI/2-0.7} w={0.05} y={0.024+(i%2)*0.006} on={glow}/>)}
-    {[1,3,5,7].map(k=><CurvePlanter key={'cp'+k} at={P} r={3.15} a0={k*Math.PI/4-0.5} len={1.0} seed={k}/>)}
+    {[1,3].map(k=><CurvePlanter key={'cp'+k} at={P} r={3.15} a0={k*Math.PI/4-0.5} len={1.0} seed={k}/>)}
     <HoloRing at={P} r={1.3} t={s}/>
     <Holo><mesh position={[0,2.6,-1]} scale={0.62}><sphereGeometry args={[1,48,32]}/><meshBasicMaterial color="#0f2a40" transparent opacity={0.72} side={THREE.BackSide} depthWrite={false}/></mesh>
       <AiNet2 f={f} p={[0,2.6,-1]} s={0.55} power={0.8}/></Holo>
@@ -564,7 +564,7 @@ const FutureSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,f}=c;const P=[0,0,-1]
     {[[-2.9,1.25,Math.PI*0.8],[2.9,1.25,-Math.PI*0.8]].map((q,i)=><group key={'bn'+i}><Bench at={[q[0],0,q[1]]} rotY={q[2]}/><Sitter at={[q[0]-0.15*Math.cos(q[2]),0.27,q[1]+0.15*Math.sin(q[2])-0.05*Math.cos(q[2])]} rotY={q[2]} s={1.15} cloth={TOWN.CLOTH[(i*3+1)%8]} face="smile" seatPose={i?'phone':undefined}/></group>)}
     {[[-1.9,0.7,0],[-1.4,0.95,1],[-1.65,0.3,2],[1.9,0.6,3],[2.35,0.35,4],[1.7,-0.15,5],[0.4,1.9,6],[0.85,2.15,7],[-0.1,2.2,8],[2.6,-1.9,9],[2.15,-2.3,10],[-2.4,-2.0,11],[-1.9,-2.45,12]].map(([x,z,i])=>{const cx=x<0?(z>1.2?-1.65:z<-1?-2.15:-1.65):(z<-1?2.4:z>1.5?0.5:2.0),cz=z>1.5?2.1:z<-1?-2.2:0.45;const rot=Math.atan2(cx-x,cz-z)+0.0;const kid=i===1||i===7||i===10;return <Person key={'sp'+i} at={[x,0,z]} rotY={rot} s={kid?1.0:1.15} kid={kid} pose={i===0||i===4?'point':undefined} face={(['happy','smile','surprised','laugh'] as any)[i%4]} cloth={TOWN.CLOTH[(i*3+2)%8]} hair={TOWN.HAIR[i%3]} skin={TOWN.SKIN[i%3]}/>;})}
     {/* 遠くの人影（簡易）：奥の歩道と広場の遠い側 */}
-    {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.2,-7.4,-9.2][row]+rnd(i)*0.5;return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
+    {Array.from({length:26},(_,i)=>{const row=i%3;const x=-9+rnd(i*5+1)*18;const z=[-6.8,-7.8,-9.2][row]+rnd(i)*0.5;return <CrowdDot key={'cd'+i} at={[x,0,z]} c={['#4a6fa5','#c9604a','#5a9b6a','#d9a441','#8a6fb5','#e8e4dc'][i%6]} s={1.1}/>;})}
     {[[-0.95,1.35,-Math.PI/2,'phone'],[-0.55,1.35,Math.PI/2,'none'],[1.05,-2.95,-Math.PI/2,'think'],[1.45,-2.95,Math.PI/2,'none'],[-1.3,-3.0,Math.PI*0.9,'tablet'],[2.75,0.75,Math.PI,'phoneCall']].map((q:any,i)=><Person key={'tk'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} t={s} face={(['smile','laugh','happy','open'] as any)[i%4]} cloth={TOWN.CLOTH[(i*5+3)%8]} hair={TOWN.HAIR[(i+1)%3]} skin={TOWN.SKIN[(i+2)%3]} hairStyle={i%2?'bob':'short'} bag={i===4}/>)}
     {[0,1,2,3,4,5].map(i=>{const z=[2.75,3.0,-5.6,-5.9,2.75,-5.6][i];const d=i%2?-1:1;return <Walker key={'fw'+i} i={i+1} s={s} dur={20+i*2} from={[-12*d,0,z]} to={[12*d,0,z]}/>;})}
     {/* 広場の前を曲がる小道（歩行者と配達ロボ用の弧） */}

@@ -36,7 +36,7 @@ const idxOf=(head:string)=>LINES.findIndex(l=>l.text.startsWith(head));
 type Stage={kind:'desk'|'dio',id?:string,time:'morning'|'day'|'evening'|'night',era?:'now'|'near'};
 export const STAGES:Record<string,Stage>={
   deskMorn:{kind:'desk',time:'morning'},deskDay:{kind:'desk',time:'day'},deskEve:{kind:'desk',time:'evening'},deskNight:{kind:'desk',time:'night'},
-  officeDay:{kind:'dio',id:'office',time:'day',era:'now'},officeNight:{kind:'dio',id:'office',time:'night',era:'now'},
+  officeDay:{kind:'dio',id:'office',time:'day',era:'now'},officeNight:{kind:'dio',id:'office',time:'night',era:'now'},officeEve:{kind:'dio',id:'office',time:'evening',era:'now'},
   resEve:{kind:'dio',id:'residential',time:'evening',era:'now'},
   futureMorn:{kind:'dio',id:'future',time:'morning',era:'now'},
 };
@@ -49,16 +49,18 @@ const DESK:Record<string,Sh>={
   screen:{cam:[1.95,1.6,0.25],cam2:[1.8,1.56,0.05],look:[0.75,1.2,-1.6],fov:36},
   side:{cam:[-2.3,1.35,-0.3],cam2:[-2.1,1.32,-0.45],look:[0.2,1.0,-1.45],fov:42},
   high:{cam:[1.9,2.45,1.0],cam2:[1.7,2.4,0.8],look:[0.1,0.8,-1.3],fov:44},
+  // AIの画面を正面から大きく：AIが画面を動かす様子そのものを主役にする
+  mon:{cam:[0.70,1.33,-0.50],cam2:[0.74,1.31,-0.68],look:[0.98,1.27,-1.62],fov:38},
 };
 const OFFICE:Record<string,Sh>={
-  wide:{cam:[-6.5,5.2,9.5],cam2:[-5.6,4.8,8.8],look:[0.5,1.0,-1],fov:42},
-  street:{cam:[-2.6,0.7,3.2],cam2:[-2.3,0.72,2.7],look:[1.5,0.9,-1.5],fov:48},
+  wide:{cam:[-5.2,7.4,8.6],cam2:[-4.6,7.0,8.0],look:[0.5,0.6,-1],fov:42},
+  street:{cam:[-1.2,0.78,1.95],cam2:[-1.0,0.8,1.65],look:[1.5,0.9,-1.5],fov:48},
   window:{cam:[-2.0,1.4,3.4],cam2:[-1.8,1.5,3.0],look:[1.8,1.8,-2.5],fov:46},
 };
 const HOME:Record<string,Sh>={
   wide:{cam:[-6.0,4.6,7.5],cam2:[-5.2,4.3,7.0],look:[-1,0.4,-2.5],fov:44},
   street:{cam:[4.5,2.6,4.0],cam2:[4.0,2.5,3.6],look:[-1.5,0.3,-3.0],fov:44},
-  home:{cam:[-0.7,0.75,-2.3],cam2:[-0.85,0.7,-2.45],look:[-1.95,0.25,-3.7],fov:40},
+  home:{cam:[-0.3,1.35,-1.5],cam2:[-0.5,1.25,-1.8],look:[-1.95,0.55,-3.7],fov:40},
 };
 const FUTURE:Record<string,Sh>={
   wide:{cam:[4.2,3.1,10.8],cam2:[3.6,3.0,10.0],look:[0,2.1,-3.5],fov:50},
@@ -80,6 +82,14 @@ const GhostScreen:React.FC<{f:number,o:number,fast:boolean}>=({f,o,fast})=>{cons
     <mesh userData={{lintSkip:true}}><planeGeometry args={[0.82,0.52]}/><meshBasicMaterial map={uiTex()} transparent opacity={0.78*o} toneMapped={false} depthWrite={false}/></mesh>
     <mesh position={[0,0,-0.004]} userData={{lintSkip:true}}><planeGeometry args={[0.86,0.56]}/><meshBasicMaterial color="#7fc4f0" transparent opacity={0.35*o} toneMapped={false} depthWrite={false}/></mesh>
     {o>0.05&&<NetBall f={f} p={[cx,cy,0.03]} s={0.022+0.006*click} power={0.8} rings={false}/>}
+    {/* AIが開いては閉じる小さな窓と、入力されていく行：画面が「勝手に、速く」動いているのが一目でわかるように */}
+    {o>0.05&&[0,1,2].map(q=>{const per=fast?1.6:4.2;const u=((s+q*per/3)%per)/per;const sc=u<0.12?u/0.12:u>0.85?Math.max(0,(1-u)/0.15):1;
+      const px=[-0.2,0.16,-0.04][q],py=[0.08,-0.04,-0.14][q];
+      return <group key={q} position={[px,py,0.012+q*0.004]} scale={[sc,sc,1]}>
+        <mesh userData={{lintSkip:true}}><planeGeometry args={[0.3,0.17]}/><meshBasicMaterial color="#ffffff" transparent opacity={0.95*o} toneMapped={false} depthWrite={false}/></mesh>
+        <mesh position={[0,0.072,0.001]} userData={{lintSkip:true}}><planeGeometry args={[0.3,0.026]}/><meshBasicMaterial color={['#7fb6e0','#8fd0a8','#f2c14e'][q]} transparent opacity={0.95*o} toneMapped={false} depthWrite={false}/></mesh>
+        {[0,1,2,3].map(r=>{const w=0.24*Math.min(1,Math.max(0,(u-0.12-r*0.12)/0.12));return <mesh key={r} position={[-0.12+w/2,0.03-r*0.034,0.001]} userData={{lintSkip:true}}><planeGeometry args={[Math.max(0.001,w),0.012]}/><meshBasicMaterial color="#9fb4c6" transparent opacity={0.9*o} toneMapped={false} depthWrite={false}/></mesh>;})}
+      </group>;})}
   </group>;};
 
 const DeskRoom:React.FC<{f:number,line:Line,time:string}>=({f,line,time})=>{const s=f/FPS;const ai=line.ai??0;const lit=time==='night'||time==='evening';
@@ -160,9 +170,9 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
     <div style={{display:'grid',gridTemplateColumns:many?'1fr 1fr 1fr':'1fr',gap:many?10:14,marginTop:14}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-6-i*(many?5:10),8);const hot=o.hi===i+1;
         return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'#eef1f6':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
-          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:TEAL}}>● </span>}{x}</div>;})}
+          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:hot?'#fff':TEAL}}>● </span>}{x}</div>;})}
     </div></div>;};
-const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
+const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#b5600f':'#7a5cc7';
   return <div style={{position:'absolute',right:80,top:155,width:860,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
     <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:30,fontWeight:900,color:SUBC}}>{o.when}</span></div>
     <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10}}>{o.who}</div>
@@ -178,13 +188,13 @@ const Overlay:React.FC<{o:Ov,t:number}>=({o,t})=>{switch(o.k){
 // ======================= 定点：右上「あなたの1日8時間」 =======================
 const Meter:React.FC<{h:number,label:string,t:number,tr:number}>=({h,label,t,tr})=>{const show=Math.min(8,h);
   return <div style={{position:'absolute',right:30,top:22,width:360,background:'rgba(255,253,246,.94)',borderRadius:12,border:`3px solid ${NAVY}`,padding:'8px 12px',fontFamily:SANS,boxShadow:'0 8px 22px rgba(0,0,0,.2)',opacity:io(t,10)}}>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}><span style={{fontSize:22,fontWeight:900,color:NAVY}}>あなたの1日8時間</span><span style={{fontSize:16,fontWeight:800,color:label==='いま'?SUBC:'#e08a2e'}}>{label}</span></div>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}><span style={{fontSize:22,fontWeight:900,color:NAVY}}>あなたの1日8時間</span><span style={{fontSize:16,fontWeight:800,color:label==='いま'?SUBC:'#a85a10'}}>{label}</span></div>
   <div style={{display:'flex',gap:3,marginTop:6}}>{Array.from({length:8},(_,i)=>{const fill=Math.max(0,Math.min(1,show-i));return <div key={i} style={{flex:1,height:26,borderRadius:5,background:'#e3e6ee',position:'relative',overflow:'hidden'}}>
     <div style={{position:'absolute',left:0,top:0,bottom:0,width:`${fill*100}%`,background:TEAL}}/></div>;})}</div>
   <div style={{display:'flex',justifyContent:'space-between',fontSize:17,fontWeight:900,marginTop:4}}><span style={{color:TEAL}}>AI {h<1?(h>0?'少し':'0時間'):h+'時間'}</span><span style={{color:SUBC}}>人間 {h<1?'ほぼ8時間':(8-h)+'時間'}</span></div>
 </div>;};
 // この行の種類（記録・予測・試算・作り話）と出典
-const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['試算','#e08a2e'],story:['作り話','#c2577a']}[kind];
+const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['試算','#b5600f'],story:['作り話','#c2577a']}[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
     <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.92)',borderRadius:6,padding:'4px 14px 4px 4px'}}>
       <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:19,padding:'3px 10px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
@@ -210,7 +220,7 @@ const yearOf=(m:number)=>m>=4.5?'2030年（試算）':m>=3?'2028年（試算）'
 
 export const Ep34:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);const line=LINES[li];const t=f-S(li);const ch=chapterOf(li);
   const board=line.ov.k==='board';const sub=subAt(f);const kd=kindOf(line.ov);const m0=idxOf('あなたは1日に');const mh=meterAt(li);
-  const kind:any=line.story?'story':kd?.kind;const src=line.story?'':kd?.src;
+  const storyK=line.story&&kd?.kind!=='meta';const kind:any=storyK?'story':kd?.kind;const src=storyK?'':kd?.src;
   return <AbsoluteFill style={{background:'#cfd8e3'}}>
     {LN.map((l,i)=><Sequence key={i} from={S(i)} durationInFrames={Math.ceil(l.dur*FPS)+8}><Audio src={staticFile(`z34/${String(l.n).padStart(3,'0')}.wav`)}/></Sequence>)}
     <Bgm34/>
