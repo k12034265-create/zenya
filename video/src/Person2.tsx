@@ -305,7 +305,7 @@ export type Person2Props={at?:number[],rotY?:number,s?:number,
   pose?:Pose2Name,from?:Pose2Name,blend?:number,t?:number,hold?:Hold,holdL?:Hold,holdR?:Hold,gripL?:Grip,gripR?:Grip,
   nod?:number,turn?:number,name?:string,clay?:number};
 // クレイ人形ふう（頭を大きく・ほお紅・つや消し）。Provider で場面ごとにまとめて切りかえる
-export const Person2Clay=React.createContext(0);
+export const Person2Clay=React.createContext(1); // 2026-12-16 クレイ型を全回の既定に（旧の見た目は Provider value={0}）
 export const PERSON2_H=0.66;
 
 // 胴の形（回転体）。y は腰の関節から上、r は半径（左右）。奥行きは 0.78 倍
