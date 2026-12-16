@@ -75,7 +75,7 @@ const shotOf=(st:string,sh:string):Sh=>{const S0=STAGES[st];
   if(S0.id==='campus'&&CAMPUS_EX[sh])return CAMPUS_EX[sh];
   const D=dioById(S0.id!);const name=(ALIAS[S0.id!]||{})[sh]||sh;return fromView(D.views[name]||D.views.wide);};
 const DOOR=[-1.878,0,-3.897];
-const HAYATO={top:'#4e6a8a',pants:'#3a4250',hairStyle:'short' as any,face:'flat' as any};
+const HAYATO={top:'#4e6a8a',pants:'#3a4250',hair:'#2b2420',hairStyle:'short' as any,face:'flat' as any};
 
 // ハヤトが出る場面（物語の行だけ）
 const Hayato:React.FC<{line:Line,li:number,f:number}>=({line,li,f})=>{const s=f/FPS;if(!line.story)return null;const st=line.st,sh=line.sh,hr=line.hr??0;
@@ -199,9 +199,8 @@ const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o
           display:'flex',flexDirection:'column',justifyContent:'space-between',padding:'16px 20px',position:'relative',overflow:'hidden'}}>
           <div style={{position:'absolute',left:0,top:0,right:0,height:10,background:c}}/>
           <div style={{display:'flex',alignItems:'center',gap:12,marginTop:6}}>
-            <div style={{width:58,height:58,borderRadius:29,background:c,color:'#fff',fontSize:32,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{i+1}</div>
-            <div style={{fontSize:20,fontWeight:800,color:'#8a8170'}}>記録 {i+1}</div></div>
-          <div style={{fontSize:x.length>7?40:48,fontWeight:900,color:'#232733',lineHeight:1.2}}>{x}</div>
+            <div style={{width:52,height:52,borderRadius:26,background:c,color:'#fff',fontSize:30,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{i+1}</div></div>
+          <div style={{fontSize:x.length<=6?Math.min(84,Math.floor(352/x.length)):58,fontWeight:900,color:'#232733',lineHeight:1.12,letterSpacing:-1}}>{x}</div>
         </div>;})}
     </div></AbsoluteFill>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';

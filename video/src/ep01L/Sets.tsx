@@ -46,7 +46,7 @@ export type SetProps={f:number,k:number,lk:number,line:any,variant?:string};
 const M:React.FC<{c:string,r?:number,e?:string,ei?:number,o?:number}>=({c,r=0.85,e,ei=0,o})=><meshStandardMaterial color={c} roughness={r} metalness={0.04} emissive={e||'#000000'} emissiveIntensity={ei} transparent={o!==undefined} opacity={o??1}/>;
 const Bx:React.FC<{p:number[],s:number[],c:string,r?:number,e?:string,ei?:number,rot?:number[]}>=({p,s,c,r,e,ei,rot=[0,0,0]})=><mesh position={p as any} rotation={rot as any}><boxGeometry args={s as any}/><M c={c} r={r} e={e} ei={ei}/></mesh>;
 const Ball:React.FC<{f:number,p:number[],s:number,power?:number,rings?:boolean}>=({f,p,s,power=0.6,rings=false})=><group userData={{float:true,lintSkip:true}}><NetBall f={f} p={p} s={s} power={power} rings={rings}/></group>;
-const HAY={top:'#4e6a8a',pants:'#3a4250',hairStyle:'short' as any,face:'flat' as any};
+const HAY={top:'#4e6a8a',pants:'#3a4250',hair:'#2b2420',hairStyle:'short' as any,face:'flat' as any};
 const sm=(x:number)=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const lerp=(a:number[],b:number[],t:number)=>a.map((v,i)=>v+(b[i]-v)*t);
 // 光の帯（細い円柱）：a から b へ
@@ -187,7 +187,7 @@ export const FloorSet:React.FC<SetProps>=({f,lk,variant})=>{const s=f/30;const n
     {desks.map((d,i)=><group key={i}><Desk at={d} w={1.5} d={0.75}/><OfficeChair at={[d[0],0,d[2]+0.62]} rotY={Math.PI}/>
       <Bx p={[d[0],DESK_TOP+0.2,d[2]-0.2]} s={[0.55,0.34,0.03]} c="#2b2e34"/>
       <mesh position={[d[0],DESK_TOP+0.2,d[2]-0.18]}><planeGeometry args={[0.5,0.29]}/><meshBasicMaterial color={night?(i%3===0?'#9fd0ff':'#33404f'):'#dfeaf5'} toneMapped={false}/></mesh>
-      {!night&&i%3!==2&&<Person2 at={[d[0],0,d[2]+0.62]} rotY={Math.PI} s={1} t={s+i} sit={0.47} pose="typing" top={['#d9d2c4','#8aa0b8','#b78f6a','#6e8a74'][i%4]} pants="#3a3f4a"/>}
+      {!night&&i%3!==2&&<Person2 at={[d[0],0,d[2]+0.62]} rotY={Math.PI} s={1} t={s+i} sit={0.47} pose="typing" top={['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b','#e9e4da','#d97a9a','#5aa39a','#8fb8e8','#f0b8a0'][(i*7)%11]} pants="#3a3f4a"/>}
     </group>)}
     {[[-5.1,-3.4],[5.1,-3.4],[-5.1,1.2],[1.0,-3.5],[-2.0,-3.5]].map(([x,z],i)=><ClayPlant key={'pl'+i} at={[x,0,z]} s={1.1+(i%2)*0.3}/>)}
     {/* 社長の机（手前右） */}
@@ -271,7 +271,7 @@ export const StageSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;
     {Array.from({length:7},(_,i)=>{const h=(0.4+i*0.38)*sm(lk*2.4-i*0.12);return <mesh key={i} position={[-2.4+i*0.8,0.9+h/2,-5.84]}><planeGeometry args={[0.5,Math.max(0.001,h)]}/><meshBasicMaterial color={i===6?'#ff6a4a':'#6ec3ff'} toneMapped={false}/></mesh>;})}
     <Podium at={[1.6,0.5,-3.2]}/>
     <Person2 at={[0.75,0.5,-3.1]} rotY={0.25} s={1.3} t={s} pose="speech" top="#2f3542" pants="#2a2e38"/><Person2 at={[2.6,0.5,-3.6]} rotY={-0.3} s={1.2} t={s+1} pose="clap" top="#8a6f9e" pants="#2a2e38" hairStyle={"bob" as any}/>
-    {Array.from({length:3},(_,r)=>Array.from({length:7},(_,c)=><Person2 key={r+'_'+c} at={[-3.6+c*1.2+(r%2)*0.3,0,0.6+r*1.3]} rotY={Math.PI} s={0.98} t={s+r*0.7+c*0.3} sit={0.45} pose={(r+c)%2?'clap':'none'} top={['#c9b79a','#7f93ad','#a76f5a','#6e8a74','#d8d2c6'][(r*3+c)%5]} pants="#3a3f4a"/>))}
+    {Array.from({length:3},(_,r)=>Array.from({length:7},(_,c)=><Person2 key={r+'_'+c} at={[-3.6+c*1.2+(r%2)*0.3,0,0.6+r*1.3]} rotY={Math.PI} s={0.98} t={s+r*0.7+c*0.3} sit={0.45} pose={(r+c)%2?'clap':'none'} top={['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b','#e9e4da','#d97a9a','#5aa39a','#8fb8e8','#f0b8a0'][(r*4+c*3)%11]} pants="#3a3f4a"/>))}
     {Array.from({length:3},(_,r)=>Array.from({length:7},(_,c)=><Bx key={'s'+r+c} p={[-3.6+c*1.2+(r%2)*0.3,0.22,0.6+r*1.3+0.05]} s={[0.5,0.44,0.5]} c="#59303a"/>))}
     <pointLight position={[1.2,3.6,-1.2]} intensity={6} distance={9} color="#fff1d6"/><Ball f={f} p={[-1.4,2.6,-5.2]} s={0.55} power={0.75} rings/>
   </group>;};

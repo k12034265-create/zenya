@@ -11,7 +11,7 @@ import {ClayHouse,ClayTree,ClayLamp,ClayBench,ClayPath,ClayRack,ClayRoom,ClaySpa
 
 export type WShot={cam:number[],cam2:number[],look:number[],fov:number};
 export type WProps={f:number,lk:number,story:boolean,hr:number,text:string,lit:number};
-const HAY={top:'#4e6a8a',pants:'#3a4250',hairStyle:'short' as any};
+const HAY={top:'#4e6a8a',pants:'#3a4250',hair:'#2b2420',hairStyle:'short' as any};
 const Ball:React.FC<{f:number,p:number[],s:number,power?:number,rings?:boolean}>=({f,p,s,power=0.6,rings=true})=><group userData={{float:true,lintSkip:true}}><NetBall f={f} p={p} s={s} power={power} rings={rings}/>
   <mesh position={p as any} userData={{lintSkip:true}}><sphereGeometry args={[s*2.1,24,16]}/><meshBasicMaterial color="#8fe0ff" transparent opacity={0.08} depthWrite={false}/></mesh></group>;
 const M:React.FC<{c:string,e?:string,ei?:number,r?:number}>=({c,e,ei=0,r=0.9})=><meshStandardMaterial color={c} roughness={r} emissive={e||'#000'} emissiveIntensity={ei}/>;

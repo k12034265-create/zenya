@@ -329,10 +329,15 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   const hgt=p.height??1;const LK=kL*hgt,BK=kB*(0.5+hgt*0.5);
   const build=p.build??'normal';
   const outfit:Outfit=p.outfit??'tee';
-  const skin=p.skin??PPL.SKIN[1];const hc=p.hair??(old?PPL.HAIR[6]:PPL.HAIR[0]);
-  const hs:Hair2Style=p.hairStyle??(old?'receding':'short');
-  const top=p.top??p.cloth??(outfit==='suit'?PPL.SUIT[0]:outfit==='labcoat'?'#f7f7f4':outfit==='scrubs'?PPL.SCRUB[0]:outfit==='work'?PPL.WORK[0]:outfit==='shirt'||outfit==='shirtTie'?'#f4f6f8':PPL.CLOTH[1]);
-  const pants=p.pants??(outfit==='suit'?top:outfit==='scrubs'?top:outfit==='work'?top:'#3b4252');
+  // クレイ調のときは、髪・服の色を立ち位置からばらけさせる（指定がある所は指定どおり）
+  const AT=(p as any).at||[0,0,0];const sd=Math.abs(Math.floor(AT[0]*731+AT[2]*377+(AT[1]||0)*97));const pk=<T,>(a:T[],k:number)=>a[(sd*(k+1)+k*7)%a.length];
+  const VH=['#2b2420','#4a3226','#6b4630','#a0703d','#3a2a22','#7a4a2e','#5c3b2a'];
+  const VT=['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b','#e9e4da','#d97a9a','#5aa39a','#8fb8e8','#f0b8a0','#c8d98a'];
+  const VP=['#3b4252','#4a5f86','#5a4a3a','#2f3a4e','#7a6a58','#556b5a'];
+  const skin=p.skin??PPL.SKIN[1];const hc=p.hair??(old?PPL.HAIR[6]:CL>0?pk(VH,1):PPL.HAIR[0]);
+  const hs:Hair2Style=p.hairStyle??(old?'receding':CL>0&&!kid?pk(['short','side','spiky','bangs','short','curly','bob','pony'] as Hair2Style[],5):'short');
+  const top=p.top??p.cloth??(outfit==='suit'?(CL>0?pk(PPL.SUIT,2):PPL.SUIT[0]):CL>0&&(outfit==='tee'||outfit==='hoodie'||outfit==='cardigan'||outfit==='coat'||outfit==='blazer'||outfit==='sport')?pk(VT,3):outfit==='labcoat'?'#f7f7f4':outfit==='scrubs'?PPL.SCRUB[0]:outfit==='work'?PPL.WORK[0]:outfit==='shirt'||outfit==='shirtTie'?'#f4f6f8':PPL.CLOTH[1]);
+  const pants=p.pants??(outfit==='suit'?top:outfit==='scrubs'?top:outfit==='work'?top:CL>0?pk(VP,4):'#3b4252');
   const accent=p.accent??PPL.TIE[0];
   const bottom:Bottom=p.bottom??(p.skirt?'skirt':outfit==='sport'?'shorts':outfit==='dress'||outfit==='kimono'?'none':'pants');
   const skirtC=p.skirt??top;
