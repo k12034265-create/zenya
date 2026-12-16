@@ -111,14 +111,14 @@ const cutOf=(f:number,a:number,b:number)=>{const n=Math.max(1,Math.round((b-a)/C
 const DC_ORDER=['wide','road','high','sky','roof'];
 const pick=(i:number,n:number)=>{const v=Math.floor(i);return Number.isFinite(v)?((v%n)+n)%n:0;};
 // 右上に一覧の札が出る行は、カメラを右へずらして主役を左に寄せる（札と主役が重ならない）
-const sideShift=(line:any,pos:number[],look:number[])=>{const o=line.ov;if(!o||o.k!=='list'||(o.items&&o.items.length>=10))return {pos,look};
-  const dx=look[0]-pos[0],dz=look[2]-pos[2];const D=Math.hypot(dx,dz)||1;const rx=-dz/D,rz=dx/D;const d=0.24*Math.hypot(dx,look[1]-pos[1],dz);
+const sideShift=(line:any,pos:number[],look:number[],kk=0.24)=>{const o=line.ov;if(!o||o.k!=='list'||(o.items&&o.items.length>=10))return {pos,look};
+  const dx=look[0]-pos[0],dz=look[2]-pos[2];const D=Math.hypot(dx,dz)||1;const rx=-dz/D,rz=dx/D;const d=kk*Math.hypot(dx,look[1]-pos[1],dz);
   return {pos:[pos[0]+rx*d,pos[1],pos[2]+rz*d],look:[look[0]+rx*d,look[1],look[2]+rz*d]};};
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
   const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
   if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[pick(ra+seg,SE.shots.length)];
     const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
-    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={false} sky={id==='clock'}>
+    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look,id==='clock'?0.42:0.24),fov:sh.fov}} ground={false} sky={id==='clock'}>
       <C f={f} k={k} lk={lk} line={line} variant={variant}/></ClayFocusShot>;}
   // v6：外の舞台もクレイ調（ClayWorld）。同じ舞台が続くときは約6.5秒ごとに3つの角度を順に使う
   const W0=WORLD_OF[line.st];if(W0){const Wd=WORLD[W0.id];const sh=Wd.shots[pick(ra+seg,Wd.shots.length)];const C=Wd.C;
