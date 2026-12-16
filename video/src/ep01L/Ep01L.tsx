@@ -106,7 +106,7 @@ const Extras:React.FC<{st:string,line:Line,li:number,f:number}>=({st,line,li,f})
   </group>;};
 
 // 1カット4〜8秒（Gemini 12/15）：同じ舞台が続くときは、約6.5秒ごとに別の角度へスパッと切り替える。1カットの中は1方向だけ動く
-const CUT=4.5*FPS; // 本家に寄せる②：3〜6秒で画が替わる
+const CUT=6.5*FPS;
 const cutOf=(f:number,a:number,b:number)=>{const n=Math.max(1,Math.round((b-a)/CUT));const L=(b-a)/n;const seg=Math.min(n-1,Math.floor((f-a)/L));return {seg,k:ez(f,a+seg*L,a+(seg+1)*L+6)};};
 const DC_ORDER=['wide','road','high','sky','roof'];
 const pick=(i:number,n:number)=>{const v=Math.floor(i);return Number.isFinite(v)?((v%n)+n)%n:0;};
@@ -114,30 +114,15 @@ const pick=(i:number,n:number)=>{const v=Math.floor(i);return Number.isFinite(v)
 const sideShift=(line:any,pos:number[],look:number[])=>{const o=line.ov;if(!o||o.k!=='list'||(o.items&&o.items.length>=10))return {pos,look};
   const dx=look[0]-pos[0],dz=look[2]-pos[2];const D=Math.hypot(dx,dz)||1;const rx=-dz/D,rz=dx/D;const d=0.24*Math.hypot(dx,look[1]-pos[1],dz);
   return {pos:[pos[0]+rx*d,pos[1],pos[2]+rz*d],look:[look[0]+rx*d,look[1],look[2]+rz*d]};};
-// 本家に寄せる①：物語の行は1カットおきにハヤトの顔〜胸のアップ（位置は各舞台の置き場所と同じ）
-type HayAt={at:number[],rotY:number,sit?:number};
-const hayOf=(line:any):HayAt|null=>{const st:string=line.st;const hr=line.hr??0;
-  if(st==='set:aisle')return line.story?{at:[-2.6,0,0.3],rotY:Math.PI/2-0.25}:null;
-  if(st==='set:break')return {at:[-0.4,0,-1.0],rotY:0,sit:0.44};
-  if(st.startsWith('set:bedroom'))return {at:[-0.3,0,-0.74],rotY:0,sit:0.32};
-  if(!line.story)return null;
-  const W=WORLD_OF[st];if(!W)return null;
-  if(W.id==='factory')return {at:[2.3,0,1.9],rotY:-0.55};
-  if(W.id==='hall')return hr>=21?{at:[-0.4,0,-6.1],rotY:Math.PI-0.35}:{at:[0.3,0,-2.6],rotY:Math.PI+0.3};
-  if(W.id==='res')return {at:[-0.4,0,1.3],rotY:0.35};
-  return null;};
-const faceCam=(h:HayAt,k:number,side:number)=>{const head=h.sit!==undefined?h.sit+0.44:0.76;const a=h.rotY+side*0.3;
-  const d=1.0-0.1*k;const fx=Math.sin(a),fz=Math.cos(a);
-  return {pos:[h.at[0]+fx*d,head+0.06,h.at[2]+fz*d],look:[h.at[0],head-0.1,h.at[2]],fov:36};};
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
   const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
-  if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[pick(ra+seg,SE.shots.length)];const hy=hayOf(line);const fc=hy&&seg%2===1?faceCam(hy,k,(ra+seg)%4<2?1:-1):null;
+  if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[pick(ra+seg,SE.shots.length)];
     const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
-    return <ClayFocusShot w={1920} h={1080} time={tm} cam={fc??{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={false} sky={id==='clock'}>
+    return <ClayFocusShot w={1920} h={1080} time={tm} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={false} sky={id==='clock'}>
       <C f={f} k={k} lk={lk} line={line} variant={variant}/></ClayFocusShot>;}
   // v6：外の舞台もクレイ調（ClayWorld）。同じ舞台が続くときは約6.5秒ごとに3つの角度を順に使う
-  const W0=WORLD_OF[line.st];if(W0){const Wd=WORLD[W0.id];const sh=Wd.shots[pick(ra+seg,Wd.shots.length)];const C=Wd.C;const hy=hayOf(line);const fc=hy&&seg%2===1?faceCam(hy,k,(ra+seg)%4<2?1:-1):null;
-    return <ClayFocusShot w={1920} h={1080} time={W0.time} cam={fc??{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={W0.id!=='hall'} sky={W0.id!=='hall'}>
+  const W0=WORLD_OF[line.st];if(W0){const Wd=WORLD[W0.id];const sh=Wd.shots[pick(ra+seg,Wd.shots.length)];const C=Wd.C;
+    return <ClayFocusShot w={1920} h={1080} time={W0.time} cam={{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={W0.id!=='hall'} sky={W0.id!=='hall'}>
       <C f={f} lk={lk} story={!!line.story} hr={line.hr??0} text={line.text} lit={W0.lit}/></ClayFocusShot>;}
   const st=STAGES[line.st];
   let shName=line.sh;
