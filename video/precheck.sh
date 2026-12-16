@@ -10,11 +10,14 @@ set -u
 OUT=precheck_out;MP4="";SCRIPT="";ARGS=()
 while [ $# -gt 0 ]; do case "$1" in --mp4) MP4="$2";shift 2;; --script) SCRIPT="$2";shift 2;; --out) OUT="$2";shift 2;; *) ARGS+=("$1");shift;; esac; done
 mkdir -p "$OUT";RC=0
-node check_geom.mjs "${ARGS[@]}" --out "$OUT/geom" > "$OUT/geom.log" 2>&1; G=$?
+# SKIP_GEOM=1：同じコードで回した geom.txt と vehicle.txt が OUT にあれば使い回す（書き出し後に --mp4 の検査だけ足すとき）
+if [ "${SKIP_GEOM:-}" = 1 ] && [ -f "$OUT/geom.txt" ]; then G=$(head -1 "$OUT/geom.txt" | grep -q "問題(見せない) 0件" && echo 0 || echo 1); else
+node check_geom.mjs "${ARGS[@]}" --out "$OUT/geom" > "$OUT/geom.log" 2>&1; G=$?; fi
 [ $G -ne 0 ] && RC=1
 SUM="幾何検査: $(head -1 "$OUT/geom.txt" 2>/dev/null || echo '実行失敗(geom.log を見る)')"
 # 車・トラック・バスの向きと進む向きのずれ（SceneLint が VehicleLint も出す）
-node check_vehicles.mjs "${ARGS[@]}" --out "$OUT/vehicle" > "$OUT/vehicle.log" 2>&1; V=$?
+if [ "${SKIP_GEOM:-}" = 1 ] && [ -f "$OUT/vehicle.txt" ]; then V=$(head -1 "$OUT/vehicle.txt" | grep -q "問題(見せない) 0件" && echo 0 || echo 1); else
+node check_vehicles.mjs "${ARGS[@]}" --out "$OUT/vehicle" > "$OUT/vehicle.log" 2>&1; V=$?; fi
 [ $V -ne 0 ] && RC=1
 SUM="$SUM
 車の向き: $(head -1 "$OUT/vehicle.txt" 2>/dev/null || echo '実行失敗(vehicle.log を見る)')"

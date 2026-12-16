@@ -251,7 +251,7 @@ const kindOf=(line:Line):{kind:'fact'|'pred'|'meta'|'story',src?:string}|null=>{
 
 // 効果音2種：ブレーカーの「カチッ」＝sfx:'click'、紙の札＝sfx:'paper'。一瞬の無音＝hush の行の頭
 const BGM_SRC='bgm/suno01.m4a',BGM_LEN=405;
-const bgmVol=(t:number,total:number,hush:number[])=>{let v=t<30?0.045:t<32?0.045-(t-30)/2*0.013:0.032;for(const h of hush){if(t>h-1.4&&t<h+0.1)v*=Math.max(0,Math.min(1,Math.abs(t-(h-0.65))/0.75-0.2));}
+const bgmVol=(t:number,total:number,hush:number[])=>{let v=t<30?0.125:t<32?0.125-(t-30)/2*0.035:0.09;for(const h of hush){if(t>h-1.4&&t<h+0.1)v*=Math.max(0,Math.min(1,Math.abs(t-(h-0.65))/0.75-0.2));}
   return v*Math.min(1,Math.max(0,(total-t)/2.5));};
 const Bgm33:React.FC=()=>{const seg=Math.floor(BGM_LEN*FPS);const n=Math.ceil(EP33_DUR/seg);const total=EP33_DUR/FPS;const hush=LINES.map((l,i)=>l.hush?LN[i].start:-99).filter(x=>x>0);
   return <>{Array.from({length:n},(_,k)=><Sequence key={'b'+k} from={k*seg} durationInFrames={seg} layout="none"><Audio src={staticFile(BGM_SRC)} volume={(fr:number)=>bgmVol((fr+k*seg)/FPS,total,hush)}/></Sequence>)}</>;};
