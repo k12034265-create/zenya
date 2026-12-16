@@ -11,6 +11,8 @@
 //   node yt.mjs upload <mp4> <meta.json> … check を通してから、必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
 //   node yt.mjs schedule <videoId> <ISO日時> … 非公開の動画を予約公開にする（KOHのOKのあと）
 //   node yt.mjs thumb <videoId> <jpg> … サムネを設定する
+//   node yt.mjs meta <videoId> <meta.json> … Studioで上げた非公開の動画に、check を通したタイトル・説明欄・タグを入れる
+//   ※Googleの監査を通っていないプロジェクトから upload した動画は「非公開（ロック）」になり公開できない。監査が通るまでは、ファイルだけKOHがStudioで上げ、残りを meta・thumb・schedule で行う
 // meta.json: {"title":"…","description":"…","tags":["…"],"categoryId":"28","madeForKids":false,"containsSyntheticMedia":false,"short":false}
 import fs from 'node:fs';
 import path from 'node:path';
@@ -288,7 +290,21 @@ async function thumb(id, jpg) {
   console.log('サムネを設定しました');
 }
 
+async function meta(id, metaF) {
+  if (!id || !metaF) die('使い方: node yt.mjs meta <videoId> <meta.json>');
+  const m = JSON.parse(fs.readFileSync(metaF, 'utf8'));
+  const ng = checkMeta(m); if (ng.length) die('投稿の準備NG: ' + ng.join(' / '));
+  await whoami();
+  const v = (await api(`${YT}/videos?part=snippet,status&id=${id}`)).items?.[0];
+  if (!v) die('動画が見つからない（このチャンネルの動画か確かめる）');
+  if (v.status.privacyStatus === 'public') die('公開中の動画は書きかえない（KOHのOKがあれば Studio で）');
+  const snippet = {title: m.title, description: m.description || '', tags: m.tags || [], categoryId: m.categoryId || v.snippet.categoryId || '28', defaultLanguage: 'ja', defaultAudioLanguage: 'ja'};
+  const status = {...v.status, selfDeclaredMadeForKids: !!m.madeForKids, containsSyntheticMedia: !!m.containsSyntheticMedia};
+  await api(`${YT}/videos?part=snippet,status`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, snippet, status})});
+  console.log(`タイトル・説明欄を入れました: ${id}（まだ非公開）`);
+}
+
 const [cmd, ...a] = process.argv.slice(2);
-const cmds = {auth, whoami, stats, analytics, review, check, upload, schedule, thumb};
-if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|schedule|thumb（先頭のコメントを見る）');
+const cmds = {auth, whoami, stats, analytics, review, check, upload, schedule, thumb, meta};
+if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|meta|schedule|thumb|review（先頭のコメントを見る）');
 await cmds[cmd](...a);
