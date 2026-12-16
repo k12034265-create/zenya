@@ -98,7 +98,7 @@ const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
       {h.ri===2&&rnd(h.k+11)>0.6&&<Tree at={[h.x+0.85,0,h.z-0.5]} s={0.6} seed={i}/>}
     </group>)}
     {/* 奥のマンションと山 */}
-    {[-9,-4.5,4,8.5].map((x,i)=><Apt key={i} at={[x,0,-11.6-(i%2)*0.6]} floors={5+(i%3)} glow={glow} wall={['#efe6d8','#e4e8ec','#f3ebe0','#dfe5e8'][i]}/>)}
+    {[-9,-4.5,4,8.5].map((x,i)=><Apt key={i} at={[x,0,-11.6-(i%2)*0.6]} floors={5+(i%3)} glow={glow} wall={['#cfe0ec','#f4d3c6','#d9e9d2','#e2d8ef'][i]}/>)}
     <Hills c={c}/>
     {/* 電柱と電線（町の大きさに縮める） */}
     <group position={[0,0,0.28]} scale={0.5}><PowerLine n={6} gap={8} at={[0,0,0]} h={3.4} sag={0.3}/></group>
@@ -189,7 +189,7 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* 区画をうめる低いビル（道と広場と大きなビルをよける） */}
     {useMemo(()=>{const a:any[]=[];const big=[[-4.2,-4.2],[-7.6,-4.6],[4.6,-4.6],[1.9,-3.9],[5,4.3],[8.2,4],[-8,4.4],[2.6,3.4]];
       for(let x=-12;x<=12;x+=2.5)for(let z=-12;z<=8;z+=2.4){if(Math.abs(x)<2.4||Math.abs(z)<2.3)continue;if(big.some(b=>Math.abs(b[0]-x)<2.2&&Math.abs(b[1]-z)<2.0))continue;a.push([x,z,a.length]);}return a;},[]).map((q:any)=>{const k=q[2];const r=rnd(k*13);const rot=q[1]>0?Math.PI:0;
-      return r<0.3?<LowOffice key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} wall={['#eeeae3','#e4e8ec','#f1e9dc'][k%3]}/>:r<0.55?<MixedBlock key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} h={2.2+rnd(k)*1.4}/>:r<0.8?<Apt key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} floors={5+(k%4)} glow={lit}/>:<GlassOffice key={'lo'+k} at={[q[0],0,q[1]]} w={1.6} d={1.4} h={2.6+rnd(k+3)*2} glass="#8fb8d8" glow={lit}/>;})}
+      return r<0.3?<LowOffice key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} wall={['#d6e6f0','#e6efd9','#f5dccd','#e7def2'][k%4]}/>:r<0.55?<MixedBlock key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} glow={lit} h={2.2+rnd(k)*1.4}/>:r<0.8?<Apt key={'lo'+k} at={[q[0],0,q[1]]} rotY={rot} floors={5+(k%4)} glow={lit}/>:<GlassOffice key={'lo'+k} at={[q[0],0,q[1]]} w={1.6} d={1.4} h={2.6+rnd(k+3)*2} glass="#8fb8d8" glow={lit}/>;})}
     {[[-11,-4.5,3.6],[-12,-8,5.4],[10.8,-4.8,4.4],[11.6,-8.5,6.0],[-3,-9,7.2],[2,-10,6.4],[7,-10.5,5.2],[-7.5,-10.5,4.6],[11,4,3.2]].map((q,i)=><GlassOffice key={'g'+i} at={[q[0],0,q[1]]} w={1.6+(i%3)*0.3} d={1.4} h={q[2]} glass={['#7fb2d9','#6fc1c4','#8aa6d8','#9fc6e0'][i%4]} glow={lit}/>)}
     {/* 広場（右手前）：石畳・ベンチ・植え込みの木・座る人 */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[2.6,-0.012,3.4]}><planeGeometry args={[3.0,2.4]}/><meshStandardMaterial color="#d9cdb8" roughness={1}/></mesh>
@@ -636,7 +636,7 @@ export const DIORAMAS:DioDef[]=[
   {id:'shopstreet',ja:'商店街',ground:'#8fae7a',lamps:SH_LAMPS,Set:ShopStreetSet,
     palette:{sky:'夕焼けの橙と桃',ground:'れんが色の石畳',hero:'提灯の列（橙）',accent:'のぼりの赤・青・緑',best:'夕方（帰り道・にぎわい）'},
     views:{wide:{cam:[0.2,0.6,5.0],look:[0,0.9,-6],fov:50},high:{cam:[3.5,5.5,6.5],look:[0,0,-4],fov:40},street:{cam:[-0.5,0.7,2.4],look:[0.4,0.6,-3],fov:50}}},
-  {id:'office',ja:'オフィス街',ground:'#c9c4b6',lamps:OF_LAMPS,Set:OfficeSet,
+  {id:'office',ja:'オフィス街',ground:'#b7c9b4',lamps:OF_LAMPS,Set:OfficeSet,
     palette:{sky:'澄んだ青',ground:'灰色の道と石畳',hero:'ガラスのビル（青・水色）',accent:'信号の赤とタクシーの黄',best:'朝・昼（仕事・経済・会社）'},
     views:{wide:{cam:[-6.5,5.2,9.5],look:[0.5,1.0,-1],fov:42},street:{cam:[-2.6,0.7,3.2],look:[1.5,0.9,-1.5],fov:48},top:{cam:[0.5,12,6],look:[0,0,-1],fov:40}}},
   {id:'campus',ja:'大学・研究所',ground:'#8fbf6e',lamps:CP_LAMPS,Set:CampusSet,

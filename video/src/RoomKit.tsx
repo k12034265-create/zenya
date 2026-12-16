@@ -12,7 +12,7 @@ import {RBox,Shade,rgeo} from './SoftKit';
 import {Strut,Pipe} from './InfraKit';
 
 export const ROOM={
-  WALL:'#f3e4cf',WALL2:'#ead7bf',BASE:'#d9b994',FLOOR:'#c9a77f',FLOOR2:'#b8936a',CEIL:'#f6f4ef',
+  WALL:'#dce8d6',WALL2:'#cddcc5',BASE:'#b9a27f',FLOOR:'#c9a77f',FLOOR2:'#b8936a',CEIL:'#f6f4ef',
   WOOD:'#c99560',WOOD2:'#a8743f',METAL:'#8d949c',METAL2:'#5d636b',BLACK:'#2b2e34',WHITE:'#f7f5f0',PAPER:'#fbf8f1',
   INK:'#9aa0a8',RED:'#d9423b',GREEN:'#6fae6a',LEAF:'#5f9b58',POT:'#c8754a',GLASS:'#cfe3ee',
   BOOK:['#b5473f','#3f6aa0','#d9a441','#5d8a5a','#7a5a8f','#e6dccb','#2f4a63','#c26a3a'],
