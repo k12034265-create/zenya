@@ -56,6 +56,20 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&Math.abs(ca.r-cb.r)+Math.abs(ca.g-cb.g)+Math.abs(ca.b-cb.b)<0.06&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
       const near=b.flat===a.flat?Math.abs(b.b.min[ax]-av)<0.003:(Math.abs(bmin-av)<0.0015||Math.abs(bmax-av)<0.0015);if(!near)continue;
       const o2=['x','y','z'].filter(k=>k!==ax) as ('x'|'y'|'z')[];if(o2.every(k=>a.b.min[k]<b.b.max[k]-0.005&&a.b.max[k]>b.b.min[k]+0.005))out.push({k:'ちらつき',d:`${a.desc} と ${b.desc} が同じ面で重なる`});}}
+    // 3b) 壁・床と同じ面の板（窓ガラスが壁と同じ深さでモザイクになる、2026-12-16 見本集 #2）
+    //     壁・床は lintSkip（背景だけ）でも比べる。3mm 以内で面が重なっていたら × 。少し手前（5mm 以上）へ出せば消える
+    {const surf:{b:THREE.Box3,desc:string}[]=[];scene.traverse(o=>{const m=o as THREE.Mesh;if(!(m as any).isMesh||m.userData.shadow||isGhost(m))return;
+        let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
+        if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
+        const z=b.getSize(new THREE.Vector3());const d=[z.x,z.y,z.z].sort((p,q)=>q-p);if(d[0]*d[1]>2&&d[2]<0.03)surf.push({b,desc:descOf(m,b)});});
+      for(const a of items){if(a.flat<0||isSurf(a))continue;const ax=['x','y','z'][a.flat] as 'x'|'y'|'z';const av=a.b.min[ax];
+        const o2=['x','y','z'].filter(k=>k!==ax) as ('x'|'y'|'z')[];
+        for(const w of surf){const sz=w.b.getSize(new THREE.Vector3());if(sz[ax]>=0.03)continue; // 向きの違う面
+          if(av<w.b.min[ax]-0.003||av>w.b.max[ax]+0.003)continue;
+          if(o2.every(k=>a.b.min[k]<w.b.max[k]-0.005&&a.b.max[k]>w.b.min[k]+0.005)){out.push({k:'壁と同じ面',d:`${a.desc} が ${w.desc} と同じ深さ（5mm以上手前へ）`});break;}}}}
+    // 3c) 車輪が寝ている（userData.wheel の輪の軸が上を向く。2026-12-15 自転車の輪が寝たまま回っていた、見本集 #4）
+    scene.traverse(o=>{if(!o.userData.wheel)return;let v=true,p:THREE.Object3D|null=o;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
+      const ax=new THREE.Vector3(0,0,1).transformDirection(o.matrixWorld);if(Math.abs(ax.y)>0.5)out.push({k:'車輪が寝ている',d:`${o.name||'輪'} 軸の上向き${Math.abs(ax.y).toFixed(2)}（輪は立てて、軸は横）`});});
     // 4) 半透明どうしの重なり（並び順が毎コマ入れ替わってちらつく）
     const tr=items.filter(it=>{const mt=it.m.material as any;return mt&&mt.transparent&&mt.opacity<0.999&&mt.opacity>0.01;});
     for(let i=0;i<tr.length;i++)for(let j=i+1;j<tr.length;j++)if(tr[i].b.intersectsBox(tr[j].b))out.push({k:'半透明の重なり',d:`${tr[i].desc} と ${tr[j].desc}`});
@@ -72,7 +86,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
         const c=new THREE.Vector3(wp.x,wp.y+0.35*sc,wp.z).project(camera);const inView=c.z<1&&Math.abs(c.x)<1.15&&Math.abs(c.y)<1.15;
         mot.push({i,p:[+wp.x.toFixed(3),+wp.y.toFixed(3),+wp.z.toFixed(3)],f:[+fw.x.toFixed(3),+fw.z.toFixed(3)],walk:+(o.userData.walk||0).toFixed(3),inView});
         if(!inView)return;
-        const hx=0.09*sc,core=new THREE.Box3(new THREE.Vector3(wp.x-hx,wp.y+0.1*sc,wp.z-hx),new THREE.Vector3(wp.x+hx,wp.y+0.6*sc,wp.z+hx));
+        const sitY=o.userData.sit!==undefined&&o.userData.sit!==null?o.userData.sit*(o.parent?o.parent.getWorldScale(new THREE.Vector3()).y:1)+0.03*sc:0; // 座っている人は座面より上だけを体の芯にする（座面との接しは「座りの浮き」で見る）
+        const hx=0.09*sc,core=new THREE.Box3(new THREE.Vector3(wp.x-hx,wp.y+Math.max(0.1*sc,sitY),wp.z-hx),new THREE.Vector3(wp.x+hx,wp.y+0.6*sc,wp.z+hx));
         const mine=new Set<THREE.Object3D>();o.traverse(q=>mine.add(q));
         scene.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||mine.has(m)||m.userData.shadow||m.userData.lintSkip||isGhost(m))return;
           let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible||p.userData.lintSkip){v=false;break;}p=p.parent;}if(!v)return;
@@ -80,19 +95,47 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
           const z=b.getSize(new THREE.Vector3());const d=[z.x,z.y,z.z].sort((p,q)=>q-p);if((d[0]>9&&d[1]>3)||d[2]<0.003)return; // 床・壁・紙のように薄い面は対象外
           const dx=Math.min(core.max.x,b.max.x)-Math.max(core.min.x,b.min.x),dy=Math.min(core.max.y,b.max.y)-Math.max(core.min.y,b.min.y),dz=Math.min(core.max.z,b.max.z)-Math.max(core.min.z,b.min.z);
           const th=0.04*sc;if(dx>th&&dy>th&&dz>th)pen.push({i,who:'人'+i,with:descOf(m,b),part:nameOf(m),depth:[+dx.toFixed(2),+dy.toFixed(2),+dz.toFixed(2)]});});});
+      // 座った人の浮き・食い込み（userData.sit＝座面の高さ。腰の真下でいちばん高い面と比べる。2026-12-16 ベッドで浮いて座る、見本集 #1）
+      ps.forEach((o,i)=>{if(o.userData.sit===undefined||o.userData.sit===null)return;const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();o.matrixWorld.decompose(wp,wq,ws);
+        const ps0=o.parent?o.parent.getWorldScale(new THREE.Vector3()).y:1;const seat=wp.y+o.userData.sit*ps0;const sc=ws.y;
+        const c=new THREE.Vector3(wp.x,seat,wp.z).project(camera);if(!(c.z<1&&Math.abs(c.x)<1.05&&Math.abs(c.y)<1.05))return;
+        const mine=new Set<THREE.Object3D>();o.traverse(q=>mine.add(q));let top=-1e9,what='';
+        scene.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||mine.has(m)||m.userData.shadow||isGhost(m))return;let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
+          if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
+          const r=0.06*sc;if(b.max.x<wp.x-r||b.min.x>wp.x+r||b.max.z<wp.z-r||b.min.z>wp.z+r)return;if(b.max.y>seat+0.15*sc)return; // 腰より上（背もたれ・机）は見ない
+          if(b.max.y>top){top=b.max.y;what=descOf(m,b);}});
+        const g=seat-top,th=0.03*sc;
+        if(g>0.25*sc)out.push({k:'座りの浮き',d:`人${i} 座面${seat.toFixed(2)}の下 ${(0.25*sc*100).toFixed(0)}cm に何もない（空気に座っている）`});
+        else if(g>th)out.push({k:'座りの浮き',d:`人${i} が ${what} から ${(g*100).toFixed(1)}cm 浮いて座る（sit を座面に合わせる）`});
+        else if(g<-th)out.push({k:'座りの食い込み',d:`人${i} が ${what} に ${(-g*100).toFixed(1)}cm 沈んで座る`});});
       if(mot.length)console.log('[MOT]'+JSON.stringify({tag,s:+s.toFixed(2),mot,pen}));}
+    // 場面の名前（同じ舞台が長く続くかを check_geom が数える）と、主役（userData.hero）の画面上の箱（札がかぶるかを見る）
+    {const hero:any[]=[];scene.traverse(o=>{if(!o.userData.hero)return;let v=true,p:THREE.Object3D|null=o;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
+      const b=new THREE.Box3();o.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||isGhost(m)||m.userData.shadow)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld));});if(b.isEmpty())return;let x0=1,y0=1,x1=-1,y1=-1,front=0;
+      for(let k=0;k<8;k++){const v=new THREE.Vector3(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).project(camera);if(v.z<1)front++;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+      if(front<8||x1<-1||x0>1||y1<-1||y0>1)return;
+      hero.push({n:String(o.userData.hero),r:[(x0+1)/2,(1-y1)/2,(x1+1)/2,(1-y0)/2].map(v=>+Math.max(0,Math.min(1,v)).toFixed(3))});});
+      console.log('[SCN]'+JSON.stringify({tag,s:+s.toFixed(2),hero}));}
     if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),n:items.length,items:out}));
   },1);
   return <VehicleLint s={s} tag={tag}/>;}; // 車の向き（[VEH]）も同じ場面で出す。check_vehicles.mjs が読む
 
 // 画面に重ねる文字：はみ出し・途中の折り返しを調べる
-export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffect(()=>{const out:any[]=[];const W=window.innerWidth,H=window.innerHeight;
+const rgba=(c:string):number[]|null=>{const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(',').map(x=>parseFloat(x));return [v[0],v[1],v[2],v.length>3?v[3]:1];};
+const lum=(c:number[])=>{const f=(v:number)=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);};
+const contrast=(a:number[],b:number[])=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffect(()=>{const out:any[]=[];const W=window.innerWidth,H=window.innerHeight;const cards=new Set<HTMLElement>();const rects:any[]=[];
   document.body.querySelectorAll('div,span,b').forEach(c=>{const e=c as HTMLElement;if([...e.childNodes].every(n=>n.nodeType!==3||!(n.textContent||'').trim()))return;const t=(e.textContent||'').trim();
     let op=1;for(let q:HTMLElement|null=e;q;q=q.parentElement){op*=parseFloat(getComputedStyle(q).opacity);if(getComputedStyle(q).display==='none')op=0;}if(op<0.05)return;
     const range=document.createRange();range.selectNodeContents(e);const rs=[...range.getClientRects()].filter(r=>r.width>0);if(!rs.length)return;
     const fs=parseFloat(getComputedStyle(e).fontSize);const lines:number[]=[];for(const r of rs){const cy=r.bottom;if(!lines.some(l=>Math.abs(l-cy)<fs*0.6))lines.push(cy);}
     if(lines.length>1){const lastTop=Math.max(...lines);const lastW=rs.filter(r=>Math.abs(r.bottom-lastTop)<fs*0.6).reduce((a,r)=>a+r.width,0);if(lastW<fs*2.6)out.push({k:'1〜2文字だけ折り返し',d:t.slice(-12)});}
     const fit=parseFloat(e.closest('[data-fit]')?.getAttribute('data-fit')||'1');if(fit<0.85)out.push({k:'自動で大きく縮めた（文を短くする）',d:t.slice(0,20)+' ×'+fit});
-    for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}});
+    for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}
+    // 字と札の地の明るさの差（暗い札に暗い字・淡い札に白い字、2026-12-15 見本集 #5）。地の色が無い字（字幕のフチ字）は見ない
+    {const fg=rgba(getComputedStyle(e).color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
+      if(fg&&bg){const cr=contrast(fg,bg);if(cr<3)out.push({k:'字が地に溶ける',d:`${t.slice(0,16)} 明るさの差${cr.toFixed(1)}（3以上に。暗い地は白い字）`});}
+      if(card&&!cards.has(card)){const r=card.getBoundingClientRect();if(r.top<H*0.8&&r.width<W*0.9){cards.add(card);rects.push({t:t.slice(0,12),r:[r.left/W,r.top/H,r.right/W,r.bottom/H].map(v=>+v.toFixed(3))});}}}});
+  if(rects.length)console.log('[CARD]'+JSON.stringify({tag,s:+s.toFixed(2),cards:rects}));
   if(out.length)console.log('[LINT]'+JSON.stringify({tag,s:+s.toFixed(2),items:out}));});
   return null;};
