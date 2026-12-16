@@ -46,9 +46,9 @@ const Factory:React.FC<WProps>=({f,lk,story,hr,lit})=>{const t=f/30;
       <mesh position={[0,0.33,0]} rotation={[0,t*4+i,0]}><cylinderGeometry args={[0.34,0.34,0.02,24]}/><M c="#8b95a5"/></mesh>
       {[0,1,2].map(k=><mesh key={k} position={[0,0.345,0]} rotation={[0,t*6+i+k*2.09,0]}><boxGeometry args={[0.6,0.012,0.08]}/><M c="#5d6878"/></mesh>)}</group>)}
     {/* 入り口 */}
-    <RBox w={1.3} h={1.55} d={0.1} r={0.04} at={[1.6,0,-0.1]} color="#5d6673" shadow={false} sink/>
+    <RBox w={1.3} h={1.55} d={0.1} r={0.04} at={[1.6,0,-0.1]} color="#8d8aa0" shadow={false} sink/>
     <mesh position={[1.6,0.74,-0.04]}><planeGeometry args={[1.12,1.38]}/><M c="#ffe9bf" e="#ffd98a" ei={0.3+lit*0.4}/></mesh>
-    <mesh position={[1.6,0.74,-0.03]}><boxGeometry args={[0.035,1.36,0.02]}/><M c="#5d6673"/></mesh>
+    <mesh position={[1.6,0.74,-0.03]}><boxGeometry args={[0.035,1.36,0.02]}/><M c="#8d8aa0"/></mesh>
     <mesh position={[1.6,1.62,-0.05]}><planeGeometry args={[1.5,0.22]}/><M c="#2f3a4c" e="#ffd27a" ei={0.15}/></mesh>
     {/* 塀・木・街灯・送電の小屋 */}
     {Array.from({length:12},(_,i)=><RBox key={i} w={0.08} h={0.7} d={0.08} r={0.03} at={[-4.6+i*0.85,0,1.2]} color="#9aa4b2" shadow={false}/>)}
@@ -156,12 +156,12 @@ const Station:React.FC<WProps>=({f})=>{const t=f/30;
     <mesh position={[0,1.7,-1.79]}><circleGeometry args={[0.34,32]}/><M c="#fffdf6"/></mesh>
     <mesh position={[0,1.7,-1.78]} rotation={[0,0,-t*0.2]}><boxGeometry args={[0.03,0.24,0.01]}/><M c="#2a2f3a"/></mesh>
     {/* 駅の入口：枠つきのガラスの引き戸2枚＋中の明かり */}
-    <RBox w={1.7} h={1.5} d={0.1} r={0.04} at={[0,0,-1.82]} color="#5d6673" shadow={false} sink/>
+    <RBox w={1.7} h={1.5} d={0.1} r={0.04} at={[0,0,-1.82]} color="#8d8aa0" shadow={false} sink/>
     <mesh position={[0,0.72,-1.76]}><planeGeometry args={[1.5,1.36]}/><M c="#ffe9bf" e="#ffd98a" ei={0.35}/></mesh>
     {[-0.375,0.375].map((x,i)=><group key={i} position={[x,0.72,-1.745]}>
       <mesh><planeGeometry args={[0.7,1.3]}/><meshStandardMaterial color="#cfe6f5" transparent opacity={0.45} roughness={0.15}/></mesh>
       <mesh position={[i?-0.3:0.3,0,0.01]}><boxGeometry args={[0.04,0.26,0.02]}/><M c="#d9dde3"/></mesh></group>)}
-    <mesh position={[0,0.72,-1.74]}><boxGeometry args={[0.04,1.34,0.02]}/><M c="#5d6673"/></mesh>
+    <mesh position={[0,0.72,-1.74]}><boxGeometry args={[0.04,1.34,0.02]}/><M c="#8d8aa0"/></mesh>
     </group>
     <ClayPlane w={12} d={6} at={[0,0,0.8]} kind="stone" color="#e6dccb" rep={3}/>
     {[[-3.8,-0.6],[3.8,-0.4],[-5,1.6],[5,1.8]].map(([x,z],i)=><ClayTree key={i} at={[x,0,z]} k={i} s={0.9} t={t}/>)}

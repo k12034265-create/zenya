@@ -17,9 +17,9 @@ import {ZSANS} from '../zfonts';
 export const CLAY={
   day:{sky:['#9fd0ee','#f3efe6'],hemi:['#fff7ec','#c9b79c',1.25],sun:['#fff1dc',1.35],ground:'#b5dc8f',fog:'#eef3ee'},
   dusk:{sky:['#f3b98f','#f7dcc0'],hemi:['#ffe9d6','#a98f86',1.1],sun:['#ffcf9e',1.25],ground:'#c4d79a',fog:'#f2d7c2'},
-  night:{sky:['#2a3768','#6a6fa8'],hemi:['#c3cdff','#4a4566',1.0],sun:['#ffe4b8',0.7],ground:'#7d9a8c',fog:'#4a5482'},
+  night:{sky:['#6d7cc9','#f0bcc8'],hemi:['#eae6ff','#8c86a8',1.3],sun:['#ffe4c4',1.0],ground:'#a9c79a',fog:'#a7a6d6'},
   room:{sky:['#f3ece2','#f3ece2'],hemi:['#fff6ea','#bfa58a',1.2],sun:['#fff3e2',1.2],ground:'#d9c3a3',fog:'#f3ece2'},
-  roomNight:{sky:['#3a4470','#3a4470'],hemi:['#dfe4ff','#6a6480',1.05],sun:['#cdd8ff',0.8],ground:'#8a8fa8',fog:'#5a6290'},
+  roomNight:{sky:['#efe4d8','#efe4d8'],hemi:['#fff3e4','#a8998e',1.25],sun:['#ffe8cc',1.1],ground:'#d4c2a8',fog:'#efe4d8'},
 } as const;
 export type ClayTime=keyof typeof CLAY;
 const PASTEL={wall:['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0'],roof:['#d9705f','#6f8fb8','#7fae8a','#c98b5b','#9b84b8','#e0a14f']};
