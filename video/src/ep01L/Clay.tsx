@@ -74,7 +74,7 @@ const SkyDome:React.FC<{top:string,bot:string}>=({top,bot})=>{
     fragmentShader:'uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){float k=smoothstep(-0.05,0.6,p.y);gl_FragColor=vec4(mix(b,a,k),1.0);}'}),[top,bot]);
   return <mesh material={mat} userData={{lintSkip:true}}><sphereGeometry args={[80,32,16]}/></mesh>;};
 
-const Cam:React.FC<{pos:number[],look:number[],fov:number}>=({pos,look,fov})=>{
+export const Cam:React.FC<{pos:number[],look:number[],fov:number}>=({pos,look,fov})=>{
   const {camera}=useThree();
   React.useLayoutEffect(()=>{const c=camera as THREE.PerspectiveCamera;c.position.set(pos[0],pos[1],pos[2]);c.fov=fov;c.updateProjectionMatrix();c.lookAt(look[0],look[1],look[2]);});
   return null;};

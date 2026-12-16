@@ -21,6 +21,7 @@ import {HtmlLint} from '../SceneLint';
 import {SETS} from './Sets';
 import {ClayFocusShot,ClayTime} from './Clay';
 import {WORLD,WORLD_OF} from './ClayWorld';
+import {RecIntro} from './RecIntro';
 const setTime=(id:string,t:string):ClayTime=>id==='clock'?'night':t==='night'?'roomNight':'room';
 
 export const LINT=!!(getInputProps() as any).lint;
@@ -314,6 +315,7 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
     <AbsoluteFill><Scene3D f={f}/></AbsoluteFill>
     <TextRoot>
       {line.ov.k!=='none'&&<Overlay key={li} o={line.ov} t={t-4}/>}
+      {line.rec&&!LINES.slice(0,li).some(l=>l.rec===line.rec)&&<RecIntro key={'ri'+li} r={line.rec} t={t} dur={Math.round(LN[li].dur*FPS)+6}/>}
       {showClock&&<Clock24 hr={line.hr??0} recs={recs} now={line.rec??0} t={f-S(iClk)}/>}
       {kd&&kd.kind!=='story'&&<KindTag kind={kd.kind} src={kd.src} t={t+3}/>}
       {sub&&<Sub text={sub}/>}
