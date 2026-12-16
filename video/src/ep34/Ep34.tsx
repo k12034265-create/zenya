@@ -170,9 +170,9 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
     <div style={{display:'grid',gridTemplateColumns:many?'1fr 1fr 1fr':'1fr',gap:many?10:14,marginTop:14}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-6-i*(many?5:10),8);const hot=o.hi===i+1;
         return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'#eef1f6':'transparent',color:hot?'#fff':INK,borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
-          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:TEAL}}>● </span>}{x}</div>;})}
+          {many&&<span style={{color:hot?'#fff':TEAL}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:hot?'#fff':TEAL}}>● </span>}{x}</div>;})}
     </div></div>;};
-const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
+const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#b5600f':'#7a5cc7';
   return <div style={{position:'absolute',right:80,top:155,width:860,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
     <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:26,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:30,fontWeight:900,color:SUBC}}>{o.when}</span></div>
     <div style={{fontSize:30,fontWeight:800,color:SUBC,marginTop:10}}>{o.who}</div>
@@ -194,7 +194,7 @@ const Meter:React.FC<{h:number,label:string,t:number,tr:number}>=({h,label,t,tr}
   <div style={{display:'flex',justifyContent:'space-between',fontSize:17,fontWeight:900,marginTop:4}}><span style={{color:TEAL}}>AI {h<1?(h>0?'少し':'0時間'):h+'時間'}</span><span style={{color:SUBC}}>人間 {h<1?'ほぼ8時間':(8-h)+'時間'}</span></div>
 </div>;};
 // この行の種類（記録・予測・試算・作り話）と出典
-const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['試算','#e08a2e'],story:['作り話','#c2577a']}[kind];
+const KindLine2:React.FC<{kind:'fact'|'pred'|'meta'|'story',src?:string,t:number}>=({kind,src='',t})=>{const L={fact:['記録','#2f8f6f'],pred:['予測','#7a5cc7'],meta:['試算','#b5600f'],story:['作り話','#c2577a']}[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
     <div style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,253,246,.92)',borderRadius:6,padding:'4px 14px 4px 4px'}}>
       <span style={{background:L[1],color:'#fff',fontWeight:900,fontSize:19,padding:'3px 10px',borderRadius:4,whiteSpace:'nowrap'}}>{L[0]}</span>
