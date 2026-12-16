@@ -22,6 +22,8 @@ import {SETS} from './Sets';
 import {ClayFocusShot,ClayTime} from './Clay';
 import {WORLD,WORLD_OF} from './ClayWorld';
 import {RecIntro} from './RecIntro';
+import {PALE_OF} from './recdoc';
+import {Img} from 'remotion';
 const setTime=(id:string,t:string):ClayTime=>id==='clock'?'night':t==='night'?'roomNight':'room';
 
 export const LINT=!!(getInputProps() as any).lint;
@@ -132,6 +134,12 @@ const faceCam=(h:HayAt,k:number,side:number)=>{const head=h.sit!==undefined?h.si
   return {pos:[h.at[0]+fx*d,head+0.06,h.at[2]+fz*d],look:[h.at[0],head-0.1,h.at[2]],fov:36};};
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];const [ra,rb]=runOf(li);
   const a=S(ra),b=rb+1<LN.length?S(rb+1):EP_DUR;const lk=ez(f,a,b);const {seg,k}=cutOf(f,a,b);
+  const pale=line.st==='futureMorn'?PALE_OF.find(([h])=>line.text.startsWith(h))?.[1]:undefined;
+  if(pale){const a0=S(li),b0=li+1<LN.length?S(li+1):EP_DUR;const u=(f-a0)/Math.max(1,b0-a0);const dir=li%2?1:-1;
+    return <AbsoluteFill style={{background:'#f4efe6',overflow:'hidden'}}>
+      <Img src={staticFile(`ep01L/pale/${pale}.jpg`)} style={{position:'absolute',width:'100%',height:'100%',objectFit:'cover',transform:`scale(${1.04+0.06*u}) translateX(${dir*(u-0.5)*28}px)`}}/>
+      <AbsoluteFill style={{background:'radial-gradient(ellipse at center, rgba(255,255,255,0) 55%, rgba(244,239,230,0.45) 100%)'}}/>
+    </AbsoluteFill>;}
   if(line.st.startsWith('set:')){const [,id,variant]=line.st.split(':');const SE=SETS[id];const sh=SE.shots[pick(ra+seg,SE.shots.length)];const hy=hayOf(line);const fc=hy&&seg%2===1?faceCam(hy,k,(ra+seg)%4<2?1:-1):null;
     const C=SE.C;const tm=setTime(id,variant==='night'||variant==='eve'?'night':SE.time);
     return <ClayFocusShot w={1920} h={1080} time={tm} cam={fc??{...sideShift(line,mix(sh.cam,sh.cam2,k),sh.look),fov:sh.fov}} ground={false} sky={id==='clock'}>
