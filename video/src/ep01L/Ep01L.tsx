@@ -209,8 +209,8 @@ const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o
     <MiniTree x={1700} y={890} s={0.95} c="#6fa57a"/><MiniHouse x={1740} y={870} s={1.05} wall="#f0e0c4" roof="#7a9cc9" flip/><MiniTree x={1850} y={830} s={1.1} c="#4f7d5c" pine/>
     {/* 題名：木の看板 */}
     <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',transform:`translateY(${(1-a)*-20}px)`}}>
-      <div style={{background:'linear-gradient(#b0804f,#8d6038) #9a6a40',borderRadius:18,padding:'10px 46px 14px',boxShadow:'0 8px 0 #6b4628, 0 16px 24px rgba(0,0,0,.4)',border:'4px solid #c99a66'}}>
-        <span style={{fontSize:62,fontWeight:900,color:'#fff6e3',letterSpacing:2,textShadow:'0 3px 0 rgba(0,0,0,.25)'}}>{(o.title||'').replace('12の記録','')}<span style={{color:'#ffb347'}}>12</span>の記録</span></div></div>
+      <div style={{background:'linear-gradient(#a0703f,#7f552f) #8f6237',borderRadius:18,padding:'10px 46px 14px',boxShadow:'0 8px 0 #6b4628, 0 16px 24px rgba(0,0,0,.4)',border:'4px solid #c99a66'}}>
+        <span style={{fontSize:62,fontWeight:900,color:'#fff6e3',letterSpacing:2,textShadow:'0 3px 0 rgba(0,0,0,.25)'}}>{(o.title||'').replace('12の記録','')}<span style={{color:'#ffd56b'}}>12</span>の記録</span></div></div>
     <div style={{position:'absolute',left:190,right:190,top:196,bottom:196,display:'grid',gridTemplateColumns:'repeat(4,1fr)',gridTemplateRows:'repeat(3,1fr)',gap:'30px 34px'}}>
       {o.items.map((x:string,i:number)=>{const b=io(t-8-i*5,10);const pop=b<1?1+0.12*Math.sin(b*Math.PI):1;const hot=hi===i+1;const dim=hi&&!hot;const c=REC_C[i%REC_C.length];
         const lines=(REC_BR[x]||x).split('\n');
