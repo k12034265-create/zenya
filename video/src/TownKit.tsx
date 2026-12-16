@@ -4,6 +4,7 @@
 // 決まり（rules 11）: at は底の中心。影は形を決めた影（Shade）。角は丸める（RBox）。模様は面から3mm手前。半透明なし。文字は3Dに書かない
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
+import {lumpGeo,softConeGeo,ClayMat,shadeC,CLAY_LEAF,CLAY_PINE,CLAY_TRUNK} from './ClayBase';
 import {RBox,Shade} from './SoftKit';
 import {Person2,PERSON2_H} from './Person2';
 import {Strut} from './InfraKit';
@@ -415,24 +416,27 @@ export const Fence:React.FC<{len?:number,at?:number[],rotY?:number,h?:number,col
 // =====================================================================
 // 広葉樹：幹＋丸い葉のかたまり3〜5個（でこぼこ）
 export const Tree:React.FC<{at?:number[],s?:number,seed?:number,color?:string}>=({at=[0,0,0],s=1,seed=0,color})=>{
-  const B=useMemo(()=>Array.from({length:5},(_,i)=>({x:(rnd(seed*7+i)-0.5)*0.36,y:1.0+rnd(seed*3+i)*0.35,z:(rnd(seed*5+i)-0.5)*0.3,r:0.26+rnd(seed*11+i)*0.12,c:color??TOWN.LEAF[Math.floor(rnd(seed*13+i)*3)]})),[seed,color]);
+  // 粘土の丸い木（ClayBase）：でこぼこの塊4〜5個、くすんだ緑を塊ごとに少し変える
+  const g0=color??CLAY_LEAF[Math.floor(rnd(seed*13+1)*CLAY_LEAF.length)];
+  const B=useMemo(()=>Array.from({length:5},(_,i)=>({x:(rnd(seed*7+i)-0.5)*0.4,y:(i===0?0.95:0.9+rnd(seed*3+i)*0.36),z:(rnd(seed*5+i)-0.5)*0.32,r:(i===0?0.36:0.24+rnd(seed*11+i)*0.1),c:shadeC(g0,0.86+rnd(seed*17+i)*0.22)})),[seed,g0]);
   return <group position={at as any} scale={s}>
-    <Shade w={0.8} d={0.8} at={[0,0,0]} h={0.8} round o={0.32}/>
-    <mesh position={[0,0.5,0]}><cylinderGeometry args={[0.05,0.08,1.0,12]}/><meshStandardMaterial color={TOWN.TRUNK} roughness={0.9}/></mesh>
-    {B.map((b,i)=><mesh key={i} position={[b.x,b.y,b.z]} userData={{allowSink:true}}><icosahedronGeometry args={[b.r,2]}/><meshStandardMaterial color={b.c} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.8} d={0.8} at={[0,0,0]} h={0.8} round o={0.3}/>
+    <mesh position={[0,0.42,0]}><cylinderGeometry args={[0.06,0.1,0.84,16]}/><ClayMat c={CLAY_TRUNK}/></mesh>
+    <mesh position={[0,0.02,0]} scale={[1,0.35,1]}><sphereGeometry args={[0.11,16,10]}/><ClayMat c={CLAY_TRUNK}/></mesh>
+    {B.map((b,i)=><mesh key={i} position={[b.x,b.y,b.z]} geometry={lumpGeo(b.r,seed*5+i)} userData={{allowSink:true}}><ClayMat c={b.c}/></mesh>)}
   </group>;};
-// 針葉樹：幹＋円すいを3段
+// 針葉樹：幹＋先と裾の丸い円すいを3段
 export const Pine:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=>
   <group position={at as any} scale={s}>
-    <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.8} round o={0.32}/>
-    <mesh position={[0,0.15,0]}><cylinderGeometry args={[0.045,0.06,0.3,10]}/><meshStandardMaterial color={TOWN.TRUNK}/></mesh>
-    {[[0.55,0.36,0.3],[0.85,0.28,0.55],[1.12,0.2,0.8]].map(([h,r,y],i)=><mesh key={i} position={[0,y as number,0]} userData={{allowSink:true}}><coneGeometry args={[r as number,h as number*0.6,10]}/><meshStandardMaterial color={i===1?'#5a9a64':TOWN.PINE} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.8} round o={0.3}/>
+    <mesh position={[0,0.15,0]}><cylinderGeometry args={[0.045,0.06,0.3,12]}/><ClayMat c={CLAY_TRUNK}/></mesh>
+    {[[0.4,0.5,0.24],[0.32,0.44,0.5],[0.23,0.4,0.74]].map(([r,h,y],i)=><mesh key={i} position={[0,y,0]} geometry={softConeGeo(r,h)} userData={{allowSink:true}}><ClayMat c={CLAY_PINE[i%3]}/></mesh>)}
   </group>;
-// 植え込み：低い丸いかたまり
+// 植え込み：低い丸い粘土のかたまり
 export const Bush:React.FC<{at?:number[],s?:number,seed?:number}>=({at=[0,0,0],s=1,seed=0})=>
   <group position={at as any} scale={s}>
-    <Shade w={0.5} d={0.35} at={[0,0,0]} h={0.2} round o={0.3}/>
-    {[-0.12,0.02,0.14].map((x,i)=><mesh key={i} position={[x,0.1+rnd(seed+i)*0.03,(rnd(seed*3+i)-0.5)*0.08]} userData={{allowSink:true}}><icosahedronGeometry args={[0.12+rnd(seed*5+i)*0.03,2]}/><meshStandardMaterial color={TOWN.LEAF[i%3]} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.5} d={0.35} at={[0,0,0]} h={0.2} round o={0.28}/>
+    {[-0.12,0.02,0.14].map((x,i)=><mesh key={i} position={[x,0.1+rnd(seed+i)*0.03,(rnd(seed*3+i)-0.5)*0.08]} geometry={lumpGeo(0.12+Math.round(rnd(seed*5+i)*3)*0.01,seed+i)} userData={{allowSink:true}}><ClayMat c={CLAY_LEAF[(seed+i)%CLAY_LEAF.length]}/></mesh>)}
   </group>;
 // 山：でこぼこの円すい＋雪の帽子
 export const Mountain:React.FC<{at?:number[],h?:number,r?:number,snow?:boolean,color?:string}>=({at=[0,0,0],h=3,r=2.2,snow=true,color='#7f9e74'})=>{

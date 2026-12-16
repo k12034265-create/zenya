@@ -14,17 +14,18 @@ import React,{useMemo} from 'react';
 import * as THREE from 'three';
 import {Shade} from './SoftKit';
 import {TOWN} from './TownKit';
+import {lumpGeo} from './ClayBase';
 
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const TRUNK='#7a5638';
-const Mat:React.FC<{c:string,r?:number,flat?:boolean}>=({c,r=0.85,flat=true})=><meshStandardMaterial color={c} roughness={r} flatShading={flat}/>;
+const Mat:React.FC<{c:string,r?:number,flat?:boolean}>=({c,r=0.92,flat=false})=><meshStandardMaterial color={c} roughness={r} flatShading={flat}/>;
 // 2点を結ぶ枝（円柱）
 const Branch:React.FC<{a:number[],b:number[],r0:number,r1?:number,c?:string}>=({a,b,r0,r1,c=TRUNK})=>{
   const {pos,q,len}=useMemo(()=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const d=B.clone().sub(A);const len=d.length();
     const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());return {pos:A.clone().add(B).multiplyScalar(0.5),q,len};},[a.join(),b.join()]);
   return <mesh position={pos} quaternion={q} userData={{allowSink:true}}><cylinderGeometry args={[r1??r0*0.7,r0,len,8]}/><Mat c={c} r={0.9}/></mesh>;};
 // 葉のかたまり（いびつな球）
-const Blob:React.FC<{p:number[],r:number,c:string,sy?:number}>=({p,r,c,sy=1})=><mesh position={p as any} scale={[1,sy,1]} userData={{allowSink:true}}><icosahedronGeometry args={[r,1]}/><Mat c={c}/></mesh>;
+const Blob:React.FC<{p:number[],r:number,c:string,sy?:number}>=({p,r,c,sy=1})=><mesh position={p as any} scale={[1,sy,1]} geometry={lumpGeo(Math.round(r*100)/100,Math.round((p[0]*31+p[2]*17)*10))} userData={{allowSink:true}}><Mat c={c}/></mesh>;
 
 // Sakura：桜：濃い幹が横に広がり、薄桃の花のかたまり。fall 0〜1 で花びらが足もとに散る
 export const Sakura:React.FC<{at?:number[],s?:number,seed?:number,fall?:number}>=({at=[0,0,0],s=1,seed=0,fall=0})=>{
@@ -42,7 +43,7 @@ export const Sakura:React.FC<{at?:number[],s?:number,seed?:number,fall?:number}>
 export const Ginkgo:React.FC<{at?:number[],s?:number,seed?:number,color?:string}>=({at=[0,0,0],s=1,seed=0,color='#f2c230'})=><group position={at as any} scale={s}>
   <Shade w={0.7} d={0.7} at={[0,0,0]} h={0.9} round o={0.3}/>
   <Branch a={[0,0,0]} b={[0,0.75,0]} r0={0.065} r1={0.045}/>
-  <mesh position={[0,1.08,0]} scale={[0.42,0.62,0.42]} userData={{allowSink:true}}><icosahedronGeometry args={[1,2]}/><Mat c={color}/></mesh>
+  <mesh position={[0,1.08,0]} scale={[0.42,0.62,0.42]} userData={{allowSink:true}}><icosahedronGeometry args={[1,5]}/><Mat c={color}/></mesh>
   {[[0.2,0.85,0.18],[-0.22,0.95,-0.1],[0.05,1.35,-0.15]].map((p,i)=><Blob key={i} p={p} r={0.2} c={i===1?'#e8b020':'#f7d050'}/>)}
 </group>;
 
@@ -107,7 +108,7 @@ export const StreetTree:React.FC<{at?:number[],s?:number,color?:string}>=({at=[0
   <mesh position={[0,0.025,0]}><boxGeometry args={[0.36,0.05,0.36]}/><meshStandardMaterial color="#b9b2a6" roughness={0.9}/></mesh>
   <mesh position={[0,0.054,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[0.28,0.28]}/><meshStandardMaterial color="#5a4636"/></mesh>
   <Branch a={[0,0.05,0]} b={[0,0.8,0]} r0={0.035} r1={0.028}/>
-  <mesh position={[0,0.98,0]} userData={{allowSink:true}}><icosahedronGeometry args={[0.28,2]}/><Mat c={color}/></mesh>
+  <mesh position={[0,0.98,0]} userData={{allowSink:true}}><icosahedronGeometry args={[0.28,5]}/><Mat c={color}/></mesh>
 </group>;
 
 // Cypress：細い糸杉：細長い濃緑の炎の形
