@@ -253,20 +253,20 @@ export const Gym:React.FC<P>=({at=[0,0,0],rotY=0,glow=0})=>{const W=2.6,D=1.6,H=
 const gridTex=(cols:number,rows:number,glass:string,frame:string,lit:number,seed:number,mask=false)=>ctex(`gt${cols}_${rows}_${glass}_${frame}_${lit}_${seed}_${mask}`,cols*32,rows*40,g=>{
   g.fillStyle=mask?'#000':frame;g.fillRect(0,0,cols*32,rows*40);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=rnd(seed*17+r*11+c*5)<lit;if(mask){if(on){g.fillStyle='#ffd88a';g.fillRect(c*32+3,r*40+3,26,34);}continue;}
-    const gr=g.createLinearGradient(c*32,r*40,c*32+32,r*40+40);gr.addColorStop(0,on?'#f7e3a8':glass);gr.addColorStop(1,on?'#efd18a':'#ffffff');g.fillStyle=gr;g.globalAlpha=1;g.fillRect(c*32+3,r*40+3,26,34);
-    if(!on){g.globalAlpha=0.25;g.fillStyle='#ffffff';g.fillRect(c*32+5,r*40+5,5,30);g.globalAlpha=1;}}});
+    const gr=g.createLinearGradient(c*32,r*40,c*32+32,r*40+40);gr.addColorStop(0,on?'#f7e3a8':glass);gr.addColorStop(1,on?'#efd18a':'#f4f8fb');g.fillStyle=gr;g.globalAlpha=1;g.beginPath();g.roundRect(c*32+5,r*40+6,22,28,7);g.fill(); // 角の丸い窓（2026-12-16）
+    if(!on){g.globalAlpha=0.3;g.fillStyle='#ffffff';g.beginPath();g.roundRect(c*32+8,r*40+9,4,20,2);g.fill();g.globalAlpha=1;}}});
 // 箱の4面にガラスの格子を貼る（面から4mm）
-const GlassSkin:React.FC<{w:number,d:number,h:number,y0?:number,glass:string,frame:string,lit?:number,seed?:number,glow?:number,fl?:number}>=({w,d,h,y0=0,glass,frame,lit=0.4,seed=1,glow=0,fl=0.38})=>{
-  const rows=Math.max(1,Math.round(h/fl));return <>{[0,1,2,3].map(k=>{const a=k*Math.PI/2;const side=k%2===0;const L=side?w:d;const off=(side?d:w)/2+0.004;const cols=Math.max(2,Math.round(L/0.2));
+const GlassSkin:React.FC<{w:number,d:number,h:number,y0?:number,glass:string,frame:string,lit?:number,seed?:number,glow?:number,fl?:number}>=({w,d,h,y0=0,glass,frame,lit=0.4,seed=1,glow=0,fl=0.46})=>{
+  const rows=Math.max(1,Math.round(h/fl));return <>{[0,1,2,3].map(k=>{const a=k*Math.PI/2;const side=k%2===0;const L=side?w:d;const off=(side?d:w)/2+0.004;const cols=Math.max(2,Math.round(L/0.3));
     return <mesh key={k} position={[Math.sin(a)*off,y0+h/2,Math.cos(a)*off]} rotation={[0,a,0]}><planeGeometry args={[L-0.04,h-0.04]}/>
       <meshStandardMaterial map={gridTex(cols,rows,glass,frame,lit,seed+k)} roughness={0.25} metalness={0.15} emissiveMap={glow>0?gridTex(cols,rows,glass,frame,lit,seed+k,true):null} emissive={glow>0?'#ffffff':'#000000'} emissiveIntensity={1.2*glow}/></mesh>;})}</>;};
 
 // GlassOffice：ガラス張りのオフィス（青い窓の格子・屋上の冠）。h で高さ
-export const GlassOffice:React.FC<P&{w?:number,d?:number,h?:number,glass?:string}>=({at=[0,0,0],rotY=0,glow=0,w=1.5,d=1.2,h=3.4,glass='#7fb2d9'})=><G at={at} rotY={rotY}>
+export const GlassOffice:React.FC<P&{w?:number,d?:number,h?:number,glass?:string}>=({at=[0,0,0],rotY=0,glow=0,w=1.5,d=1.2,h=3.4,glass='#a9cde4'})=><G at={at} rotY={rotY}>
   <Shade w={w*1.1} d={d*1.1} at={[0,0,0]} h={h*0.6} o={0.3}/>
   <RBox w={w} h={h} d={d} r={0.07} at={[0,0,0]} color="#8fa3b8" shadow={false}/>
-  <GlassSkin w={w} d={d} h={h-0.35} y0={0.3} glass={glass} frame="#dfe6ee" lit={0.4} seed={61} glow={glow}/>
-  <RBox w={w*0.7} h={0.22} d={d*0.7} r={0.02} at={[0,h,0]} color="#c9d3dd" shadow={false} sink/>
+  <GlassSkin w={w} d={d} h={h-0.35} y0={0.3} glass={glass} frame="#f1ebe2" lit={0.12+glow*0.3} seed={61} glow={glow}/>
+  <RBox w={w*0.7} h={0.22} d={d*0.7} r={0.08} at={[0,h,0]} color="#e9dfd2" shadow={false} sink/>
   <mesh position={[0,0.15,d/2+0.004]}><planeGeometry args={[w*0.5,0.26]}/><meshStandardMaterial color={glow>0?'#fff2d0':'#a9cbe0'} emissive={glow>0?'#ffe0a0':'#000'} emissiveIntensity={glow}/></mesh>
 </G>;
 
