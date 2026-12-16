@@ -296,7 +296,7 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
   const iClk=LINES.findIndex(l=>l.text.startsWith('右上の時計'));const showClock=li>=iClk;
   return <AbsoluteFill style={{background:'#cfd8e3'}}>
     <Sound/>
-    <AbsoluteFill><Scene3D f={f}/></AbsoluteFill>
+    <AbsoluteFill style={{filter:'saturate(0.86) contrast(0.97)'}}><Scene3D f={f}/></AbsoluteFill>
     <TextRoot>
       {line.ov.k!=='none'&&<Overlay key={li} o={line.ov} t={t-4}/>}
       {showClock&&<Clock24 hr={line.hr??0} recs={recs} now={line.rec??0} t={f-S(iClk)}/>}
@@ -306,7 +306,7 @@ export const Ep01L:React.FC=()=>{const f=useCurrentFrame();const li=lineIdx(f);c
     </TextRoot>
   </AbsoluteFill>;};
 
-export const Ep01LBg:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill><Scene3D f={f}/></AbsoluteFill>;};
+export const Ep01LBg:React.FC=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{filter:'saturate(0.86) contrast(0.97)'}}><Scene3D f={f}/></AbsoluteFill>;};
 export const RootEp01L=()=><>
   <Composition id="Ep01LBg" component={Ep01LBg} durationInFrames={EP_DUR} fps={FPS} width={1920} height={1080}/>
   <Composition id="Ep01LAudio" component={Ep01LAudio} durationInFrames={EP_DUR} fps={FPS} width={320} height={180}/>
