@@ -85,11 +85,11 @@ export const RoomShell:React.FC<{w?:number,d?:number,h?:number,at?:number[],open
 // 2) 窓・扉・観察室のガラス（壁に付ける物は「壁の内側の面」を at にする。+z が部屋の内側）
 // =====================================================================
 // 窓：枠（4辺）＋ガラス1枚（半透明）＋外の明るい板（ガラスの奥、壁の中）＋窓台
-export const Window:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,sill?:number}>=({at=[0,0,0],rotY=0,w=1.4,h=1.1,sill=0.9})=>{
+export const Window:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,sill?:number,sky?:string}>=({at=[0,0,0],rotY=0,w=1.4,h=1.1,sill=0.9,sky='#dff0fb'})=>{
   const F=0.06,D=0.08;
   return <group position={at as any} rotation={[0,rotY,0]}>
-    {/* 外の光（壁の面から少し奥。壁の中に埋まる板なので枠で縁が隠れる） */}
-    <mesh position={[0,sill+h/2,-0.03]}><planeGeometry args={[w-0.02,h-0.02]}/><meshBasicMaterial color="#dff0fb" toneMapped={false}/></mesh>
+    {/* 外の光（壁の面のすぐ手前。前は壁の面と同じ深さでちらついた＝モザイクに見えた 2026-12-16） */}
+    <mesh position={[0,sill+h/2,0.006]}><planeGeometry args={[w-0.02,h-0.02]}/><meshBasicMaterial color={sky} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2}/></mesh>
     {/* 枠 */}
     <RBox w={w+F*2} h={F} d={D} r={0.012} at={[0,sill-F,D/2-0.04]} color={ROOM.WHITE} shadow={false}/>
     <RBox w={w+F*2} h={F} d={D} r={0.012} at={[0,sill+h,D/2-0.04]} color={ROOM.WHITE} shadow={false}/>
@@ -98,7 +98,7 @@ export const Window:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,sill
     {/* 窓台：枠の下に張り出す */}
     <RBox w={w+F*2+0.1} h={0.035} d={0.16} r={0.01} at={[0,sill-F-0.035,0.06]} color={ROOM.WHITE} shadow={false}/>
     {/* ガラス（半透明はこの1枚だけ） */}
-    <mesh position={[0,sill+h/2,0.0]}><planeGeometry args={[w,h]}/><meshStandardMaterial color={ROOM.GLASS} transparent opacity={0.25} roughness={0.05} depthWrite={false}/></mesh>
+    <mesh position={[0,sill+h/2,0.014]}><planeGeometry args={[w,h]}/><meshStandardMaterial color={ROOM.GLASS} transparent opacity={0.25} roughness={0.05} depthWrite={false} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4}/></mesh>
   </group>;};
 // 扉：枠＋扉板（open 0〜1 で開く。蝶番は左。部屋の外側へ開く＝中を隠さない）＋取っ手
 export const Door:React.FC<{at?:number[],rotY?:number,w?:number,h?:number,open?:number,color?:string}>=({at=[0,0,0],rotY=0,w=0.9,h=2.05,open=0,color=ROOM.WHITE})=>{
