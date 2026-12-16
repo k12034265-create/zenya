@@ -220,8 +220,8 @@ export const InspectSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const per=2.4
     <group userData={{float:true}}><Stamp at={[-0.35,DESK_TOP,0.05]} press={press} lift={0.32}/></group>
     <Ball f={f} p={[0.05,DESK_TOP+0.62,-0.3]} s={0.16} power={0.6+press*0.3}/><Beam a={[0.05,DESK_TOP+0.62,-0.3]} b={[-0.35,DESK_TOP+0.3,0.05]} c="#9fe3ff" r={0.008} o={0.3+0.5*press}/>
     {/* 検査官：奥の机で別の作業（背中を向ける） */}
-    <Desk at={[2.6,0,-2.4]} w={1.5}/><OfficeChair at={[2.6,0,-3.0]} rotY={0} color="#7fb3c9"/>
-    <Person2 at={[2.6,0,-2.95]} rotY={0} s={1} t={s} sit={0.47} pose="typing" top="#f2f0ea" pants="#3a3f4a" hairStyle={'bob' as any}/>
+    <Desk at={[2.6,0,-2.4]} w={1.5}/><OfficeChair at={[2.6,0,-1.8]} rotY={Math.PI} color="#7fb3c9"/>
+    <Person2 at={[2.6,0,-1.85]} rotY={Math.PI} s={1} t={s} sit={0.47} pose="typing" top="#f2f0ea" pants="#3a3f4a" hairStyle={'bob' as any}/>
     <Bx p={[2.95,DESK_TOP+0.2,-2.3]} s={[0.5,0.32,0.03]} c="#2b2e34"/>
     <Whiteboard at={[-2.5,0.9,-3.45]} w={2.2}/>
     <Plant at={[-3.8,0,2.6]}/><Plant at={[3.9,0,-3.0]} s={1.2}/>
@@ -251,13 +251,14 @@ export const CorridorSet:React.FC<SetProps>=({f,lk})=>{const s=f/30;const cnt=lk
     <RoomShell w={3.8} d={10} h={3.0} at={[0,0,-3.8]} open={['front']} floor="tile" lights={false} wall="#d6dceb"/>
     {Array.from({length:5},(_,i)=><mesh key={i} position={[0,2.98,0.4-i*1.9]} rotation={[Math.PI/2,0,0]}><planeGeometry args={[0.3,1.1]}/><meshBasicMaterial color={i<1+cnt/2?'#cfe6ff':'#3b4656'} toneMapped={false}/></mesh>)}
     {pos.map((p,i)=>{const o=i<cnt?sm((lk-[0.25,0.25,0.45,0.45,0.65,0.65,0.65,0.65][i])*8):0;return <Cabinet key={i} p={p} side={p[0]>0?1:-1} open={o} on={o>0.6}/>;})}
-    <Ball f={f} p={[0,2.1,1.0]} s={0.2} power={0.7}/>
-    {pos.slice(0,cnt).map((p,i)=>{const u=sm(((s*0.5+i*0.13)%1));const a=[0,2.1,1.0],b=[p[0]*0.75,1.3,p[2]];return <Ball key={'c'+i} f={f+i*17} p={lerp(a,b,u)} s={0.1} power={0.6}/>;})}
+    <Ball f={f} p={[0,2.25,-0.4]} s={0.2} power={0.7}/>
+    {pos.slice(0,cnt).map((p,i)=>{const u=sm(((s*0.5+i*0.13)%1));const a=[0,2.25,-0.4],b=[p[0]*0.75,1.3,p[2]];return <Ball key={'c'+i} f={f+i*17} p={lerp(a,b,u)} s={0.1} power={0.6}/>;})}
   </group>;};
 export const CORRIDOR_SHOTS:Shot[]=[
-  {cam:[0,1.5,2.6],cam2:[0,1.5,1.2],look:[0,1.2,-8],fov:50},
-  {cam:[-1.0,1.4,-1.2],cam2:[-0.9,1.4,-1.6],look:[1.5,1.1,-4.6],fov:46},
-  {cam:[0.8,2.6,2.2],cam2:[0.6,2.5,1.6],look:[-0.6,0.9,-4.0],fov:48},
+  {cam:[0,1.6,3.2],cam2:[0,1.6,2.3],look:[0,1.2,-8],fov:50},
+  // 2026-12-17 棚の間に入るカメラは棚がかぶって見にくい→通路の手前から奥を見る形だけにする
+  {cam:[0.4,1.8,3.4],cam2:[0.3,1.7,2.5],look:[-0.2,1.1,-8],fov:46},
+  {cam:[-0.4,2.2,3.3],cam2:[-0.3,2.1,2.4],look:[0.2,1.0,-8],fov:48},
 ];
 
 // =========================================================
