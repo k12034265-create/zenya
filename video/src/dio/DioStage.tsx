@@ -17,7 +17,10 @@ import {useThree} from '@react-three/fiber';
 const DEPTH_ONLY=new THREE.MeshBasicMaterial({colorWrite:false});
 const FocusCull:React.FC<{focus:number}>=({focus})=>{const {scene,camera}=useThree();
   React.useLayoutEffect(()=>{const cp=camera.position;const cache=new Map<any,number>();scene.updateMatrixWorld(true);
-    const unitOf=(o:any)=>{let u=o.parent,best:any=null,prev=o;while(u){if(u.userData&&(u.userData.unit||u.userData.person||u.userData.vehicle))best=u;if(!best&&u.userData&&u.userData.unitRoot)return prev;prev=u;u=u.parent;}return best;};
+    // まとまり：印(unit/person/vehicle)があればそれ。なければ上へたどり、大きさ3.5m以下で一番上の group（家1軒・木1本くらい）
+    const bx=new Map<any,THREE.Box3>();const boxOf=(u:any)=>{let b=bx.get(u);if(!b){b=new THREE.Box3().setFromObject(u);bx.set(u,b);}return b;};
+    const unitOf=(o:any)=>{let u=o.parent;while(u){if(u.userData&&(u.userData.unit||u.userData.person||u.userData.vehicle))return u;u=u.parent;}
+      let best=o;u=o.parent;while(u&&!(u.userData&&u.userData.unitRoot)){const b=boxOf(u);if(b.isEmpty())break;const z=b.getSize(new THREE.Vector3());if(Math.max(z.x,z.y,z.z)>3.5)break;best=u;u=u.parent;}return best;};
     scene.traverse((o:any)=>{if(!(o.isMesh||o.isPoints||o.isLine))return;
       let p=o,bg=false;while(p){if(p.userData&&(p.userData.bgOnly||p.userData.lintSkip&&p.userData.ground)){bg=true;break;}p=p.parent;}
       if(bg){o.visible=false;return;}

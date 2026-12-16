@@ -37,8 +37,8 @@ export type DioDef={id:string,ja:string,ground:string,views:{[k:string]:View},la
 
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const FACES:FaceKind[]=['smile','happy','open','flat','wink','laugh','smirk'];
-const ROOFS=['#c8644a','#4d6a8f','#5f8a5a','#6b6f78','#9a5a44','#3f5a7a'];
-const WALLS=['#f3e7d6','#efe6d8','#f6efe4','#e8dccb','#f1ece4','#e9e2d6'];
+const ROOFS=['#d9705f','#6f8fb8','#7fae8a','#c98b5b','#9b84b8','#e0a14f']; // 2026-12-16 くすんだ灰・紺をやめパステルに
+const WALLS=['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0'];
 
 // 道に沿って歩く人。from→to をくり返す（向き＝進む向き）。i で服・髪・顔が変わる
 // 道（少し先の未来では、車道のふちに水色の光の線＝自動運転の道）

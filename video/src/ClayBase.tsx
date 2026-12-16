@@ -64,3 +64,13 @@ export const clayTex=(kind:ClayTexKind,base:string,rep=4)=>{const k=kind+base+re
 // すみの影の帯（床と壁が接する所をふんわり暗く）。帯の y=0 側が濃い
 let aoT:THREE.CanvasTexture|null=null;
 export const aoTex=()=>{if(aoT)return aoT;const c=document.createElement('canvas');c.width=8;c.height=128;const g=c.getContext('2d')!;const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(60,35,20,0.36)');gr.addColorStop(1,'rgba(60,35,20,0)');g.fillStyle=gr;g.fillRect(0,0,8,128);aoT=new THREE.CanvasTexture(c);return aoT;};
+
+// 角を丸めた三角屋根（切妻）。span=屋根の幅（棟と直角の向き）、rise=高さ、len=棟の長さ。底辺の中心が原点、棟は x 方向
+const roofG=new Map<string,THREE.BufferGeometry>();
+export const roofGeo=(span:number,rise:number,len:number,b=0.045)=>{const k=[span,rise,len,b].map(v=>v.toFixed(3)).join();
+  if(!roofG.has(k)){const sh=new THREE.Shape();sh.moveTo(-span/2+b,b);sh.lineTo(span/2-b,b);sh.lineTo(0,rise-b*1.4);sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:len-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:4});g.translate(0,0,-(len-2*b)/2);g.rotateY(Math.PI/2);g.computeVertexNormals();roofG.set(k,g);}
+  return roofG.get(k)!;};
+// パステルの壁と屋根（家ごとに位置で選ぶ）
+export const PASTEL_WALL=['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0','#f7efe2','#e4efe9'];
+export const PASTEL_ROOF=['#d9705f','#6f8fb8','#7fae8a','#c98b5b','#9b84b8','#e0a14f','#b8695a','#5f8fa0'];
