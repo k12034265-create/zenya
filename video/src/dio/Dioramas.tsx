@@ -246,7 +246,7 @@ const CampusSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     {/* 芝生の学生（立ち話・本を読む） */}
     {[[3.0,1.0,-0.4,'readBook'],[3.4,1.2,-2.8,'none'],[4.6,2.2,2.6,'point'],[4.2,2.5,0.4,'none']].map((q:any,i)=><Person key={'g'+i} at={[q[0],0,q[1]]} rotY={q[2]} s={1.15} pose={q[3]} cloth={TOWN.CLOTH[(i*3+1)%8]} hairStyle={i%2?'pony':'short'} hair={TOWN.HAIR[i%3]} face={i%2?'laugh':'smile'} bag={i===1}/>)}
     {/* 歩く学生：広場を横切る・本館へ向かう */}
-    {[0,1,2,3,4,5].map(i=>{const a=i%3;const P=[[[-6,0,2.6],[6,0,2.6]],[[-1.6,0,4],[-1.6,0,-2.6]],[[6,0,-3.2],[-6,0,-3.2]]][a];const rev=i>=3;const off=rev?0.25:-0.25;
+    {[0,1,2,3,4,5].map(i=>{const a=i%3;const P=[[[-6,0,2.6],[3.4,0,2.6]],[[-1.2,0,4],[-1.2,0,-2.6]],[[4.9,0,-2.9],[-5.3,0,-2.9]]][a];const rev=i>=3;const off=rev?0.25:-0.25;
       const fr=P[rev?1:0].map((v,j)=>j===(a===1?0:2)?v+off:v),to=P[rev?0:1].map((v,j)=>j===(a===1?0:2)?v+off:v);
       return <Walker key={'w'+i} i={i+2} s={s} dur={a===1?14:22} from={fr} to={to} bag/>;})}
     {/* 奥の町（研究所の外） */}

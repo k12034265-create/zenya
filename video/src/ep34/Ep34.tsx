@@ -6,7 +6,7 @@ import {AbsoluteFill,Sequence,Audio,staticFile,useCurrentFrame,Composition,getIn
 import T from './timeline.json';
 import {LINES,CH_NAMES,DATES,Line,Ov} from './lines';
 import * as THREE from 'three';
-import {Diorama} from '../dio/Dioramas';
+import {Diorama,DIORAMAS} from '../dio/Dioramas';
 import {DioStage} from '../dio/DioStage';
 import {TIME_LOOK} from '../SkyKit';
 import {Person2} from '../Person2';
@@ -38,6 +38,7 @@ export const STAGES:Record<string,Stage>={
   deskMorn:{kind:'desk',time:'morning'},deskDay:{kind:'desk',time:'day'},deskEve:{kind:'desk',time:'evening'},deskNight:{kind:'desk',time:'night'},
   officeDay:{kind:'dio',id:'office',time:'day',era:'now'},officeNight:{kind:'dio',id:'office',time:'night',era:'now'},officeEve:{kind:'dio',id:'office',time:'evening',era:'now'},
   resEve:{kind:'dio',id:'residential',time:'evening',era:'now'},
+  campusNight:{kind:'dio',id:'campus',time:'night',era:'now'},campusDay:{kind:'dio',id:'campus',time:'day',era:'now'},stationMorn:{kind:'dio',id:'station',time:'morning',era:'now'},shopMorn:{kind:'dio',id:'shopstreet',time:'morning',era:'now'},civicDay:{kind:'dio',id:'civic',time:'day',era:'now'},
   futureMorn:{kind:'dio',id:'future',time:'morning',era:'now'},
 };
 type Sh={cam:number[],cam2:number[],look:number[],fov:number};
@@ -67,7 +68,9 @@ const FUTURE:Record<string,Sh>={
   plaza:{cam:[0.6,1.6,3.6],cam2:[0.3,1.6,3.2],look:[-0.4,2.2,-1.5],fov:52},
   sky:{cam:[3.2,1.2,2.4],cam2:[3.0,1.3,2.2],look:[-1.5,5.0,-9],fov:56},
 };
-const shotOf=(st:string,sh:string):Sh=>{const S0=STAGES[st];const tb=S0.kind==='desk'?DESK:S0.id==='office'?OFFICE:S0.id==='residential'?HOME:FUTURE;return tb[sh]||Object.values(tb)[0];};
+// ほかのジオラマは各舞台の決まった視点を使い、少しだけ寄る（2026-12-17 KOH「前半で同じ3Dシーンを使い回しすぎ」）
+const dioShots=(id:string):Record<string,Sh>=>{const d=DIORAMAS.find(x=>x.id===id) as any;const o:Record<string,Sh>={};for(const [k,v] of Object.entries<any>(d?.views||{})){const c2=v.cam.map((x:number,i:number)=>x+(v.look[i]-x)*0.07);o[k]={cam:v.cam,cam2:c2,look:v.look,fov:v.fov};}return o;};
+const shotOf=(st:string,sh:string):Sh=>{const S0=STAGES[st];const tb=S0.kind==='desk'?DESK:S0.id==='office'?OFFICE:S0.id==='residential'?HOME:S0.id==='future'?FUTURE:dioShots(S0.id!);return tb[sh]||Object.values(tb)[0];};
 
 // 見えない2台目の画面：AIだけが使う画面。四角いウィンドウが開いては閉じ、カーソル（AIの球）が動く
 const uiTex=(()=>{let t:THREE.CanvasTexture|null=null;return ()=>{if(t)return t;const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d')!;
