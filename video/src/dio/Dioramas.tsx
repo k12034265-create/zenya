@@ -321,13 +321,13 @@ const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     <ShopHouse at={[5.6,0,2.1]} rotY={Math.PI} w={1.4} awn={2} goods="cafe" glow={lit} seed={71}/>
     {[7.6,9.6].map((x,i)=><JHouse key={i} at={[x,0,2.6]} rotY={Math.PI} roof={ROOFS[i]} wall={WALLS[i+1]} glow={glow}/>)}
     {/* イチョウ並木 */}
-    {[-9,-6.5,-4,-1.5,1,3.5,6,8.5].map((x,i)=><group key={'gk'+i}><Ginkgo at={[x+0.6,0,-1.15]} s={0.85} seed={i}/><Ginkgo at={[x-0.4,0,1.15]} s={0.85} seed={i+9}/></group>)}
+    {[-9,-6.5,-4,-1.5,1,3.5,6,8.5].map((x,i)=><group key={'gk'+i}><Ginkgo at={[x+0.6,0,-1.5]} s={0.85} seed={i}/><Ginkgo at={[x-0.4,0,1.5]} s={0.85} seed={i+9}/></group>)}
     <Lamps pts={CV_LAMPS} on={c.lamp}/>
     {/* 人：信号待ち・お年寄り・看護師・ベビーカー */}
-    {[[1.65,-0.95],[1.85,-1.05],[2.65,1.05]].map((q,i)=><Person key={'wt'+i} at={[q[0],0,q[1]]} rotY={q[1]<0?0:Math.PI} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} old={i===1} face={i===1?'smile':'flat'} bag={i===0}/>)}
-    {[0,1,2].map(i=><Walker key={'ow'+i} i={i+4} s={s} dur={40} from={i%2?[12,0,-0.95]:[-12,0,-0.7]} to={i%2?[-12,0,-0.95]:[12,0,-0.7]} old={i===0}/>)}
-    <Person at={[-3.3,0,-1.0]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
-    <Person at={[-3.0,0,-1.25]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
+    {[[2.6,-1.3],[2.85,-1.33],[2.3,1.3]].map((q,i)=><Person key={'wt'+i} at={[q[0],0,q[1]]} rotY={q[1]<0?0:Math.PI} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} old={i===1} face={i===1?'smile':'flat'} bag={i===0}/>)}
+    {[0,1,2].map(i=><Walker key={'ow'+i} i={i+4} s={s} dur={40} from={i%2?[12,0,-1.02]:[-12,0,-0.8]} to={i%2?[-12,0,-1.02]:[12,0,-0.8]} old={i===0}/>)}
+    <Person at={[-2.4,0,-1.3]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
+    <Person at={[-2.15,0,-1.36]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
     {(()=>{const x=10-((s*0.32)%20);return <group><Stroller at={[x-0.12,0,0.95]} rotY={Math.PI} dist={s*0.32}/><Person at={[x+0.18,0,0.95]} rotY={-Math.PI/2} s={1.15} walk={s*7} hairStyle="long" hair={TOWN.HAIR[1]} cloth={TOWN.CLOTH[4]} skirt={TOWN.CLOTH[7]} pants={TOWN.SKIN[0]} face="smile"/></group>;})()}
     <Traffic s={s} z={0} dir={-1} n={2} L={36} v={1.2} seed={4}/>
     {/* 奥の町 */}

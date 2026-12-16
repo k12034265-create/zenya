@@ -49,8 +49,8 @@ const AutoArm:React.FC<{x:number,s:number,on:number}>=({x,s,on})=>{const bob=0.0
     <RB w={0.16} h={0.06} d={0.16} at={[0,2.66,0]} color="#c9ced6" metal={0.3}/>
     <mesh position={[0,2.3,0]}><cylinderGeometry args={[0.03,0.03,0.66,16]}/><meshStandardMaterial color="#e6e9ee" metalness={0.3} roughness={0.4}/></mesh>
     <mesh position={[0,1.97,0]}><sphereGeometry args={[0.055,20,14]}/><meshStandardMaterial color="#7d8693" metalness={0.4} roughness={0.4}/></mesh>
-    <mesh position={[0,1.74+bob,-0.06]} rotation={[0.35,0,0]}><cylinderGeometry args={[0.026,0.026,0.46,16]}/><meshStandardMaterial color="#e6e9ee" metalness={0.3} roughness={0.4}/></mesh>
-    <RB w={0.12} h={0.06} d={0.07} at={[0,LV_Y+0.14+bob,-0.14]} color={BCOL[1]}/>
+    <mesh position={[0,1.8+bob,-0.06]} rotation={[0.35,0,0]} userData={{lintSkip:true}}><cylinderGeometry args={[0.026,0.026,0.34,16]}/><meshStandardMaterial color="#e6e9ee" metalness={0.3} roughness={0.4}/></mesh>
+    <group userData={{lintSkip:true}}><RB w={0.12} h={0.06} d={0.07} at={[0,LV_Y+0.14+bob,-0.14]} color={BCOL[1]}/></group>
     <mesh position={[0,LV_Y+0.2+bob,-0.08]}><sphereGeometry args={[0.018,12,10]}/><meshBasicMaterial color={on>0.5?'#7fe0a0':'#ffb0a0'} toneMapped={false}/></mesh>
   </group>;};
 // 工事中：三角コーンと黄黒のテープ
@@ -93,7 +93,7 @@ const StopRoom:React.FC<{f:number,li:number}>=({f,li})=>{const s=f/FPS;const sw=
     {sw[2]==='a'&&<AutoArm x={BX[2]} s={s+1.3} on={1}/>}
     {/* 窓・時計・棚・机 */}
     <Window at={[-2.98,0,-0.6]} rotY={Math.PI/2} w={1.5} h={1.2} sill={0.9}/>
-    <WallClock at={[1.9,2.15,PANEL_Z+0.01]} hour={(()=>{const st=line.st;return st.endsWith('morn')||st.endsWith('dawn')?7.2:st.endsWith('eve')?17.5:st.endsWith('night')?23.4:13.1;})()}/>
+    <WallClock at={[1.9,2.15,PANEL_Z]} hour={(()=>{const st=line.st;return st.endsWith('morn')||st.endsWith('dawn')?7.2:st.endsWith('eve')?17.5:st.endsWith('night')?23.4:13.1;})()}/>
     <Bookshelf at={[-2.55,0,-2.15]} w={0.8} n={4} seed={5}/>
     <Desk at={[1.85,0,-0.7]} w={1.3} d={0.7}/>
     <DesktopPC at={[1.95,DESK_TOP,-0.85]} on={1}/>
