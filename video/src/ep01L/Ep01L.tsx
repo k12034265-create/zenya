@@ -186,23 +186,42 @@ const List:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const many=o.it
         return <div key={i} style={{opacity:b,transform:`translateY(${(1-b)*12}px)`,background:hot?RED:many?'rgba(255,255,255,.08)':'transparent',color:hot?'#fff':'#f2f4f8',borderRadius:10,padding:many?'10px 12px':'4px 0',fontSize:many?30:42,fontWeight:900,lineHeight:1.3}}>
           {many&&<span style={{color:hot?'#fff':'#4fd1c5'}}>{'①②③④⑤⑥⑦⑧⑨'[i]} </span>}{!many&&<span style={{color:'#4fd1c5'}}>● </span>}{x}</div>;})}
     </div></div>;};
-const REC_C=['#4fd1c5','#7fb3ff','#f2b84b','#b892ff','#ff9e7a','#8fd18a'];
+const REC_C=['#f08a7e','#f2b15c','#7cc7a0','#7fb3e8','#e88aa8','#f2c94c','#8fd1c8','#f0a35e','#b79be0','#9fcf6a','#f28c8c','#6fb8d8'];
+const REC_BR:Record<string,string>={'ひとりで仕事':'ひとりで\n仕事','テストに気づく':'テストに\n気づく','AIがAIを検査':'AIがAIを\n検査','8,000円の箱':'8,000円\nの箱'};
+const STARS=Array.from({length:46},(_,i)=>({x:(i*137.5)%100,y:(i*61.3)%62,r:3+(i*7)%5,o:0.45+((i*13)%7)/12}));
+const MiniHouse:React.FC<{x:number,y:number,s:number,wall:string,roof:string,flip?:boolean}>=({x,y,s,wall,roof,flip})=><div style={{position:'absolute',left:x,top:y,width:120*s,height:130*s,transform:flip?'scaleX(-1)':undefined}}>
+  <div style={{position:'absolute',left:10*s,top:56*s,width:100*s,height:74*s,background:wall,borderRadius:10*s,boxShadow:`inset 0 -${8*s}px 0 rgba(0,0,0,.12)`}}/>
+  <div style={{position:'absolute',left:0,top:6*s,width:120*s,height:58*s,background:roof,clipPath:'polygon(50% 0,100% 100%,0 100%)',borderRadius:8*s}}/>
+  <div style={{position:'absolute',left:48*s,top:84*s,width:26*s,height:46*s,background:'#8a5d36',borderRadius:`${12*s}px ${12*s}px 0 0`}}/>
+  <div style={{position:'absolute',left:20*s,top:74*s,width:20*s,height:20*s,background:'#ffd98a',borderRadius:5*s,boxShadow:`0 0 ${14*s}px #ffcf6a`}}/>
+  <div style={{position:'absolute',left:82*s,top:74*s,width:20*s,height:20*s,background:'#ffd98a',borderRadius:5*s,boxShadow:`0 0 ${14*s}px #ffcf6a`}}/></div>;
+const MiniTree:React.FC<{x:number,y:number,s:number,c:string,pine?:boolean}>=({x,y,s,c,pine})=><div style={{position:'absolute',left:x,top:y,width:70*s,height:120*s}}>
+  <div style={{position:'absolute',left:30*s,top:80*s,width:10*s,height:40*s,background:'#7a5434',borderRadius:4*s}}/>
+  {pine?<div style={{position:'absolute',left:0,top:0,width:70*s,height:96*s,background:c,clipPath:'polygon(50% 0,100% 100%,0 100%)'}}/>
+   :<><div style={{position:'absolute',left:4*s,top:22*s,width:62*s,height:62*s,borderRadius:'50%',background:c}}/><div style={{position:'absolute',left:16*s,top:2*s,width:40*s,height:40*s,borderRadius:'50%',background:c,filter:'brightness(1.08)'}}/></>}</div>;
 const Records12:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,12);const hi=o.hi;
-  return <AbsoluteFill style={{opacity:a,background:'radial-gradient(ellipse at 50% 45%, rgba(24,32,52,1), rgba(10,14,26,1))',padding:'70px 110px 210px'}}>
-    <div style={{display:'flex',alignItems:'baseline',gap:22,transform:`translateY(${(1-a)*16}px)`}}>
-      <div style={{fontSize:30,fontWeight:900,color:'#4fd1c5',letterSpacing:2}}>RECORDS</div>
-      <div style={{fontSize:50,fontWeight:900,color:'#fff'}}>{o.title}</div></div>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gridTemplateRows:'repeat(3,1fr)',gap:22,marginTop:26,height:'calc(100% - 96px)'}}>
-      {o.items.map((x:string,i:number)=>{const b=io(t-8-i*5,10);const hot=hi===i+1;const dim=hi&&!hot;const c=hot?'#ff6b5e':REC_C[i%REC_C.length];
-        return <div key={i} style={{opacity:b*(dim?0.45:1),transform:`translateY(${(1-b)*26}px) scale(${hot?1+0.05*io(t-40,12):0.94+0.06*b}) rotate(${((i*37)%5-2)*0.5}deg)`,
-          background:hot?'#fff4ef':'#f6f1e6',borderRadius:18,boxShadow:hot?'0 0 0 6px #ff6b5e, 0 14px 30px rgba(0,0,0,.45)':'0 10px 24px rgba(0,0,0,.4)',
-          display:'flex',flexDirection:'column',justifyContent:'space-between',padding:'16px 20px',position:'relative',overflow:'hidden'}}>
-          <div style={{position:'absolute',left:0,top:0,right:0,height:10,background:c}}/>
-          <div style={{display:'flex',alignItems:'center',gap:12,marginTop:6}}>
-            <div style={{width:52,height:52,borderRadius:26,background:c,color:'#fff',fontSize:30,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{i+1}</div></div>
-          <div style={{fontSize:x.length<=6?Math.min(84,Math.floor(352/x.length)):58,fontWeight:900,color:'#232733',lineHeight:1.12,letterSpacing:-1}}>{x}</div>
-        </div>;})}
-    </div></AbsoluteFill>;};
+  return <AbsoluteFill style={{opacity:a,background:'radial-gradient(ellipse at 50% 40%, #2a3760 0%, #1b243d 60%, #141b30 100%)',overflow:'hidden'}}>
+    {STARS.map((q,i)=><div key={i} style={{position:'absolute',left:`${q.x}%`,top:`${q.y}%`,width:q.r,height:q.r,borderRadius:'50%',background:'#fff6d8',opacity:q.o*(0.75+0.25*Math.sin(t/9+i))}}/>)}
+    {/* 下の左右：小さな町（家・木・柵） */}
+    <div style={{position:'absolute',left:-60,bottom:-40,width:420,height:150,borderRadius:'50%',background:'#5f8f6a'}}/>
+    <div style={{position:'absolute',right:-60,bottom:-40,width:420,height:150,borderRadius:'50%',background:'#5f8f6a'}}/>
+    <MiniTree x={20} y={830} s={1.1} c="#4f7d5c" pine/><MiniHouse x={60} y={880} s={1.05} wall="#f3e3c8" roof="#d9705f"/><MiniTree x={190} y={900} s={0.9} c="#6fa57a"/>
+    <MiniTree x={1700} y={890} s={0.95} c="#6fa57a"/><MiniHouse x={1740} y={870} s={1.05} wall="#f0e0c4" roof="#7a9cc9" flip/><MiniTree x={1850} y={830} s={1.1} c="#4f7d5c" pine/>
+    {/* 題名：木の看板 */}
+    <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',transform:`translateY(${(1-a)*-20}px)`}}>
+      <div style={{background:'linear-gradient(#b0804f,#8d6038)',borderRadius:18,padding:'10px 46px 14px',boxShadow:'0 8px 0 #6b4628, 0 16px 24px rgba(0,0,0,.4)',border:'4px solid #c99a66'}}>
+        <span style={{fontSize:62,fontWeight:900,color:'#fff6e3',letterSpacing:2,textShadow:'0 3px 0 rgba(0,0,0,.25)'}}>{(o.title||'').replace('12の記録','')}<span style={{color:'#ffb347'}}>12</span>の記録</span></div></div>
+    <div style={{position:'absolute',left:190,right:190,top:196,bottom:196,display:'grid',gridTemplateColumns:'repeat(4,1fr)',gridTemplateRows:'repeat(3,1fr)',gap:'30px 34px'}}>
+      {o.items.map((x:string,i:number)=>{const b=io(t-8-i*5,10);const pop=b<1?1+0.12*Math.sin(b*Math.PI):1;const hot=hi===i+1;const dim=hi&&!hot;const c=REC_C[i%REC_C.length];
+        const lines=(REC_BR[x]||x).split('\n');
+        return <div key={i} style={{opacity:b*(dim?0.4:1),transform:`translateY(${(1-b)*40}px) scale(${(hot?1+0.06*io(t-40,12):1)*pop}) rotate(${((i*37)%5-2)*0.6}deg)`,
+          background:hot?'#fff4ec':'#fbf5e8',borderRadius:24,position:'relative',
+          boxShadow:hot?'0 0 0 7px #ff6b5e, 0 0 40px 8px rgba(255,107,94,.55), 0 9px 0 #e6c9b8':'0 9px 0 #e2d3b6, 0 18px 26px rgba(0,0,0,.45)',
+          display:'flex',alignItems:'center',justifyContent:'center',padding:'10px 14px 6px'}}>
+          <div style={{position:'absolute',left:-16,top:-18,width:66,height:66,borderRadius:33,background:hot?'#ff6b5e':c,color:'#fff',fontSize:36,fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 5px 0 rgba(0,0,0,.18), inset 0 -5px 0 rgba(0,0,0,.12)',border:'4px solid #fff8ea'}}>{i+1}</div>
+          <div style={{fontSize:62,fontWeight:900,color:'#22304f',lineHeight:1.08,textAlign:'center',letterSpacing:-2,whiteSpace:'nowrap'}}>{lines.map((L,k)=><div key={k}>{L}</div>)}</div>
+        </div>;})}</div>
+  </AbsoluteFill>;};
 const Pred:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);const meta=o.kind==='meta';const c=meta?'#e08a2e':'#7a5cc7';
   return <div style={{position:'absolute',right:40,top:190,width:636,opacity:a,transform:`translateY(${(1-a)*24}px)`,...glassBox,border:`5px solid ${c}`,padding:'22px 32px'}}>
     <div style={{display:'flex',gap:14,alignItems:'center'}}><span style={{background:c,color:'#fff',fontWeight:900,fontSize:18,padding:'3px 14px',borderRadius:8}}>{meta?'見立て':'予測'}</span><span style={{fontSize:21,fontWeight:900,color:SOFTC}}>{o.when}</span></div>
