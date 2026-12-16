@@ -111,16 +111,18 @@ const ROOMSH:Record<string,Sh>={
   lever1:{cam:[-0.55,1.5,-1.05],cam2:[-0.65,1.48,-1.2],look:[-1.05,1.38,-2.45],fov:42},
   lever2:{cam:[0.1,1.55,-1.0],cam2:[0.0,1.52,-1.15],look:[-0.35,1.45,-2.45],fov:44},
   lever3:{cam:[0.8,1.4,-0.95],cam2:[0.7,1.38,-1.1],look:[0.35,1.0,-2.45],fov:48},
-  lever4:{cam:[1.5,1.5,-1.05],cam2:[1.4,1.48,-1.2],look:[1.05,1.38,-2.45],fov:42},
+  lever4:{cam:[0.7,1.5,-0.95],cam2:[0.7,1.48,-1.1],look:[0.7,1.35,-2.45],fov:36},
   hand:{cam:[-0.2,1.75,-0.4],cam2:[-0.3,1.7,-0.55],look:[-1.2,1.25,-2.3],fov:46},
   desk:{cam:[1.4,1.75,0.3],cam2:[1.45,1.68,0.15],look:[1.85,0.8,-0.75],fov:40},
+  desk2:{cam:[1.0,1.35,-0.05],cam2:[1.05,1.3,-0.2],look:[1.5,0.82,-0.65],fov:40},
 };
 // あなたの部屋（AI秘書）：机と人と小さなAIの球
 const HOMESH:Record<string,Sh>={
-  home:{cam:[1.35,1.5,-0.45],cam2:[1.25,1.46,-0.6],look:[-0.05,0.95,-1.55],fov:42},
+  home:{cam:[1.9,1.5,0.15],cam2:[1.8,1.47,0.0],look:[-0.25,0.95,-1.35],fov:42},
+  empty:{cam:[0.9,1.35,0.1],cam2:[0.82,1.32,-0.05],look:[-0.15,1.0,-1.6],fov:44},
   wide:{cam:[2.3,1.85,2.0],cam2:[2.0,1.75,1.7],look:[0.1,0.95,-1.4],fov:44},
 };
-const HomeRoom:React.FC<{f:number,time:string}>=({f,time})=>{const s=f/FPS;
+const HomeRoom:React.FC<{f:number,time:string,li:number}>=({f,time,li})=>{const s=f/FPS;const line=LINES[li];const empty=!!line.story;const eight=line.text.includes('8体');
   return <group>
     <RoomShell w={6} d={5} h={2.7} open={['front','right']} wall="#f6eadf"/>
     <Window at={[-1.3,0,-2.5]} w={1.7} h={1.25} sill={0.9}/>
@@ -131,8 +133,9 @@ const HomeRoom:React.FC<{f:number,time:string}>=({f,time})=>{const s=f/FPS;
     <DesktopPC at={[-0.15,DESK_TOP,-1.62]} on={1}/>
     <Mug at={[0.45,DESK_TOP,-1.3]}/>
     <OfficeChair at={[-0.12,0,-0.82]} rotY={Math.PI}/>
-    <Person2 at={[-0.12,0.02,-0.86]} rotY={Math.PI} s={2.6} sit={0.46} t={s} pose="typing" hairStyle="bob" top="#3f8f86"/>
+    {!empty&&<Person2 at={[-0.12,0.02,-0.86]} rotY={Math.PI} s={2.6} sit={0.46} t={s} pose="typing" hairStyle="bob" top="#3f8f86"/>}
     <group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0.55,1.42+0.02*Math.sin(s*1.4),-1.75]} s={0.09} power={0.75} rings={false}/></group>
+    {eight&&<group userData={{float:true,lintSkip:true}}>{[0,1,2,3,4,5,6,7].map(q=>{const a=q/8*Math.PI*2+s*0.25;return <NetBall key={q} f={f+q*17} p={[-0.12+0.62*Math.cos(a),1.55+0.05*Math.sin(s*1.3+q),-1.0+0.42*Math.sin(a)]} s={0.085} power={0.75} rings={false}/>;})}</group>}
     {time!=='morning'&&<pointLight position={[0.6,1.4,-1.3]} intensity={0.6} distance={3} color="#ffd9a8"/>}
   </group>;};
 const OFFICE_SH:Record<string,Sh>={
@@ -153,9 +156,9 @@ const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[
     let cam=mix(sh!.cam,sh!.cam2,k),look=sh!.look,fov=sh!.fov;
     if(li>0&&LINES[li-1].st===line.st&&LINES[li-1].sh!==line.sh){const p=shotOf(line.st,LINES[li-1].sh)!;const m=ez(f,a-4,a+30);cam=mix(p.cam2,cam,m);look=mix(p.look,look,m);fov=p.fov+(fov-p.fov)*m;}
     if(st.kind==='room')return <DioStage time={st.time} cam={cam} look={look} fov={fov} tag={'止める部屋 '+st.time} ground="#cdbb9e" lights={[]}><StopRoom f={f} li={li}/></DioStage>;
-    if(st.kind==='home')return <DioStage time={st.time} cam={cam} look={look} fov={fov} tag={'あなたの部屋 '+st.time} ground="#cdbb9e" lights={[]}><HomeRoom f={f} time={st.time}/></DioStage>;
+    if(st.kind==='home')return <DioStage time={st.time} cam={cam} look={look} fov={fov} tag={'あなたの部屋 '+st.time} ground="#cdbb9e" lights={[]}><HomeRoom f={f} time={st.time} li={li}/></DioStage>;
     return <Diorama id="office" era="now" time={st.time} cam={cam} look={look} fov={fov}><group userData={{float:true,lintSkip:true}}>{[0,1,2].map(q=><NetBall key={q} f={f+q*23} p={[0.2+q*0.9,1.6+0.3*q+0.06*Math.sin(f/30+q),-1.6-q*0.6]} s={0.12} power={0.7} rings={false}/>)}</group></Diorama>;}
-  const view=st.id==='shopstreet'?(line.sh==='shop'?'street':'wide'):DioView[st.id!]||'wide';
+  const view=st.id==='shopstreet'?(line.sh==='shop'?'street':'wide'):(dioById(st.id!).views as any)[line.sh]?line.sh:DioView[st.id!]||'wide';
   const ex=st.id==='shopstreet'?<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[1.2,1.3,-3.2]} s={0.14} power={0.7} rings={false}/></group>
     :st.id==='future'?<group userData={{float:true,lintSkip:true}}><NetBall f={f} p={[0,3.2,-3]} s={0.3} power={0.7} rings={true}/></group>:null;
   const V:any=dioById(st.id!).views[view];const c0=V.cam,dir=[V.look[0]-V.cam[0],V.look[1]-V.cam[1],V.look[2]-V.cam[2]];const L=Math.hypot(...dir);const c1=c0.map((v:number,q:number)=>v+dir[q]/L*0.5);
@@ -166,7 +169,7 @@ const Out=(c=NAVY,w=10):React.CSSProperties=>({WebkitTextStroke:`${w}px ${c}`,pa
 const glassBox:React.CSSProperties={background:'rgba(255,253,246,.9)',backdropFilter:'blur(10px)',borderRadius:20,boxShadow:'0 14px 34px rgba(20,30,50,.25)',fontFamily:SANS,color:INK};
 const hl=(text:string,hi?:string,col=GOLD)=>{if(!hi||!text.includes(hi))return text;const [x,...r]=text.split(hi);return <>{x}<span style={{color:col}}>{hi}</span>{r.join(hi)}</>;};
 const Big:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,9);const b=io(t-8,9);
-  return <div style={{position:'absolute',left:90,top:110,fontFamily:SANS,maxWidth:1250}}>
+  return <div style={{position:'absolute',left:60,top:90,fontFamily:SANS,maxWidth:1300,padding:'18px 34px 24px',borderRadius:22,background:`linear-gradient(90deg,rgba(24,32,56,${0.5*a}),rgba(24,32,56,${0.28*a}))`}}>
     <div style={{opacity:a,transform:`translateY(${(1-a)*18}px)`,fontSize:64,fontWeight:900,color:'#fff',...Out(NAVY,10)}}>{hl(o.a,o.hi)}</div>
     {o.b&&<div style={{opacity:b,transform:`translateY(${(1-b)*18}px)`,fontSize:104,fontWeight:900,lineHeight:1.12,color:'#fff',marginTop:6,...Out(NAVY,14)}}>{hl(o.b,o.hi,o.hi==='AI'?'#8fe0ff':GOLD)}</div>}
   </div>;};
@@ -187,7 +190,7 @@ const Fact:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
   </div>;};
 // 全画面の紙芝居の板（大事な引用・要約だけ）
 const Board:React.FC<{o:any,t:number}>=({o,t})=>{const a=io(t,10);
-  return <AbsoluteFill style={{opacity:a,background:`radial-gradient(ellipse at 50% 40%, #fffdf7 0%, #f6efe0 65%, #ebe2cf 100%)`,fontFamily:SANS,color:INK}}>
+  return <AbsoluteFill style={{opacity:a,background:`radial-gradient(ellipse at 50% 40%, #fbf5e9 0%, #efe5d0 65%, #e2d6bd 100%)`,fontFamily:SANS,color:INK}}>
     <AbsoluteFill style={{backgroundImage:'linear-gradient(rgba(27,31,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(27,31,42,.035) 1px,transparent 1px)',backgroundSize:'48px 48px'}}/>
     <div style={{position:'absolute',left:170,right:170,top:150,transform:`scale(${1+0.025*io(t,240)})`,transformOrigin:'30% 40%'}}>
       <div style={{fontSize:36,fontWeight:800,color:SUBC}}>{o.head}</div>
