@@ -259,7 +259,7 @@ const Clock24:React.FC<{hr:number,recs:number,now:number,t:number}>=({hr,recs,no
 </div>;};
 
 // 左下の札：物語／記録／予測／見立て
-const KIND_L:Record<string,[string,string]>={story:['物語（作り話）','#5a6270'],fact:['記録（実際にあったこと）',TEAL],pred:['予測',' #7a5cc7'.trim()],meta:['この動画の見立て','#e08a2e']};
+const KIND_L:Record<string,[string,string]>={story:['物語（作り話）','#5a6270'],fact:['記録（実際にあったこと）',TEAL],pred:['予測',' #7a5cc7'.trim()],meta:['この動画の見立て','#b5621a']};
 const KindTag:React.FC<{kind:string,src?:string,t:number}>=({kind,src,t})=>{const L=KIND_L[kind];
   return <div style={{position:'absolute',left:110,right:110,bottom:158,display:'flex',justifyContent:'center',opacity:io(t,8),fontFamily:SANS}}>
     <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(30,34,48,.78)',borderRadius:10,padding:'4px 14px 4px 4px',maxWidth:'100%',boxShadow:'0 3px 10px rgba(0,0,0,.2)'}}>
