@@ -130,7 +130,7 @@ const GENS=[{at:24,p:[-4.6,2.0,-0.6],s:0.55},{at:96,p:[-2.3,2.6,-1.0],s:0.72},{a
 // 光の球と光の筋は宙に浮く映像（物にさわらない）なので、浮き・重なりの検査から外す
 const Holo:React.FC<{children:any}>=({children})=>{const r=React.useRef<THREE.Group>(null);React.useLayoutEffect(()=>{r.current?.traverse(o=>{o.userData.lintSkip=true;o.userData.float=true;});});return <group ref={r} userData={{float:true,lintSkip:true}}>{children}</group>;};
 // 昼の空でも見えるように、球の奥に濃い紺のガラス玉を置く（アカツキ本体は変えない）
-const NetBall:React.FC<{f:number,p:number[],s:number,power:number,rings:boolean}>=({f,p,s,power,rings})=><group>
+export const NetBall:React.FC<{f:number,p:number[],s:number,power:number,rings:boolean}>=({f,p,s,power,rings})=><group>
   <mesh position={p as any} scale={s*1.12}><sphereGeometry args={[1,48,32]}/><meshBasicMaterial color="#0f2a40" transparent opacity={0.72} side={THREE.BackSide} depthWrite={false}/></mesh>
   <mesh position={p as any} scale={s*1.13}><sphereGeometry args={[1,48,32]}/><meshStandardMaterial color="#ffffff" transparent opacity={0.1} roughness={0.1} depthWrite={false}/></mesh>
   <AiNet2 f={f} p={p} s={s} power={power} rings={rings}/></group>;

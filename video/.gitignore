@@ -1,3 +1,10 @@
 node_modules
 out
 .remotion
+src/ep34/lines.ts
+src/ep34/job_full.json
+src/ep34/timeline.json
+src/ep34/full_log.txt
+src/ep34/.full.lock
+public/z34/
+public/bgm/

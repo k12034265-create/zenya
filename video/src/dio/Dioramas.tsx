@@ -100,7 +100,7 @@ const ResidentialSet:React.FC<{c:DioCtx}>=({c})=>{const {s,f,glow}=c;
     {[-9,-4.5,4,8.5].map((x,i)=><Apt key={i} at={[x,0,-11.6-(i%2)*0.6]} floors={5+(i%3)} glow={glow} wall={['#efe6d8','#e4e8ec','#f3ebe0','#dfe5e8'][i]}/>)}
     <Hills c={c}/>
     {/* 電柱と電線（町の大きさに縮める） */}
-    <group position={[0,0,0.42]} scale={0.5}><PowerLine n={6} gap={8} at={[0,0,0]} h={3.4} sag={0.3}/></group>
+    <group position={[0,0,0.28]} scale={0.5}><PowerLine n={6} gap={8} at={[0,0,0]} h={3.4} sag={0.3}/></group>
     <Lamps pts={RES_LAMPS} on={c.lamp}/>
     {/* 公園：低い塀・砂の地面・遊具・桜・ベンチ */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[3.0,-0.012,-1.25]}><planeGeometry args={[5.2,2.7]}/><meshStandardMaterial color="#e2c993" roughness={1}/></mesh>
@@ -200,7 +200,7 @@ const OfficeSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {[-10,-7,-4,4,7,10].map((x,i)=><group key={'t'+i}><StreetTree at={[x,0,1.25]} s={1.2}/><StreetTree at={[x+1.5,0,-1.25]} s={1.2}/></group>)}
     <Lamps pts={OF_LAMPS} on={c.lamp}/>
     {/* 横断歩道を渡る通勤の人（行きと帰りで列を分ける） */}
-    {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.6:-1.6]} to={[x,0,up?-1.6:1.6]}/>;})}
+    {[0,1,2,3,4,5,6,7].map(i=>{const x=(i%2?1.3:1.6)*(i<4?-1:1);const up=i%2===0;return <Walker key={i} i={i} s={s} dur={9} from={[x,0,up?1.42:-1.42]} to={[x,0,up?-1.42:1.42]}/>;})}
     {/* 歩道を歩く人 */}
     {[0,1,2,3,4,5].map(i=><Walker key={'w'+i} i={i+3} s={s} dur={30} from={i%2?[14,0,-1.45]:[-14,0,1.45]} to={i%2?[-14,0,-1.45]:[14,0,1.45]} bag/>)}
     {/* 大通り（x）の車：赤信号で横断歩道の手前に止まる */}
@@ -400,7 +400,7 @@ const CountrySet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow,time}=c;const sky=ti
     <KeiTruck at={[3.2,0,1.6]} rotY={Math.PI} load="#6aa07a"/>
     <BusShelter at={[6.5,0,2.3]} rotY={Math.PI} glow={glow}/>
     <Person at={[6.3,0,2.05]} rotY={Math.PI} s={1.15} old face="smile" cloth={TOWN.CLOTH[6]}/>
-    <Person at={[6.75,0,2.1]} rotY={Math.PI} s={1.15} kid face="happy" cloth={TOWN.CLOTH[2]} bag/>
+    <Person at={[7.05,0,2.1]} rotY={Math.PI} s={1.15} kid face="happy" cloth={TOWN.CLOTH[2]} bag/>
     <group position={[0,0,2.05]} scale={0.5}><PowerLine n={6} gap={9} at={[0,0,0]} h={3.4} sag={0.3}/></group>
     <Lamps pts={CT_LAMPS} on={c.lamp}/>
     {/* 農家・蔵・柿 */}
