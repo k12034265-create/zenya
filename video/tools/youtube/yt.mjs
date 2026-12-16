@@ -101,6 +101,13 @@ async function api(url, opt = {}) {
   return txt ? JSON.parse(txt) : {};
 }
 const YT = 'https://www.googleapis.com/youtube/v3';
+// 取得した数字は30日より古いものを消す（プライバシーポリシーの約束）
+function prune(dir) {
+  if (!fs.existsSync(dir)) return;
+  const lim = Date.now() - 30 * 864e5;
+  for (const f of fs.readdirSync(dir)) { const q = path.join(dir, f); if (f.endsWith('.json') && fs.statSync(q).mtimeMs < lim) fs.unlinkSync(q); }
+}
+
 
 async function myChannel() {
   const j = await api(`${YT}/channels?part=snippet,statistics,contentDetails&mine=true`);
@@ -133,7 +140,7 @@ async function stats() {
   const prevF = fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().pop();
   const prev = prevF ? JSON.parse(fs.readFileSync(path.join(dir, prevF), 'utf8')) : null;
   const now = {at: new Date().toISOString(), subscribers: +ch.statistics.subscriberCount, videos: vids};
-  fs.writeFileSync(path.join(dir, now.at.replace(/[:.]/g, '-') + '.json'), JSON.stringify(now, null, 1));
+  fs.writeFileSync(path.join(dir, now.at.replace(/[:.]/g, '-') + '.json'), JSON.stringify(now, null, 1)); prune(dir);
   const pv = new Map((prev?.videos || []).map((v) => [v.id, v]));
   const d = (a, b) => (b == null ? '' : ` (${a - b >= 0 ? '+' : ''}${a - b})`);
   console.log(`登録者 ${now.subscribers}${d(now.subscribers, prev?.subscribers)}${prev ? `  前回 ${prev.at}` : ''}`);
@@ -222,7 +229,7 @@ async function review(only) {
     if (comments.length) console.log(`  最新コメント ${comments.length}件:\n    - ` + comments.slice(0, 5).join('\n    - '));
   }
   const dir = path.join(HOME, 'review'); fs.mkdirSync(dir, {recursive: true});
-  const f = path.join(dir, `${today}.json`); fs.writeFileSync(f, JSON.stringify(out, null, 1));
+  const f = path.join(dir, `${today}.json`); fs.writeFileSync(f, JSON.stringify(out, null, 1)); prune(dir); prune(HOME);
   console.log(`\n保存: ${f}`);
 }
 const parseDur = (iso) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
