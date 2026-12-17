@@ -296,14 +296,16 @@ const LEGS:Record<Legs,[LegA,LegA]>={ // [左, 右]
 // =====================================================================
 export type Person2Props={at?:number[],rotY?:number,s?:number,
   cloth?:string,top?:string,pants?:string,skin?:string,hair?:string,accent?:string,
-  walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
+  seed?:number,walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
   kid?:boolean,old?:boolean,age?:Age,build?:Build,height?:number,
   glasses?:boolean|'round'|'square',cane?:boolean,bag?:boolean,backpack?:string|boolean,
   face?:Face2Kind,look?:number[],hairStyle?:Hair2Style,beard?:'none'|'beard'|'mustache'|'stubble',
   skirt?:string,outfit?:Outfit,bottom?:Bottom,shoes?:Shoes,shoeColor?:string,
   hat?:Hat,hatColor?:string,mask?:boolean,headset?:boolean,stethoscope?:boolean,lanyard?:boolean,goggles?:boolean|'up',vest?:boolean,watch?:boolean,
   pose?:Pose2Name,from?:Pose2Name,blend?:number,t?:number,hold?:Hold,holdL?:Hold,holdR?:Hold,gripL?:Grip,gripR?:Grip,
-  nod?:number,turn?:number,name?:string};
+  nod?:number,turn?:number,name?:string,clay?:number};
+// クレイ人形ふう（頭を大きく・ほお紅・つや消し）。Provider で場面ごとにまとめて切りかえる
+export const Person2Clay=React.createContext(0);
 export const PERSON2_H=0.66;
 
 // 胴の形（回転体）。y は腰の関節から上、r は半径（左右）。奥行きは 0.78 倍
@@ -319,6 +321,7 @@ const band=(b:Build,kB:number,y0:number,y1:number,grow:number,flare=0)=>{const P
   return out;};
 
 export const Person2:React.FC<Person2Props>=(p)=>{
+  const clayCtx=React.useContext(Person2Clay);const CL=p.clay??clayCtx;const hk=1+0.7*CL;
   const {at=[0,0,0],rotY=0,s=1,walk=0,run=0,wave=0,bend=0,cheer=0,jump=0,sit,t=0,blend=1,pose='none',from='none',look=[0,0]}=p;
   const age:Age=p.age??(p.kid?'kid':p.old?'old':'adult');
   const kid=age==='kid'||age==='toddler';const old=age==='old';
@@ -326,10 +329,16 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   const hgt=p.height??1;const LK=kL*hgt,BK=kB*(0.5+hgt*0.5);
   const build=p.build??'normal';
   const outfit:Outfit=p.outfit??'tee';
-  const skin=p.skin??PPL.SKIN[1];const hc=p.hair??(old?PPL.HAIR[6]:PPL.HAIR[0]);
-  const hs:Hair2Style=p.hairStyle??(old?'receding':'short');
-  const top=p.top??p.cloth??(outfit==='suit'?PPL.SUIT[0]:outfit==='labcoat'?'#f7f7f4':outfit==='scrubs'?PPL.SCRUB[0]:outfit==='work'?PPL.WORK[0]:outfit==='shirt'||outfit==='shirtTie'?'#f4f6f8':PPL.CLOTH[1]);
-  const pants=p.pants??(outfit==='suit'?top:outfit==='scrubs'?top:outfit==='work'?top:'#3b4252');
+  // クレイ調のときは、髪・服の色を立ち位置からばらけさせる（指定がある所は指定どおり）
+  // 動く人は立ち位置が毎コマ変わり、髪・服が毎コマ入れかわる（ep01L 6分台の歩く人、KOH 12/18）→ seed があればそれで決める
+  const AT=(p as any).at||[0,0,0];const sd=(p as any).seed!==undefined?Math.abs(Math.floor((p as any).seed*7919+13)):Math.abs(Math.floor(AT[0]*731+AT[2]*377+(AT[1]||0)*97));const pk=<T,>(a:T[],k:number)=>a[(sd*(k+1)+k*7)%a.length];
+  const VH=['#2b2420','#4a3226','#6b4630','#a0703d','#3a2a22','#7a4a2e','#5c3b2a'];
+  const VT=['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b','#e9e4da','#d97a9a','#5aa39a','#8fb8e8','#f0b8a0','#c8d98a'];
+  const VP=['#3b4252','#4a5f86','#5a4a3a','#2f3a4e','#7a6a58','#556b5a'];
+  const skin=p.skin??PPL.SKIN[1];const hc=p.hair??(old?PPL.HAIR[6]:CL>0?pk(VH,1):PPL.HAIR[0]);
+  const hs:Hair2Style=p.hairStyle??(old?'receding':CL>0&&!kid?pk(['short','side','spiky','bangs','short','curly','bob','pony'] as Hair2Style[],5):'short');
+  const top=p.top??p.cloth??(outfit==='suit'?(CL>0?pk(PPL.SUIT,2):PPL.SUIT[0]):CL>0&&(outfit==='tee'||outfit==='hoodie'||outfit==='cardigan'||outfit==='coat'||outfit==='blazer'||outfit==='sport')?pk(VT,3):outfit==='labcoat'?'#f7f7f4':outfit==='scrubs'?PPL.SCRUB[0]:outfit==='work'?PPL.WORK[0]:outfit==='shirt'||outfit==='shirtTie'?'#f4f6f8':PPL.CLOTH[1]);
+  const pants=p.pants??(outfit==='suit'?top:outfit==='scrubs'?top:outfit==='work'?top:CL>0?pk(VP,4):'#3b4252');
   const accent=p.accent??PPL.TIE[0];
   const bottom:Bottom=p.bottom??(p.skirt?'skirt':outfit==='sport'?'shorts':outfit==='dress'||outfit==='kimono'?'none':'pants');
   const skirtC=p.skirt??top;
@@ -514,8 +523,9 @@ export const Person2:React.FC<Person2Props>=(p)=>{
         {hold==='sign'&&bl>0.6&&<group position={[0,0.335*BK,0.035*BK]}><RBox w={0.36*BK} h={0.16*BK} d={0.01} r={0.006} at={[0,0,0]} color="#f7f3e8" shadow={false} sink/><RBox w={0.37*BK} h={0.012*BK} d={0.013} r={0.003} at={[0,-0.004,0]} color="#a8743f" shadow={false} sink/></group>}
         {/* 首と頭 */}
         <mesh position={[0,BODY+0.008,0]} {...SK}><cylinderGeometry args={[0.024*kB,0.027*kB,0.04*kB,12]}/><M c={skin} r={0.7}/></mesh>
-        <group position={[0,BODY+0.012+H*0.95,0]} rotation={[-lean*0.6+hn,ht,hl]}>
-          <mesh {...SK}><sphereGeometry args={[H,28,20]}/><M c={skin} r={0.7}/></mesh>
+        <group position={[0,BODY+0.012+H*0.95*hk,0]} rotation={[-lean*0.6+hn,ht,hl]} scale={hk}>
+          <mesh {...SK}><sphereGeometry args={[H,28,20]}/><M c={skin} r={CL>0?0.92:0.7}/></mesh>
+          {CL>0&&[-1,1].map(q=><mesh key={'blush'+q} position={[q*H*0.52,-H*0.22,H*0.84]} scale={[1,0.62,0.35]}><sphereGeometry args={[H*0.17,12,8]}/><meshStandardMaterial color="#f19a9a" roughness={0.95} transparent opacity={0.55*CL}/></mesh>)}
           {/* 耳と鼻 */}
           {[-1,1].map(q=><mesh key={'ear'+q} position={[q*H*0.97,-H*0.08,-H*0.05]} scale={[0.5,1,0.75]} {...SK}><sphereGeometry args={[H*0.2,10,8]}/><M c={shade(skin,0.96)} r={0.7}/></mesh>)}
           <mesh position={[0,-H*0.13,H*0.985]} scale={[1.1,0.8,0.7]} {...SK}><sphereGeometry args={[H*0.075,10,8]}/><M c={shade(skin,0.93)} r={0.65}/></mesh>
