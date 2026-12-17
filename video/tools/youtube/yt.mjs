@@ -6,7 +6,7 @@
 //   node yt.mjs whoami               … いまの合鍵がどのチャンネルか（上げる前に名前とIDを確かめる）
 //   node yt.mjs stats                … 全動画の再生・高評価・コメント数と登録者数を取り、前回からの増減を出す（stats/日付.json）
 //   node yt.mjs analytics <videoId>  … 1本の視聴時間・平均視聴時間・維持率・登録の増減（公開からの日数つき）
-//   node yt.mjs review [videoId]     … 公開2日目・7日目の動画を、同じ日数の最近10本の中央値と比べ、コメントも添える（review/日付.json）
+//   node yt.mjs review [videoId]     … 公開から最初の2日・7日の数字を（数字の遅れ3日を待って）同じ日数の最近10本の中央値と比べ、コメントも添える（review/日付.json）
 //   node yt.mjs check <meta.json>    … 投稿の準備の検査（タイトル・説明欄のバイト数・チャプター・出典・AIの1行）
 //   node yt.mjs upload <mp4> <meta.json> … check を通してから、必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
 //   node yt.mjs schedule <videoId> <ISO日時> … 非公開の動画を予約公開にする（KOHのOKのあと）
@@ -206,24 +206,26 @@ async function review(only) {
   const vids = await publicVideos();
   const today = new Date().toISOString().slice(0, 10);
   const ageDays = (v) => Math.round((Date.parse(today) - Date.parse(v.published.slice(0, 10))) / 864e5);
-  const targets = only ? vids.filter((v) => v.id === only) : vids.filter((v) => [2, 7].includes(ageDays(v)));
-  if (!targets.length) { console.log('今日は振り返る動画なし（公開から2日目・7日目の動画が無い）'); return; }
+  // Analytics の数字は2〜3日遅れて入るので、公開5日目に「最初の2日」、10日目に「最初の7日」を見る
+  const LAG = 3, win = (v) => ageDays(v) - LAG;
+  const targets = only ? vids.filter((v) => v.id === only) : vids.filter((v) => [2, 7].includes(win(v)));
+  if (!targets.length) { console.log('今日は振り返る動画なし（最初の2日・7日の数字がそろった動画が無い）'); return; }
   const M = 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,likes,comments,shares';
   const out = [];
   for (const v of targets) {
-    const n = Math.max(1, ageDays(v));
+    const n = only ? Math.max(1, ageDays(v) - LAG) : win(v);
     const me = await report(v.id, v.published.slice(0, 10), dayAdd(v.published, n), M);
-    const peers = vids.filter((p) => p.short === v.short && p.published < v.published && ageDays(p) >= n).slice(0, 10);
+    const peers = vids.filter((p) => p.short === v.short && p.published < v.published && ageDays(p) >= n + LAG).slice(0, 10);
     const pr = [];
     for (const p of peers) pr.push(await report(p.id, p.published.slice(0, 10), dayAdd(p.published, n), M));
-    const med = Object.fromEntries(M.split(',').map((k) => [k, median(pr.map((r) => r[k]))]));
+    const med = Object.fromEntries(M.split(',').map((k) => [k, ((m) => m == null ? null : +m.toFixed(1))(median(pr.map((r) => r[k])))]));
     const ratio = Object.fromEntries(M.split(',').map((k) => [k, med[k] ? +(me[k] / med[k]).toFixed(2) : null]));
     const cr = await fetch(`${YT}/commentThreads?part=snippet&order=time&maxResults=20&videoId=${v.id}`, {headers: {Authorization: `Bearer ${await access()}`}});
     const cj = cr.ok ? await cr.json() : {items: []}; // コメントを切っている動画は空で続ける
     const comments = (cj.items || []).map((c) => c.snippet.topLevelComment.snippet.textOriginal.slice(0, 200));
     const r = {id: v.id, title: v.title, short: v.short, days: n, me, median10: med, ratio, peers: peers.length, comments};
     out.push(r);
-    console.log(`\n${v.short ? '［ショート］' : '［本編］'}${v.title}（公開${n}日目・比べた本数${peers.length}）`);
+    console.log(`\n${v.short ? '［ショート］' : '［本編］'}${v.title}（最初の${n}日・比べた本数${peers.length}）`);
     for (const k of ['views', 'averageViewPercentage', 'averageViewDuration', 'subscribersGained', 'comments'])
       console.log(`  ${k}: ${me[k]}  中央値 ${med[k] ?? '-'}  比 ${ratio[k] ?? '-'}`);
     if (comments.length) console.log(`  最新コメント ${comments.length}件:\n    - ` + comments.slice(0, 5).join('\n    - '));
