@@ -6,10 +6,13 @@
 //   node yt.mjs whoami               … いまの合鍵がどのチャンネルか（上げる前に名前とIDを確かめる）
 //   node yt.mjs stats                … 全動画の再生・高評価・コメント数と登録者数を取り、前回からの増減を出す（stats/日付.json）
 //   node yt.mjs analytics <videoId>  … 1本の視聴時間・平均視聴時間・維持率・登録の増減（公開からの日数つき）
+//   node yt.mjs review [videoId]     … 公開から最初の2日・7日の数字を（数字の遅れ3日を待って）同じ日数の最近10本の中央値と比べ、コメントも添える（review/日付.json）
 //   node yt.mjs check <meta.json>    … 投稿の準備の検査（タイトル・説明欄のバイト数・チャプター・出典・AIの1行）
 //   node yt.mjs upload <mp4> <meta.json> … check を通してから、必ず「非公開」で上げる。公開・予約は KOH のOKのあとに別の操作で
 //   node yt.mjs schedule <videoId> <ISO日時> … 非公開の動画を予約公開にする（KOHのOKのあと）
 //   node yt.mjs thumb <videoId> <jpg> … サムネを設定する
+//   node yt.mjs meta <videoId> <meta.json> … Studioで上げた非公開の動画に、check を通したタイトル・説明欄・タグを入れる
+//   ※Googleの監査を通っていないプロジェクトから upload した動画は「非公開（ロック）」になり公開できない。監査が通るまでは、ファイルだけKOHがStudioで上げ、残りを meta・thumb・schedule で行う
 // meta.json: {"title":"…","description":"…","tags":["…"],"categoryId":"28","madeForKids":false,"containsSyntheticMedia":false,"short":false}
 import fs from 'node:fs';
 import path from 'node:path';
@@ -98,6 +101,13 @@ async function api(url, opt = {}) {
   return txt ? JSON.parse(txt) : {};
 }
 const YT = 'https://www.googleapis.com/youtube/v3';
+// 取得した数字は30日より古いものを消す（プライバシーポリシーの約束）
+function prune(dir, pre = '') {
+  if (!fs.existsSync(dir)) return;
+  const lim = Date.now() - 30 * 864e5;
+  for (const f of fs.readdirSync(dir)) { const q = path.join(dir, f); if (f.endsWith('.json') && f.startsWith(pre) && fs.statSync(q).mtimeMs < lim) fs.unlinkSync(q); }
+}
+
 
 async function myChannel() {
   const j = await api(`${YT}/channels?part=snippet,statistics,contentDetails&mine=true`);
@@ -130,7 +140,7 @@ async function stats() {
   const prevF = fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().pop();
   const prev = prevF ? JSON.parse(fs.readFileSync(path.join(dir, prevF), 'utf8')) : null;
   const now = {at: new Date().toISOString(), subscribers: +ch.statistics.subscriberCount, videos: vids};
-  fs.writeFileSync(path.join(dir, now.at.replace(/[:.]/g, '-') + '.json'), JSON.stringify(now, null, 1));
+  fs.writeFileSync(path.join(dir, now.at.replace(/[:.]/g, '-') + '.json'), JSON.stringify(now, null, 1)); prune(dir);
   const pv = new Map((prev?.videos || []).map((v) => [v.id, v]));
   const d = (a, b) => (b == null ? '' : ` (${a - b >= 0 ? '+' : ''}${a - b})`);
   console.log(`登録者 ${now.subscribers}${d(now.subscribers, prev?.subscribers)}${prev ? `  前回 ${prev.at}` : ''}`);
@@ -160,6 +170,69 @@ async function analytics(id) {
     console.log(`  最初の30秒で残っている割合: ${at30 ? Math.round(at30[1] * 100) + '%' : '-'}`);
     fs.writeFileSync(path.join(HOME, `retention_${id}.json`), JSON.stringify(curve));
   }
+}
+
+// 公開後の振り返り（記事の付録C-8）：公開から48時間・7日の動画について、同じ日数の時点の数字を
+// 最近10本（同じ種類＝本編/ショート）の中央値と比べ、最新のコメントも添えて review/日付.json に残す。
+//   node yt.mjs review            … 今日が「公開から2日目・7日目」に当たる動画だけ
+//   node yt.mjs review <videoId>  … その動画を、いまの経過日数で
+async function report(id, start, end, metrics) {
+  const q = new URLSearchParams({ids: 'channel==MINE', startDate: start, endDate: end, filters: `video==${id}`, metrics});
+  const j = await api(`https://youtubeanalytics.googleapis.com/v2/reports?${q}`);
+  const h = (j.columnHeaders || []).map((c) => c.name); const row = (j.rows || [])[0] || [];
+  return Object.fromEntries(h.map((k, i) => [k, +row[i] || 0]));
+}
+const dayAdd = (iso, n) => new Date(Date.parse(iso.slice(0, 10)) + n * 864e5).toISOString().slice(0, 10);
+const median = (a) => { const b = a.filter((x) => Number.isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+async function publicVideos() {
+  const ch = await whoami();
+  const uploads = ch.contentDetails.relatedPlaylists.uploads; const ids = []; let page = '';
+  do {
+    const j = await api(`${YT}/playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}${page ? '&pageToken=' + page : ''}`);
+    ids.push(...j.items.map((i) => i.contentDetails.videoId)); page = j.nextPageToken;
+  } while (page);
+  const vids = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const j = await api(`${YT}/videos?part=snippet,contentDetails,status&id=${ids.slice(i, i + 50).join(',')}`);
+    for (const v of j.items) {
+      if (v.status.privacyStatus !== 'public') continue;
+      const sec = parseDur(v.contentDetails.duration);
+      vids.push({id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, sec, short: sec <= 180});
+    }
+  }
+  return vids.sort((a, b) => b.published.localeCompare(a.published));
+}
+async function review(only) {
+  const vids = await publicVideos();
+  const today = new Date().toISOString().slice(0, 10);
+  const ageDays = (v) => Math.round((Date.parse(today) - Date.parse(v.published.slice(0, 10))) / 864e5);
+  // Analytics の数字は2〜3日遅れて入るので、公開5日目に「最初の2日」、10日目に「最初の7日」を見る
+  const LAG = 3, win = (v) => ageDays(v) - LAG;
+  const targets = only ? vids.filter((v) => v.id === only) : vids.filter((v) => [2, 7].includes(win(v)));
+  if (!targets.length) { console.log('今日は振り返る動画なし（最初の2日・7日の数字がそろった動画が無い）'); return; }
+  const M = 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,likes,comments,shares';
+  const out = [];
+  for (const v of targets) {
+    const n = only ? Math.max(1, ageDays(v) - LAG) : win(v);
+    const me = await report(v.id, v.published.slice(0, 10), dayAdd(v.published, n), M);
+    const peers = vids.filter((p) => p.short === v.short && p.published < v.published && ageDays(p) >= n + LAG).slice(0, 10);
+    const pr = [];
+    for (const p of peers) pr.push(await report(p.id, p.published.slice(0, 10), dayAdd(p.published, n), M));
+    const med = Object.fromEntries(M.split(',').map((k) => [k, ((m) => m == null ? null : +m.toFixed(1))(median(pr.map((r) => r[k])))]));
+    const ratio = Object.fromEntries(M.split(',').map((k) => [k, med[k] ? +(me[k] / med[k]).toFixed(2) : null]));
+    const cr = await fetch(`${YT}/commentThreads?part=snippet&order=time&maxResults=20&videoId=${v.id}`, {headers: {Authorization: `Bearer ${await access()}`}});
+    const cj = cr.ok ? await cr.json() : {items: []}; // コメントを切っている動画は空で続ける
+    const comments = (cj.items || []).map((c) => c.snippet.topLevelComment.snippet.textOriginal.slice(0, 200));
+    const r = {id: v.id, title: v.title, short: v.short, days: n, me, median10: med, ratio, peers: peers.length, comments};
+    out.push(r);
+    console.log(`\n${v.short ? '［ショート］' : '［本編］'}${v.title}（最初の${n}日・比べた本数${peers.length}）`);
+    for (const k of ['views', 'averageViewPercentage', 'averageViewDuration', 'subscribersGained', 'comments'])
+      console.log(`  ${k}: ${me[k]}  中央値 ${med[k] ?? '-'}  比 ${ratio[k] ?? '-'}`);
+    if (comments.length) console.log(`  最新コメント ${comments.length}件:\n    - ` + comments.slice(0, 5).join('\n    - '));
+  }
+  const dir = path.join(HOME, 'review'); fs.mkdirSync(dir, {recursive: true});
+  const f = path.join(dir, `${today}.json`); fs.writeFileSync(f, JSON.stringify(out, null, 1)); prune(dir); prune(HOME, 'retention_');
+  console.log(`\n保存: ${f}`);
 }
 const parseDur = (iso) => { const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
 
@@ -226,7 +299,21 @@ async function thumb(id, jpg) {
   console.log('サムネを設定しました');
 }
 
+async function meta(id, metaF) {
+  if (!id || !metaF) die('使い方: node yt.mjs meta <videoId> <meta.json>');
+  const m = JSON.parse(fs.readFileSync(metaF, 'utf8'));
+  const ng = checkMeta(m); if (ng.length) die('投稿の準備NG: ' + ng.join(' / '));
+  await whoami();
+  const v = (await api(`${YT}/videos?part=snippet,status&id=${id}`)).items?.[0];
+  if (!v) die('動画が見つからない（このチャンネルの動画か確かめる）');
+  if (v.status.privacyStatus === 'public') die('公開中の動画は書きかえない（KOHのOKがあれば Studio で）');
+  const snippet = {title: m.title, description: m.description || '', tags: m.tags || [], categoryId: m.categoryId || v.snippet.categoryId || '28', defaultLanguage: 'ja', defaultAudioLanguage: 'ja'};
+  const status = {...v.status, selfDeclaredMadeForKids: !!m.madeForKids, containsSyntheticMedia: !!m.containsSyntheticMedia};
+  await api(`${YT}/videos?part=snippet,status`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, snippet, status})});
+  console.log(`タイトル・説明欄を入れました: ${id}（まだ非公開）`);
+}
+
 const [cmd, ...a] = process.argv.slice(2);
-const cmds = {auth, whoami, stats, analytics, check, upload, schedule, thumb};
-if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|schedule|thumb（先頭のコメントを見る）');
+const cmds = {auth, whoami, stats, analytics, review, check, upload, schedule, thumb, meta};
+if (!cmds[cmd]) die('使い方: node yt.mjs auth|whoami|stats|analytics|upload|meta|schedule|thumb|review（先頭のコメントを見る）');
 await cmds[cmd](...a);
