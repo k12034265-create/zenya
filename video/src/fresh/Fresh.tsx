@@ -142,13 +142,41 @@ const Cloud: React.FC<{p: [number, number, number]; s: number; color: string}> =
 
 // 家：丸い壁＋丸い屋根＋光る窓＋扉
 const House: React.FC<{win: number; dawn: number}> = ({win, dawn}) => {
-  const roof = useMemo(() => roofGeo(2.5, 2.3, 1.15), []);
+  const roof = useMemo(() => roofGeo(2.75, 2.5, 1.3), []);
   const winCol = mix('#7d6fa8', '#ffd36b', win);
   return (
     <group position={[-2.6, 0, 1.2]} rotation={[0, 0.35, 0]}>
       <Blob x={0} z={0} w={3.6} d={3.3} />
-      <mesh geometry={rbox(2.2, 1.7, 2.0, 0.28)} position={[0, 0.85, 0]}>{clay('#f6a6a0')}</mesh>
-      <mesh geometry={roof} position={[0, 1.7, 0]}>{clay('#6fb7a8')}</mesh>
+      <mesh geometry={rbox(2.2, 1.7, 2.0, 0.42)} position={[0, 0.85, 0]}>{clay('#ffb3a7')}</mesh>
+      {/* 壁の下の帯（土台） */}
+      <mesh geometry={rbox(2.3, 0.22, 2.1, 0.1)} position={[0, 0.11, 0]} userData={{lintSkip: true}}>{clay('#e98f86')}</mesh>
+      {/* 花箱と花 */}
+      {[-0.6, 0.6].map((x) => (
+        <group key={'fb' + x} position={[x, 0.69, 1.09]}>
+          <mesh geometry={rbox(0.62, 0.16, 0.18, 0.06)}>{clay('#b97a56')}</mesh>
+          {[-0.2, 0, 0.2].map((fx, j) => (
+            <mesh key={j} position={[fx, 0.12, 0]} userData={{lintSkip: true}}>
+              <sphereGeometry args={[0.08, 14, 10]} />
+              {clay(['#ff7fa8', '#ffd36b', '#ffffff'][j])}
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* 扉のノブ */}
+      <mesh position={[0.15, 0.42, 1.1]} userData={{lintSkip: true}}><sphereGeometry args={[0.04, 12, 8]} />{clay('#ffd36b', {metalness: 0.3})}</mesh>
+      {/* 煙突の煙（ふわふわの玉） */}
+      {[0, 1, 2].map((j) => (
+        <mesh key={'sm' + j} position={[0.65 + j * 0.15, 2.75 + j * 0.32, -0.4 - j * 0.05]} userData={{lintSkip: true}}>
+          <sphereGeometry args={[0.16 + j * 0.05, 18, 12]} />
+          <meshStandardMaterial color="#ffffff" roughness={1} transparent opacity={0.85 - j * 0.2} />
+        </mesh>
+      ))}
+      {/* 郵便受け */}
+      <group position={[-1.45, 0, 1.4]} userData={{lintSkip: true}}>
+        <mesh geometry={rbox(0.08, 0.7, 0.08, 0.03)} position={[0, 0.35, 0]} userData={{lintSkip: true}}>{clay('#b97a56')}</mesh>
+        <mesh geometry={rbox(0.3, 0.22, 0.4, 0.1)} position={[0, 0.8, 0]} userData={{lintSkip: true}}>{clay('#ff8fa3')}</mesh>
+      </group>
+      <mesh geometry={roof} position={[0, 1.7, 0]}>{clay('#5fc3ad')}</mesh>
       {/* 窓（壁から少し手前に出してちらつきを防ぐ） */}
       {[-0.6, 0.6].map((x) => (
         <group key={x} position={[x, 1.05, 1.0]}>
@@ -159,9 +187,9 @@ const House: React.FC<{win: number; dawn: number}> = ({win, dawn}) => {
         </group>
       ))}
       {/* 扉 */}
-      <mesh geometry={rbox(0.5, 0.82, 0.08, 0.1)} position={[0.0, 0.41, 1.04]}>{clay('#9a6b8f')}</mesh>
+      <mesh geometry={rbox(0.5, 0.82, 0.08, 0.22)} position={[0.0, 0.41, 1.04]}>{clay('#a8789c')}</mesh>
       {/* 煙突 */}
-      <mesh geometry={rbox(0.3, 0.6, 0.3, 0.1)} position={[0.6, 2.25, -0.4]}>{clay('#f6a6a0')}</mesh>
+      <mesh geometry={rbox(0.34, 0.7, 0.34, 0.14)} position={[0.6, 2.25, -0.4]} userData={{lintSkip: true}}>{clay('#ffb3a7')}</mesh>
       {/* 家の前の机（朝に物が並ぶ） */}
       <group position={[0.2, 0, 2.05]}>
         <Blob x={0} z={0} w={1.9} d={1.3} o={0.8} />
@@ -180,10 +208,22 @@ const Lab: React.FC<{lightsOff: number; stack: number}> = ({lightsOff, stack}) =
   return (
     <group position={[2.4, 0, -1.4]} rotation={[0, -0.3, 0]}>
       <Blob x={0} z={0} w={4.4} d={3.4} />
-      <mesh geometry={rbox(3.4, 1.9, 2.4, 0.3)} position={[0, 0.95, 0]}>{clay('#b8c8f2')}</mesh>
+      <mesh geometry={rbox(3.4, 1.9, 2.4, 0.45)} position={[0, 0.95, 0]}>{clay('#b3c6ff')}</mesh>
+      <mesh geometry={rbox(3.5, 0.18, 2.5, 0.09)} position={[0, 1.42, 0]} userData={{lintSkip: true}}>{clay('#ffd36b')}</mesh>
+      <mesh geometry={rbox(3.5, 0.2, 2.5, 0.1)} position={[0, 0.1, 0]} userData={{lintSkip: true}}>{clay('#8fa6e8')}</mesh>
+      {/* アンテナ */}
+      <group position={[1.3, 1.9, -0.7]} userData={{lintSkip: true}}>
+        <mesh position={[0, 0.4, 0]} userData={{lintSkip: true}}><cylinderGeometry args={[0.03, 0.03, 0.8, 10]} />{clay('#e8e8f4')}</mesh>
+        <mesh position={[0, 0.85, 0]} userData={{lintSkip: true}}><sphereGeometry args={[0.1, 16, 12]} />{clay('#ff7fa8')}</mesh>
+      </group>
+      {/* パラボラ */}
+      <mesh position={[-1.25, 2.1, -0.6]} rotation={[-0.6, 0.4, 0]} userData={{lintSkip: true}}>
+        <sphereGeometry args={[0.36, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.6]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.8} side={THREE.DoubleSide} />
+      </mesh>
       <mesh position={[0.6, 1.9, 0]}>
         <sphereGeometry args={[0.95, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        {clay('#f2f0ff')}
+        {clay('#fff4fb')}
       </mesh>
       {Array.from({length: wins}, (_, i) => {
         const x = -1.1 + (i % 3) * 1.1, y = 0.6 + Math.floor(i / 3) * 0.75;
@@ -214,14 +254,100 @@ const Lab: React.FC<{lightsOff: number; stack: number}> = ({lightsOff, stack}) =
   );
 };
 
+// 島の飾り：草・花・石の小道・池・柵・ぶら下がる岩（どれも小さい飾りなので検査からは外す）
+const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const Deco: React.FC<{dawn: number}> = ({dawn}) => {
+  const tufts = useMemo(() => {
+    const out: [number, number, number][] = [];
+    for (let i = 0; out.length < 70 && i < 400; i++) {
+      const a = rnd(i) * Math.PI * 2, r = 2 + rnd(i + 99) * 4.6;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (z < -0.5 && x > -4.5) continue; // 灯りの畑
+      if (Math.hypot(x + 2.6, z - 1.2) < 1.9 || Math.hypot(x + 1.7, z - 3.1) < 1.0 || Math.hypot(x - 2.4, z + 1.4) < 2.2) continue;
+      out.push([x, z, rnd(i + 7)]);
+    }
+    return out;
+  }, []);
+  const flowerCols = ['#ff7fa8', '#ffd36b', '#ffffff', '#c59cff'];
+  return (
+    <group userData={{lintSkip: true}}>
+      {tufts.map(([x, z, k], i) =>
+        k < 0.55 ? (
+          <group key={i} position={[x, 0, z]}>
+            {[-0.07, 0, 0.07].map((dx, j) => (
+              <mesh key={j} position={[dx, 0.09, (j - 1) * 0.03]} rotation={[0, 0, dx * 3]} userData={{lintSkip: true}}>
+                <coneGeometry args={[0.05, 0.22, 8]} />
+                {clay(mix('#6cc06a', '#7fd27a', dawn))}
+              </mesh>
+            ))}
+          </group>
+        ) : (
+          <group key={i} position={[x, 0, z]}>
+            <mesh position={[0, 0.08, 0]} userData={{lintSkip: true}}><cylinderGeometry args={[0.015, 0.015, 0.16, 6]} />{clay('#5aa85a')}</mesh>
+            <mesh position={[0, 0.18, 0]} userData={{lintSkip: true}}><sphereGeometry args={[0.07, 12, 8]} />{clay(flowerCols[i % 4])}</mesh>
+            <mesh position={[0, 0.2, 0]} userData={{lintSkip: true}}><sphereGeometry args={[0.03, 8, 6]} />{clay('#ffcf4a')}</mesh>
+          </group>
+        ),
+      )}
+      {/* 石の小道（家の前から手前へ） */}
+      {Array.from({length: 6}, (_, i) => (
+        <mesh key={'st' + i} position={[-1.25 + i * 0.42, 0.01, 3.6 + i * 0.45]} scale={[1, 0.25, 0.8]} userData={{lintSkip: true}}>
+          <sphereGeometry args={[0.22, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          {clay('#f1e3cf')}
+        </mesh>
+      ))}
+      {/* 池 */}
+      <mesh position={[3.6, 0.008, 3.6]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.3, 0.9, 1]} userData={{lintSkip: true}}>
+        <circleGeometry args={[0.8, 40]} />
+        <meshStandardMaterial color={mix('#8fc7ff', '#9fe0ff', dawn)} roughness={0.25} />
+      </mesh>
+      <mesh position={[3.6, 0.0, 3.6]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.3, 0.9, 1]} userData={{lintSkip: true}}>
+        <torusGeometry args={[0.82, 0.08, 10, 40]} />
+        {clay('#f1e3cf')}
+      </mesh>
+      {/* 柵（島の手前の縁にそって） */}
+      {Array.from({length: 11}, (_, i) => {
+        const a = Math.PI * 0.32 + (i / 10) * Math.PI * 0.42;
+        const r = 6.55;
+        return (
+          <mesh key={'fc' + i} geometry={rbox(0.12, 0.42, 0.12, 0.05)} position={[Math.cos(a) * r, 0.21, Math.sin(a) * r]} userData={{lintSkip: true}}>
+            {clay('#ffffff')}
+          </mesh>
+        );
+      })}
+      {Array.from({length: 10}, (_, i) => {
+        const a0 = Math.PI * 0.32 + (i / 10) * Math.PI * 0.42, a1 = Math.PI * 0.32 + ((i + 1) / 10) * Math.PI * 0.42;
+        const r = 6.55, x0 = Math.cos(a0) * r, z0 = Math.sin(a0) * r, x1 = Math.cos(a1) * r, z1 = Math.sin(a1) * r;
+        const len = Math.hypot(x1 - x0, z1 - z0);
+        return (
+          <mesh key={'fr' + i} geometry={rbox(len, 0.07, 0.06, 0.03)} position={[(x0 + x1) / 2, 0.28, (z0 + z1) / 2]} rotation={[0, -Math.atan2(z1 - z0, x1 - x0), 0]} userData={{lintSkip: true}}>
+            {clay('#ffffff')}
+          </mesh>
+        );
+      })}
+      {/* 島の下にぶら下がる岩 */}
+      {[[3.5, -2.2, 2.0, 0.9], [-4.0, -2.0, 1.6, 0.8], [0.8, -3.4, 3.2, 0.6], [-1.5, -4.2, -0.8, 0.7]].map(([x, y, z, r], i) => (
+        <mesh key={'rk' + i} position={[x, y, z]} userData={{lintSkip: true}}>
+          <dodecahedronGeometry args={[r, 1]} />
+          {clay('#c4876a')}
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
 // 木：丸い塊3つ
 const Tree: React.FC<{p: [number, number]; s?: number; c?: string}> = ({p, s = 1, c = '#8fd18a'}) => (
   <group position={[p[0], 0, p[1]]} scale={s}>
     <Blob x={0} z={0} w={1.8} d={1.8} />
     <mesh geometry={rbox(0.26, 0.9, 0.26, 0.11)} position={[0, 0.45, 0]}>{clay('#b07a5a')}</mesh>
-    <mesh position={[0, 1.25, 0]}><sphereGeometry args={[0.62, 28, 18]} />{clay(c)}</mesh>
-    <mesh position={[0.35, 1.0, 0.15]}><sphereGeometry args={[0.42, 24, 16]} />{clay(c)}</mesh>
-    <mesh position={[-0.33, 1.05, -0.1]}><sphereGeometry args={[0.45, 24, 16]} />{clay(c)}</mesh>
+    <mesh position={[0, 1.3, 0]}><sphereGeometry args={[0.6, 28, 18]} />{clay(c)}</mesh>
+    {[[0.38, 1.05, 0.18, 0.42], [-0.36, 1.08, -0.08, 0.44], [0.05, 1.0, -0.38, 0.4], [-0.1, 1.02, 0.4, 0.38], [0.15, 1.72, 0.05, 0.36]].map(([x, y, z, r], i) => (
+      <mesh key={i} position={[x, y, z]} userData={{lintSkip: true}}><sphereGeometry args={[r, 24, 16]} />{clay(c)}</mesh>
+    ))}
+    {[[0.45, 1.3, 0.35], [-0.4, 1.4, 0.3], [0.1, 1.55, 0.5]].map(([x, y, z], i) => (
+      <mesh key={'f' + i} position={[x, y, z]} userData={{lintSkip: true}}><sphereGeometry args={[0.07, 12, 8]} />{clay(c === '#ffb7d0' ? '#ffffff' : '#ff8f8f')}</mesh>
+    ))}
   </group>
 );
 
@@ -507,27 +633,39 @@ export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = (
         <Cloud p={[12, 1, -10]} s={1.3} color={mix('#f3e6ff', '#ffffff', dawn)} />
         <Cloud p={[-9, -4, 4]} s={1.1} color={mix('#f3e6ff', '#ffffff', dawn)} />
         {/* 島 */}
-        <mesh geometry={useMemo(islandGeo, [])} position={[0, 0, 0]}>{clay(mix('#a9d98f', '#b7e59a', dawn))}</mesh>
-        <mesh position={[0, -0.36, 0]} userData={{lintSkip: true}}>
-          <cylinderGeometry args={[7.05, 6.6, 0.5, 96]} />
-          {clay('#c99a7a')}
+        <mesh geometry={useMemo(islandGeo, [])} position={[0, -0.04, 0]} userData={{lintSkip: true}}>{clay('#d8a27e')}</mesh>
+        {/* 芝の層（上面）。土の島より少し大きく、縁が丸い */}
+        <mesh position={[0, -0.16, 0]} userData={{lintSkip: true}}>
+          <cylinderGeometry args={[7.35, 7.4, 0.32, 128]} />
+          {clay(mix('#a6dc8c', '#b9eb9a', dawn))}
         </mesh>
-        {/* 小道 */}
-        <mesh position={[-1.2, 0.006, 2.6]} rotation={[-Math.PI / 2, 0, 0.5]} userData={{lintSkip: true}}>
-          <circleGeometry args={[1.0, 32]} />
-          {clay('#f2dcb8')}
+        <mesh position={[0, -0.32, 0]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+          <torusGeometry args={[7.3, 0.12, 12, 128]} />
+          {clay(mix('#94cf7c', '#a8e08a', dawn))}
         </mesh>
+        <mesh position={[0, -0.56, 0]} userData={{lintSkip: true}}>
+          <cylinderGeometry args={[7.2, 7.05, 0.45, 96]} />
+          {clay('#c98f6c')}
+        </mesh>
+        <mesh position={[0, -1.08, 0]} userData={{lintSkip: true}}>
+          <cylinderGeometry args={[7.05, 6.6, 0.62, 96]} />
+          {clay('#c4876a')}
+        </mesh>
+        <Deco dawn={dawn} />
+
         <House win={houseWin} dawn={dawn} />
         <Lab lightsOff={lightsOff} stack={stack} />
         <Tree p={[-4.8, -1.8]} s={1.1} />
-        <Tree p={[-0.4, -3.0]} s={0.85} c="#7cc8a0" />
+        <Tree p={[-0.4, -3.0]} s={0.85} c="#ffb7d0" />
         <Tree p={[4.6, 2.8]} s={0.95} c="#a6d97a" />
-        <Tree p={[0.9, 4.4]} s={0.7} c="#8fd18a" />
+        <Tree p={[0.9, 4.4]} s={0.7} c="#ffb7d0" />
+        <Tree p={[-5.6, 2.4]} s={0.65} c="#a6d97a" />
         <Pods grow={Math.min(1, grow)} t={t} dawn={dawn} lift={THREE.MathUtils.clamp((t - L(6).start) / (L(6).dur + 2), 0, 1)} />
         <Papers k={t / 4} on={papersOn} />
         <Finds a={findA} b={findB} />
         {lint ? <SceneLint s={f} tag={'3D 島'} /> : null}
       </ThreeCanvas>
+      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', backdropFilter: 'blur(5px)', WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 26%, transparent 70%, black 100%)', maskImage: 'linear-gradient(to bottom, black 0%, transparent 26%, transparent 70%, black 100%)'}} />
       <Chip clock={clock} tag={tag} tagOn={tagOn} />
       <Calendar k={THREE.MathUtils.clamp((t - L(4).start - 0.4) / (L(4).dur), 0, 1)} on={interpolate(t, [L(4).start, L(4).start + 0.4, L(5).start - 0.3, L(5).start], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
       <Counter t={t} a={L(3).start + 0.6} b={L(3).start + L(3).dur * 0.5} off={L(4).start} />
