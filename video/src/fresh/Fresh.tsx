@@ -150,7 +150,7 @@ const House: React.FC<{win: number; dawn: number}> = ({win, dawn}) => {
       <mesh geometry={rbox(2.2, 1.7, 2.0, 0.28)} position={[0, 0.85, 0]}>{clay('#f6a6a0')}</mesh>
       <mesh geometry={roof} position={[0, 1.7, 0]}>{clay('#6fb7a8')}</mesh>
       {/* 窓（壁から少し手前に出してちらつきを防ぐ） */}
-      {[-0.5, 0.5].map((x) => (
+      {[-0.6, 0.6].map((x) => (
         <group key={x} position={[x, 1.05, 1.0]}>
           <mesh geometry={rbox(0.56, 0.56, 0.08, 0.08)} position={[0, 0, 0.04]}>{clay('#fff3e6')}</mesh>
           <mesh geometry={rbox(0.42, 0.42, 0.06, 0.06)} position={[0, 0, 0.09]}>
@@ -239,7 +239,7 @@ const podSpots = (() => {
     }
   return out;
 })();
-const Pods: React.FC<{grow: number; t: number; dawn: number}> = ({grow, t, dawn}) => {
+const Pods: React.FC<{grow: number; t: number; dawn: number; lift: number}> = ({grow, t, dawn, lift}) => {
   const base = useMemo(() => rbox(0.22, 0.16, 0.22, 0.07, 4), []);
   const orb = useMemo(() => new THREE.SphereGeometry(0.075, 14, 10), []);
   const m = useMemo(() => new THREE.Object3D(), []);
@@ -257,8 +257,10 @@ const Pods: React.FC<{grow: number; t: number; dawn: number}> = ({grow, t, dawn}
       m.updateMatrix();
       refB.current!.setMatrixAt(i, m.matrix);
       const pulse = 1 + 0.12 * Math.sin(t * 5 + i * 1.3);
-      m.position.set(p.x, 0.23 * s, p.z);
-      m.scale.setScalar(s * pulse);
+      // 最後は灯りが空へのぼっていく（仕事が終わって、未来へ渡す）
+      const up = Math.max(0, lift * 1.4 - ((i * 0.618) % 1) * 0.4);
+      m.position.set(p.x + Math.sin(i + up * 2) * up * 0.4, 0.23 * s + up * up * (3 + (i % 7)), p.z);
+      m.scale.setScalar(s * pulse * (1 - Math.min(1, up) * 0.6));
       m.updateMatrix();
       refO.current!.setMatrixAt(i, m.matrix);
     });
@@ -365,7 +367,7 @@ const Cam: React.FC<{shot: Shot; k: number}> = ({shot, k}) => {
 // ---------- 2Dの重ね ----------
 const Sub: React.FC<{text: string; k: number}> = ({text, k}) => (
   <div style={{position: 'absolute', left: 0, right: 0, bottom: 70, textAlign: 'center', opacity: interpolate(k, [0, 0.06], [0, 1], {extrapolateRight: 'clamp'})}}>
-    <span style={{display: 'inline-block', maxWidth: 1500, fontFamily: ZSANS, fontWeight: 900, fontSize: 52, color: '#fff', WebkitTextStroke: '10px #2a2140', paintOrder: 'stroke fill', letterSpacing: 1, lineHeight: 1.35, whiteSpace: 'pre-wrap'}}>{text}</span>
+    <span style={{display: 'inline-block', maxWidth: 1500, fontFamily: ZSANS, fontWeight: 900, fontSize: 52, color: '#fff', WebkitTextStroke: '10px #17121f', paintOrder: 'stroke fill', letterSpacing: 1, lineHeight: 1.35, whiteSpace: 'pre-wrap'}}>{text}</span>
   </div>
 );
 const Chip: React.FC<{clock: string; tag?: string; tagOn: number}> = ({clock, tag, tagOn}) => (
@@ -422,6 +424,29 @@ const segOf = (ln: Line, t: number) => {
   return {text: ln.text, start: ln.start};
 };
 
+// 何百万人分を数で見せる札（数は出典の「数百万」に合わせて100万まで）
+const Counter: React.FC<{t: number; a: number; b: number; off: number}> = ({t, a, b, off}) => {
+  const on = interpolate(t, [a - 0.3, a, off - 0.3, off], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  if (on <= 0) return null;
+  const k = Easing.in(Easing.cubic)(THREE.MathUtils.clamp((t - a) / (b - a), 0, 1));
+  const n = Math.round(Math.pow(10, k * 6));
+  return (
+    <div style={{position: 'absolute', left: '50%', top: 60, transform: 'translateX(-50%)', opacity: on, fontFamily: ZSANS, textAlign: 'center', background: 'rgba(255,255,255,0.9)', borderRadius: 20, padding: '10px 30px', boxShadow: '0 4px 14px rgba(60,40,90,0.18)'}}>
+      <div style={{fontSize: 24, fontWeight: 700, color: '#7a6d99'}}>AIの研究者 / AI researchers（予想）</div>
+      <div style={{fontSize: 64, fontWeight: 900, color: '#3b2f5c', lineHeight: 1.1}}>{n.toLocaleString('en-US')}<span style={{fontSize: 30}}> 人分</span></div>
+    </div>
+  );
+};
+// 出典の札
+const Source: React.FC<{on: number}> = ({on}) =>
+  on <= 0 ? null : (
+    <div style={{position: 'absolute', left: '50%', top: 60, transform: 'translateX(-50%)', opacity: on, fontFamily: ZSANS, background: 'rgba(255,255,255,0.92)', borderRadius: 16, padding: '12px 26px', boxShadow: '0 4px 14px rgba(60,40,90,0.18)', maxWidth: 1500}}>
+      <div style={{fontSize: 22, fontWeight: 700, color: '#7a6d99'}}>出典 / Source</div>
+      <div style={{fontSize: 30, fontWeight: 800, color: '#3b2f5c'}}>ダリオ・アモデイ（Anthropic CEO）のエッセイ</div>
+      <div style={{fontSize: 26, fontWeight: 600, color: '#3b2f5c'}}>「Machines of Loving Grace」2024年10月：AIを数百万体同時に動かせるようになると予想</div>
+    </div>
+  );
+
 // ---------- 本体 ----------
 export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = ({lines, total, lint}) => {
   const f = useCurrentFrame();
@@ -439,7 +464,7 @@ export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = (
   const dawn = THREE.MathUtils.clamp((t - (L(5).start - 1.5)) / 3.5, 0, 1);
   const houseWin = dawn > 0 ? 1 - dawn * 0.6 : interpolate(t, [L(0).start + 0.3, L(1).start], [1, 0.5], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const lightsOff = THREE.MathUtils.clamp((kOf(2) - 0.35) / 0.55, 0, 1);
-  const grow = THREE.MathUtils.clamp((kOf(3) - 0.12) / 0.7, 0, 1) + (cur > 3 ? 1 : 0);
+  const grow = THREE.MathUtils.clamp((kOf(3) - 0.06) / 0.46, 0, 1) + (cur > 3 ? 1 : 0);
   const papersOn = interpolate(t, [L(4).start - 0.2, L(4).start + 0.6, L(5).start + 0.5, L(5).start + 1.5], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const stack = THREE.MathUtils.clamp((t - L(4).start) / (L(4).dur + 0.6), 0, 1);
   const findA = (t - (L(5).start + L(5).dur * 0.28)) / 0.6;
@@ -455,7 +480,7 @@ export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = (
     {from: L(3).start + L(3).dur * 0.55, pos: [[0.5, 13, 10.5], [0.5, 15, 12.5]], look: [[0.3, 0, -2.4], [0.3, 0, -2.4]], fov: 40}, // 3b 上から何万人分
     {from: L(4).start - 0.2, pos: [[7.5, 5.0, 4.5], [6.5, 5.8, 6.0]], look: [[1.0, 1.6, -2.0], [1.0, 1.8, -2.0]], fov: 40}, // 4 紙が屋上へ
     {from: L(5).start - 0.2, pos: [[0.4, 2.4, 8.2], [0.0, 2.2, 7.5]], look: [[-1.7, 1.05, 3.0], [-1.7, 1.05, 3.0]], fov: 28}, // 5 朝の机
-    {from: L(6).start - 0.2, pos: [[-9, 4, 12], [-11, 7, 16]], look: [[0, 1, 0], [0, 0.5, 0]], fov: 38}, // 6 朝の島
+    {from: L(6).start - 0.2, pos: [[-10, 4, 11], [5, 6.5, 15]], look: [[0, 1.2, 0], [0, 1.6, 0]], fov: 38}, // 6 朝の島
     {from: L(7).start - 0.2, pos: [[0, 3, 26], [0, 3.5, 30]], look: [[0, 0, 0], [0, 0, 0]], fov: 34}, // 7 遠く
   ];
   let si = 0;
@@ -465,8 +490,8 @@ export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = (
   void H;
 
   const amb = mix('#c8b8f0', '#fff1e0', dawn);
-  const tag = cur >= 3 && cur <= 6 ? '予測 / Forecast' : undefined;
-  const tagOn = tag ? interpolate(t, [L(3).start, L(3).start + 0.4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
+  const tag = cur <= 1 || (cur >= 3 && cur <= 6) ? '予測 / Forecast' : undefined;
+  const tagOn = tag ? (cur <= 1 ? 1 : interpolate(t, [L(3).start, L(3).start + 0.4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) : 0;
 
   return (
     <AbsoluteFill style={{background: '#c9b8ec'}}>
@@ -498,14 +523,15 @@ export const Fresh: React.FC<{lines: Line[]; total: number; lint?: boolean}> = (
         <Tree p={[-0.4, -3.0]} s={0.85} c="#7cc8a0" />
         <Tree p={[4.6, 2.8]} s={0.95} c="#a6d97a" />
         <Tree p={[0.9, 4.4]} s={0.7} c="#8fd18a" />
-        <Pods grow={Math.min(1, grow)} t={t} dawn={dawn} />
+        <Pods grow={Math.min(1, grow)} t={t} dawn={dawn} lift={THREE.MathUtils.clamp((t - L(6).start) / (L(6).dur + 2), 0, 1)} />
         <Papers k={t / 4} on={papersOn} />
         <Finds a={findA} b={findB} />
         {lint ? <SceneLint s={f} tag={'3D 島'} /> : null}
       </ThreeCanvas>
       <Chip clock={clock} tag={tag} tagOn={tagOn} />
       <Calendar k={THREE.MathUtils.clamp((t - L(4).start - 0.4) / (L(4).dur), 0, 1)} on={interpolate(t, [L(4).start, L(4).start + 0.4, L(5).start - 0.3, L(5).start], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
-      <Label text="AIの研究者" sub="AI researchers（予想）" x={width * 0.5} y={height * 0.12} on={interpolate(t, [L(3).start + L(3).dur * 0.35, L(3).start + L(3).dur * 0.45, L(4).start - 0.3, L(4).start], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
+      <Counter t={t} a={L(3).start + 0.6} b={L(3).start + L(3).dur * 0.5} off={L(4).start} />
+      <Source on={interpolate(t, [L(3).start + L(3).dur * 0.5, L(3).start + L(3).dur * 0.5 + 0.4, L(4).start - 0.3, L(4).start], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
       <Label text="新しい薬の候補" sub="Drug candidate" x={width * 0.36} y={height * 0.3} on={THREE.MathUtils.clamp(findA * 1.2 - 0.4, 0, 1) * (cur === 5 ? 1 : 0)} />
       <Label text="電池の新しい材料" sub="Battery material" x={width * 0.64} y={height * 0.3} on={THREE.MathUtils.clamp(findB * 1.2 - 0.4, 0, 1) * (cur === 5 ? 1 : 0)} />
       {t < end + 0.4 && (() => { const sg = segOf(L(cur), t); return <Sub text={sg.text} k={t - sg.start + 0.25} />; })()}
