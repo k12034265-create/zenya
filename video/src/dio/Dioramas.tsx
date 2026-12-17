@@ -43,7 +43,7 @@ const WALLS=['#f4e6cf','#f2d2c4','#dfe8f1','#e9f0dc','#f6dcb5','#e7dcf0'];
 // 道に沿って歩く人。from→to をくり返す（向き＝進む向き）。i で服・髪・顔が変わる
 // 道（少し先の未来では、車道のふちに水色の光の線＝自動運転の道）
 const Rd:React.FC<{len?:number,w?:number,at?:number[],rotY?:number,walk?:number}>=(p)=>{const era=React.useContext(EraCtx);const dn=React.useContext(DensityCtx);const {len=10,w=1.4,at=[0,0,0],rotY=0}=p;
-  return <group><Road {...p}/>{era==='near'&&dn.edge&&<group position={at as any} rotation={[0,rotY,0]}>{[-1,1].map(q=><mesh key={q} position={[0,0.026,q*(w/2-0.05)]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[len,0.03]}/><meshBasicMaterial color="#bfeee8" toneMapped={false}/></mesh>)}</group>}</group>;};
+  return <group><Road {...p}/>{era==='near'&&dn.edge&&<group position={at as any} rotation={[0,rotY,0]}>{[-1,1].map(q=><mesh key={q} position={[0,0.032,q*(w/2-0.05)]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[len,0.03]}/><meshBasicMaterial color="#bfeee8" toneMapped={false}/></mesh>)}</group>}</group>;};
 // 団地（少し先の未来では屋上に太陽光パネルの列）
 const Apt:React.FC<any>=(p)=>{const era=React.useContext(EraCtx);const {at=[0,0,0],rotY=0,floors=6}=p;const H=floors*0.36+0.15;
   return <group><Apartment {...p}/>{era==='near'&&<group position={at} rotation={[0,rotY,0]} userData={{float:true}}>{[-0.3,0,0.3].map(z=><group key={z} position={[0,H+0.07,z]} rotation={[-0.35,0,0]}>
@@ -329,8 +329,8 @@ const CivicSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;const lit=glow;
     {/* イチョウ・街灯に重ならない立ち位置（2026-12-15） */}
     {[[2.15,-0.9],[2.45,-1.0],[2.4,0.95]].map((q,i)=><Person key={'wt'+i} at={[q[0],0,q[1]]} rotY={q[1]<0?0:Math.PI} s={1.15} cloth={TOWN.CLOTH[(i*3+2)%8]} old={i===1} face={i===1?'smile':'flat'} bag={i===0}/>)}
     {[0,1,2].map(i=><Walker key={'ow'+i} i={i+4} s={s} dur={40} from={i%2?[12,0,-0.5]:[-12,0,-0.35]} to={i%2?[-12,0,-0.5]:[12,0,-0.35]} old={i===0}/>)}
-    <Person at={[-2.7,0,-1.0]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
-    <Person at={[-2.4,0,-1.2]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
+    <Person at={[-2.9,0,-0.95]} rotY={1.2} s={1.15} cloth="#8fc7e0" pants="#8fc7e0" hairStyle="bun" hair={TOWN.HAIR[2]} face="smile"/>
+    <Person at={[-2.25,0,-1.25]} rotY={-1.9} s={1.15} old cane face="happy" cloth={TOWN.CLOTH[5]}/>
     {(()=>{const x=10-((s*0.32)%20);return <group><Stroller at={[x-0.12,0,0.95]} rotY={Math.PI} dist={s*0.32}/><Person at={[x+0.18,0,0.95]} rotY={-Math.PI/2} s={1.15} walk={s*7} hairStyle="long" hair={TOWN.HAIR[1]} cloth={TOWN.CLOTH[4]} skirt={TOWN.CLOTH[7]} pants={TOWN.SKIN[0]} face="smile"/></group>;})()}
     <Traffic s={s} z={0} dir={-1} n={2} L={36} v={1.2} seed={4}/>
     {/* 奥の町 */}

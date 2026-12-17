@@ -334,13 +334,13 @@ export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string
     {[-1,1].map(q=><mesh key={'d'+q} position={[0.37,B+0.2,q*0.2515]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.012,0.36]}/><meshBasicMaterial color="#1d2a38" transparent opacity={0.45}/></mesh>)}
     {[-1,1].map(q=><mesh key={'h'+q} position={[0.45,B+0.2,q*0.2525]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.05,0.014]}/><meshStandardMaterial color="#d8dce2"/></mesh>)}
     {/* ミラー */}
-    {[-1,1].map(q=><RBox key={'m'+q} w={0.03} h={0.08} d={0.03} r={0.01} at={[0.6,B+0.3,q*0.29]} color="#2e323b" shadow={false}/>)}
+    {[-1,1].map(q=><RBox key={'m'+q} w={0.03} h={0.08} d={0.03} r={0.01} at={[0.6,B+0.3,q*0.262]} color="#2e323b" shadow={false} sink/>)}
     {/* グリルとライト */}
     <mesh position={[0.7135,B+0.1,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.24,0.08]}/><meshStandardMaterial color="#3a3f48"/></mesh>
     {[-1,1].map(q=><mesh key={'l'+q} position={[0.7135,B+0.1,q*0.19]} rotation={[0,Math.PI/2,0]}><circleGeometry args={[0.032,16]}/><meshBasicMaterial color="#fff6d8" toneMapped={false}/></mesh>)}
     {/* 荷台の箱：角を丸く、上下に縁、後ろの観音扉、横に帯 */}
     <RBox w={0.98} h={0.6} d={0.54} r={0.04} at={[-0.24,B+0.03,0]} color={box} shadow={false}/>
-    <RBox w={1.0} h={0.035} d={0.56} r={0.015} at={[-0.24,B+0.62,0]} color="#c9ccd1" shadow={false}/>
+    <RBox w={1.0} h={0.035} d={0.56} r={0.015} at={[-0.24,B+0.62,0]} color="#c9ccd1" shadow={false} sink/>
     {[-1,1].map(q=><mesh key={'s'+q} position={[-0.24,B+0.25,q*0.2715]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.86,0.07]}/><meshStandardMaterial color={color} roughness={0.6}/></mesh>)}
     {[-1,1].map(q=><mesh key={'c'+q} position={[-0.0,B+0.42,q*0.2716]} rotation={[0,q>0?0:Math.PI,0]}><circleGeometry args={[0.07,24]}/><meshStandardMaterial color={color} roughness={0.6}/></mesh>)}
     <mesh position={[-0.7315,B+0.33,0]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[0.008,0.54]}/><meshBasicMaterial color="#555b66"/></mesh>
@@ -445,7 +445,6 @@ export const Tree:React.FC<{at?:number[],s?:number,seed?:number,color?:string}>=
   return <group position={at as any} scale={s}>
     <Shade w={0.8} d={0.8} at={[0,0,0]} h={0.8} round o={0.3}/>
     <mesh position={[0,0.42,0]}><cylinderGeometry args={[0.06,0.1,0.84,16]}/><ClayMat c={CLAY_TRUNK}/></mesh>
-    <mesh position={[0,0.02,0]} scale={[1,0.35,1]}><sphereGeometry args={[0.11,16,10]}/><ClayMat c={CLAY_TRUNK}/></mesh>
     {B.map((b,i)=><mesh key={i} position={[b.x,b.y,b.z]} geometry={lumpGeo(b.r,seed*5+i)} userData={{allowSink:true}}><ClayMat c={b.c}/></mesh>)}
   </group>;};
 // 針葉樹：幹＋先と裾の丸い円すいを3段
