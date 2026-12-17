@@ -115,9 +115,10 @@ const DeskRoom:React.FC<{f:number,line:Line,time:string}>=({f,line,time})=>{cons
   </group>;};
 
 const Scene3D:React.FC<{f:number}>=({f})=>{const li=lineIdx(f);const line=LINES[li];
-  const a=S(li),b=li+1<LN.length?S(li+1):EP34_DUR;let k=ez(f,a,b+10);if(line.flip)k=Math.floor(k*6)/6; // 2024年はパラパラ漫画のように止まりながら動く
+  const a=S(li),b=li+1<LN.length?S(li+1):EP34_DUR;let k=Math.min(1,Math.max(0,(f-a)/Math.max(1,b-a))); // 1行のあいだ一定の速さでほんの少し寄るだけ
+  if(line.flip)k=Math.floor(k*6)/6; // 2024年はパラパラ漫画のように止まりながら動く
   const sh=shotOf(line.st,line.sh);let cam=mix(sh.cam,sh.cam2,k),look=sh.look,fov=sh.fov;
-  if(li>0&&LINES[li-1].st===line.st&&LINES[li-1].sh!==line.sh&&!line.flip){const p=shotOf(line.st,LINES[li-1].sh);const m=ez(f,a-4,a+32);cam=mix(p.cam2,cam,m);look=mix(p.look,look,m);fov=p.fov+(fov-p.fov)*m;}
+  // 同じ舞台の別カメラへは飛ばずに切り替える（KOH「どのシーンでも変なズーム」12/17）
   const st=STAGES[line.st];
   if(st.kind==='desk')return <DioStage time={st.time} cam={cam} look={look} fov={fov} tag={'机 '+st.time} ground="#cdbb9e" lights={[]}><DeskRoom f={f} line={line} time={st.time}/></DioStage>;
   const ex=st.id==='office'?<group userData={{float:true,lintSkip:true}}>{[0,1,2].map(q=><NetBall key={q} f={f+q*23} p={[0.2+q*0.9,1.6+0.3*q+0.06*Math.sin(f/30+q),-1.6-q*0.6]} s={0.12} power={0.7} rings={false}/>)}</group>
