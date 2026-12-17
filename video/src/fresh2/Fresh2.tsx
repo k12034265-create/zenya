@@ -55,12 +55,12 @@ const Cam: React.FC<{shot: Shot; k: number}> = ({shot, k}) => {
 
 // ---------- 2Dの重ね ----------
 const card: React.CSSProperties = {fontFamily: ZSANS, background: 'rgba(255,255,255,0.93)', borderRadius: 18, boxShadow: '0 6px 20px rgba(20,25,40,0.22)', color: '#1f2633'};
-const Card: React.FC<{on: number; title: string; sub?: string; src?: string; x?: string; y?: number; big?: boolean}> = ({on, title, sub, src, x = '50%', y = 60, big}) =>
+const Card: React.FC<{on: number; title: string; sub?: string; src?: string; x?: string; y?: number; big?: boolean; ev?: boolean}> = ({on, title, sub, src, x = '50%', y = 60, big, ev}) =>
   on <= 0 ? null : (
-    <div style={{...card, position: 'absolute', left: x, top: y, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: big ? '18px 40px' : '12px 28px', textAlign: 'center', maxWidth: 1500}}>
-      <div style={{fontSize: big ? 60 : title.length > 24 ? 32 : 38, fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap'}}>{title}</div>
-      {sub && <div style={{fontSize: big ? 32 : 28, fontWeight: 700, color: '#3d4a5e', marginTop: 4}}>{sub}</div>}
-      {src && <div style={{fontSize: 20, fontWeight: 600, color: '#7a8494', marginTop: 6}}>{src}</div>}
+    <div style={{...card, position: 'absolute', left: x, top: y, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: big ? '18px 40px' : ev ? '24px 48px' : '12px 28px', textAlign: 'center', maxWidth: 1760}}>
+      <div style={{fontSize: big ? 60 : ev ? 48 : title.length > 24 ? 32 : 38, fontWeight: 900, lineHeight: 1.2, whiteSpace: 'nowrap'}}>{title}</div>
+      {sub && <div style={{fontSize: big ? 32 : ev ? 38 : 28, fontWeight: 700, color: '#3d4a5e', marginTop: 4}}>{sub}</div>}
+      {src && <div style={{fontSize: ev ? 28 : 20, fontWeight: 600, color: '#7a8494', marginTop: 6}}>{src}</div>}
     </div>
   );
 const Chip: React.FC<{text?: string; warn?: boolean}> = ({text, warn}) =>
@@ -96,19 +96,24 @@ const Bars: React.FC<{on: number; k: number}> = ({on, k}) => {
   if (on <= 0) return null;
   const e = Easing.inOut(Easing.cubic)(cl(k));
   return (
-    <div style={{...card, position: 'absolute', left: '50%', top: 70, transform: 'translateX(-50%)', opacity: on, padding: '20px 36px', width: 1180}}>
-      <div style={{fontSize: 30, fontWeight: 800, marginBottom: 14}}>生物学の進歩にかかる時間（予想）</div>
+    <div style={{...card, position: 'absolute', left: '50%', top: 110, transform: 'translateX(-50%)', opacity: on, padding: '34px 56px', width: 1480, background: 'rgba(255,253,247,0.97)'}}>
+      <div style={{display: 'flex', alignItems: 'baseline', gap: 22, borderBottom: '3px solid #d8d2c4', paddingBottom: 14, marginBottom: 22}}>
+        <div style={{fontSize: 46, fontWeight: 900}}>ダリオ・アモデイ</div>
+        <div style={{fontSize: 30, fontWeight: 700, color: '#3d4a5e'}}>Anthropic CEO</div>
+        <div style={{marginLeft: 'auto', fontSize: 28, fontWeight: 700, color: '#6a5a3a'}}>エッセイ「Machines of Loving Grace」2024年10月</div>
+      </div>
+      <div style={{fontSize: 38, fontWeight: 800, marginBottom: 18}}>生物学の進歩にかかる時間（エッセイの予想）</div>
       {[
         ['いままでの速さ', 1, '#9aa6b8', '50〜100年分'],
         ['AIがあれば', 1 - e * 0.9, '#3f7cff', e > 0.5 ? '5〜10年に' : ''],
       ].map(([lab, w, c, v], i) => (
         <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12}}>
-          <div style={{width: 210, fontSize: 28, fontWeight: 700}}>{lab as string}</div>
-          <div style={{width: 640 * (w as number), height: 46, borderRadius: 10, background: c as string}} />
-          <div style={{fontSize: 34, fontWeight: 900, whiteSpace: 'nowrap'}}>{v as string}</div>
+          <div style={{width: 300, fontSize: 36, fontWeight: 800, whiteSpace: 'nowrap'}}>{lab as string}</div>
+          <div style={{width: 820 * (w as number), height: 70, borderRadius: 12, background: c as string}} />
+          <div style={{fontSize: 48, fontWeight: 900, whiteSpace: 'nowrap'}}>{v as string}</div>
         </div>
       ))}
-      <div style={{fontSize: 20, fontWeight: 600, color: '#7a8494'}}>ダリオ・アモデイ（Anthropic CEO）「Machines of Loving Grace」2024年10月</div>
+      <div style={{fontSize: 24, fontWeight: 600, color: '#7a8494', marginTop: 8}}>※本人の予想（エッセイの内容を要約）。決まった未来ではありません</div>
     </div>
   );
 };
@@ -157,18 +162,37 @@ const DrugTime: React.FC<{on: number; k: number}> = ({on, k}) => {
   if (on <= 0) return null;
   const e = Easing.inOut(Easing.cubic)(cl(k));
   return (
-    <div style={{...card, position: 'absolute', left: '50%', top: 70, transform: 'translateX(-50%)', opacity: on, padding: '18px 34px', width: 1100}}>
-      <div style={{fontSize: 30, fontWeight: 800, marginBottom: 12}}>新しい薬ができるまで</div>
-      <div style={{display: 'flex', alignItems: 'center', gap: 16, marginBottom: 10}}>
-        <div style={{width: 120, fontSize: 28, fontWeight: 700}}>いま</div>
-        <div style={{width: 760, height: 40, borderRadius: 10, background: '#9aa6b8'}} />
-        <div style={{fontSize: 32, fontWeight: 900, whiteSpace: 'nowrap'}}>10年以上</div>
+    <div style={{...card, position: 'absolute', left: '50%', top: 130, transform: 'translateX(-50%)', opacity: on, padding: '32px 52px', width: 1440}}>
+      <div style={{fontSize: 46, fontWeight: 900, marginBottom: 22}}>新しい薬ができるまで</div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20}}>
+        <div style={{width: 190, fontSize: 40, fontWeight: 800}}>いま</div>
+        <div style={{width: 900, height: 70, borderRadius: 12, background: '#9aa6b8'}} />
+        <div style={{fontSize: 48, fontWeight: 900, whiteSpace: 'nowrap'}}>10年以上</div>
       </div>
       <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
-        <div style={{width: 120, fontSize: 28, fontWeight: 700}}>これから</div>
-        <div style={{width: 760 * (1 - e * 0.6), height: 40, borderRadius: 10, background: '#3f7cff'}} />
-        <div style={{fontSize: 32, fontWeight: 900}}>？</div>
+        <div style={{width: 190, fontSize: 40, fontWeight: 800}}>これから</div>
+        <div style={{width: 900 * (1 - e * 0.6), height: 70, borderRadius: 12, background: '#3f7cff'}} />
+        <div style={{fontSize: 48, fontWeight: 900}}>短く？</div>
       </div>
+    </div>
+  );
+};
+
+// 3日でアイデアと計画：日めくり
+const Calendar3: React.FC<{on: number; k: number}> = ({on, k}) => {
+  if (on <= 0) return null;
+  const days = [['1日目', 'アイデア'], ['2日目', '論文を読む'], ['3日目', '実験の計画']];
+  return (
+    <div style={{position: 'absolute', left: '50%', top: 150, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, display: 'flex', gap: 30, fontFamily: ZSANS}}>
+      {days.map(([d, w], i) => {
+        const a = cl((k - i * 0.28) / 0.18);
+        return (
+          <div key={i} style={{...card, width: 330, overflow: 'hidden', opacity: 0.25 + a * 0.75, transform: `scale(${0.92 + a * 0.08})`, textAlign: 'center'}}>
+            <div style={{background: a > 0.5 ? '#e0574a' : '#b9c0cc', color: '#fff', fontSize: 34, fontWeight: 900, padding: '10px 0'}}>{d}</div>
+            <div style={{fontSize: 44, fontWeight: 900, padding: '26px 0 30px'}}>{w}</div>
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -344,15 +368,17 @@ export const Fresh2: React.FC<{lines: Line[]; total: number; lint?: boolean}> = 
       {/* ミニチュア写真のぼかし（上下） */}
       <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', backdropFilter: 'blur(6px)', WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 30%, transparent 66%, black 100%)', maskImage: 'linear-gradient(to bottom, black 0%, transparent 30%, transparent 66%, black 100%)'}} />
       <Chip text={fore ? '予測 / Forecast' : chip} warn={fore} />
-      <Card on={ip(t, [S(1) + 0.3, S(1) + 0.7, E(1) - 0.2, E(1) + 0.2], [0, 1, 1, 0])} title="窒素（N）を1つ抜いて、2つの部品をつなぐ" sub="薬の材料によく出てくる形" />
-      <Card on={ip(t, [S(3), S(3) + 0.4, E(3), E(3) + 0.3], [0, 1, 1, 0])} title="モレキュール・ワン（ポーランド）× グーグル・ディープマインド" sub="AIが考え、ロボットの実験室が試す" src="出典：TechCrunch 2026年11月30日／論文の下書き（ChemRxiv）" />
-      <Card on={ip(t, [S(4), S(4) + 0.3, E(4), E(4) + 0.3], [0, 1, 1, 0])} big title="アイデアと計画：3日" />
+      <Card on={ip(t, [S(1) + 0.3, S(1) + 0.7, E(1) - 0.2, E(1) + 0.2], [0, 1, 1, 0])} title="窒素（N）を1つ抜いて、2つの部品をつなぐ" sub="薬づくりの新しい近道" />
+      <Card on={ip(t, [S(3), S(3) + 0.4, E(3), E(3) + 0.3], [0, 1, 1, 0])} title="モレキュール・ワン（ポーランド）× グーグル・ディープマインド" ev y={110} sub="AIが考え、ロボットの実験室が試す" src="出典：TechCrunch 2026年11月30日／論文の下書き（ChemRxiv）" />
+      <Card on={ip(t, [S(4), S(4) + 0.3, E(4), E(4) + 0.3], [0, 1, 1, 0])} y={36} title="AIが出した、アイデアと計画：3日" />
+      <Calendar3 on={ip(t, [S(4), S(4) + 0.3, E(4), E(4) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(4) + 0.3, E(4) - 0.3], [0, 1])} />
       <Card on={ip(t, [S(5), S(5) + 0.3, E(5), E(5) + 0.3], [0, 1, 1, 0])} big title="384通りの実験" sub="組み立てにかかった時間：30分" />
       <Card on={ip(t, [S(7) + 1.4, S(7) + 1.8, E(7), E(7) + 0.3], [0, 1, 1, 0])} title="1回目は失敗" sub="混ぜてはいけない組み合わせを、人もAIも見落とした" />
       <Grid96 on={ip(t, [S(8) + 2.5, S(8) + 2.9, E(8), E(8) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(8) + 2.9, E(8) - 0.5], [0, 1])} />
       <Card on={ip(t, [S(9), S(9) + 0.4, E(9), E(9) + 0.3], [0, 1, 1, 0])} title="大事な判断：人間" sub="AIは論文の読み違いもした" />
-      <Card on={ip(t, [S(11) + 0.6, S(11) + 1.0, E(11), E(11) + 0.3], [0, 1, 1, 0])} title="ノボ・ノルディスク（デンマークの製薬会社）" sub="約2億5000万ドルの研究所／アメリカ・ボストンの近く" src="2026年12月2日 発表" />
+      <Card on={ip(t, [S(11) + 0.6, S(11) + 1.0, E(11), E(11) + 0.3], [0, 1, 1, 0])} ev y={110} title="ノボ・ノルディスク（デンマークの製薬会社）" sub="約2億5000万ドルの研究所／アメリカ・ボストンの近く" src="2026年12月2日 発表" />
       <Clock24 on={ip(t, [S(12), S(12) + 0.4, E(12), E(12) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(12), E(12)], [0, 2])} />
+      <div style={{position: 'absolute', inset: 0, background: 'rgba(40,32,24,0.38)', opacity: ip(t, [S(14) + 0.3, S(14) + 0.9, E(15), E(15) + 0.3], [0, 1, 1, 0])}} />
       <Bars on={ip(t, [S(14) + 0.5, S(14) + 0.9, E(14), E(14) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(14) + 3, S(14) + 7], [0, 1])} />
       <DrugTime on={ip(t, [S(15), S(15) + 0.4, E(15), E(15) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(15) + 1.5, E(15) - 0.5], [0, 1])} />
       <Picks on={ip(t, [S(18), S(18) + 0.4, E(18), E(18) + 0.3], [0, 1, 1, 0])} k={kOf(18)} />
