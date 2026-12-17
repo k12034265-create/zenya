@@ -21,8 +21,8 @@ export const LintSelfTest:React.FC=()=>{const f=useCurrentFrame();const bad=f<60
       {/* 床と奥の壁（ep01L の ClayPlane と同じく lintSkip の背景） */}
       <mesh rotation={[-Math.PI/2,0,0]} userData={{lintSkip:true}}><planeGeometry args={[10,6]}/><meshStandardMaterial color="#e9dcc6"/></mesh>
       <mesh position={[0,1.6,-2]} userData={{lintSkip:true}}><planeGeometry args={[10,3.2]}/><meshStandardMaterial color="#f3e7d6"/></mesh>
-      {/* 窓：悪い＝ガラスが壁と同じ深さ／良い＝壁より手前 */}
-      <Window at={[-2.2,0,bad?-2:-1.95]} w={1.2} h={1.0} sill={1.0}/>
+      {/* 窓：悪い＝壁と同じ深さに貼った板（Window 部品は 12/16 から作りで手前に出るので、悪い例は素の板で作る）／良い＝Window */}
+      {bad?<mesh position={[-2.2,1.5,-2]}><planeGeometry args={[1.2,1.0]}/><meshStandardMaterial color="#bfe3ff"/></mesh>:<Window at={[-2.2,0,-1.95]} w={1.2} h={1.0} sill={1.0}/>}
       {/* ベッドの台（上面 0.4）と座る人：悪い＝座面 0.5（10cm 浮く）／良い＝0.4 */}
       <mesh position={[0.8,0.2,-0.5]}><boxGeometry args={[1.4,0.4,1.0]}/><meshStandardMaterial color="#9fc3d6"/></mesh>
       <Person2 at={[0.8,0,-0.5]} sit={bad?0.5:0.4}/>

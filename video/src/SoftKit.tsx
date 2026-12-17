@@ -62,7 +62,7 @@ export const SoftCam:React.FC<{pos:number[],look:number[],fov?:number}>=({pos,lo
 
 // 角の丸い箱。at は「底の中心」。上面の高さは at[1]+h
 const geoCache=new Map<string,THREE.BufferGeometry>();
-const rgeo=(w:number,h:number,d:number,r:number)=>{const k=[w,h,d,r].join(',');if(!geoCache.has(k))geoCache.set(k,new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2,h/2,d/2)));return geoCache.get(k)!;};
+export const rgeo=(w:number,h:number,d:number,r:number)=>{const k=[w,h,d,r].join(',');if(!geoCache.has(k))geoCache.set(k,new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2,h/2,d/2)));return geoCache.get(k)!;};
 // shadow=true で底の下に形を決めた影を置く（宙に浮いた天板などは false にして、床側に Shade を置く）
 export const RBox:React.FC<{w:number,h:number,d:number,r?:number,at?:number[],color:string,rough?:number,rotY?:number,shadow?:boolean,sink?:boolean}>=({w,h,d,r=0.04,at=[0,0,0],color,rough=0.8,rotY=0,shadow=true,sink=false})=>
   <group>

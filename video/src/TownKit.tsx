@@ -4,6 +4,7 @@
 // 決まり（rules 11）: at は底の中心。影は形を決めた影（Shade）。角は丸める（RBox）。模様は面から3mm手前。半透明なし。文字は3Dに書かない
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
+import {lumpGeo,softConeGeo,ClayMat,shadeC,CLAY_LEAF,CLAY_PINE,CLAY_TRUNK} from './ClayBase';
 import {RBox,Shade} from './SoftKit';
 import {Person2,PERSON2_H} from './Person2';
 import {Strut} from './InfraKit';
@@ -316,14 +317,37 @@ export const Car:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number,
   </group>;};
 // トラック：運転席＋荷台の箱
 export const Truck:React.FC<{at?:number[],rotY?:number,color?:string,box?:string,dist?:number}>=({at=[0,0,0],rotY=0,color=TOWN.CAR[1],box='#f2efe8',dist=0})=>{
-  const R=0.1;const spin=dist/R;
+  const R=0.1;const spin=dist/R;const B=R*0.6;const GL="#4d6a84";
+  const win=(pos:number[],ry:number,w:number,h:number)=><mesh position={pos as any} rotation={[0,ry,0]}><planeGeometry args={[w,h]}/><meshStandardMaterial color={GL} roughness={0.15} metalness={0.1}/></mesh>;
   return <group userData={{vehicle:'truck'}} position={at as any} rotation={[0,rotY,0]}>
-    <Shade w={1.5} d={0.55} at={[0,0,0]} h={0.5} o={0.34}/>
-    <RBox w={0.4} h={0.42} d={0.48} r={0.06} at={[0.5,R*0.6,0]} color={color} shadow={false}/>
-    <mesh position={[0.7+0.003,R*0.6+0.3,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.38,0.14]}/><meshStandardMaterial color="#5a7a94" roughness={0.2}/></mesh>
-    <RBox w={1.0} h={0.55} d={0.52} r={0.03} at={[-0.22,R*0.6,0]} color={box} shadow={false}/>
-    <RBox w={1.4} h={0.05} d={0.44} r={0.01} at={[0,R*0.6-0.02,0]} color="#3b3f4a" shadow={false} sink/>
-    {[[0.5,1],[0.5,-1],[-0.45,1],[-0.45,-1]].map(([x,z],i)=><Wheel key={i} p={[x,R,z*0.24]} r={R} spin={spin}/>)}
+    <Shade w={1.55} d={0.58} at={[0,0,0]} h={0.5} o={0.34}/>
+    {/* 車台（黒い骨組み）とバンパー */}
+    <RBox w={1.42} h={0.06} d={0.4} r={0.02} at={[-0.02,B-0.03,0]} color="#2e323b" shadow={false} sink/>
+    <RBox w={0.05} h={0.08} d={0.5} r={0.02} at={[0.725,B,0]} color="#9aa0a8" shadow={false}/>
+    {/* 運転席：下の鼻先＋上の部屋（角を丸く） */}
+    <RBox w={0.42} h={0.22} d={0.5} r={0.06} at={[0.5,B,0]} color={color} shadow={false}/>
+    <RBox w={0.34} h={0.24} d={0.48} r={0.07} at={[0.46,B+0.2,0]} color={color} shadow={false} sink/>
+    {/* 前の窓・横の窓 */}
+    {win([0.632,B+0.32,0],Math.PI/2,0.4,0.14)}
+    {[-1,1].map(q=><React.Fragment key={q}>{win([0.48,B+0.32,q*0.243],q>0?0:Math.PI,0.2,0.13)}</React.Fragment>)}
+    {/* 横の扉の線と取っ手 */}
+    {[-1,1].map(q=><mesh key={'d'+q} position={[0.37,B+0.2,q*0.2515]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.012,0.36]}/><meshBasicMaterial color="#1d2a38" transparent opacity={0.45}/></mesh>)}
+    {[-1,1].map(q=><mesh key={'h'+q} position={[0.45,B+0.2,q*0.2525]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.05,0.014]}/><meshStandardMaterial color="#d8dce2"/></mesh>)}
+    {/* ミラー */}
+    {[-1,1].map(q=><RBox key={'m'+q} w={0.03} h={0.08} d={0.03} r={0.01} at={[0.6,B+0.3,q*0.262]} color="#2e323b" shadow={false} sink/>)}
+    {/* グリルとライト */}
+    <mesh position={[0.7135,B+0.1,0]} rotation={[0,Math.PI/2,0]}><planeGeometry args={[0.24,0.08]}/><meshStandardMaterial color="#3a3f48"/></mesh>
+    {[-1,1].map(q=><mesh key={'l'+q} position={[0.7135,B+0.1,q*0.19]} rotation={[0,Math.PI/2,0]}><circleGeometry args={[0.032,16]}/><meshBasicMaterial color="#fff6d8" toneMapped={false}/></mesh>)}
+    {/* 荷台の箱：角を丸く、上下に縁、後ろの観音扉、横に帯 */}
+    <RBox w={0.98} h={0.6} d={0.54} r={0.04} at={[-0.24,B+0.03,0]} color={box} shadow={false}/>
+    <RBox w={1.0} h={0.035} d={0.56} r={0.015} at={[-0.24,B+0.62,0]} color="#c9ccd1" shadow={false} sink/>
+    {[-1,1].map(q=><mesh key={'s'+q} position={[-0.24,B+0.25,q*0.2715]} rotation={[0,q>0?0:Math.PI,0]}><planeGeometry args={[0.86,0.07]}/><meshStandardMaterial color={color} roughness={0.6}/></mesh>)}
+    {[-1,1].map(q=><mesh key={'c'+q} position={[-0.0,B+0.42,q*0.2716]} rotation={[0,q>0?0:Math.PI,0]}><circleGeometry args={[0.07,24]}/><meshStandardMaterial color={color} roughness={0.6}/></mesh>)}
+    <mesh position={[-0.7315,B+0.33,0]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[0.008,0.54]}/><meshBasicMaterial color="#555b66"/></mesh>
+    {[-1,1].map(q=><mesh key={'k'+q} position={[-0.7315,B+0.33,q*0.04]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[0.012,0.18]}/><meshStandardMaterial color="#9aa0a8"/></mesh>)}
+    {[-1,1].map(q=><mesh key={'t'+q} position={[-0.7315,B+0.1,q*0.22]} rotation={[0,-Math.PI/2,0]}><planeGeometry args={[0.05,0.035]}/><meshStandardMaterial color="#c8322a"/></mesh>)}
+    {/* タイヤ：前1本・後ろは2本並び */}
+    {[[0.5,1],[0.5,-1],[-0.38,1],[-0.38,-1],[-0.6,1],[-0.6,-1]].map(([x,z],i)=><Wheel key={i} p={[x,R,z*0.24]} r={R} spin={spin}/>)}
   </group>;};
 // バス：長い箱＋窓の帯＋扉
 export const Bus:React.FC<{at?:number[],rotY?:number,color?:string,dist?:number}>=({at=[0,0,0],rotY=0,color='#f2c14e',dist=0})=>{
@@ -415,24 +439,26 @@ export const Fence:React.FC<{len?:number,at?:number[],rotY?:number,h?:number,col
 // =====================================================================
 // 広葉樹：幹＋丸い葉のかたまり3〜5個（でこぼこ）
 export const Tree:React.FC<{at?:number[],s?:number,seed?:number,color?:string}>=({at=[0,0,0],s=1,seed=0,color})=>{
-  const B=useMemo(()=>Array.from({length:5},(_,i)=>({x:(rnd(seed*7+i)-0.5)*0.36,y:1.0+rnd(seed*3+i)*0.35,z:(rnd(seed*5+i)-0.5)*0.3,r:0.26+rnd(seed*11+i)*0.12,c:color??TOWN.LEAF[Math.floor(rnd(seed*13+i)*3)]})),[seed,color]);
+  // 粘土の丸い木（ClayBase）：でこぼこの塊4〜5個、くすんだ緑を塊ごとに少し変える
+  const g0=color??CLAY_LEAF[Math.floor(rnd(seed*13+1)*CLAY_LEAF.length)];
+  const B=useMemo(()=>Array.from({length:5},(_,i)=>({x:(rnd(seed*7+i)-0.5)*0.4,y:(i===0?0.95:0.9+rnd(seed*3+i)*0.36),z:(rnd(seed*5+i)-0.5)*0.32,r:(i===0?0.36:0.24+rnd(seed*11+i)*0.1),c:shadeC(g0,0.86+rnd(seed*17+i)*0.22)})),[seed,g0]);
   return <group position={at as any} scale={s}>
-    <Shade w={0.8} d={0.8} at={[0,0,0]} h={0.8} round o={0.32}/>
-    <mesh position={[0,0.5,0]}><cylinderGeometry args={[0.05,0.08,1.0,12]}/><meshStandardMaterial color={TOWN.TRUNK} roughness={0.9}/></mesh>
-    {B.map((b,i)=><mesh key={i} position={[b.x,b.y,b.z]} userData={{allowSink:true}}><icosahedronGeometry args={[b.r,2]}/><meshStandardMaterial color={b.c} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.8} d={0.8} at={[0,0,0]} h={0.8} round o={0.3}/>
+    <mesh position={[0,0.42,0]}><cylinderGeometry args={[0.06,0.1,0.84,16]}/><ClayMat c={CLAY_TRUNK}/></mesh>
+    {B.map((b,i)=><mesh key={i} position={[b.x,b.y,b.z]} geometry={lumpGeo(b.r,seed*5+i)} userData={{allowSink:true}}><ClayMat c={b.c}/></mesh>)}
   </group>;};
-// 針葉樹：幹＋円すいを3段
+// 針葉樹：幹＋先と裾の丸い円すいを3段
 export const Pine:React.FC<{at?:number[],s?:number}>=({at=[0,0,0],s=1})=>
   <group position={at as any} scale={s}>
-    <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.8} round o={0.32}/>
-    <mesh position={[0,0.15,0]}><cylinderGeometry args={[0.045,0.06,0.3,10]}/><meshStandardMaterial color={TOWN.TRUNK}/></mesh>
-    {[[0.55,0.36,0.3],[0.85,0.28,0.55],[1.12,0.2,0.8]].map(([h,r,y],i)=><mesh key={i} position={[0,y as number,0]} userData={{allowSink:true}}><coneGeometry args={[r as number,h as number*0.6,10]}/><meshStandardMaterial color={i===1?'#5a9a64':TOWN.PINE} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.6} d={0.6} at={[0,0,0]} h={0.8} round o={0.3}/>
+    <mesh position={[0,0.15,0]}><cylinderGeometry args={[0.045,0.06,0.3,12]}/><ClayMat c={CLAY_TRUNK}/></mesh>
+    {[[0.4,0.5,0.24],[0.32,0.44,0.5],[0.23,0.4,0.74]].map(([r,h,y],i)=><mesh key={i} position={[0,y,0]} geometry={softConeGeo(r,h)} userData={{allowSink:true}}><ClayMat c={CLAY_PINE[i%3]}/></mesh>)}
   </group>;
-// 植え込み：低い丸いかたまり
+// 植え込み：低い丸い粘土のかたまり
 export const Bush:React.FC<{at?:number[],s?:number,seed?:number}>=({at=[0,0,0],s=1,seed=0})=>
   <group position={at as any} scale={s}>
-    <Shade w={0.5} d={0.35} at={[0,0,0]} h={0.2} round o={0.3}/>
-    {[-0.12,0.02,0.14].map((x,i)=><mesh key={i} position={[x,0.1+rnd(seed+i)*0.03,(rnd(seed*3+i)-0.5)*0.08]} userData={{allowSink:true}}><icosahedronGeometry args={[0.12+rnd(seed*5+i)*0.03,2]}/><meshStandardMaterial color={TOWN.LEAF[i%3]} roughness={0.85} flatShading/></mesh>)}
+    <Shade w={0.5} d={0.35} at={[0,0,0]} h={0.2} round o={0.28}/>
+    {[-0.12,0.02,0.14].map((x,i)=><mesh key={i} position={[x,0.1+rnd(seed+i)*0.03,(rnd(seed*3+i)-0.5)*0.08]} geometry={lumpGeo(0.12+Math.round(rnd(seed*5+i)*3)*0.01,seed+i)} userData={{allowSink:true}}><ClayMat c={CLAY_LEAF[(seed+i)%CLAY_LEAF.length]}/></mesh>)}
   </group>;
 // 山：でこぼこの円すい＋雪の帽子
 export const Mountain:React.FC<{at?:number[],h?:number,r?:number,snow?:boolean,color?:string}>=({at=[0,0,0],h=3,r=2.2,snow=true,color='#7f9e74'})=>{

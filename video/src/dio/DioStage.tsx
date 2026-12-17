@@ -9,6 +9,26 @@ import {useCurrentFrame,useVideoConfig,AbsoluteFill,getInputProps} from 'remotio
 import {SoftCam} from '../SoftKit';
 import {NightSky,TIME_LOOK,TimeOfDay,LampGlow} from '../SkyKit';
 import {SceneLint} from '../SceneLint';
+import {useThree} from '@react-three/fiber';
+
+// 奥のぼけ（2026-12-16 部品の作り直し）：同じ場面を2回描き、奥の層だけぼかして重ねる。
+// 手前の層では、ピントの距離より奥にある物を「まとまりごと」隠す（家の屋根だけぼける、を防ぐ）。
+// まとまり＝userData.unit / person / vehicle の付いた group、なければ unitRoot の直下の物。
+const DEPTH_ONLY=new THREE.MeshBasicMaterial({colorWrite:false});
+const FocusCull:React.FC<{focus:number}>=({focus})=>{const {scene,camera}=useThree();
+  React.useLayoutEffect(()=>{const cp=camera.position;const cache=new Map<any,number>();scene.updateMatrixWorld(true);
+    // まとまり：印(unit/person/vehicle)があればそれ。なければ上へたどり、大きさ3.5m以下で一番上の group（家1軒・木1本くらい）
+    const bx=new Map<any,THREE.Box3>();const boxOf=(u:any)=>{let b=bx.get(u);if(!b){b=new THREE.Box3().setFromObject(u);bx.set(u,b);}return b;};
+    const unitOf=(o:any)=>{let u=o.parent;while(u){if(u.userData&&(u.userData.unit||u.userData.person||u.userData.vehicle))return u;u=u.parent;}
+      let best=o;u=o.parent;while(u&&!(u.userData&&u.userData.unitRoot)){const b=boxOf(u);if(b.isEmpty())break;const z=b.getSize(new THREE.Vector3());if(Math.max(z.x,z.y,z.z)>3.5)break;best=u;u=u.parent;}return best;};
+    scene.traverse((o:any)=>{if(!(o.isMesh||o.isPoints||o.isLine))return;
+      let p=o,bg=false;while(p){if(p.userData&&(p.userData.bgOnly||p.userData.lintSkip&&p.userData.ground)){bg=true;break;}p=p.parent;}
+      if(bg){o.visible=false;return;}
+      const u=unitOf(o)||o;let d=cache.get(u);
+      if(d===undefined){const bb=new THREE.Box3().setFromObject(u);const c=bb.getCenter(new THREE.Vector3());d=bb.isEmpty()?0:c.distanceTo(cp);cache.set(u,d);}
+      // 奥の物は手前の層では色を描かず、奥行きだけ書く（手前の物の重なり順を正しく保つ）
+      if(d>focus){if(o.isMesh)o.material=DEPTH_ONLY;else o.visible=false;}});});
+  return null;};
 
 export type Weather='clear'|'cloudy'|'rain'|'snow';
 export const TIMES:TimeOfDay[]=['morning','day','evening','night'];
@@ -61,8 +81,9 @@ export const OvercastClouds:React.FC<{f:number,dark?:number,c?:number[]}>=({f,da
   </group>)}</group>;};
 
 // 舞台。lights：灯りの位置 [x,y,z,種類(1暖色 2赤 3青白),強さ,届く距離]（夕方・夜とくもり・雨の時に灯る。8個まで）
-export const DioStage:React.FC<{time:TimeOfDay,weather?:Weather,cam:number[],look:number[],fov?:number,tag:string,ground:string,lights?:number[][],children:any,space?:boolean,rainC?:number[],sky?:string}>=
-({time,weather='clear',cam,look,fov=40,tag,ground,lights=[],children,space=false,rainC,sky})=>{
+// focus：ピントの距離（m）。省くとカメラから見る点までの1.2倍。0 でぼけなし（1回だけ描く）。blur はぼけの強さ(px、1080p基準)
+export const DioStage:React.FC<{time:TimeOfDay,weather?:Weather,cam:number[],look:number[],fov?:number,tag:string,ground:string,lights?:number[][],children:any,space?:boolean,rainC?:number[],sky?:string,focus?:number,blur?:number}>=
+({time,weather='clear',cam,look,fov=40,tag,ground,lights=[],children,space=false,rainC,sky,focus,blur=4})=>{
   const {width,height}=useVideoConfig();const f=useCurrentFrame();const T=TIME_LOOK[time];const W=space?WX.clear:WX[weather];
   const lampOn=space?time==='night'||time==='evening':(T.lamp||weather==='rain'||(weather!=='clear'&&time==='morning'));
   const S=SPACE[time];
@@ -71,8 +92,10 @@ export const DioStage:React.FC<{time:TimeOfDay,weather?:Weather,cam:number[],loo
   const lt=(p:number[])=>p[3]===2?'#ff6a4a':p[3]===3?'#cfe4ff':'#ffc57a';
   return <AbsoluteFill style={{background:space?'linear-gradient(180deg,#02040b 0%,#070b1a 60%,#10152a 100%)':(sky||T.bg)}}>
     {!space&&W.veilO>0&&<AbsoluteFill style={{background:W.veil,opacity:W.veilO*(time==='night'?0.5:1)}}/>}
-    <ThreeCanvas width={width} height={height} gl={{antialias:true,alpha:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:space?1.05:T.exp*(weather==='rain'?1.05:1)}} camera={{fov,position:cam as any,near:0.05,far:260}}>
-      <SoftCam pos={cam} look={look} fov={fov}/>
+    {(()=>{const gl={antialias:true,alpha:true,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:space?1.05:T.exp*(weather==='rain'?1.05:1)};
+      const fd=focus??Math.hypot(cam[0]-look[0],cam[1]-look[1],cam[2]-look[2])*1.2;const bl=blur*width/1920;
+      const scene=(front:boolean,fv:number=fov)=><>
+      <SoftCam pos={cam} look={look} fov={fv}/>
       {!space&&<fog attach="fog" args={[fogC,T.fogNear*W.fog,T.fogFar*W.fog]}/>}
       {space?<>
         <hemisphereLight args={['#9fb0d8','#3a3a40',S.hemi]}/>
@@ -85,16 +108,23 @@ export const DioStage:React.FC<{time:TimeOfDay,weather?:Weather,cam:number[],loo
       </>}
       {lampOn&&lights.slice(0,8).map((p,i)=><pointLight key={i} position={[p[0],p[1],p[2]]} color={lt(p)} intensity={(p[4]??3.2)*(time==='night'?1:0.6)} distance={p[5]??4.5} decay={1.2}/>)}
       {lampOn&&lights.map((p,i)=>p[3]===1?<LampGlow key={'g'+i} at={[p[0],0,p[2]]} h={p[1]-0.03} r={1.1} o={time==='night'?0.5:0.3}/>:null)}
-      <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.03,0]} userData={{lintSkip:true}}><planeGeometry args={[240,240]}/><meshStandardMaterial color={tintGround(weather==='snow'&&!space?'#'+new THREE.Color(ground).lerp(new THREE.Color('#eef2f6'),0.8).getHexString():ground,space?'day':time)} roughness={1}/></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.03,0]} userData={{lintSkip:true,bgOnly:true}}><planeGeometry args={[240,240]}/><meshStandardMaterial color={tintGround(weather==='snow'&&!space?'#'+new THREE.Color(ground).lerp(new THREE.Color('#eef2f6'),0.8).getHexString():ground,space?'day':time)} roughness={1}/></mesh>
       {space&&<NightSky f={f} n={2600} band moon={false}/>}
       {!space&&weather==='clear'&&T.stars>0&&<NightSky f={f} n={T.stars} band={time==='night'} moon={T.moon}/>}
       {!space&&weather==='clear'&&T.sun&&<Sun at={T.sun.at} color={T.sun.color} halo={T.sun.halo}/>}
       {!space&&weather!=='clear'&&<OvercastClouds f={f} dark={weather==='rain'?0.7:weather==='cloudy'?0.35:0.15} c={[look[0],0,look[2]]}/>}
       {!space&&weather==='rain'&&<Rain f={f} c={rc}/>}
       {!space&&weather==='snow'&&<Snowfall f={f} c={rc}/>}
-      {children}
-      {LINT&&<SceneLint s={f/30} tag={'3D '+tag}/>}
-    </ThreeCanvas>
+      <group userData={{unitRoot:true}}>{children}</group>
+      {!front&&LINT&&<SceneLint s={f/30} tag={'3D '+tag}/>}
+      {front&&<FocusCull focus={fd}/>}
+      </>;
+      if(!fd||space)return <ThreeCanvas width={width} height={height} gl={gl} camera={{fov,position:cam as any,near:0.05,far:260}}>{scene(false)}</ThreeCanvas>;
+      const pad=Math.ceil(bl*3);const fovP=2*Math.atan(Math.tan(fov*Math.PI/360)*(height+2*pad)/height)*180/Math.PI;
+      return <>
+        <div style={{position:'absolute',left:-pad,top:-pad,filter:`blur(${bl}px)`}}><ThreeCanvas width={width+2*pad} height={height+2*pad} gl={gl} camera={{fov,position:cam as any,near:0.05,far:260}}>{scene(false,fovP)}</ThreeCanvas></div>
+        <div style={{position:'absolute',left:-pad,top:-pad}}><ThreeCanvas width={width+2*pad} height={height+2*pad} gl={gl} camera={{fov,position:cam as any,near:0.05,far:260}}>{scene(true,fovP)}</ThreeCanvas></div>
+      </>;})()}
     <AbsoluteFill style={{background:`radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 60%, ${space?'rgba(0,0,10,.3)':T.vignette} 100%)`}}/>
   </AbsoluteFill>;};
 

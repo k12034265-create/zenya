@@ -18,7 +18,7 @@ const grab=async(f)=>{let r=null;await renderStill({serveUrl,composition,frame:f
 const tf=(t)=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 const ev=[];let seen=0;
 for(let t=from;t<=to;t+=step){const f=Math.round(t*FPS);const A=await grab(f),B=await grab(f+DF);
-  if(A&&B&&A.veh.length===B.veh.length)A.veh.forEach((p,i)=>{seen++;const q=B.veh[i];if(!p.inView)return;
+  if(A&&B&&A.tag===B.tag&&A.veh.length===B.veh.length)A.veh.forEach(/* 場面の切り替わりをまたぐ2コマは別の車どうしを比べてしまうので調べない（2026-12-15） */(p,i)=>{seen++;const q=B.veh[i];if(!p.inView)return;
     const dx=q.p[0]-p.p[0],dz=q.p[2]-p.p[2];if(Math.abs(dx)>2||Math.abs(dz)>2)return;
     const sp=Math.hypot(dx,dz)/(DF/FPS);if(sp<=0.15)return;
     const fl=Math.hypot(p.f[0],p.f[1])||1;const cos=(dx*p.f[0]+dz*p.f[1])/(Math.hypot(dx,dz)*fl);const ang=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
