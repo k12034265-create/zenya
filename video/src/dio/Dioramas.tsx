@@ -479,8 +479,8 @@ const SeasideSet:React.FC<{c:DioCtx}>=({c})=>{const {s,glow}=c;
     {[[-5.6,-0.4,0.4,'#e8584a'],[-2.2,-0.6,-0.6,'#4f86c6'],[1.4,-0.3,2.6,'#f2c14e']].map((q:any,i)=><Person key={'bp'+i} at={[q[0],0.02,q[1]]} rotY={q[2]} s={1.15} kid={i===1} face="happy" cloth={q[3]} cheer={i===1?Math.max(0,Math.sin(s*3)):0}/>)}
     {[0,1].map(i=><Walker key={'bw'+i} i={i+2} s={s} dur={30} from={i?[6,0.02,1.2]:[-8,0.02,0.9]} to={i?[-8,0.02,1.2]:[6,0.02,0.9]}/>)}
     {[[-5,-2.4,'#f2c14e'],[-3.6,-2.9,null],[-1.6,-2.2,'#e8584a'],[0.4,-3.1,null],[1.8,-2.5,'#4f86c6']].map((q:any,i)=><Swimmer key={'sw'+i} at={[q[0],0.0,q[1]]} rotY={Math.PI+rnd(i)*0.8} t={s+i} ring={q[2]||undefined} kid={i%2===0} hair={TOWN.HAIR[i%4]}/>)}
-    <Surfer at={[-2+((s*0.25)%6),0.02,-4.6]} rotY={0} t={s}/>
-    <Surfer at={[3-((s*0.2)%5),0.02,-3.9]} rotY={Math.PI} t={s+2} board="#e8584a" cloth="#3f9aa0"/>
+    <Surfer at={[-2+((s*0.25)%6),0.02,-4.6]} rotY={Math.PI} t={s}/>
+    <Surfer at={[3-((s*0.2)%5),0.02,-3.9]} rotY={0} t={s+2} board="#e8584a" cloth="#3f9aa0"/>
     <BeachHut at={[-8.6,0.02,0.9]} rotY={Math.PI} glow={glow}/>
     <BeachHut at={[5.6,0.02,1.0]} rotY={Math.PI} glow={glow} roof="#e8584a"/>
     {[-9.5,-7.5,-0.2,4.6,6.8].map((x,i)=><Palm key={'pl'+i} at={[x,0,1.7]} s={1.1} seed={i} sway={Math.sin(s+i)*0.5}/>)}
