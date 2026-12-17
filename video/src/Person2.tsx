@@ -296,7 +296,7 @@ const LEGS:Record<Legs,[LegA,LegA]>={ // [左, 右]
 // =====================================================================
 export type Person2Props={at?:number[],rotY?:number,s?:number,
   cloth?:string,top?:string,pants?:string,skin?:string,hair?:string,accent?:string,
-  walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
+  seed?:number,walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
   kid?:boolean,old?:boolean,age?:Age,build?:Build,height?:number,
   glasses?:boolean|'round'|'square',cane?:boolean,bag?:boolean,backpack?:string|boolean,
   face?:Face2Kind,look?:number[],hairStyle?:Hair2Style,beard?:'none'|'beard'|'mustache'|'stubble',
@@ -330,7 +330,8 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   const build=p.build??'normal';
   const outfit:Outfit=p.outfit??'tee';
   // クレイ調のときは、髪・服の色を立ち位置からばらけさせる（指定がある所は指定どおり）
-  const AT=(p as any).at||[0,0,0];const sd=Math.abs(Math.floor(AT[0]*731+AT[2]*377+(AT[1]||0)*97));const pk=<T,>(a:T[],k:number)=>a[(sd*(k+1)+k*7)%a.length];
+  // 動く人は立ち位置が毎コマ変わり、髪・服が毎コマ入れかわる（ep01L 6分台の歩く人、KOH 12/18）→ seed があればそれで決める
+  const AT=(p as any).at||[0,0,0];const sd=(p as any).seed!==undefined?Math.abs(Math.floor((p as any).seed*7919+13)):Math.abs(Math.floor(AT[0]*731+AT[2]*377+(AT[1]||0)*97));const pk=<T,>(a:T[],k:number)=>a[(sd*(k+1)+k*7)%a.length];
   const VH=['#2b2420','#4a3226','#6b4630','#a0703d','#3a2a22','#7a4a2e','#5c3b2a'];
   const VT=['#e86a6a','#6fb3d2','#f2a65a','#7cc47f','#b79be0','#f3d36b','#e9e4da','#d97a9a','#5aa39a','#8fb8e8','#f0b8a0','#c8d98a'];
   const VP=['#3b4252','#4a5f86','#5a4a3a','#2f3a4e','#7a6a58','#556b5a'];

@@ -166,7 +166,7 @@ export const MeetingSet:React.FC<SetProps>=({f,lk,line})=>{const s=f/30;
     {[-0.6,0.6,1.8].map((x,i)=><OfficeChair key={i} at={[x,0,0.95]} rotY={Math.PI} color={['#e57f6b','#7fb3c9','#f2b84b','#8fc79a','#b892ff','#f39fb6'][i%6]}/>)}
     <Person2 at={[-0.4,0,1.7]} rotY={Math.PI+0.5} s={1} t={s} pose="clap" top="#e8e2d6" pants="#3d4656" hairStyle={'bob' as any}/>
     <Person2 at={[1.7,0,1.9]} rotY={Math.PI-0.4} s={1} t={s+1} pose="sip" top="#7d93ad" pants="#2f3542"/>
-    <Person2 at={[-2.3,0,-1.2+((s*0.35)%3)]} rotY={0} s={1} t={s} walk={1} top="#c3a36d" pants="#3a3f4a"/>
+    {(()=>{const d=(s*0.35)%6;const fw=d<3;const z=-1.2+(fw?d:6-d);/* 行って戻る（毎コマ同じ人・足も動く） */return <Person2 at={[-2.3,0,z]} rotY={fw?0:Math.PI} s={1} t={s} walk={(s*0.35)/0.417*Math.PI*2} seed={3} hairStyle={'short' as any} hair="#4a3226" top="#c3a36d" pants="#3a3f4a"/>;})()}
     <Plant at={[3.9,0,-3.0]} s={1.2}/>
   </group>;};
 export const MEETING_SHOTS:Shot[]=[
