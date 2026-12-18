@@ -154,7 +154,7 @@ const Clock24: React.FC<{on: number; k: number}> = ({on, k}) => {
         <line x1={0} y1={0} x2={0} y2={-72} stroke="#3f7cff" strokeWidth={5} strokeLinecap="round" transform={`rotate(${a})`} />
       </svg>
       <div style={{fontSize: 34, fontWeight: 900}}>24時間 × 週7日</div>
-      <div style={{fontSize: 22, fontWeight: 700, color: '#3d4a5e'}}>自律実験室 / Autonomous lab</div>
+      <div style={{fontSize: 22, fontWeight: 700, color: '#3d4a5e', whiteSpace: 'nowrap'}}>自律実験室</div>
     </div>
   );
 };
@@ -193,6 +193,120 @@ const Calendar3: React.FC<{on: number; k: number}> = ({on, k}) => {
           </div>
         );
       })}
+    </div>
+  );
+};
+
+// 図解：箱が矢印でつながり、順に光る
+type Step = {t: string; s?: string; c?: string; w?: number};
+const Flow: React.FC<{on: number; k: number; title?: string; steps: Step[]; top?: number; loop?: boolean}> = ({on, k, title, steps, top = 40, loop}) => {
+  if (on <= 0) return null;
+  const n = steps.length;
+  return (
+    <div style={{...card, position: 'absolute', left: '50%', top, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: '18px 30px 20px', textAlign: 'center'}}>
+      {title && <div style={{fontSize: 30, fontWeight: 900, marginBottom: 12, whiteSpace: 'nowrap'}}>{title}</div>}
+      <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+        {steps.map((st, i) => {
+          const a = cl((k * (n + 0.3) - i) / 0.6);
+          const col = st.c ?? '#3f7cff';
+          return (
+            <React.Fragment key={i}>
+              {i > 0 && <div style={{fontSize: 44, fontWeight: 900, color: a > 0.2 ? '#1f2633' : '#c4cad4'}}>→</div>}
+              <div style={{width: st.w ?? 250, padding: '14px 10px', borderRadius: 14, background: a > 0.5 ? col : '#eef1f5', color: a > 0.5 ? '#fff' : '#9aa3b0', transform: `scale(${0.94 + a * 0.06})`, boxShadow: a > 0.5 ? '0 4px 12px rgba(20,25,40,0.18)' : 'none'}}>
+                <div style={{fontSize: 34, fontWeight: 900, whiteSpace: 'nowrap'}}>{st.t}</div>
+                {st.s && <div style={{fontSize: 22, fontWeight: 700, marginTop: 4, whiteSpace: 'nowrap', opacity: 0.92}}>{st.s}</div>}
+              </div>
+            </React.Fragment>
+          );
+        })}
+        {loop && <div style={{fontSize: 40, fontWeight: 900, color: k > 0.9 ? '#1f2633' : '#c4cad4'}}>↺</div>}
+      </div>
+    </div>
+  );
+};
+// 図解：分子のつなぎ替え（N を抜いて、2つの環をつなぐ）
+const MolDiagram: React.FC<{on: number; k: number}> = ({on, k}) => {
+  if (on <= 0) return null;
+  const e = Easing.inOut(Easing.cubic)(cl(k));
+  const hex = (cx: number) => Array.from({length: 7}, (_, i) => {
+    const a = Math.PI / 6 + (i * Math.PI) / 3;
+    return `${i ? 'L' : 'M'}${cx + 46 * Math.cos(a)},${100 + 46 * Math.sin(a)}`;
+  }).join(' ');
+  const gap = 150 * (1 - e);
+  const lx = 210 - gap / 2 - 40, rx = 210 + gap / 2 + 40;
+  return (
+    <div style={{...card, position: 'absolute', left: '50%', top: 36, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: '16px 34px', textAlign: 'center'}}>
+      <div style={{fontSize: 32, fontWeight: 900, whiteSpace: 'nowrap'}}>窒素（N）を1つ抜いて、2つの部品をつなぐ</div>
+      <svg width={520} height={190} viewBox="-50 10 520 190">
+        <path d={hex(lx - 40)} fill="none" stroke="#1f2633" strokeWidth={7} strokeLinejoin="round" />
+        <path d={hex(rx + 40)} fill="none" stroke="#1f2633" strokeWidth={7} strokeLinejoin="round" />
+        <line x1={lx + 6} y1={100} x2={rx - 6} y2={100} stroke={e > 0.95 ? '#1f9a52' : '#1f2633'} strokeWidth={7} strokeDasharray={e > 0.95 ? '0' : '10 8'} opacity={e > 0.05 ? 1 : 0} />
+        <g opacity={1 - cl(k * 3)} transform={`translate(210, ${100 - cl(k * 3) * 60})`}>
+          <circle r={30} fill="#3f7cff" />
+          <text y={12} textAnchor="middle" fontSize={34} fontWeight={900} fill="#fff" fontFamily={ZSANS}>N</text>
+        </g>
+      </svg>
+      <div style={{fontSize: 24, fontWeight: 700, color: '#3d4a5e'}}>薬づくりの、新しい近道</div>
+    </div>
+  );
+};
+// 図解：年表
+const Timeline: React.FC<{on: number; k: number}> = ({on, k}) => {
+  if (on <= 0) return null;
+  const items = [['2024年10月', 'アモデイのエッセイ', '#7a8494'], ['2026年11月', 'AIの化学反応', '#3f7cff'], ['2026年12月', '24時間の研究所', '#3f7cff'], ['これから', '町の当たり前に？', '#e0884a']];
+  return (
+    <div style={{...card, position: 'absolute', left: '50%', top: 110, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: '20px 40px 22px', width: 1500}}>
+      <div style={{position: 'relative', height: 150}}>
+        <div style={{position: 'absolute', left: 30, right: 30, top: 40, height: 8, borderRadius: 4, background: '#dfe4ea'}} />
+        <div style={{position: 'absolute', left: 30, top: 40, height: 8, borderRadius: 4, background: '#3f7cff', width: `${cl(k) * 94}%`}} />
+        {items.map(([d, w, c], i) => {
+          const a = cl((k * 4.3 - i) / 0.6);
+          return (
+            <div key={i} style={{position: 'absolute', left: `${[2, 29, 56, 79][i]}%`, top: 0, width: 330, transform: 'translateX(-10%)', opacity: 0.3 + a * 0.7}}>
+              <div style={{fontSize: 26, fontWeight: 800, color: c}}>{d}</div>
+              <div style={{width: 26, height: 26, borderRadius: 13, background: a > 0.5 ? c : '#dfe4ea', margin: '0 0 8px 6px', border: '4px solid #fff', boxShadow: '0 0 0 2px ' + c}} />
+              <div style={{fontSize: 32, fontWeight: 900, whiteSpace: 'nowrap'}}>{w}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+// 図解：夜の時計（人が眠るあいだ）
+const NightRun: React.FC<{on: number; k: number}> = ({on, k}) => {
+  if (on <= 0) return null;
+  const hour = 22 + k * 8;
+  const hh = Math.floor(hour) % 24, mm = Math.floor((hour % 1) * 60 / 10) * 10;
+  return (
+    <div style={{...card, position: 'absolute', right: 80, top: 100, opacity: on, padding: '20px 30px', width: 430, background: 'rgba(24,32,52,0.9)', color: '#fff'}}>
+      <div style={{fontSize: 26, fontWeight: 800, color: '#ffd58a'}}>夜の研究所</div>
+      <div style={{fontSize: 78, fontWeight: 900, letterSpacing: 2}}>{String(hh).padStart(2, '0')}:{String(mm).padStart(2, '0')}</div>
+      <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 30, fontWeight: 800, marginTop: 6}}>
+        <span>人</span><span style={{color: '#9aa6b8'}}>眠っている</span>
+      </div>
+      <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 30, fontWeight: 800, marginTop: 6}}>
+        <span>ロボット</span><span style={{color: '#4fe08a'}}>動き続ける</span>
+      </div>
+      <div style={{height: 10, borderRadius: 5, background: '#3a4560', marginTop: 14}}>
+        <div style={{height: 10, borderRadius: 5, background: '#4fe08a', width: `${cl(k) * 100}%`}} />
+      </div>
+    </div>
+  );
+};
+// 図解：左右に分けて比べる
+const Split: React.FC<{on: number; k: number; l: [string, string, string]; r: [string, string, string]; top?: number}> = ({on, k, l, r, top = 50}) => {
+  if (on <= 0) return null;
+  const box = (x: [string, string, string], a: number) => (
+    <div style={{width: 560, padding: '18px 24px', borderRadius: 16, background: '#fff', opacity: 0.3 + a * 0.7, transform: `translateY(${(1 - a) * 10}px)`, borderTop: `10px solid ${x[2]}`}}>
+      <div style={{fontSize: 28, fontWeight: 800, color: x[2]}}>{x[0]}</div>
+      <div style={{fontSize: 40, fontWeight: 900, whiteSpace: 'nowrap'}}>{x[1]}</div>
+    </div>
+  );
+  return (
+    <div style={{position: 'absolute', left: '50%', top, transform: 'translateX(-50%)', opacity: on, display: 'flex', gap: 30, fontFamily: ZSANS, color: '#1f2633', filter: 'drop-shadow(0 6px 16px rgba(20,25,40,0.25))'}}>
+      {box(l, cl(k * 3))}
+      {box(r, cl(k * 3 - 1.2))}
     </div>
   );
 };
@@ -279,23 +393,23 @@ export const Fresh2: React.FC<{lines: Line[]; total: number; lint?: boolean}> = 
     {from: S(3) - 0.3, pos: [[-6.0, 0.75, 0.6], [-7.4, 0.75, 0.6]], look: [[-6.8, 0.65, -4.4], [-7.2, 0.65, -4.4]], fov: 30},
     {from: S(4) - 0.3, pos: [[-7.7, 0.72, -4.45], [-7.8, 0.7, -4.6]], look: [[-8.2, 0.53, -5.6]], fov: 32},
     {from: S(5) - 0.3, pos: [[-7.1, 1.3, -3.95], [-7.1, 1.12, -4.05]], look: [[-7.1, 0.45, -4.25]], fov: 30},
-    {from: S(6) - 0.3, pos: [[-5.95, 0.55, -3.55], [-6.15, 0.6, -3.7]], look: [[-6.4, 0.62, -4.35]], fov: 34},
+    {from: S(6) - 0.3, pos: [[-5.5, 0.85, -2.7], [-5.75, 0.82, -2.85]], look: [[-6.4, 0.55, -4.35]], fov: 34},
     {from: S(7) - 0.3, pos: [[-6.75, 0.95, -3.7], [-6.85, 0.88, -3.8]], look: [[-7.1, 0.45, -4.25]], fov: 30},
     {from: S(7) + L(7).dur * 0.55, pos: [[-6.6, 0.8, -3.3], [-6.8, 0.75, -3.45]], look: [[-7.4, 0.5, -5.1]], fov: 32},
     {from: S(8) - 0.3, pos: [[-7.5, 0.9, -3.6], [-7.3, 0.85, -3.7]], look: [[-7.1, 0.45, -4.25]], fov: 28},
     {from: S(9) - 0.3, pos: [[-6.4, 0.75, -4.0], [-6.6, 0.72, -4.1]], look: [[-7.5, 0.55, -5.2]], fov: 30},
     {from: S(10) - 0.3, pos: [[-12, 0.35, -0.35], [-10, 0.4, -0.35]], look: [[0, 0.45, 0]], fov: 30},
     {from: S(11) - 0.3, pos: [[9.5, 3.2, 3.2], [7.5, 4.2, 5]], look: [[6, 1.4, -4.7]], fov: 38},
-    {from: S(11) + L(11).dur * 0.55, pos: [[4.4, 1.2, -0.6], [5.2, 1.3, -0.8]], look: [[6, 1.6, -4.7]], fov: 34},
+    {from: S(11) + L(11).dur * 0.55, pos: [[-1.5, 3.3, 2.9], [-0.4, 3.4, 2.5]], look: [[6, 1.0, -4.7]], fov: 34},
     {from: S(12) - 0.3, pos: [[12, 2.5, 2.2], [11, 2.6, 1.2]], look: [[4, 0.8, -3]], fov: 36},
-    {from: S(13) - 0.3, pos: [[5.2, 0.62, -3.3], [6.6, 0.62, -3.3]], look: [[6, 0.45, -4.4], [6.4, 0.45, -4.4]], fov: 36},
+    {from: S(13) - 0.3, pos: [[4.4, 0.85, -1.9], [6.4, 0.85, -1.9]], look: [[5.4, 0.5, -4.5], [7.0, 0.5, -4.5]], fov: 38},
     {from: S(14) - 0.3, pos: [[-6, 9, 10], [-3, 9, 11]], look: [[0, 0, 0]], fov: 40},
     {from: S(14) + L(14).dur * 0.5, pos: [[-3, 3.2, -2.6], [1, 3.4, -2.8]], look: [[2, 0.5, 3.5], [4, 0.5, 3.5]], fov: 38},
     {from: S(15) - 0.3, pos: [[-2, 6, -6], [2, 6.5, -6.5]], look: [[1, 0, 4], [2, 0, 4]], fov: 40},
     {from: S(16) - 0.3, pos: [[0.2, 1.0, 0.0], [-0.6, 0.95, 0.0]], look: [[-1.4, 0.6, 3.3]], fov: 36},
     {from: S(17) - 0.3, pos: [[4.0, 3.0, -2.4], [5.5, 3.2, -2.45]], look: [[6.8, 1.1, 4.9]], fov: 40},
     {from: S(18) - 0.3, pos: [[-6.6, 0.85, -3.2], [-6.9, 0.8, -3.4]], look: [[-8.0, 0.55, -5.2]], fov: 32},
-    {from: S(19) - 0.3, pos: [[-7.3, 0.7, -3.95], [-7.4, 0.68, -4.05]], look: [[-7.6, 0.5, -4.5]], fov: 28},
+    {from: S(19) - 0.3, pos: [[-6.3, 0.95, -2.8], [-6.45, 0.9, -2.9]], look: [[-7.1, 0.5, -4.25]], fov: 32},
     {from: S(20) - 0.3, pos: [[0.6, 3.2, 7.2], [-1.2, 3.6, 7.8]], look: [[-5, 0.5, -4]], fov: 36},
     {from: S(21) - 0.3, pos: [[0, 4, 12], [0, 9, 22]], look: [[0, 0.5, 0], [0, 0, 0]], fov: 36},
   ];
@@ -320,7 +434,7 @@ export const Fresh2: React.FC<{lines: Line[]; total: number; lint?: boolean}> = 
     const dir = i % 2 ? -1 : 1;
     const side = i % 4 < 2 ? 1 : -1;
     const x = wrapX(-12 + i * 1.9 + dir * tt * 0.28);
-    return <Person key={'pp' + i} p={[x, 0.06, side * (1.45 + (i % 3) * 0.12)]} ry={dir > 0 ? Math.PI / 2 : -Math.PI / 2} coat={coats[i % 8]} walk={tt * 7 + i} s={0.85} skin={i % 3 ? '#f1c7a5' : '#c99a78'} hair={i % 4 ? '#2a2018' : '#8a6a4a'} />;
+    return <Person key={'pp' + i} p={[x, 0.06, side * (1.45 + (i % 3) * 0.12)]} ry={dir > 0 ? Math.PI / 2 : -Math.PI / 2} coat={coats[i % 8]} walk={tt * 7 + i} seed={i} pants={['#2c2f3a','#4a5a78','#6b5a48','#3a3a3a'][i % 4]} s={0.85} skin={i % 3 ? '#f1c7a5' : '#c99a78'} hair={i % 4 ? '#2a2018' : '#8a6a4a'} />;
   });
 
   const sunDir = new THREE.Vector3(-6, 10, 7);
@@ -368,14 +482,23 @@ export const Fresh2: React.FC<{lines: Line[]; total: number; lint?: boolean}> = 
       {/* ミニチュア写真のぼかし（上下） */}
       <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', backdropFilter: 'blur(6px)', WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 30%, transparent 66%, black 100%)', maskImage: 'linear-gradient(to bottom, black 0%, transparent 30%, transparent 66%, black 100%)'}} />
       <Chip text={fore ? '予測 / Forecast' : chip} warn={fore} />
-      <Card on={ip(t, [S(1) + 0.3, S(1) + 0.7, E(1) - 0.2, E(1) + 0.2], [0, 1, 1, 0])} title="窒素（N）を1つ抜いて、2つの部品をつなぐ" sub="薬づくりの新しい近道" />
+      <MolDiagram on={ip(t, [S(1) + 0.2, S(1) + 0.6, E(1) - 0.2, E(1) + 0.2], [0, 1, 1, 0])} k={ip(t, [S(1) + 0.8, E(1) - 1.0], [0, 1])} />
+      <Flow on={ip(t, [S(0) + 0.6, S(0) + 1.0, E(0) - 0.1, E(0) + 0.2], [0, 1, 1, 0])} k={ip(t, [S(0) + 1.0, E(0) - 0.8], [0, 1])} steps={[{t: 'AIが考える', s: '新しい化学反応'}, {t: 'ロボットが試す', s: '実験室で'}, {t: '本当に起きた', s: '2026年11月', c: '#1f9a52'}]} />
+      <Card on={ip(t, [S(2) + 0.3, S(2) + 0.7, E(2), E(2) + 0.3], [0, 1, 1, 0])} big title="あなたの町の、薬局と病院は？" sub="研究所が、夜も眠らなくなったら" />
+      <Flow on={ip(t, [S(6), S(6) + 0.4, E(6), E(6) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(6) + 0.3, E(6) - 0.5], [0, 1])} loop steps={[{t: 'AIが計画', w: 220}, {t: 'ロボットが実験', w: 270, c: '#e0884a'}, {t: 'AIが分析', w: 220}]} />
+      <Flow on={ip(t, [S(10), S(10) + 0.4, E(10), E(10) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(10) + 0.3, E(10) - 0.6], [0, 1])} steps={[{t: 'これまで', s: '人が手で、昼のあいだ', c: '#7a8494', w: 330}, {t: 'これから', s: 'ロボットが、夜も', c: '#3f7cff', w: 330}]} />
+      <NightRun on={ip(t, [S(13), S(13) + 0.4, E(13), E(13) + 0.3], [0, 1, 1, 0])} k={kOf(13)} />
+      <Flow on={ip(t, [S(16), S(16) + 0.4, E(16), E(16) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(16) + 0.3, E(16) - 0.5], [0, 1])} title="（予測）薬が町に届くまで" steps={[{t: 'AIが作り方', s: '新しい反応を見つける'}, {t: '工場', s: 'その作り方でつくる'}, {t: '町の薬局', s: '棚に並ぶ', c: '#21a35a'}]} />
+      <Flow on={ip(t, [S(17), S(17) + 0.4, E(17), E(17) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(17) + 0.3, E(17) - 0.5], [0, 1])} title="（予測）病院で" steps={[{t: '薬の候補', s: 'たくさん', w: 300}, {t: 'ひと晩', s: 'AIとロボットが調べる', w: 300, c: '#5b5fc7'}, {t: 'あなたに合う', s: '数個にしぼる', w: 260, c: '#2f6fb4'}]} />
+      <Split on={ip(t, [S(19), S(19) + 0.4, E(19), E(19) + 0.3], [0, 1, 1, 0])} k={kOf(19)} l={['AIが', '間違える', '#e0574a']} r={['気づけるのは、今は', '人間', '#1f9a52']} />
+      <Timeline on={ip(t, [S(20), S(20) + 0.4, E(20), E(20) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(20) + 0.3, E(20) - 0.5], [0, 1])} />
       <Card on={ip(t, [S(3), S(3) + 0.4, E(3), E(3) + 0.3], [0, 1, 1, 0])} title="モレキュール・ワン（ポーランド）× グーグル・ディープマインド" ev y={110} sub="AIが考え、ロボットの実験室が試す" src="出典：TechCrunch 2026年11月30日／論文の下書き（ChemRxiv）" />
       <Card on={ip(t, [S(4), S(4) + 0.3, E(4), E(4) + 0.3], [0, 1, 1, 0])} y={36} title="AIが出した、アイデアと計画：3日" />
       <Calendar3 on={ip(t, [S(4), S(4) + 0.3, E(4), E(4) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(4) + 0.3, E(4) - 0.3], [0, 1])} />
       <Card on={ip(t, [S(5), S(5) + 0.3, E(5), E(5) + 0.3], [0, 1, 1, 0])} big title="384通りの実験" sub="組み立てにかかった時間：30分" />
       <Card on={ip(t, [S(7) + 1.4, S(7) + 1.8, E(7), E(7) + 0.3], [0, 1, 1, 0])} title="1回目は失敗" sub="混ぜてはいけない組み合わせを、人もAIも見落とした" />
       <Grid96 on={ip(t, [S(8) + 2.5, S(8) + 2.9, E(8), E(8) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(8) + 2.9, E(8) - 0.5], [0, 1])} />
-      <Card on={ip(t, [S(9), S(9) + 0.4, E(9), E(9) + 0.3], [0, 1, 1, 0])} title="大事な判断：人間" sub="AIは論文の読み違いもした" />
+      <Split on={ip(t, [S(9), S(9) + 0.4, E(9), E(9) + 0.3], [0, 1, 1, 0])} k={kOf(9)} l={['まだ人間がしていたこと', '大事な判断', '#1f9a52']} r={['AIのまちがい', '論文の読み違い', '#e0574a']} />
       <Card on={ip(t, [S(11) + 0.6, S(11) + 1.0, E(11), E(11) + 0.3], [0, 1, 1, 0])} ev y={110} title="ノボ・ノルディスク（デンマークの製薬会社）" sub="約2億5000万ドルの研究所／アメリカ・ボストンの近く" src="2026年12月2日 発表" />
       <Clock24 on={ip(t, [S(12), S(12) + 0.4, E(12), E(12) + 0.3], [0, 1, 1, 0])} k={ip(t, [S(12), E(12)], [0, 2])} />
       <div style={{position: 'absolute', inset: 0, background: 'rgba(40,32,24,0.38)', opacity: ip(t, [S(14) + 0.3, S(14) + 0.9, E(15), E(15) + 0.3], [0, 1, 1, 0])}} />

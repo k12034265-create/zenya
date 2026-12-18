@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {Easing} from 'remotion';
 import {rbox} from '../fresh/Fresh';
 import {Arm, Blob, M, Person, Plate, Win, mix, rnd, brickTex} from './Town';
+import {HospitalProps, LabAProps, LabBProps, PharmacyProps, screenTex} from './Props';
 
 const skip = {lintSkip: true};
 const cl = (v: number) => THREE.MathUtils.clamp(v, 0, 1);
@@ -73,14 +74,12 @@ export const LabA: React.FC<{s: LabState}> = ({s}) => {
           <planeGeometry args={[0.56, 0.32]} />
           <meshBasicMaterial color={mix('#1d3b5c', '#6fd6ff', 0.4 + s.plan * 0.4)} toneMapped={false} />
         </mesh>
-        {/* 画面の中の棒（計画が積み上がる） */}
-        {Array.from({length: 8}, (_, i) => (
-          <mesh key={'br' + i} position={[-0.22 + i * 0.062, 0.07 + 0.11 * cl(s.plan * 8 - i) * (0.4 + rnd(i) * 0.6) / 2, 0.019]} userData={skip}>
-            <planeGeometry args={[0.04, Math.max(0.001, 0.11 * cl(s.plan * 8 - i) * (0.4 + rnd(i) * 0.6))]} />
-            <meshBasicMaterial color="#ffffff" toneMapped={false} />
-          </mesh>
-        ))}
+        <mesh position={[0, 0.2, 0.018]} userData={skip}>
+          <planeGeometry args={[0.54, 0.31]} />
+          <meshBasicMaterial map={screenTex(s.ok > 0.2 ? 'chart' : 'plan')} toneMapped={false} />
+        </mesh>
       </group>
+      <LabAProps night={s.night} />
       {/* 研究者（白衣） */}
       {s.worker > 0 && <Person p={[-0.3, 0.08, -0.75]} ry={-2.03} coat="#f4f6f8" pants="#3a4150" hair="#3b2a20" arm={0.6} s={1.1} />}
       {/* 前の歩道からの入口の段 */}
@@ -106,7 +105,7 @@ export const LabB: React.FC<{t: number; night: number}> = ({t, night}) => {
           return (
             <mesh key={`w${fl}_${k}`} position={[-W / 2 + 0.36 + k * 0.665, F + 0.5 + fl * F, D / 2 - 0.09]} userData={skip}>
               <planeGeometry args={[0.58, 0.68]} />
-              <meshStandardMaterial color={mix('#5d7891', '#ffe2a6', on * (0.6 + rnd(k + fl * 12) * 0.4))} emissive="#ffd894" emissiveIntensity={on * 0.9} roughness={0.08} metalness={0.3} />
+              <meshStandardMaterial color={mix('#7ea6c8', '#ffe2a6', on * (0.6 + rnd(k + fl * 12) * 0.4))} emissive="#ffd894" emissiveIntensity={on * 0.9} roughness={0.08} metalness={0.3} />
             </mesh>
           );
         }),
@@ -132,6 +131,7 @@ export const LabB: React.FC<{t: number; night: number}> = ({t, night}) => {
           <Arm p={[x + 0.4, 0.4, 0.3]} a={-2.0 + Math.sin(t * 1.7 + i) * 0.6} b={0.45 + Math.sin(t * 2.1 + i * 2) * 0.3} c={-1.2 + Math.cos(t * 1.8 + i) * 0.35} s={1.3} />
         </group>
       ))}
+      <LabBProps />
       {/* 屋上の機械 */}
       {[-2.5, 0.5, 2.8].map((x, i) => (
         <mesh key={'ru' + i} position={[x, F * 3 + 0.25, -0.5 + i * 0.3]} userData={skip}><boxGeometry args={[1.0, 0.3, 0.8]} /><M c="#b7bec8" r={0.4} m={0.4} /></mesh>
@@ -155,13 +155,7 @@ export const Pharmacy: React.FC<{night: number}> = ({night}) => (
       <planeGeometry args={[2.4, 0.9]} />
       <meshStandardMaterial color={mix('#c9e3ea', '#ffeec4', night)} emissive="#fff0c8" emissiveIntensity={0.1 + night * 0.3} roughness={0.05} metalness={0.2} side={THREE.DoubleSide} transparent opacity={0.35} depthWrite={false} />
     </mesh>
-    {/* 中の棚の箱（ガラスの奥に見える） */}
-    {Array.from({length: 18}, (_, i) => (
-      <mesh key={i} position={[-1.0 + (i % 9) * 0.25, 0.38 + Math.floor(i / 9) * 0.34, -0.87]} userData={skip}>
-        <boxGeometry args={[0.18, 0.2, 0.02]} />
-        <M c={['#ffffff', '#7fc8a9', '#f4a3a3', '#9cc3f5'][i % 4]} r={0.6} />
-      </mesh>
-    ))}
+    <PharmacyProps night={night} />
     {/* 看板：緑の十字 */}
     <group position={[1.6, 1.25, -1.0]} rotation={[0, Math.PI / 2, 0]}>
       <mesh userData={skip}><boxGeometry args={[0.5, 0.5, 0.06]} /><M c="#ffffff" r={0.5} /></mesh>
@@ -183,6 +177,7 @@ export const Hospital: React.FC<{night: number}> = ({night}) => (
         <Win key={`h${fl}_${k}`} w={0.36} h={0.36} on={night * (rnd(k * 3 + fl) > 0.35 ? 1 : 0.1)} p={[-2.6 + k * 0.65, 0.55 + fl * 0.8, -1.4]} ry={Math.PI} />
       )),
     )}
+    <HospitalProps night={night} />
     {/* 入口のひさし */}
     <mesh position={[0, 0.62, -1.75]} userData={skip}><boxGeometry args={[1.6, 0.06, 0.7]} /><M c="#2f6fb4" r={0.5} /></mesh>
     {[-0.7, 0.7].map((x) => (
@@ -191,9 +186,9 @@ export const Hospital: React.FC<{night: number}> = ({night}) => (
     <group position={[2.4, 2.25, -1.45]} rotation={[0, Math.PI, 0]}>
       <mesh userData={skip}><boxGeometry args={[0.55, 0.55, 0.05]} /><M c="#2f6fb4" r={0.5} e="#2f6fb4" ei={night * 0.6} /></mesh>
       {[-0.12, 0.12].map((x) => (
-        <mesh key={x} position={[x, 0, -0.03]} userData={skip}><boxGeometry args={[0.07, 0.34, 0.01]} /><M c="#ffffff" e="#ffffff" ei={night * 0.6} /></mesh>
+        <mesh key={x} position={[x, 0, 0.03]} userData={skip}><boxGeometry args={[0.07, 0.34, 0.01]} /><M c="#ffffff" e="#ffffff" ei={night * 0.6} /></mesh>
       ))}
-      <mesh position={[0, 0, -0.03]} userData={skip}><boxGeometry args={[0.24, 0.07, 0.01]} /><M c="#ffffff" e="#ffffff" ei={night * 0.6} /></mesh>
+      <mesh position={[0, 0, 0.03]} userData={skip}><boxGeometry args={[0.24, 0.07, 0.01]} /><M c="#ffffff" e="#ffffff" ei={night * 0.6} /></mesh>
     </group>
   </group>
 );

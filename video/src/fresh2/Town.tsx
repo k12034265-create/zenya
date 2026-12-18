@@ -16,7 +16,7 @@ const C = (h: string) => h;
 
 // ---------- 手続きで描く質感 ----------
 const texCache = new Map<string, THREE.Texture>();
-const canvasTex = (key: string, w: number, h: number, draw: (x: CanvasRenderingContext2D) => void, repeat: [number, number] = [1, 1]) => {
+export const canvasTex = (key: string, w: number, h: number, draw: (x: CanvasRenderingContext2D) => void, repeat: [number, number] = [1, 1]) => {
   const hit = texCache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');
@@ -264,43 +264,96 @@ export const Plate: React.FC<{p: [number, number, number]; col: (i: number, r: n
 };
 
 // ロボットの腕（台・肩・ひじ・手首・つかみ）。a,b,c は関節角
+const ARM_O = '#f08a24', ARM_G = '#d9dde3', ARM_D = '#3a3f4a';
 export const Arm: React.FC<{p: [number, number, number]; a: number; b: number; c: number; ry?: number; s?: number}> = ({p, a, b, c, ry = 0, s = 1}) => (
   <group position={p} rotation={[0, ry, 0]} scale={s} userData={skip}>
-    <mesh position={[0, 0.02, 0]} userData={skip}><cylinderGeometry args={[0.07, 0.08, 0.04, 24]} /><M c="#e8ebf0" r={0.35} m={0.3} /></mesh>
-    <group position={[0, 0.04, 0]} rotation={[0, a, 0]}>
-      <mesh position={[0, 0.04, 0]} userData={skip}><cylinderGeometry args={[0.05, 0.05, 0.08, 20]} /><M c="#f28c28" r={0.4} m={0.2} /></mesh>
-      <group position={[0, 0.08, 0]} rotation={[0, 0, b]}>
-        <mesh position={[0, 0.11, 0]} userData={skip}><boxGeometry args={[0.045, 0.22, 0.05]} /><M c="#f28c28" r={0.4} m={0.2} /></mesh>
+    {/* 土台：板とボルト */}
+    <mesh position={[0, 0.006, 0]} userData={skip}><boxGeometry args={[0.17, 0.012, 0.17]} /><M c="#8d949f" r={0.45} m={0.6} /></mesh>
+    {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z], i) => (
+      <mesh key={'bt' + i} position={[x * 0.07, 0.014, z * 0.07]} userData={skip}><cylinderGeometry args={[0.006, 0.006, 0.006, 8]} /><M c="#c9ced6" r={0.3} m={0.9} /></mesh>
+    ))}
+    <mesh position={[0, 0.03, 0]} userData={skip}><cylinderGeometry args={[0.062, 0.07, 0.036, 28]} /><M c={ARM_G} r={0.35} m={0.35} /></mesh>
+    <group position={[0, 0.048, 0]} rotation={[0, a, 0]}>
+      {/* 回る胴 */}
+      <mesh position={[0, 0.035, 0]} userData={skip}><cylinderGeometry args={[0.052, 0.058, 0.07, 28]} /><M c={ARM_O} r={0.38} m={0.15} /></mesh>
+      <mesh position={[0, 0.072, 0]} userData={skip}><cylinderGeometry args={[0.054, 0.054, 0.006, 28]} /><M c={ARM_D} r={0.4} m={0.4} /></mesh>
+      <group position={[0, 0.095, 0]} rotation={[0, 0, b]}>
+        {/* 肩の関節 */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} userData={skip}><cylinderGeometry args={[0.036, 0.036, 0.09, 24]} /><M c={ARM_G} r={0.35} m={0.35} /></mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} userData={skip}><cylinderGeometry args={[0.02, 0.02, 0.096, 16]} /><M c={ARM_D} r={0.4} m={0.5} /></mesh>
+        {/* 上の腕 */}
+        <mesh position={[0, 0.11, 0]} userData={skip}><capsuleGeometry args={[0.028, 0.17, 6, 16]} /><M c={ARM_O} r={0.38} m={0.15} /></mesh>
+        {/* ケーブル */}
+        <mesh position={[-0.032, 0.11, 0.0]} userData={skip}><cylinderGeometry args={[0.006, 0.006, 0.2, 8]} /><M c="#22252b" r={0.7} /></mesh>
         <group position={[0, 0.22, 0]} rotation={[0, 0, c]}>
-          <mesh position={[0.09, 0, 0]} userData={skip}><boxGeometry args={[0.18, 0.035, 0.04]} /><M c="#e8ebf0" r={0.35} m={0.3} /></mesh>
-          <mesh position={[0.18, -0.03, 0]} userData={skip}><cylinderGeometry args={[0.012, 0.012, 0.06, 10]} /><M c="#4a4f5c" r={0.3} m={0.7} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]} userData={skip}><cylinderGeometry args={[0.03, 0.03, 0.075, 24]} /><M c={ARM_G} r={0.35} m={0.35} /></mesh>
+          {/* 前の腕 */}
+          <mesh position={[0.085, 0, 0]} rotation={[0, 0, Math.PI / 2]} userData={skip}><capsuleGeometry args={[0.022, 0.13, 6, 14]} /><M c={ARM_O} r={0.38} m={0.15} /></mesh>
+          {/* 手首とつかみ */}
+          <mesh position={[0.17, 0, 0]} rotation={[Math.PI / 2, 0, 0]} userData={skip}><cylinderGeometry args={[0.022, 0.022, 0.05, 20]} /><M c={ARM_G} r={0.35} m={0.35} /></mesh>
+          <mesh position={[0.17, -0.03, 0]} userData={skip}><cylinderGeometry args={[0.016, 0.02, 0.03, 16]} /><M c={ARM_D} r={0.35} m={0.6} /></mesh>
+          {[-1, 1].map((k) => (
+            <mesh key={'fg' + k} position={[0.17, -0.06, k * 0.012]} userData={skip}><boxGeometry args={[0.012, 0.035, 0.006]} /><M c="#c9ced6" r={0.3} m={0.8} /></mesh>
+          ))}
         </group>
       </group>
     </group>
   </group>
 );
 
-// 小さな人（模型の人形くらいの大きさ。顔は目だけ）
-export const Person: React.FC<{p: [number, number, number]; ry?: number; coat?: string; pants?: string; hair?: string; skin?: string; walk?: number; s?: number; arm?: number}> = ({p, ry = 0, coat = '#3c6fb4', pants = '#2c2f3a', hair = '#2a2018', skin = '#f1c7a5', walk = 0, s = 1, arm = 0}) => {
-  const sw = Math.sin(walk) * 0.45;
+// 人（模型の人形。頭は体の約1/7、首・手・靴・服の重ね）
+const SHOE = '#2a2522';
+export const Person: React.FC<{p: [number, number, number]; ry?: number; coat?: string; pants?: string; hair?: string; skin?: string; walk?: number; s?: number; arm?: number; seed?: number}> = ({p, ry = 0, coat = '#3c6fb4', pants = '#2c2f3a', hair = '#2a2018', skin = '#e9bf9b', walk = 0, s = 1, arm = 0, seed = 0}) => {
+  const sw = Math.sin(walk) * 0.42;
+  const lab = coat === '#f4f6f8';
+  const shirt = lab ? '#8fb2d6' : coat;
+  const longHair = !lab && rnd(seed * 3.1 + 2) > 0.6;
+  const bob = Math.abs(Math.cos(walk)) * 0.006;
   return (
-    <group position={p} rotation={[0, ry, 0]} scale={s} userData={skip}>
-      <Blob x={0} z={0} w={0.28} d={0.28} y={0.004} />
+    <group position={[p[0], p[1] + bob, p[2]]} rotation={[0, ry, 0]} scale={s} userData={skip}>
+      <Blob x={0} z={0} w={0.24} d={0.24} y={0.004 - bob} />
+      {/* 脚：もも・すね・靴 */}
       {[-1, 1].map((k) => (
-        <group key={'l' + k} position={[k * 0.035, 0.24, 0]} rotation={[k * sw, 0, 0]}>
-          <mesh position={[0, -0.12, 0]} userData={skip}><capsuleGeometry args={[0.028, 0.18, 4, 10]} /><M c={pants} r={0.8} /></mesh>
+        <group key={'l' + k} position={[k * 0.034, 0.3, 0]} rotation={[k * sw, 0, 0]}>
+          <mesh position={[0, -0.07, 0]} userData={skip}><capsuleGeometry args={[0.027, 0.11, 4, 12]} /><M c={pants} r={0.85} /></mesh>
+          <group position={[0, -0.145, 0]} rotation={[Math.max(0, -k * sw) * 0.8, 0, 0]}>
+            <mesh position={[0, -0.065, 0]} userData={skip}><capsuleGeometry args={[0.022, 0.11, 4, 12]} /><M c={pants} r={0.85} /></mesh>
+            <mesh position={[0, -0.138, 0.018]} userData={skip}><boxGeometry args={[0.04, 0.026, 0.085]} /><M c={SHOE} r={0.5} /></mesh>
+          </group>
         </group>
       ))}
-      <mesh position={[0, 0.36, 0]} userData={skip}><capsuleGeometry args={[0.065, 0.16, 6, 14]} /><M c={coat} r={0.8} /></mesh>
+      {/* 胴（肩が広く、腰が細い） */}
+      <mesh position={[0, 0.405, 0]} scale={[1, 1, 0.68]} userData={skip}><cylinderGeometry args={[0.068, 0.054, 0.2, 18]} /><M c={shirt} r={0.85} /></mesh>
+      <mesh position={[0, 0.505, 0]} scale={[1, 0.5, 0.68]} userData={skip}><sphereGeometry args={[0.068, 18, 10]} /><M c={shirt} r={0.85} /></mesh>
+      <mesh position={[0, 0.3, 0]} scale={[1, 0.6, 0.7]} userData={skip}><sphereGeometry args={[0.056, 16, 10]} /><M c={pants} r={0.85} /></mesh>
+      {/* 白衣（前の開いた長い上着） */}
+      {lab && (
+        <mesh position={[0, 0.36, 0]} scale={[1, 1, 0.74]} userData={skip}>
+          <cylinderGeometry args={[0.074, 0.082, 0.3, 20, 1, true, 0.35, Math.PI * 2 - 0.7]} />
+          <meshStandardMaterial color="#f4f6f8" roughness={0.8} side={THREE.DoubleSide} />
+        </mesh>
+      )}
+      {/* 腕：上・前・手 */}
       {[-1, 1].map((k) => (
-        <group key={'a' + k} position={[k * 0.08, 0.44, 0]} rotation={[-k * sw - (k > 0 ? arm : 0), 0, k * 0.12]}>
-          <mesh position={[0, -0.09, 0]} userData={skip}><capsuleGeometry args={[0.022, 0.15, 4, 8]} /><M c={coat} r={0.8} /></mesh>
+        <group key={'a' + k} position={[k * 0.078, 0.5, 0]} rotation={[-k * sw - (k > 0 ? arm : 0), 0, k * 0.1]}>
+          <mesh position={[0, -0.06, 0]} userData={skip}><capsuleGeometry args={[0.02, 0.09, 4, 10]} /><M c={lab ? '#f4f6f8' : coat} r={0.85} /></mesh>
+          <group position={[0, -0.12, 0]} rotation={[-0.25 - (k > 0 ? arm * 0.6 : 0), 0, 0]}>
+            <mesh position={[0, -0.05, 0]} userData={skip}><capsuleGeometry args={[0.017, 0.08, 4, 10]} /><M c={lab ? '#f4f6f8' : coat} r={0.85} /></mesh>
+            <mesh position={[0, -0.11, 0]} userData={skip}><sphereGeometry args={[0.017, 10, 8]} /><M c={skin} r={0.6} /></mesh>
+          </group>
         </group>
       ))}
-      <mesh position={[0, 0.56, 0]} userData={skip}><sphereGeometry args={[0.058, 20, 14]} /><M c={skin} r={0.6} /></mesh>
-      <mesh position={[0, 0.585, -0.008]} scale={[1.05, 0.8, 1.05]} userData={skip}><sphereGeometry args={[0.058, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /><M c={hair} r={0.7} /></mesh>
+      {/* 首と頭 */}
+      <mesh position={[0, 0.54, 0]} userData={skip}><cylinderGeometry args={[0.018, 0.02, 0.04, 10]} /><M c={skin} r={0.6} /></mesh>
+      <mesh position={[0, 0.6, 0]} scale={[0.9, 1.08, 0.95]} userData={skip}><sphereGeometry args={[0.05, 22, 16]} /><M c={skin} r={0.6} /></mesh>
+      <mesh position={[0, 0.613, -0.006]} scale={[0.96, 0.92, 1.0]} userData={skip}><sphereGeometry args={[0.052, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} /><M c={hair} r={0.75} /></mesh>
+      {longHair && <mesh position={[0, 0.575, -0.03]} scale={[1, 1.2, 0.6]} userData={skip}><sphereGeometry args={[0.048, 16, 10]} /><M c={hair} r={0.75} /></mesh>}
+      <mesh position={[0, 0.595, 0.047]} userData={skip}><sphereGeometry args={[0.008, 8, 6]} /><M c={skin} r={0.6} /></mesh>
       {[-1, 1].map((k) => (
-        <mesh key={'e' + k} position={[k * 0.02, 0.565, 0.053]} userData={skip}><sphereGeometry args={[0.007, 8, 6]} /><M c="#1a1a1a" r={0.3} /></mesh>
+        <mesh key={'e' + k} position={[k * 0.017, 0.607, 0.043]} userData={skip}><sphereGeometry args={[0.0055, 8, 6]} /><M c="#1a1a1a" r={0.3} /></mesh>
+      ))}
+      {[-1, 1].map((k) => (
+        <mesh key={'ear' + k} position={[k * 0.045, 0.6, 0]} userData={skip}><sphereGeometry args={[0.011, 8, 6]} /><M c={skin} r={0.6} /></mesh>
       ))}
     </group>
   );
