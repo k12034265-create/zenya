@@ -137,7 +137,7 @@ const Padlock: React.FC<{at: V3; s?: number; kind?: 'old' | 'new'; crack?: numbe
 const Letter: React.FC<{at: V3; lock?: 'old' | 'new'; stop?: number}> = ({at, lock = 'old', stop = 0}) => (
   <group position={at}>
     <RBox w={0.7} h={0.06} d={0.46} r={0.02} at={[0, 0, 0]} color={stop > 0.5 ? '#f3c9c4' : '#fbf8f2'} />
-    <mesh position={[0, 0.07, 0.02]} rotation={[-Math.PI / 2, 0, Math.PI]}>
+    <mesh position={[0, 0.063, 0.02]} rotation={[-Math.PI / 2, 0, Math.PI]}>
       <circleGeometry args={[0.2, 3]} />
       <meshStandardMaterial color="#e6ddd0" />
     </mesh>
@@ -282,6 +282,7 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   let cur = 1;
   for (let i = 1; i <= lines.length; i++) if (t >= S(i) - 0.3) cur = i;
   const win = (a: number, b: number, fade = 0.35) => ip(t, [a - fade, a, b, b + fade], [0, 1, 1, 0]);
+  const winIn = (a: number, b: number) => ip(t, [a, a + 0.18, b, b + 0.3], [0, 1, 1, 0]);
 
   const kMath = C(1, '数学'), kWeak = C(2, '弱点'), kDate = C(2, '12月5日');
   const kBase = C(3, '土台'), kLong = C(3, 'ずっと');
@@ -311,51 +312,69 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   // 人（7行目：錠を掛け替える作業員）
   const work = ip(t, [kSwap - 0.4, E(7)], [0, 1]);
 
+  // --- カメラの時計：キーワードの前後は止まる（試作1→2の学び） ---
+  const HOLD = [kMath, kWeak, kDate, kBase, kQ, kMar, kNot, kSwap, kQuant, kFind, kSeal];
+  const rate = (x: number) => {
+    let r = 1;
+    for (const c of HOLD) {
+      const a = c - 0.45, b = c - 0.2, d = c + 0.8, e = c + 1.05;
+      const v = x < a || x > e ? 1 : x < b ? 0.5 + 0.5 * Math.cos(((x - a) / (b - a)) * Math.PI) : x <= d ? 0 : 0.5 - 0.5 * Math.cos(((x - d) / (e - d)) * Math.PI);
+      r = Math.min(r, v);
+    }
+    return r;
+  };
+  const ctab = useMemo(() => {
+    const n = Math.ceil(total) + 2, a = new Float32Array(n);
+    for (let i = 1; i < n; i++) a[i] = a[i - 1] + rate((i - 0.5) / FPS) / FPS;
+    return a;
+  }, [total, lines]);
+  const ct = (x: number) => ctab[Math.max(0, Math.min(ctab.length - 1, Math.round(x * FPS)))];
+  const kc = (a: number, b: number) => ip(ct(t), [ct(a), ct(b)], [0, 1]);
   // --- カメラ ---
   let pos: V3, look: V3, fov = 38;
   if (t < S(2) - 0.2) {
-    const k = sm(ip(t, [0, E(1)], [0, 1]));
+    const k = sm(kc(0, E(1)));
     pos = lerp3([-8.2, 3.0, 5.6], [-6.6, 2.4, 3.4], k); // スマホの家の錠に寄る
     look = [-5.4, 1.5, -1.0];
     fov = 34;
   } else if (t < S(3) - 0.2) {
-    const k = sm(ip(t, [S(2), E(2)], [0, 1]));
+    const k = sm(kc(S(2), E(2)));
     pos = lerp3([3.5, 4.5, 6.0], [2.0, 3.8, 4.2], k);
     look = [0, 3.4, -2.0];
     fov = 40;
   } else if (t < S(4) - 0.2) {
-    const k = sm(ip(t, [S(3), E(3)], [0, 1]));
+    const k = sm(kc(S(3), E(3)));
     pos = lerp3([1.5, 3.2, 4.0], [1.2, 1.4, 3.4], k); // 下へ（土台）
     look = lerp3([0, 3.0, -2.0], [0, 1.0, -2.0], k);
     fov = 40;
   } else if (t < S(5) - 0.2) {
-    const k = sm(ip(t, [S(4), E(4)], [0, 1]));
+    const k = sm(kc(S(4), E(4)));
     pos = lerp3([-1.0, 3.6, 10.5], [-2.0, 3.2, 9.5], k);
     look = [-3.6, 1.6, 5.4];
     fov = 36;
   } else if (t < S(6) - 0.2) {
-    const k = sm(ip(t, [S(5), E(5)], [0, 1]));
+    const k = sm(kc(S(5), E(5)));
     pos = lerp3([8.5, 3.6, 9.0], [7.6, 3.2, 8.2], k);
     look = [2.6, 1.8, 3.2];
     fov = 38;
   } else if (t < S(7) - 0.2) {
-    const k = sm(ip(t, [S(6), E(6)], [0, 1]));
+    const k = sm(kc(S(6), E(6)));
     pos = lerp3([0, 7.5, 16], [0, 9.0, 19], k); // ゆっくり引いて街全体
     look = [0, 2.6, 0];
     fov = 40;
   } else if (t < S(8) - 0.2) {
-    const k = sm(ip(t, [S(7), E(7)], [0, 1]));
+    const k = sm(kc(S(7), E(7)));
     pos = lerp3([-6.2, 3.2, 6.4], [-4.4, 4.2, 7.0], k);
     look = lerp3([-0.6, 2.6, -1.2], [0.0, 3.4, -2.0], k);
     fov = 40;
   } else {
-    const k = sm(ip(t, [S(8), E(8) + 1], [0, 1]));
+    const k = sm(kc(S(8), E(8) + 1));
     pos = lerp3([-3.2, 4.6, 5.2], [-1.0, 5.4, 7.2], k);
     look = [0, 3.6, -2.0];
     fov = 40;
   }
 
-  const chip = cur >= 2 && cur <= 6 ? '2026年12月' : cur === 8 ? '予測 / Forecast' : undefined;
+  const chip = cur >= 2 && cur <= 6 ? '2026年12月' : cur === 8 ? '予測' : undefined;
   const calm = ip(t, [S(6), E(7)], [0, 1]);
   const towerOld = 1 - towerSwap;
 
@@ -413,16 +432,16 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         )}
         {/* アカツキ：見つける（2行目）／先回りして塞ぐ（8行目） */}
         {(t >= S(2) - 0.3 && t < E(3) + 0.3) && (
-          <group position={lerp3([2.8, 4.6, 1.0], [0.9, 3.6, -0.4], sm(ip(t, [S(2), kWeak], [0, 1])))} userData={{float: true}}>
+          <group position={lerp3([2.8, 4.6, 1.0], [2.1, 3.9, 0.2], sm(ip(t, [S(2), kWeak], [0, 1])))} userData={{float: true}}>
             <AiNet2 f={f} s={0.55} power={1} col="#3f7cff" />
           </group>
         )}
         {t >= S(8) - 0.3 && (
           <>
-            <group position={lerp3([-3.0, 5.0, 1.0], [-1.3, 3.8, -0.4], sm(ip(t, [S(8), kFind], [0, 1])))} userData={{float: true}}>
+            <group position={lerp3([-3.0, 5.0, 1.0], [-1.6, 3.9, 0.7], sm(ip(t, [S(8), kFind], [0, 1])))} userData={{float: true}}>
               <AiNet2 f={f} s={0.5} power={1} col="#e0574a" />
             </group>
-            <group position={lerp3([3.0, 5.2, 1.0], [1.3, 3.6, -0.3], sm(ip(t, [kFind, kSeal], [0, 1])))} userData={{float: true}}>
+            <group position={lerp3([3.0, 5.2, 1.0], [1.6, 3.7, 0.8], sm(ip(t, [kFind, kSeal], [0, 1])))} userData={{float: true}}>
               <AiNet2 f={f} s={0.5} power={1} col="#3f7cff" />
             </group>
           </>
@@ -430,14 +449,14 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {lint ? <SceneLint s={f} tag={'3D 鍵の街'} /> : null}
       </ThreeCanvas>
       <Chip text={chip} warn={cur === 8} />
-      <Top on={win(kMath, E(1), 0.3)} title="鍵＝数学の問題" sub="解くのに途方もない時間がかかるから安全" />
-      <Top on={win(kDate - 0.1, E(2), 0.3)} title="OpenAI と Anthropic が共同声明" sub="使われている暗号の一部に弱点（それぞれ別々に発見）" src="2026年12月5日／方法と時期は公表せず" />
-      <Top on={win(kLong, E(3), 0.3)} title="弱点は、もとの数学に前からあった" sub="新しく作られた穴ではない（両社の説明）" />
-      <Quarter on={win(kQ - 0.2, E(4), 0.3)} k={ip(t, [kQ, kQ + 1.0], [0, 1])} />
-      <Top on={win(kMar - 0.2, E(5), 0.3)} title="Chrome：2027年3月15日から" sub="P-256 を使う認証局の鍵を信用しない" src="Google 2026年12月3日 発表" accent="#c0392b" />
-      <Agencies on={win(kNot - 0.3, E(6), 0.3)} />
-      <Top on={win(kQuant - 0.2, E(7), 0.3)} title="耐量子暗号 / Post-Quantum Cryptography" sub="量子計算機でも解きにくい「格子」の問題で作る鍵" accent="#1f8f7a" />
-      <Top on={win(kSeal - 0.2, E(8) + 1, 0.3)} title="見つける AI と、塞ぐ AI" sub="これからの数年の競争" />
+      <Top on={winIn(kMath, E(1))} title="鍵＝数学の問題" sub="解くのに途方もない時間がかかるから安全" />
+      <Top on={winIn(kDate, E(2))} title="OpenAI と Anthropic が共同声明" sub="使われている暗号の一部に弱点（それぞれ別々に発見）" src="2026年12月5日／方法と時期は公表せず" />
+      <Top on={winIn(kLong, E(3))} title="弱点は、もとの数学に前からあった" sub="新しく作られた穴ではない（両社の説明）" />
+      <Quarter on={winIn(kQ, E(4))} k={ip(t, [kQ, kQ + 1.0], [0, 1])} />
+      <Top on={winIn(kMar, E(5))} title="Chrome：2027年3月15日から" sub="P-256 を使う認証局の鍵を信用しない" src="Google 2026年12月3日 発表" accent="#c0392b" />
+      <Agencies on={winIn(kNot, E(6))} />
+      <Top on={winIn(kQuant, E(7))} title="耐量子暗号 / Post-Quantum Cryptography" sub="量子計算機でも解きにくい「格子」の問題で作る鍵" accent="#1f8f7a" />
+      <Top on={winIn(kSeal, E(8) + 1)} title="見つける AI と、塞ぐ AI" sub="これからの数年の競争" />
       {t < E(lines.length) + 0.4 && <Sub text={subOf(L(cur), chars[cur - 1], t)} />}
       {lines.map((ln, i) => (
         <Sequence key={i} from={Math.round(ln.start * FPS)} layout="none">

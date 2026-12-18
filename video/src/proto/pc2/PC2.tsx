@@ -100,7 +100,7 @@ const Town: React.FC<{drag: number; hlWin: number}> = ({drag, hlWin}) => (
     <RBox w={16.8} h={0.22} d={10.8} r={0.3} at={[0, 0, 0]} color="#2f3a52" shadow={false} />
     <RBox w={16} h={0.3} d={10} r={0.08} at={[0, 0.02, 0]} color="#dbeaf6" shadow={false} />
     {/* 壁紙の模様（低い丘） */}
-    {[0, 1, 2, 3].map((i) => (
+    {[].map((i: number) => (
       <RBox key={'hill' + i} w={3 + i * 0.6} h={0.02} d={1.1} r={0.3} at={[4.6 - i * 0.4, TOP, 3.0 - i * 0.05 + (i % 2) * 0.2]} color={['#c8e1ef', '#c1dcec', '#bad6e8', '#b4d2e6'][i]} shadow={false} />
     ))}
     {/* アイコン */}
@@ -138,19 +138,21 @@ const Arrow: React.FC<{p: V3; press: number; yaw?: number}> = ({p, press, yaw = 
     g.translate(0, 0, -0.07);
     return g;
   }, []);
-  const lift = 0.45 * (1 - press) + 0.24;
+  const lift = 0.45 * (1 - press) + 0.36; // 先は窓の上面(0.19)より上：押しても刺さらない
   return (
     <group>
       <Shade w={0.9} d={0.9} at={[p[0] + 0.25, TOP + 0.005, p[2] + 0.4]} h={lift * 2} o={0.28 - press * 0.05} round />
       <group position={[p[0], TOP + lift, p[2]]} rotation={[0, yaw, 0]} userData={{float: true}}>
         {/* 先が(0,0,0)。少し起こして、カメラから形が分かるように */}
         <group rotation={[-1.05, 0, 0]} scale={1.45}>
+          <group rotation={[0, 0, Math.PI * 0.92]}>
           <mesh geometry={geo}>
             <meshStandardMaterial color="#ffffff" roughness={0.35} />
           </mesh>
           <mesh geometry={out}>
             <meshStandardMaterial color="#1d2433" roughness={0.6} />
           </mesh>
+          </group>
         </group>
       </group>
     </group>
@@ -165,9 +167,11 @@ const Ghost: React.FC<{p: V3; o: number}> = ({p, o}) => {
   return (
     <group position={[p[0], TOP + 0.58, p[2]]} rotation={[0, 0.5, 0]} userData={{lintSkip: true}}>
       <group rotation={[-1.05, 0, 0]} scale={1.45}>
+          <group rotation={[0, 0, Math.PI * 0.92]}>
         <mesh geometry={geo} userData={{lintSkip: true}}>
           <meshBasicMaterial color="#ffffff" transparent opacity={o} depthWrite={false} />
         </mesh>
+          </group>
       </group>
     </group>
   );
@@ -186,13 +190,15 @@ const Ripple: React.FC<{x: number; z: number; age: number; c?: string; big?: num
 };
 
 // ---------- 3つの駅の輪（見る→考える→押す） ----------
-const RING_R = 3, RING_Y = 2.7;
+const RING_R = 3, RING_Y = 3.4; // 矢印に乗るアカツキ（高さ約2）と重ならない高さ
 const ringPos = (deg: number): V3 => [RING_R * Math.cos((deg * Math.PI) / 180), RING_Y, -RING_R * Math.sin((deg * Math.PI) / 180) - 0.4];
 const ST = [210, 90, 330]; // 見る・考える・押す の角度
 const Loop: React.FC<{on: number; phase: number; pulse: number[]; f: number}> = ({on, phase, pulse, f}) => {
   if (on <= 0.01) return null;
   const s = sm(on);
-  const bead = ringPos(210 - 360 * phase);
+  const bead0 = ringPos(210 - 360 * phase);
+  const dSt = Math.min(...ST.map((d) => { const a = ((((210 - 360 * phase - d) % 360) + 360) % 360); return Math.min(a, 360 - a); }));
+  const bead: V3 = [bead0[0], bead0[1] + 0.3 + 0.8 * cl(1 - dSt / 30), bead0[2]]; // 輪の上を浮いて走る
   const lens = ringPos(ST[0]), brain = ringPos(ST[1]), btn = ringPos(ST[2]);
   return (
     <group>
@@ -217,7 +223,7 @@ const Loop: React.FC<{on: number; phase: number; pulse: number[]; f: number}> = 
         </group>
         {/* 考える：アカツキ */}
         <group position={brain} scale={s * (1 + 0.3 * pulse[1])} userData={{float: true}}>
-          <AiNet2 f={f} s={0.85} power={0.8 + pulse[1] * 0.6} />
+          <AiNet2 f={f} s={0.85} power={0.8 + pulse[1] * 0.6} col="#3f7cff" />
         </group>
         {/* 押す：大きなボタン */}
         <group position={btn} scale={s} userData={{float: true}}>
@@ -322,8 +328,14 @@ const Island: React.FC<{x: number; rise: number; lit: number; litN: number; seed
                 <sphereGeometry args={[0.085, 14, 10]} />
                 <meshStandardMaterial color="#f2d3b8" roughness={0.8} />
               </mesh>
+              {on && litN === 1 && (
+                <mesh position={[cx, 1.25, cz - 0.1]} rotation={[Math.PI / 2, 0, 0]} userData={{float: true}}>
+                  <torusGeometry args={[0.26, 0.05, 10, 32]} />
+                  <meshStandardMaterial color="#ffb14a" emissive="#ff8a00" emissiveIntensity={0.8} />
+                </mesh>
+              )}
               {on && (
-                <mesh position={[cx, 0.74, cz - 0.1]} userData={{float: true}}>
+                <mesh position={[cx, 0.82, cz - 0.1]} userData={{float: true}}>
                   <sphereGeometry args={[0.07, 12, 8]} />
                   <meshStandardMaterial color="#bff0ff" emissive="#6fd0ff" emissiveIntensity={0.7} />
                 </mesh>
@@ -385,7 +397,7 @@ const TimeBars: React.FC<{on: number; ai: number; human: number; scale: number}>
       <div style={{width: 330, fontSize: 34, fontWeight: 900, whiteSpace: 'nowrap'}}>{label}</div>
       {ghost > 0 && <div style={{position: 'absolute', left: 348, top: 0, width: ghost * scale, height: 58, borderRadius: 12, border: '4px dashed #9fb6e8', boxSizing: 'border-box'}} />}
       <div style={{width: Math.max(6, min * scale), height: 58, borderRadius: 12, background: c, position: 'relative'}} />
-      <div style={{fontSize: 52, fontWeight: 900, color: c, whiteSpace: 'nowrap'}}>{txt}</div>
+      <div style={{fontSize: 52, fontWeight: 900, color: c, whiteSpace: 'nowrap', marginLeft: ghost > 0 ? Math.max(0, ghost * scale - Math.max(6, min * scale)) : 0}}>{txt}</div>
     </div>
   );
   const aiTxt = ai > 6 ? '約' + Math.round(ai) + '分' : '約2分';
@@ -526,7 +538,7 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     [k2 + 1.25, -3.0, -1.8, 0],
     [kHuman - 0.2, -2.4, 1.0, 0],
     ...Array.from({length: 6}, (_, j): K[] => {
-      const t0 = kHuman + 0.1 + j * 0.42, x = -3.4 + (j % 3) * 1.3, z = 0.4 + (j % 2) * 1.2;
+      const t0 = kHuman + 0.1 + j * 0.42, x = -2.4 + (j % 3) * 1.1, z = 0.2 + (j % 2) * 1.0; // 砂時計(-3.7,2.3)から離す
       return [[t0, x, z, 0], [t0 + 0.14, x, z, 1], [t0 + 0.24, x, z, 0]];
     }).flat(),
     [E(5), -3.0, -1.8, 0],
@@ -553,7 +565,7 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     if (k[3] === 1 && i > 0 && keys[i - 1][3] === 0) clicks.push({t: k[0], x: k[1], z: k[2], c: k[0] >= S(3) - 0.5 && k[0] < S(4) - 0.5 ? '#e0574a' : '#3f7cff'});
   });
   // 300回：1分ぶんを早送り（言葉の直後から2.6秒で300まで、波紋もその速さで降る）
-  const FF = 300 / 2.6;
+  const FF = 300 / 1.2; // 1.2秒で300に届き、そのあと1秒以上止めて見せる
   const rainOn = t >= k300 && t < E(6) + 0.3;
   const rain: React.ReactNode[] = [];
   if (t >= k300 - 0.1 && t < E(6) + 1.2) {
@@ -587,7 +599,7 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
 
   // 8行目：画面が起き上がる（前のふちがちょうつがい）
   const lid = ip(t, [S(8) - 0.2, S(8) + 2.6], [0, 1]);
-  const lidA = sm(lid) * 1.42;
+  const lidA = sm(lid) * (Math.PI / 2);
 
   // --- カメラの時計：キーワードの前後（-0.2〜+0.8秒）は止まり、前後0.25秒でなめらかに減速・加速する ---
   // 試作1の測定で、カメラが動き続けると言葉に合わせた動きが埋もれる（同期 5/14）と分かったため
@@ -642,7 +654,7 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   } else if (t < S(6) - 0.2) {
     const k = sm(kc(S(5), E(5)));
     pos = lerp3([-1.2, 3.4, 8.6], [-1.6, 4.2, 9.6], k);
-    look = [-3.6, 2.3, 1.2];
+    look = [-3.6, 1.7, 1.2]; // 砂時計と足元を字幕の帯から上へ
     fov = 40;
   } else if (t < S(7) - 0.2) {
     const k = kc(S(6), E(6));
@@ -656,15 +668,15 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     fov = 42;
   } else {
     const k = sm(ip(t, [S(8) - 0.2, S(8) + 3.4], [0, 1]));
-    pos = lerp3([0, 9, 13], [-1.5, 5.6, 19.5], k);
-    look = lerp3([0, 0.8, 0], [4.0, 3.6, 6.5], k);
+    pos = lerp3([0, 9, 13], [-2.5, 6.2, 25.5], k);
+    look = lerp3([0, 0.8, 0], [2.2, 4.2, 6.0], k);
     fov = 40;
   }
 
   const chip = cur === 3 ? '2024年10月' : cur >= 4 && cur <= 7 ? '2026年12月' : cur === 8 ? '予測' : undefined;
   const warm = ip(t, [S(4) - 0.3, S(4) + 0.5], [0, 1]);
   // 島
-  const isleOn = win(S(7), E(7), 0.5);
+  const isleOn = win(S(7), S(8) - 0.25, 0.5); // 「2%」は行末の語：行間の間まで残して1.5秒以上見せる
 
   return (
     <AbsoluteFill style={{background: '#9fd0d0'}}>
@@ -684,7 +696,7 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
             {rainOn || t < E(6) + 1.2 ? rain : null}
             <Arrow p={ar.p} press={ar.press} />
             {/* AIは矢印の上に乗っている */}
-            <group position={[ar.p[0] + 0.3, TOP + 1.35 - ar.press * 0.45, ar.p[2] - 0.15]} userData={{float: true}}>
+            <group position={[ar.p[0] + 0.3, TOP + 1.35 - ar.press * 0.45, ar.p[2] - 0.15]} scale={1 - loopOn} userData={{float: true}}>
               <AiNet2 f={f} s={0.42} power={1} col="#3f7cff" />
             </group>
             {/* 速く動くときの残像（意味：速さ） */}
@@ -709,21 +721,21 @@ export const PC2: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
             ))}
             <Person2 at={[5.2, 0.3, 9.6]} rotY={-1.95} s={4.4} outfit="hoodie" cloth="#f2a65a" hairStyle="bob" hair="#4a3226" pose="talk" t={t} face="talk" />
             {/* 頼まれたアカツキが画面へ飛ぶ */}
-            <group position={lerp3([3.2, 3.4, 10.4], [0.5, 5.2, 5.8], sm(ip(t, [kAsk, kAsk + 1.2], [0, 1])))} userData={{float: true}}>
-              <AiNet2 f={f} s={0.45} power={1} />
+            <group position={lerp3([3.2, 3.4, 10.4], [0.5, 5.2, 7.2], sm(ip(t, [kAsk, kAsk + 1.2], [0, 1])))} userData={{float: true}}>
+              <AiNet2 f={f} s={0.45} power={1} col="#3f7cff" />
             </group>
           </group>
         )}
-        {lint ? <SceneLint s={f} tag={'3D 画面の町'} /> : null}
+        {lint && !(lid > 0 && lid < 1) ? <SceneLint s={f} tag={'3D 画面の町'} /> : null}
       </ThreeCanvas>
-      <Hook on={winIn(kFast, E(1))} />
+      <Hook on={ip(t, [0.15, 0.35, E(1) + 0.3, E(1) + 0.6], [0, 1, 1, 0])} />
       <Chip text={chip} warn={cur === 8} />
       <Steps on={win(S(2) + 0.2, E(2), 0.3)} act={stepAct} />
-      <Tiles on={win(S(3) + 0.4, E(3), 0.3)} a={ip(t, [k15, k15 + 0.5], [0, 1])} b={ip(t, [k7, k7 + 0.7], [0, 1])} />
+      <Tiles on={winIn(k15 - 0.15, E(3))} a={ip(t, [k15, k15 + 0.5], [0, 1])} b={ip(t, [k7, k7 + 0.7], [0, 1])} />
       <TimeBars on={winIn(k11, E(5))} ai={ip(t, [k2 - 0.1, k2 + 0.6], [11, 2])} human={ip(t, [kHuman - 0.1, kHuman + 1.0], [0, 96])} scale={ip(t, [kHuman - 0.1, kHuman + 1.0], [60, 9.5])} />
-      <Counter on={winIn(k300, E(6))} n={nCount} />
-      <IsleLabel on={winIn(k75, E(7))} x="27%" title="OpenAIの社員" pct={'75%超'} c="#2f6fd0" />
-      <IsleLabel on={winIn(k2p, E(7))} x="73%" title="普通の会社" pct="2%" c="#b4682b" src="パソコン操作をAIに任せている割合／OpenAI 2026年12月15日" />
+      <Counter on={winIn(k300, S(7) + 0.3)} n={nCount} />
+      <IsleLabel on={winIn(k75, S(8) - 0.3)} x="27%" title="OpenAIの社員" pct={'75%超'} c="#2f6fd0" />
+      <IsleLabel on={winIn(k2p, S(8) - 0.3)} x="73%" title="普通の会社" pct="2%" c="#b4682b" src="パソコン操作をAIに任せている割合／OpenAI 2026年12月15日" />
       <Swap on={winIn(kOp, E(8) + 1)} k={ip(t, [kAsk - 0.1, kAsk + 0.4], [0, 1])} />
       <Bubble on={win(kOp, E(8) + 1, 0.3)} text="この表、まとめておいて" />
       {t < E(lines.length) + 0.4 && <Sub text={subOf(L(cur), chars[cur - 1], t)} />}
