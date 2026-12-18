@@ -38,6 +38,13 @@ const Cam: React.FC<{pos: V3; look: V3; fov: number}> = ({pos, look, fov}) => {
 const card: React.CSSProperties = {fontFamily: ZSANS, background: 'rgba(255,255,255,0.95)', borderRadius: 20, boxShadow: '0 8px 24px rgba(20,25,40,0.22)', color: '#1f2633', whiteSpace: 'nowrap'};
 const Chip: React.FC<{text?: string; warn?: boolean}> = ({text, warn}) =>
   !text ? null : <div style={{...card, position: 'absolute', left: 44, top: 36, fontSize: 30, fontWeight: 800, padding: '8px 22px', borderRadius: 999, background: warn ? '#ffe3a3' : 'rgba(255,255,255,0.92)', color: warn ? '#6a4a00' : '#1f2633'}}>{text}</div>;
+const Big: React.FC<{on: number; side: 'left' | 'right'; label: string; num: string; col: string}> = ({on, side, label, num, col}) =>
+  on <= 0 ? null : (
+    <div style={{...card, position: 'absolute', [side]: 70, top: 150, opacity: on, transform: `scale(${0.7 + 0.3 * Math.min(1, on * 1.4) + 0.08 * Math.sin(Math.min(1, on) * Math.PI)})`, transformOrigin: side === 'left' ? 'left top' : 'right top', padding: '14px 34px', textAlign: 'center'}}>
+      <div style={{fontSize: 30, fontWeight: 800, color: '#3d4a5e'}}>{label}</div>
+      <div style={{fontSize: 76, fontWeight: 900, color: col, lineHeight: 1.1}}>{num}</div>
+    </div>
+  );
 const Top: React.FC<{on: number; title: string; sub?: string; src?: string; accent?: string}> = ({on, title, sub, src, accent = '#1f2633'}) =>
   on <= 0 ? null : (
     <div style={{...card, position: 'absolute', left: '50%', top: 40, transform: `translate(-50%, ${(1 - on) * 14}px)`, opacity: on, padding: '16px 40px', textAlign: 'center'}}>
@@ -190,9 +197,10 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   // 状態（前→変化→後）
   const peopleOn = (i: number) => ip(t, [kPeople + i * 0.06, kPeople + i * 0.06 + 0.25], [0, 1]);
   const dotOn = (n: number) => ip(t, [kAI + n * 0.012, kAI + n * 0.012 + 0.2], [0, 1]);
+  const tagPop = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - kTag - 0.05) / 0.4))); // v3: 札が付いた瞬間に一度ふくらむ
   const tagOn = (n: number) => ip(t, [kTag + n * 0.012, kTag + n * 0.012 + 0.2], [0, 1]);
   const ray = ip(t, [kOut, kOut + 0.6], [0, 1]); // 外へ伸びる線
-  const glass = ip(t, [S(2) - 0.2, S(2) + 0.3], [0, 1]); // 殻は2行目の頭から（最初から閉じている）
+  const glass = ip(t, [0, 0.3], [0, 1]); // v3: 殻は最初からある（「最初から閉じて」と合わせ、2行目頭の出現が「ふだ」の直前の動きにならないように）
   const rayLen = ray; // 線は殻の内側までしか伸びない // 殻で止まる
   const lever = ip(t, [kCut, kCut + 0.35], [0, 1]) * (1 - ip(t, [kEight, kEight + 0.4], [0, 1]));
   const live = 1 - lever;
@@ -220,15 +228,17 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   let pos: V3, look: V3, fov = 38;
   if (t < S(2) - 0.2) {
     // 状況提示（全景）→ 接近
-    const k = sm(kc(0, E(1)));
+    const k = sm(kc(kAI + 0.8, E(1) + 0.6)); // v3b: 数の語の間は全景で止め、言い終えてから寄る
     pos = lerp3([0, 6.4, 16.5], [1.2, 4.6, 11.0], k);
     look = lerp3([0, 2.6, -1], [0.6, 2.9, -0.8], k);
     fov = 40;
   } else if (t < S(3) - 0.2) {
     // 変化：2階に寄る（札）→ 右へ回って外への線と殻
-    const k = sm(kc(S(2), E(2)));
-    pos = lerp3([0.8, 3.4, 6.2], [6.8, 4.4, 8.6], k);
-    look = lerp3([0.8, 2.75, -0.6], [3.2, 2.8, -0.8], k);
+    // v3c: 札・外への線の間は寄りで止める。「閉じて」の瞬間に右の殻の見える画角へ切り替え（回す動きを語の直前に置かない）
+    const after = t >= kClose - 0.03;
+    const d = after ? sm(kc(kClose + 0.8, E(2) + 1.5)) * 0.25 : 0;
+    pos = after ? lerp3([6.8, 4.4, 8.6], [7.4, 4.6, 9.4], d / 0.25) : [0.8, 3.4, 6.2];
+    look = after ? [3.2, 2.8, -0.8] : [0.8, 2.75, -0.6];
     fov = 38;
   } else {
     // 管理する人とレバー → 俯瞰して結果
@@ -256,7 +266,7 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
               <meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.55 * live + 0.05} roughness={0.35} />
             </mesh>
             {tg > 0.01 && (
-              <group position={[0, -0.22, 0.02]} scale={tg}>
+              <group position={[0, -0.23, 0.02]} scale={tg * (1 + 0.2 * tagPop)}>
                 <mesh>
                   <boxGeometry args={[0.3, 0.14, 0.015]} />
                   <meshStandardMaterial color={TAG} emissive="#ffffff" emissiveIntensity={0.15} />
@@ -320,12 +330,14 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         {lint ? <SceneLint s={f} tag={'3D 社屋'} /> : null}
       </ThreeCanvas>
       <Chip text={chip} />
-      {t < kPeople && (
-        <div style={{position: 'absolute', left: '50%', top: 70, transform: 'translate(-50%, 0)', opacity: ip(t, [0.15, 0.35, kPeople - 0.25, kPeople - 0.05], [0, 1, 1, 0]), fontFamily: ZSANS, fontSize: 92, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #1d3a52', paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>
+      {t < kPeople + 0.35 && (
+        <div style={{position: 'absolute', left: '50%', top: 70, transform: 'translate(-50%, 0)', opacity: ip(t, [0.15, 0.35, kPeople, kPeople + 0.3], [0, 1, 1, 0]), fontFamily: ZSANS, fontSize: 92, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #1d3a52', paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>
           社員1人に、<span style={{color: '#5fb8ff'}}>AI 8体</span>
         </div>
       )}
-      <Top on={winIn(kAI, E(1))} title="Anthropic の社内" sub="社員 約5,300人 ／ 同時に動く AI 約4万3,000体" src="2026年12月15日 同社の報告（外部の検証なし）" />
+      <Big on={winIn(kPeople, E(1))} side="left" label="社員" num="約5,300人" col="#e0702a" />
+      <Big on={winIn(kAI, E(1))} side="right" label="同時に動くAI" num="約4万3,000体" col="#2f7fd0" />
+      {t > kPeople && t < E(1) + 0.3 && <div style={{position: 'absolute', left: '50%', top: 40, transform: 'translate(-50%,0)', opacity: winIn(kPeople, E(1)), ...card, padding: '10px 30px', fontSize: 26, fontWeight: 700, color: '#5a6575'}}>Anthropic の社内（2026年12月15日 同社の報告・外部の検証なし）</div>}
       <Top on={winIn(kTag, kOut - 0.1)} title="1体ずつに身元の札" sub="だれが動かしているかを、外の仕組みが決める" />
       <Top on={winIn(kClose, E(2))} title="外への通信は、最初から閉じている" sub="開けるときだけ許可する" accent="#2f7fd0" />
       <Top on={winIn(kCut, kRatioS - 0.1)} title="管理する人が、回線ごと切れる" accent="#c0392b" />
