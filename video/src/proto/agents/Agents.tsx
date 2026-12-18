@@ -70,13 +70,13 @@ const Sub: React.FC<{text: string}> = ({text}) => (
 );
 
 
-const FLOOR_H = 1.7, BW = 8.4, BD = 3.6, BASE = 0.5;
+const FLOOR_H = 2.0, BW = 8.4, BD = 3.6, BASE = 0.5;
 const DOT = '#5fb8ff', DOT_OFF = '#9aa3ad', TAG = '#fffdf6', HL = '#ff9a3c';
 // 1フロア2人×3階＝6人。1人のそばに8体（人1人にAI約8体＝報告の数の比を絵にしただけ）
 const PEOPLE: {x: number; fl: number}[] = [];
 for (let fl = 0; fl < 3; fl++) for (const x of [-2.2, 1.8]) PEOPLE.push({x, fl});
 const dotsOf = (p: {x: number; fl: number}) =>
-  Array.from({length: 8}, (_, j) => [p.x + 0.75 + (j % 4) * 0.42, BASE + p.fl * FLOOR_H + 0.95 + Math.floor(j / 4) * 0.42, -0.2 + ((j % 2) - 0.5) * 0.2] as V3);
+  Array.from({length: 8}, (_, j) => [p.x + 0.75 + (j % 4) * 0.42, BASE + p.fl * FLOOR_H + 0.92 + Math.floor(j / 4) * 0.5, -0.2 + ((j % 2) - 0.5) * 0.2] as V3);
 
 const Building: React.FC<{glass: number; trunk: number; flash: number}> = ({glass, trunk, flash}) => (
   <group>
@@ -109,6 +109,13 @@ const Building: React.FC<{glass: number; trunk: number; flash: number}> = ({glas
         <meshStandardMaterial color="#9fd6ff" transparent opacity={(0.14 + 0.22 * flash) * glass} depthWrite={false} roughness={0.1} />
       </mesh>
     )}
+    {glass > 0.01 &&
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([qx, qz], i) => (
+        <mesh key={'sp' + i} position={[qx * (BW / 2 + 0.45), BASE + FLOOR_H * 1.5 + 0.05, -0.4 + qz * (BD / 2 + 0.45)]} userData={{lintSkip: true}}>
+          <boxGeometry args={[0.08, FLOOR_H * 3 + 0.5, 0.08]} />
+          <meshStandardMaterial color={mixc('#6fa8e0', '#ff8a00', flash)} transparent opacity={0.85 * glass} />
+        </mesh>
+      ))}
   </group>
 );
 
@@ -127,16 +134,16 @@ const Outside: React.FC = () => (
 const Lever: React.FC<{at: V3; down: number}> = ({at, down}) => (
   <group position={at}>
     <RBox w={0.9} h={0.9} d={0.6} r={0.08} at={[0, 0, 0]} color="#4b5563" />
-    <mesh position={[0, 0.92, 0.18]}>
-      <boxGeometry args={[0.5, 0.04, 0.14]} />
+    <mesh position={[0, 0.97, 0.18]} userData={{lintSkip: true}}>
+      <sphereGeometry args={[0.07, 16, 12]} />
       <meshStandardMaterial color="#2b313a" />
     </mesh>
-    <group position={[0, 0.95, 0.18]} rotation={[-0.9 + down * 1.8, 0, 0]}>
-      <mesh position={[0, 0.32, 0]}>
+    <group position={[0, 0.97, 0.18]} rotation={[-0.9 + down * 1.8, 0, 0]} userData={{float: true}}>
+      <mesh position={[0, 0.385, 0]}>
         <cylinderGeometry args={[0.04, 0.04, 0.64, 12]} />
         <meshStandardMaterial color="#c9ced6" metalness={0.4} roughness={0.4} />
       </mesh>
-      <mesh position={[0, 0.66, 0]}>
+      <mesh position={[0, 0.75, 0]}>
         <sphereGeometry args={[0.11, 20, 14]} />
         <meshStandardMaterial color="#e2483d" roughness={0.4} />
       </mesh>
@@ -178,15 +185,15 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
 
   const kPeople = C(1, '5300人'), kAI = C(1, '4万3000体');
   const kTag = C(2, 'ふだ'), kOut = C(2, '外への通信'), kClose = C(2, '閉じて');
-  const kAdmin = C(3, '管理する人'), kCut = C(3, '切れる'), kEight = C(3, '8体');
+  const kAdmin = C(3, '管理する人'), kCut = C(3, '切れる'), kEight = C(3, '8体'), kRatioS = C(3, '人1人に');
 
   // 状態（前→変化→後）
   const peopleOn = (i: number) => ip(t, [kPeople + i * 0.06, kPeople + i * 0.06 + 0.25], [0, 1]);
   const dotOn = (n: number) => ip(t, [kAI + n * 0.012, kAI + n * 0.012 + 0.2], [0, 1]);
   const tagOn = (n: number) => ip(t, [kTag + n * 0.012, kTag + n * 0.012 + 0.2], [0, 1]);
   const ray = ip(t, [kOut, kOut + 0.6], [0, 1]); // 外へ伸びる線
-  const glass = ip(t, [kClose - 0.05, kClose + 0.3], [0, 1]);
-  const rayLen = ray * (1 - 0.88 * ip(t, [kClose, kClose + 0.35], [0, 1])); // 殻で止まる
+  const glass = ip(t, [S(2) - 0.2, S(2) + 0.3], [0, 1]); // 殻は2行目の頭から（最初から閉じている）
+  const rayLen = ray; // 線は殻の内側までしか伸びない // 殻で止まる
   const lever = ip(t, [kCut, kCut + 0.35], [0, 1]) * (1 - ip(t, [kEight, kEight + 0.4], [0, 1]));
   const live = 1 - lever;
   const hl = ip(t, [kEight, kEight + 0.5], [0, 1]); // 1人と8体を強調
@@ -227,8 +234,8 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     // 管理する人とレバー → 俯瞰して結果
     const k1 = sm(kc(S(3), kCut + 0.8));
     const k2 = sm(kc(kCut + 0.8, kEight));
-    pos = lerp3(lerp3([-1.2, 2.3, 10.2], [-1.8, 2.6, 9.2], k1), [0, 7.6, 13.6], k2);
-    look = lerp3(lerp3([-3.8, 1.5, 2.2], [-3.4, 1.9, 1.4], k1), [0, 2.5, -0.8], k2);
+    pos = lerp3(lerp3([-1.2, 2.3, 10.2], [-1.8, 2.6, 9.2], k1), [0, 4.6, 14.5], k2);
+    look = lerp3(lerp3([-3.8, 1.5, 2.2], [-3.4, 1.9, 1.4], k1), [0, 3.4, -0.8], k2);
     fov = 40;
   }
 
@@ -237,7 +244,7 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const dots: React.ReactNode[] = [];
   const rays: React.ReactNode[] = [];
   PEOPLE.forEach((p, pi) => {
-    const isHL = pi === 2; // 2階の左の人
+    const isHL = pi === 0; // 1階の左の人（最後の俯瞰で札に隠れない）
     dotsOf(p).forEach((d, j) => {
       const o = dotOn(n), tg = tagOn(n);
       const col = isHL && hl > 0 ? mixc(live > 0.5 ? DOT : DOT_OFF, HL, hl) : live > 0.5 ? DOT : DOT_OFF;
@@ -249,17 +256,30 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
               <meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.55 * live + 0.05} roughness={0.35} />
             </mesh>
             {tg > 0.01 && (
-              <mesh position={[0, -0.21, 0.02]} scale={tg}>
-                <boxGeometry args={[0.27, 0.15, 0.015]} />
-                <meshStandardMaterial color={TAG} emissive="#ffffff" emissiveIntensity={0.15} />
-              </mesh>
+              <group position={[0, -0.22, 0.02]} scale={tg}>
+                <mesh>
+                  <boxGeometry args={[0.3, 0.14, 0.015]} />
+                  <meshStandardMaterial color={TAG} emissive="#ffffff" emissiveIntensity={0.15} />
+                </mesh>
+                {/* 社員証らしく：青い帯と顔の丸（出始めの小さいうちは出さない：面が重なってちらつく） */}
+                {tg > 0.6 && (<>
+                <mesh position={[0, 0.045, 0.009]}>
+                  <boxGeometry args={[0.3, 0.035, 0.004]} />
+                  <meshStandardMaterial color="#2f6fd0" />
+                </mesh>
+                <mesh position={[-0.08, -0.02, 0.009]}>
+                  <boxGeometry args={[0.06, 0.06, 0.004]} />
+                  <meshStandardMaterial color="#9ec3f0" />
+                </mesh>
+                </>)}
+              </group>
             )}
           </group>,
         );
-      if (ray > 0.01 && j % 4 === 3 && p.x > 0 && live > 0.5) {
-        const len = 0.15 + 6.5 * rayLen;
+      if (ray > 0.01 && j % 4 === 3 && t < kCut) {
+        const len = 0.15 + 1.75 * rayLen; // 手前（開いた断面）へ伸び、殻の内側で止まる
         rays.push(
-          <mesh key={'r' + n} position={[d[0] + len / 2, d[1], d[2]]} rotation={[0, 0, Math.PI / 2]} userData={{lintSkip: true}}>
+          <mesh key={'r' + n} position={[d[0], d[1], d[2] + 0.14 + len / 2]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
             <cylinderGeometry args={[0.045, 0.045, Math.max(0.01, len), 8]} />
             <meshStandardMaterial color="#ffb14a" emissive="#ff8a00" emissiveIntensity={0.6} />
           </mesh>,
@@ -286,24 +306,29 @@ export const Agents: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Shade w={15} d={15} at={[0, 0.003, 0]} round o={0.18} />
         {PEOPLE.map((p, i) =>
           peopleOn(i) > 0.01 ? (
-            <group key={'p' + i} scale={[1, peopleOn(i), 1]} position={[0, BASE + p.fl * FLOOR_H + 0.07, 0]}>
-              <Person2 at={[p.x - 0.45, 0, -0.5]} rotY={0.35} s={1.45} pose={i % 2 ? 'typing' : 'tablet'} face={i === 2 && hl > 0.5 ? 'smile' : 'focus'} t={t} outfit={i % 2 ? 'shirt' : 'tee'} hairStyle={i % 3 === 0 ? 'bob' : 'short'} />
+            <group key={'p' + i} scale={[1, peopleOn(i), 1]} position={[0, BASE + p.fl * FLOOR_H + 0.14, 0]}>
+              <Person2 at={[p.x - 0.45, 0, -0.5]} rotY={0.35} s={1.45} pose={i % 2 ? 'typing' : 'tablet'} face={i === 0 && hl > 0.5 ? 'smile' : 'focus'} cloth={i === 0 && hl > 0.5 ? '#ff9a3c' : undefined} t={t} outfit={i % 2 ? 'shirt' : 'tee'} hairStyle={i % 3 === 0 ? 'bob' : 'short'} />
             </group>
           ) : null,
         )}
         {dots}
         {rays}
         {/* 管理する人とレバー（左手前の地面） */}
-        <RBox w={2.6} h={0.12} d={2.2} r={0.06} at={[-5.0, 0, 3.0]} color="#e6d9c3" />
-        <Lever at={[-4.4, 0.12, 2.9]} down={lever} />
-        <Person2 at={[-5.4, 0.12, 3.2]} rotY={0.9} s={1.9} pose={lever > 0.1 ? 'point' : 'none'} face={lever > 0.1 ? 'determined' : 'focus'} t={t} outfit="shirtTie" hairStyle="short" />
+        <RBox w={2.6} h={0.12} d={2.2} r={0.06} at={[-5.0, BASE, 3.0]} color="#e6d9c3" /> {/* 台座(高さBASE)の上に置く：前は台座に埋まっていた */}
+        <Lever at={[-4.4, BASE + 0.12, 2.9]} down={lever} />
+        <Person2 at={[-5.4, BASE + 0.12, 3.2]} rotY={0.9} s={1.9} pose={lever > 0.1 ? 'point' : 'none'} face={lever > 0.1 ? 'determined' : 'focus'} t={t} outfit="shirtTie" hairStyle="short" />
         {lint ? <SceneLint s={f} tag={'3D 社屋'} /> : null}
       </ThreeCanvas>
       <Chip text={chip} />
+      {t < kPeople && (
+        <div style={{position: 'absolute', left: '50%', top: 70, transform: 'translate(-50%, 0)', opacity: ip(t, [0.15, 0.35, kPeople - 0.25, kPeople - 0.05], [0, 1, 1, 0]), fontFamily: ZSANS, fontSize: 92, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #1d3a52', paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>
+          社員1人に、<span style={{color: '#5fb8ff'}}>AI 8体</span>
+        </div>
+      )}
       <Top on={winIn(kAI, E(1))} title="Anthropic の社内" sub="社員 約5,300人 ／ 同時に動く AI 約4万3,000体" src="2026年12月15日 同社の報告（外部の検証なし）" />
       <Top on={winIn(kTag, kOut - 0.1)} title="1体ずつに身元の札" sub="だれが動かしているかを、外の仕組みが決める" />
       <Top on={winIn(kClose, E(2))} title="外への通信は、最初から閉じている" sub="開けるときだけ許可する" accent="#2f7fd0" />
-      <Top on={winIn(kCut, kEight - 0.1)} title="管理する人が、回線ごと切れる" accent="#c0392b" />
+      <Top on={winIn(kCut, kRatioS - 0.1)} title="管理する人が、回線ごと切れる" accent="#c0392b" />
       <Ratio on={winIn(kEight, E(3) + 1.2)} k={ip(t, [kEight, kEight + 1.0], [0, 1])} />
       {t < E(lines.length) + 0.4 && <Sub text={subOf(L(cur), chars[cur - 1], t)} />}
       {lines.map((ln, i) => (

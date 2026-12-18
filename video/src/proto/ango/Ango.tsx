@@ -72,8 +72,8 @@ const Padlock: React.FC<{at: V3; s?: number; kind?: 'old' | 'new'; crack?: numbe
     const bx = a[0] + (b[0] - a[0]) * k, by = a[1] + (b[1] - a[1]) * k;
     const len = Math.hypot(bx - a[0], by - a[1]);
     segs.push(
-      <mesh key={i} position={[(a[0] + bx) / 2, (a[1] + by) / 2, 0.36]} rotation={[0, 0, Math.atan2(by - a[1], bx - a[0])]}>
-        <boxGeometry args={[len + 0.03, 0.035, 0.03]} />
+      <mesh key={i} position={[(a[0] + bx) / 2, (a[1] + by) / 2, kind === 'new' ? 0.42 : 0.36]} rotation={[0, 0, Math.atan2(by - a[1], bx - a[0])]}>
+        <boxGeometry args={[len + 0.05, 0.06, 0.03]} />
         <meshStandardMaterial color="#2a1f1a" roughness={0.9} />
       </mesh>,
     );
@@ -114,18 +114,37 @@ const Padlock: React.FC<{at: V3; s?: number; kind?: 'old' | 'new'; crack?: numbe
       {segs}
       {/* 当て板 */}
       {patch > 0.01 && (
-        <group position={[0.02, 0.36, 0.38]} scale={sm(patch)}>
-          <RBox w={0.42} h={0.62} d={0.04} r={0.03} at={[0, -0.31, 0]} color="#7fb3ff" shadow={false} />
+        <group position={[0.02, 0.36, 0.46]} scale={sm(patch)}>
+          <RBox w={0.3} h={0.5} d={0.04} r={0.03} at={[0, -0.25, 0]} color="#7fb3ff" shadow={false} />
+          {[[-0.1, 0.17], [0.1, 0.17], [-0.1, -0.17], [0.1, -0.17]].map(([x, y], j) => (
+            <mesh key={'rv' + j} position={[x, y, 0.04]}>
+              <sphereGeometry args={[0.022, 10, 8]} />
+              <meshStandardMaterial color="#e8eef8" metalness={0.5} roughness={0.3} />
+            </mesh>
+          ))}
         </group>
       )}
       {/* 中の歯車（数学） */}
       {inner > 0.01 && (
-        <group position={[0, 0.4, 0.5]} scale={sm(inner)} userData={{float: true}}>
+        <group position={[0, 0.42, 0.5]} scale={sm(inner) * 1.35} userData={{float: true}}>
           {[0, 1, 2].map((i) => (
-            <mesh key={i} position={[-0.26 + i * 0.26, (i % 2) * 0.12 - 0.06, 0]} rotation={[Math.PI / 2, (i % 2 ? -1 : 1) * t * 1.6, 0]}>
-              <cylinderGeometry args={[0.13, 0.13, 0.05, 10]} />
-              <meshStandardMaterial color={['#5b8def', '#f08a5d', '#6cc08b'][i]} roughness={0.5} />
-            </mesh>
+            <group key={i} position={[-0.27 + i * 0.27, (i % 2) * 0.12 - 0.06, 0]} rotation={[Math.PI / 2, (i % 2 ? -1 : 1) * t * 1.6, 0]}>
+              <mesh>
+                <cylinderGeometry args={[0.1, 0.1, 0.05, 20]} />
+                <meshStandardMaterial color={['#5b8def', '#f08a5d', '#6cc08b'][i]} roughness={0.5} />
+              </mesh>
+              {/* 歯（8枚）：丸い板ではなく歯車に見せる */}
+              {Array.from({length: 8}, (_, j) => (
+                <mesh key={j} position={[Math.cos((j / 8) * Math.PI * 2) * 0.115, 0, Math.sin((j / 8) * Math.PI * 2) * 0.115]} rotation={[0, -(j / 8) * Math.PI * 2, 0]}>
+                  <boxGeometry args={[0.05, 0.05, 0.04]} />
+                  <meshStandardMaterial color={['#5b8def', '#f08a5d', '#6cc08b'][i]} roughness={0.5} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0.03, 0]}>
+                <cylinderGeometry args={[0.03, 0.03, 0.02, 12]} />
+                <meshStandardMaterial color="#ffffff" />
+              </mesh>
+            </group>
           ))}
         </group>
       )}
@@ -136,7 +155,7 @@ const Padlock: React.FC<{at: V3; s?: number; kind?: 'old' | 'new'; crack?: numbe
 // ---------- 手紙（データ） ----------
 const Letter: React.FC<{at: V3; lock?: 'old' | 'new'; stop?: number}> = ({at, lock = 'old', stop = 0}) => (
   <group position={at}>
-    <RBox w={0.7} h={0.06} d={0.46} r={0.02} at={[0, 0, 0]} color={stop > 0.5 ? '#f3c9c4' : '#fbf8f2'} />
+    <RBox w={0.7} h={0.06} d={0.46} r={0.02} at={[0, 0, 0]} color={stop > 0.5 ? '#ec7f6f' : '#fbf8f2'} />
     <mesh position={[0, 0.063, 0.02]} rotation={[-Math.PI / 2, 0, Math.PI]}>
       <circleGeometry args={[0.2, 3]} />
       <meshStandardMaterial color="#e6ddd0" />
@@ -205,10 +224,18 @@ const Coins: React.FC<{at: V3; fall: number}> = ({at, fall}) => (
       return (
         <mesh key={i} position={[at[0] + k * (i === 6 ? 1.6 : 2.3), at[1] + 0.07 + i * 0.15 - k * (i * 0.15 + 0.6) * 0, at[2] + k * 0.6]} rotation={[k * 1.2, 0, k * 0.8]} userData={top && fall > 0.01 ? {float: true} : {}}>
           <cylinderGeometry args={[0.5, 0.5, 0.13, 32]} />
-          <meshStandardMaterial color={top ? mixc('#f2c14e', '#c9b7a0', k) : '#f2c14e'} roughness={0.35} metalness={0.4} transparent={top} opacity={top ? 1 - k * 0.85 : 1} />
+          <meshStandardMaterial color={top ? mixc('#f2c14e', '#c9b7a0', k) : '#f2c14e'} roughness={0.35} metalness={0.4} transparent={top} opacity={top ? 1 - k : 1} />
         </mesh>
       );
-    })}
+    }).filter((_, i) => i < 6 || fall < 0.97)}
+    {/* 減った分の跡：元の高さに赤い輪（比べる軸を残す） */}
+    {fall > 0.3 &&
+      [6, 7].map((i) => (
+        <mesh key={'gh' + i} position={[at[0], at[1] + 0.07 + i * 0.15, at[2]]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+          <torusGeometry args={[0.5, 0.025, 8, 40]} />
+          <meshStandardMaterial color="#e0574a" emissive="#e0574a" emissiveIntensity={0.4} transparent opacity={ip(fall, [0.3, 0.8], [0, 1])} />
+        </mesh>
+      ))}
   </group>
 );
 
@@ -222,6 +249,12 @@ const Top: React.FC<{on: number; title: string; sub?: string; src?: string; acce
       <div style={{fontSize: 50, fontWeight: 900, color: accent}}>{title}</div>
       {sub && <div style={{fontSize: 32, fontWeight: 700, color: '#3d4a5e', marginTop: 4}}>{sub}</div>}
       {src && <div style={{fontSize: 22, fontWeight: 600, color: '#7a8494', marginTop: 8}}>{src}</div>}
+    </div>
+  );
+const Hook: React.FC<{on: number}> = ({on}) =>
+  on <= 0 ? null : (
+    <div style={{position: 'absolute', left: '50%', top: 70, transform: `translate(-50%, 0) scale(${0.8 + 0.2 * on})`, opacity: on, fontFamily: ZSANS, fontSize: 92, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #2b2350', paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>
+      スマホの鍵に、<span style={{color: '#ff8a7a'}}>弱点</span>
     </div>
   );
 const Quarter: React.FC<{on: number; k: number}> = ({on, k}) =>
@@ -283,28 +316,30 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   for (let i = 1; i <= lines.length; i++) if (t >= S(i) - 0.3) cur = i;
   const win = (a: number, b: number, fade = 0.35) => ip(t, [a - fade, a, b, b + fade], [0, 1, 1, 0]);
   const winIn = (a: number, b: number) => ip(t, [a, a + 0.18, b, b + 0.3], [0, 1, 1, 0]);
+  const pop = (c: number) => (t < c || t > c + 0.6 ? 0 : Math.sin(((t - c) / 0.6) * Math.PI)); // キーワードの瞬間の「拍」
 
   const kMath = C(1, '数学'), kWeak = C(2, '弱点'), kDate = C(2, '12月5日');
   const kBase = C(3, '土台'), kLong = C(3, 'ずっと');
   const kQ = C(4, '4分の1');
   const kMar = C(5, '3月15日'), kTrust = C(5, '信用');
-  const kNot = C(6, 'すぐに');
+  const kNot = C(6, 'すぐに'), kAg = C(6, '3つの機関');
   const kSwap = C(7, '掛け替え'), kQuant = C(7, '量子');
   const kFind = C(8, '見つけた'), kSeal = C(8, '塞ぐ');
 
   // 塔の錠
   const crack = ip(t, [kWeak, kWeak + 0.9], [0, 1]);
   const inner = win(kMath, S(2) + 0.6, 0.4);
-  const towerSwap = sm(ip(t, [kSwap + 0.3, kSwap + 2.2], [0, 1])); // 古い錠が上がって新しい錠が下りる
+  const towerSwap = sm(ip(t, [kSwap, kSwap + 1.9], [0, 1])); // 古い錠が上がって新しい錠が下りる
   const patch = ip(t, [kSeal - 0.1, kSeal + 0.6], [0, 1]);
   // 手紙の流れ（通り z=3.4、左から右へ）。門の棒が下りたら古い錠の手紙は門の手前で止まる
   const gateDown = ip(t, [kMar, kMar + 0.6], [0, 1]) * (t < S(7) + 0.5 ? 1 : 0) + 0;
   const GATE_X = 3.6;
-  const letters = Array.from({length: 6}, (_, i) => {
-    const base = -8.4 + ((t * 1.3 + i * 2.9) % 17.4);
+  // 背景の流れ（手紙）はカメラと同じ「止まる時計」で動かす：キーワードの瞬間は背景が止まり、主役の変化だけが動く（試作3 v2）
+  const letters = () => Array.from({length: 6}, (_, i) => {
+    const base = -8.4 + ((ct(t) * 1.3 + i * 2.9) % 17.4);
     const stopAt = GATE_X - 0.9 - i * 0.0;
     const blocked = gateDown > 0.5 && t < S(7) + 0.5;
-    const x = blocked && base > stopAt - 2.9 && base < GATE_X + 0.4 ? Math.min(base, stopAt - (i % 3) * 0.85) : base;
+    const x = blocked && base > stopAt - 6 && base < GATE_X + 0.4 ? Math.min(base, stopAt - i * 0.85) : base; // 止まる位置を1通ずつずらして列にする
     const lock: 'old' | 'new' = t > kQuant ? 'new' : 'old';
     return <Letter key={'lt' + i} at={[x, G + 0.002, 3.4 + ((i % 2) - 0.5) * 0.35]} lock={lock} stop={blocked && x <= stopAt ? 1 : 0} />;
   });
@@ -339,12 +374,12 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     fov = 34;
   } else if (t < S(3) - 0.2) {
     const k = sm(kc(S(2), E(2)));
-    pos = lerp3([3.5, 4.5, 6.0], [2.0, 3.8, 4.2], k);
+    pos = lerp3([0.8, 4.6, 6.8], [0.5, 3.9, 5.0], k); // 門の柱が手前に入らない位置
     look = [0, 3.4, -2.0];
     fov = 40;
   } else if (t < S(4) - 0.2) {
     const k = sm(kc(S(3), E(3)));
-    pos = lerp3([1.5, 3.2, 4.0], [1.2, 1.4, 3.4], k); // 下へ（土台）
+    pos = lerp3([1.8, 3.9, 3.3], [1.5, 2.0, 2.9], k); // 下へ（土台）。通りより奥に置き、手紙がカメラの真下を通らない
     look = lerp3([0, 3.0, -2.0], [0, 1.0, -2.0], k);
     fov = 40;
   } else if (t < S(5) - 0.2) {
@@ -391,7 +426,7 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           <cylinderGeometry args={[9.2, 8.6, G, 64]} />
           <meshStandardMaterial color="#efe6f2" roughness={0.9} />
         </mesh>
-        <mesh position={[0, -0.6, 0]} userData={{lintSkip: true}}>
+        <mesh position={[0, -0.8, 0]} userData={{lintSkip: true}}> {/* 先が島の上に出ない高さ（-0.6だと中央に紫の点が出ていた） */}
           <coneGeometry args={[8.5, 2.6, 48]} />
           <meshStandardMaterial color="#b9a3c9" roughness={1} />
         </mesh>
@@ -408,8 +443,8 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           }),
         )}
         {/* 古い錠（掛け替えで上へ外れる）と新しい錠（上から下りる） */}
-        {towerOld > 0.01 && <Padlock at={[0, G + 1.3, -2.0]} s={2.2} crack={crack} inner={inner * 0} t={t} lift={towerSwap * 4.5} />}
-        {towerSwap > 0.01 && <Padlock at={[0, G + 1.3, -2.0]} s={2.2} kind="new" lift={(1 - towerSwap) * 4.5} patch={patch} crack={ip(t, [kFind, kFind + 0.8], [0, 0.6])} />}
+        {towerSwap < 0.5 && <Padlock at={[Math.sin(t * 38) * 0.06 * pop(kWeak), G + 1.3, -2.0]} s={2.2 * (1 + 0.07 * pop(kWeak))} crack={crack} inner={inner * 0} t={t} lift={ip(towerSwap, [0, 0.5], [0, 6])} />} {/* 古い錠が上へ抜けきってから新しい錠を下ろす（空中で重ならない） */}
+        {towerSwap > 0.5 && <Padlock at={[Math.sin(t * 38) * 0.05 * pop(kFind), G + 1.3, -2.0]} s={2.2 * (1 + 0.07 * pop(kQuant) + 0.06 * pop(kSeal))} kind="new" lift={ip(towerSwap, [0.5, 1], [6, 0])} patch={patch} crack={ip(t, [kFind, kFind + 0.8], [0, 0.6])} />}
         {/* スマホの家 */}
         <Phone at={[-5.5, G, -1.4]} />
         <Padlock at={[-5.5, G + 0.25, -0.9]} s={0.75} inner={inner} t={t} crack={ip(t, [kWeak, kWeak + 0.9], [0, 1]) * towerOld} />
@@ -417,17 +452,17 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         <Padlock at={[5.6, G + 0.05, -0.6]} s={0.42} kind={t > kSwap + 1.2 ? 'new' : 'old'} />
         <House at={[3.0, G, -5.0]} c="#d7e6c8" roof="#5a7a9a" w={1.8} />
         <House at={[-3.0, G, -5.2]} c="#e7dcf5" roof="#7a5a9a" w={1.8} />
-        {[[-7.6, 1.6], [7.8, 1.2], [-6.2, 5.0], [6.8, -3.8], [-7.0, -3.8], [1.6, 6.8]].map((p, i) => (
+        {[[-7.6, 1.6], [7.8, 1.2], [-8.6, 4.0], [6.8, -3.8], [-7.0, -3.8], [1.6, 6.8]].map((p, i) => (
           <Tree key={'tr' + i} at={[p[0], G, p[1]]} s={1 + (i % 3) * 0.15} />
         ))}
         <Coins at={[-3.6, G, 5.6]} fall={ip(t, [kQ, kQ + 1.0], [0, 1])} />
         <Gate at={[GATE_X, G, 3.4]} down={gateDown} />
-        {letters}
+        {letters()}
         {/* 作業員：家の錠を掛け替える */}
-        {t > S(7) - 0.5 && (
+        {t > S(7) - 0.5 && t < S(8) - 0.2 && (
           <group>
-            <Person2 at={[4.4, G, 0.9]} rotY={0.6} s={2.0} outfit="work" hat="hardhat" hatColor="#f2a65a" pose={work > 0.3 ? 'pickUp' : 'none'} face="focus" t={t} hairStyle="short" />
-            <Person2 at={[-1.9, G, 0.6]} rotY={-0.5} s={2.0} outfit="work" hat="hardhat" hatColor="#f2d36b" cloth="#4a6a8f" hold="wrench" pose="tool" face="determined" t={t} hairStyle="bob" hair="#4a3226" />
+            <Person2 at={[4.4, G, 0.9]} rotY={0.6} s={2.0} outfit="work" hat="hardhat" hatColor="#f2a65a" pose={work > 0.3 ? 'point' : 'none'} face="focus" t={t} hairStyle="short" />
+            <Person2 at={[-2.2, G, -0.9]} rotY={-0.5} s={2.0} outfit="work" hat="hardhat" hatColor="#f2d36b" cloth="#4a6a8f" hold="wrench" pose="tool" face="determined" t={t} hairStyle="bob" hair="#4a3226" />
           </group>
         )}
         {/* アカツキ：見つける（2行目）／先回りして塞ぐ（8行目） */}
@@ -438,10 +473,10 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         )}
         {t >= S(8) - 0.3 && (
           <>
-            <group position={lerp3([-3.0, 5.0, 1.0], [-1.6, 3.9, 0.7], sm(ip(t, [S(8), kFind], [0, 1])))} userData={{float: true}}>
+            <group position={lerp3([-6.5, 6.5, 2.0], [-1.6, 3.9, 0.7], sm(ip(t, [kFind - 0.1, kFind + 0.8], [0, 1])))} userData={{float: true}}>
               <AiNet2 f={f} s={0.5} power={1} col="#e0574a" />
             </group>
-            <group position={lerp3([3.0, 5.2, 1.0], [1.6, 3.7, 0.8], sm(ip(t, [kFind, kSeal], [0, 1])))} userData={{float: true}}>
+            <group position={lerp3([6.5, 6.5, 2.0], [1.6, 3.7, 0.8], sm(ip(t, [kSeal - 0.8, kSeal], [0, 1])))} userData={{float: true}}>
               <AiNet2 f={f} s={0.5} power={1} col="#3f7cff" />
             </group>
           </>
@@ -449,13 +484,14 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {lint ? <SceneLint s={f} tag={'3D 鍵の街'} /> : null}
       </ThreeCanvas>
       <Chip text={chip} warn={cur === 8} />
+      <Hook on={ip(t, [0.15, 0.35, kMath - 0.25, kMath - 0.05], [0, 1, 1, 0])} />
       <Top on={winIn(kMath, E(1))} title="鍵＝数学の問題" sub="解くのに途方もない時間がかかるから安全" />
       <Top on={winIn(kDate, E(2))} title="OpenAI と Anthropic が共同声明" sub="使われている暗号の一部に弱点（それぞれ別々に発見）" src="2026年12月5日／方法と時期は公表せず" />
       <Top on={winIn(kLong, E(3))} title="弱点は、もとの数学に前からあった" sub="新しく作られた穴ではない（両社の説明）" />
       <Quarter on={winIn(kQ, E(4))} k={ip(t, [kQ, kQ + 1.0], [0, 1])} />
       <Top on={winIn(kMar, E(5))} title="Chrome：2027年3月15日から" sub="P-256 を使う認証局の鍵を信用しない" src="Google 2026年12月3日 発表" accent="#c0392b" />
-      <Agencies on={winIn(kNot, E(6))} />
-      <Top on={winIn(kQuant, E(7))} title="耐量子暗号 / Post-Quantum Cryptography" sub="量子計算機でも解きにくい「格子」の問題で作る鍵" accent="#1f8f7a" />
+      <Agencies on={winIn(kAg, E(6))} />
+      <Top on={winIn(kQuant, E(7))} title="耐量子暗号" sub="量子計算機でも解きにくい「格子」の問題で作る鍵" accent="#1f8f7a" />
       <Top on={winIn(kSeal, E(8) + 1)} title="見つける AI と、塞ぐ AI" sub="これからの数年の競争" />
       {t < E(lines.length) + 0.4 && <Sub text={subOf(L(cur), chars[cur - 1], t)} />}
       {lines.map((ln, i) => (

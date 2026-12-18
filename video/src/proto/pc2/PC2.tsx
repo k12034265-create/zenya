@@ -222,7 +222,7 @@ const Loop: React.FC<{on: number; phase: number; pulse: number[]; f: number}> = 
           </mesh>
         </group>
         {/* 考える：アカツキ */}
-        <group position={brain} scale={s * (1 + 0.3 * pulse[1])} userData={{float: true}}>
+        <group position={[brain[0], brain[1] + 0.3, brain[2] - 2.3]} scale={s * (1 + 0.3 * pulse[1])} userData={{float: true}}> {/* 輪の線と交わらないよう、駅の奥に浮かべる */}
           <AiNet2 f={f} s={0.85} power={0.8 + pulse[1] * 0.6} col="#3f7cff" />
         </group>
         {/* 押す：大きなボタン */}
