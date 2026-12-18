@@ -368,7 +368,7 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   // --- カメラ ---
   let pos: V3, look: V3, fov = 38;
   if (t < S(2) - 0.2) {
-    const k = sm(kc(0, E(1)));
+    const k = sm(kc(kMath + 0.8, E(1))); // v4: 「数学」までは止め、言い終えてから寄る
     pos = lerp3([-8.2, 3.0, 5.6], [-6.6, 2.4, 3.4], k); // スマホの家の錠に寄る
     look = [-5.4, 1.5, -1.0];
     fov = 34;
@@ -378,9 +378,11 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     look = [0, 3.4, -2.0];
     fov = 40;
   } else if (t < S(4) - 0.2) {
-    const k = sm(kc(S(3), E(3)));
-    pos = lerp3([1.8, 3.9, 3.3], [1.5, 2.0, 2.9], k); // 下へ（土台）。通りより奥に置き、手紙がカメラの真下を通らない
-    look = lerp3([0, 3.0, -2.0], [0, 1.0, -2.0], k);
+    // v4: 下へ回す動きが「土台」の直前に重なっていた → 語の瞬間に土台の画角へ切り替え、そのあとだけ少し動く
+    const low = t >= kBase - 0.03;
+    const k = low ? sm(kc(kBase + 0.8, E(3) + 1)) : 0;
+    pos = low ? lerp3([1.5, 2.0, 2.9], [1.4, 1.8, 3.3], k) : [1.8, 3.9, 3.3]; // 通りより奥に置き、手紙がカメラの真下を通らない
+    look = low ? [0, 1.0, -2.0] : [0, 3.0, -2.0];
     fov = 40;
   } else if (t < S(5) - 0.2) {
     const k = sm(kc(S(4), E(4)));
@@ -436,7 +438,7 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {[0, 1, 2].map((r) =>
           [0, 1, 2, 3].map((c) => {
             const bad = r === 0 && c === 2;
-            const glow = bad ? ip(t, [kBase - 0.2, kBase + 0.4], [0, 1]) * (1 - patch) : 0;
+            const glow = bad ? ip(t, [kBase, kBase + 0.4], [0, 1]) * (1 - patch) : 0;
             return (
               <RBox key={'st' + r + c} w={0.82} h={0.42} d={1.6} r={0.08} at={[-1.26 + c * 0.84 + (r % 2) * 0.12, G + r * 0.43, -2.0]} color={bad ? mixc('#cfc4b8', '#e0574a', glow) : ['#cfc4b8', '#d9cfc3', '#c6bbae'][(r + c) % 3]} shadow={r === 0} />
             );
@@ -484,7 +486,7 @@ export const Ango: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {lint ? <SceneLint s={f} tag={'3D 鍵の街'} /> : null}
       </ThreeCanvas>
       <Chip text={chip} warn={cur === 8} />
-      <Hook on={ip(t, [0.15, 0.35, kMath - 0.25, kMath - 0.05], [0, 1, 1, 0])} />
+      <Hook on={ip(t, [0.15, 0.35, kMath, kMath + 0.3], [0, 1, 1, 0])} />
       <Top on={winIn(kMath, E(1))} title="鍵＝数学の問題" sub="解くのに途方もない時間がかかるから安全" />
       <Top on={winIn(kDate, E(2))} title="OpenAI と Anthropic が共同声明" sub="使われている暗号の一部に弱点（それぞれ別々に発見）" src="2026年12月5日／方法と時期は公表せず" />
       <Top on={winIn(kLong, E(3))} title="弱点は、もとの数学に前からあった" sub="新しく作られた穴ではない（両社の説明）" />
