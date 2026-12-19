@@ -93,12 +93,13 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     {id: 'wide', from: L(4).start - 0.15, to: L(5).start - 0.15, a: {pos: [1.6, 3.6, 5.2], look: [-0.6, 1.9, -10]}, b: {pos: [2.4, 4.6, 7.6], look: [-0.8, 1.75, -10]}, fov: 50},
     {id: 'dish', from: L(5).start - 0.15, to: kMouse + 0.03, a: {pos: [-1.3, 1.75, 3.4], look: [-2.3, 0.95, 1.0]}, b: {pos: [-1.42, 1.7, 3.05], look: [-2.3, 0.95, 1.0]}, fov: 44},
     {id: 'record', from: kMouse + 0.03, to: L(7).start - 0.15, a: {pos: [-2.5, 1.28, 3.6], look: [-3.15, 1.0, 1.2]}, b: {pos: [-2.6, 1.22, 3.2], look: [-3.15, 1.0, 1.2]}, fov: 40},
-    {id: 'next', from: L(7).start - 0.15, to: 9999, a: {pos: [0.35, 1.62, 3.5], look: [-1.15, 0.82, 0.95]}, b: {pos: [1.6, 2.6, 6.2], look: [-0.9, 1.4, -6]}, fov: 46},
+    {id: 'next', from: L(7).start - 0.15, to: kTsugi + 0.03, a: {pos: [0.35, 1.62, 3.5], look: [-1.15, 0.82, 0.95]}, b: {pos: [0.2, 1.55, 3.05], look: [-1.1, 0.85, 0.95]}, fov: 46},
+    {id: 'final', from: kTsugi + 0.03, to: 9999, a: {pos: [0.7, 1.9, 4.6], look: [-0.95, 1.1, -2]}, b: {pos: [1.6, 2.6, 6.2], look: [-0.9, 1.4, -6]}, fov: 46},
   ];
   const si = Math.max(0, shots.findIndex((s) => t >= s.from && t < s.to));
   const S = shots[si];
   const endT = Math.min(S.to, total / FPS);
-  const k = sm(ip(t, [S.from, endT], [0, 1]));
+  const k = S.id === 'final' ? 0.9 * eo(ip(t, [S.from, kMie - 0.1], [0, 1])) + 0.1 * ip(t, [kMie - 0.1, endT], [0, 1]) : sm(ip(t, [S.from, endT], [0, 1]));
   const pos = lerp3(S.a.pos, S.b.pos, k);
   const look = lerp3(S.a.look, S.b.look, k);
   const shot = S.id;
@@ -146,7 +147,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   let akaPow = 0.25;
   if (t >= L(3).start - 0.2) {
     const up = eo(ip(t, [kAka, kAka + 0.8], [0, 1]));
-    const go = sm(ip(t, [kAka + 0.6, k39 + 0.4], [0, 1]));
+    const go = sm(ip(t, [kAka + 0.4, k39 - 0.5], [0, 1]));
     akaP = lerp3(lerp3(sleepP, [sleepP[0], 1.8, sleepP[2]], up), learnP, go);
     akaS = 0.1 + 0.28 * up;
     akaPow = 0.25 + 0.75 * up;
@@ -242,6 +243,24 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           </mesh>
         )}
 
+        {/* 「資料庫」で入口の奥が明るむ */}
+        {bump(t, kShiryo, 1.2) > 0.01 && (
+          <mesh position={[0, 1.5, -4.0]} userData={{lintSkip: true}}>
+            <planeGeometry args={[2.2, 3.0]} />
+            <meshBasicMaterial color="#fff3c4" transparent opacity={0.55 * bump(t, kShiryo, 1.2)} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        )}
+        {/* 「光を当て」で有望な棚に光の柱 */}
+        {t > kHikari && t < L(5).start &&
+          ([[-4.2, stackZ(2) + 1.15], [3.6, stackZ(4) + 1.15], [-6.0, stackZ(7) + 1.15], [5.4, stackZ(10) + 1.15]] as [number, number][]).map(([x, z], i) => {
+            const e = eo(ip(t, [kHikari + i * 0.12, kHikari + i * 0.12 + 0.4], [0, 1]));
+            return (
+              <mesh key={'cone' + i} position={[x, 3.6, z]} userData={{lintSkip: true}}>
+                <cylinderGeometry args={[0.35, 1.3, 7.2, 32, 1, true]} />
+                <meshBasicMaterial color="#ffc860" transparent opacity={0.32 * e} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+              </mesh>
+            );
+          })}
         {/* 研究者の実験の一角 */}
         <Bench at={DESK} w={2.4} d={0.85} />
         <group position={[DESK[0], BENCH_H, DESK[2]]}>
@@ -317,12 +336,12 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         )}
 
         {/* 研究者：1〜6行目は実験台の奥、7行目は次の実験台へ */}
-        {shot !== 'next' && shot !== 'wide' && (
+        {shot !== 'next' && shot !== 'final' && shot !== 'wide' && (
           <Person2
             at={RES_DESK}
             rotY={shot === 'gate' ? 0.1 : shot === 'learn' ? -0.9 : 0.1}
             s={PS}
-            pose={shot === 'learn' ? 'lookUp' : shot === 'dish' ? (t > kTome ? 'fistUp' : 'pipette') : shot === 'record' ? (t < kMouse + 0.3 ? 'present' : 'think') : shot === 'rack' ? 'pipette' : 'microscope'}
+            pose={shot === 'learn' ? 'lookUp' : shot === 'dish' ? (t > kTome ? 'fistUp' : 'pipette') : shot === 'record' ? (t < kMouse + 0.3 ? 'present' : 'think') : shot === 'rack' ? 'pipette' : shot === 'desk' && t > kMrsa ? 'think' : 'microscope'}
             outfit="labcoat"
             hairStyle="bob"
             hair="#2e2622"
@@ -332,7 +351,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           />
         )}
         {shot === 'wide' && <Person2 at={[-0.7, 0, -1.9]} rotY={Math.PI * 0.95} s={PS} pose="lookUp" outfit="labcoat" hairStyle="bob" hair="#2e2622" glasses="square" face="awe" t={t} />}
-        {shot === 'next' && (
+        {(shot === 'next' || shot === 'final') && (
           <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="bob" hair="#2e2622" glasses="square" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
         )}
         {/* 同僚（奥の机で記録を整理） */}
@@ -346,8 +365,8 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             const r = ip(t, [kTen + d, kTen + d + 2.6], [0.5, 22]);
             return (
               <mesh key={i} position={[waveC[0], 0.05, waveC[2]]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
-                <ringGeometry args={[r, r + 0.14, 96]} />
-                <meshBasicMaterial color="#4f9bff" transparent opacity={0.7 * (1 - r / 22)} toneMapped={false} depthWrite={false} />
+                <ringGeometry args={[r, r + 0.45, 96]} />
+                <meshBasicMaterial color="#4f9bff" transparent opacity={0.85 * (1 - r / 22)} toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
               </mesh>
             );
           })}
