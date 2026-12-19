@@ -403,7 +403,7 @@ export const Bench: React.FC<{at: V3; w: number; d: number; rotY?: number}> = ({
     <Shade w={w * 1.04} d={d * 1.08} at={[0, 0, 0]} h={BENCH_H} o={0.3} />
     <RBox w={w} h={0.05} d={d} r={0.02} at={[0, BENCH_H - 0.05, 0]} color={C.bench} rough={0.45} shadow={false} />
     {/* 下の収納（引き出し付きの箱） */}
-    <RBox w={w * 0.96} h={BENCH_H - 0.12} d={d * 0.9} r={0.03} at={[0, 0.06, 0]} color={C.benchSide} shadow={false} />
+    <RBox w={w * 0.96} h={BENCH_H - 0.05} d={d * 0.9} r={0.03} at={[0, 0, 0]} color={C.benchSide} shadow={false} />
     {Array.from({length: Math.round(w / 0.5)}, (_, i) => {
       const a = {length: Math.round(w / 0.5)};
       const x = -w * 0.48 + ((i + 0.5) / a.length) * w * 0.96;
@@ -495,7 +495,7 @@ export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; te
         const isHit = hit > 0 && ((i === 5 && r === 0) || (i === 11 && r === 1));
         return (
           <group key={i + '_' + r} position={[-0.21 + i * 0.028, 0.02, -0.03 + r * 0.06]}>
-            <mesh position={[0, 0.07, 0]}>
+            <mesh position={[0, 0.07, 0]} userData={{allowSink: true}}>
               <cylinderGeometry args={[0.009, 0.009, 0.14, 8]} />
               <meshStandardMaterial color={C.glass} transparent opacity={0.6} roughness={0.1} />
             </mesh>
@@ -533,7 +533,7 @@ export const rackTex = () =>
 export const Microscope: React.FC<{at: V3; rotY?: number}> = ({at, rotY = 0}) => (
   <group position={at} rotation={[0, rotY, 0]}>
     <RBox w={0.16} h={0.03} d={0.2} r={0.012} at={[0, 0, 0]} color="#e9edf0" shadow={false} />
-    <RBox w={0.05} h={0.26} d={0.06} r={0.015} at={[0, 0.02, -0.07]} color="#e9edf0" shadow={false} />
+    <RBox w={0.05} h={0.26} d={0.06} r={0.015} at={[0, 0.02, -0.07]} color="#e9edf0" shadow={false} sink />
     <RBox w={0.12} h={0.015} d={0.1} r={0.006} at={[0, 0.1, 0.01]} color="#2b3d48" shadow={false} />
     <group position={[0, 0.24, -0.02]} rotation={[0.45, 0, 0]}>
       <mesh>
