@@ -11,10 +11,10 @@ export const BENCH_H = 0.6; // 実験台の天板の高さ（人の腰の少し�
 
 // ---- 色の組み（資料庫＝深い青緑と真鍮、実験の一角＝淡いセージ） ----
 export const C = {
-  floor: '#4d6b77',
-  floor2: '#44606b',
-  runner: '#7a3f3a',
-  shelf: '#22394a',
+  floor: '#d6d9cc',
+  floor2: '#c9cebf',
+  runner: '#a5473f',
+  shelf: '#4f8a8c',
   shelfEdge: '#c9a25a',
   bench: '#cfe0d6',
   benchSide: '#5d7f86',
@@ -39,7 +39,7 @@ const tileTex = () =>
         const k = h1(x * 7 + y * 13);
         g.fillStyle = k > 0.5 ? C.floor : C.floor2;
         g.fillRect(x * 128 + 2, y * 128 + 2, 124, 124);
-        g.fillStyle = 'rgba(255,255,255,0.035)';
+        g.fillStyle = 'rgba(255,255,255,0.18)';
         g.fillRect(x * 128 + 10, y * 128 + 10, 60, 30);
       }
   });
@@ -74,10 +74,10 @@ export const Floor: React.FC = () => {
 };
 
 // ---- 資料庫の棚：通路の左右に、奥へ続く長い棚の列。棚には小瓶（化合物の見立て）がぎっしり ----
-export const STACK = {len: 6.4, h: 3.3, d: 0.62, gap: 2.3, n: 22, x0: 1.9, z0: -5.2, rows: 7, cols: 30};
+export const STACK = {len: 6.4, h: 3.3, d: 0.62, gap: 2.3, n: 30, x0: 1.9, z0: -5.2, rows: 7, cols: 30};
 export const stackZ = (k: number) => STACK.z0 - k * STACK.gap;
 
-type Bottle = {p: V3; col: THREE.Color; k: number};
+export type Bottle = {p: V3; col: THREE.Color; k: number};
 // 全部の小瓶の位置（k は「点数」の見立てに使う番号）
 export const useBottles = () =>
   useMemo(() => {
@@ -115,7 +115,7 @@ const StackUnit: React.FC<{x: number; z: number; label: string; plate: THREE.Tex
     {/* 背板（中央） */}
     <mesh position={[0, STACK.h / 2, 0]} userData={{lintSkip: true}}>
       <boxGeometry args={[STACK.len, STACK.h, 0.04]} />
-      <meshStandardMaterial color="#1b2d3b" roughness={0.9} />
+      <meshStandardMaterial color="#e6efe9" roughness={0.9} />
     </mesh>
     {/* 棚板と真鍮の縁 */}
     {shelfBoards.map((y, i) => (
@@ -198,31 +198,48 @@ export const Bottles: React.FC<{glow?: (b: Bottle) => number; dim?: number}> = (
   );
 };
 
+// 光る小瓶の組（毎コマ大きさだけ変える）。list は光らせ得る小瓶、fn が 0〜1 と色を返す
+export const GlowSet: React.FC<{list: Bottle[]; fn: (b: Bottle) => [number, string]}> = ({list, fn}) => {
+  const mesh = useMemo(() => {
+    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({color: '#ffffff', toneMapped: false}), Math.max(1, list.length));
+    m.userData.lintSkip = true;
+    m.frustumCulled = false;
+    return m;
+  }, [list]);
+  const M = new THREE.Matrix4();
+  const c = new THREE.Color();
+  let n = 0;
+  list.forEach((b) => {
+    const [g, col] = fn(b);
+    if (g < 0.02) return;
+    M.makeScale(g, g, g).setPosition(b.p[0], b.p[1] + 0.12, b.p[2]);
+    mesh.setMatrixAt(n, M);
+    mesh.setColorAt(n, c.set(col));
+    n++;
+  });
+  mesh.count = n;
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  return n > 0 ? <primitive object={mesh} /> : null;
+};
+
 export const Stacks: React.FC = () => (
   <group>
     {Array.from({length: STACK.n}, (_, k) =>
       [-1, 1].map((s) => <StackUnit key={k + '_' + s} x={s * (STACK.x0 + STACK.len / 2)} z={stackZ(k)} label="" plate={platesTex(k * 2 + (s > 0 ? 2 : 1))} />),
     )}
     {/* 奥の壁一面の棚（遠くで続いていく見え方） */}
-    <mesh position={[0, 4, -58]} userData={{lintSkip: true}}>
-      <planeGeometry args={[60, 8]} />
+    <mesh position={[0, 4.5, -76]} userData={{lintSkip: true}}>
+      <planeGeometry args={[60, 9]} />
       <meshStandardMaterial map={farWallTex()} roughness={0.9} />
     </mesh>
-    {/* 天井の梁と吊り灯 */}
-    {Array.from({length: 12}, (_, i) => (
-      <group key={i} position={[0, 0, -3 - i * 4.4]}>
-        <mesh position={[0, 6.4, 0]} userData={{lintSkip: true}}>
-          <boxGeometry args={[22, 0.22, 0.3]} />
-          <meshStandardMaterial color="#1a2a36" roughness={0.8} />
-        </mesh>
-      </group>
-    ))}
+
   </group>
 );
 
 const farWallTex = () =>
   canvasTex('med-farwall', 1024, 256, (g) => {
-    g.fillStyle = '#1d3040';
+    g.fillStyle = '#9fc2c0';
     g.fillRect(0, 0, 1024, 256);
     for (let r = 0; r < 10; r++)
       for (let c = 0; c < 120; c++) {
@@ -302,12 +319,12 @@ export const Gate: React.FC<{z: number}> = ({z}) => (
   <group position={[0, 0, z]}>
     {[-1, 1].map((sx) => (
       <group key={sx} position={[sx * 1.3, 0, 0]}>
-        <RBox w={0.42} h={3.0} d={0.42} r={0.04} at={[0, 0, 0]} color="#2b4556" shadow={false} />
+        <RBox w={0.42} h={3.0} d={0.42} r={0.04} at={[0, 0, 0]} color="#4f8a8c" shadow={false} />
         <RBox w={0.54} h={0.28} d={0.54} r={0.04} at={[0, 0, 0]} color="#c9a25a" shadow={false} />
         <RBox w={0.54} h={0.16} d={0.54} r={0.03} at={[0, 3.0, 0]} color="#c9a25a" shadow={false} />
       </group>
     ))}
-    <RBox w={3.2} h={0.9} d={0.36} r={0.05} at={[0, 3.16, 0]} color="#2b4556" shadow={false} />
+    <RBox w={3.2} h={0.9} d={0.36} r={0.05} at={[0, 3.16, 0]} color="#4f8a8c" shadow={false} />
     <mesh position={[0, 3.61, 0.185]} userData={{lintSkip: true}}>
       <planeGeometry args={[1.48, 0.82]} />
       <meshBasicMaterial map={plaqueTex()} toneMapped={false} />
@@ -318,31 +335,59 @@ export const Gate: React.FC<{z: number}> = ({z}) => (
 // 天井と吊り灯（通路に沿って暖かい灯りが並ぶ）
 export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => (
   <group>
-    <mesh position={[0, 6.6, -30]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
-      <planeGeometry args={[40, 90]} />
-      <meshStandardMaterial color="#47657a" emissive="#22394a" roughness={0.9} side={THREE.DoubleSide} />
+    {/* ガラスの天井：白い格子＋明るい空。昼の自然光がそのまま落ちる */}
+    <mesh position={[0, 7.2, -36]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+      <planeGeometry args={[44, 100]} />
+      <meshBasicMaterial color="#eaf5fb" side={THREE.DoubleSide} toneMapped={false} />
     </mesh>
-    {/* 天窓の帯 */}
-    {Array.from({length: 10}, (_, i) => (
-      <mesh key={i} position={[0, 6.58, -2 - i * 5]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
-        <planeGeometry args={[3.2, 1.6]} />
-        <meshBasicMaterial color="#9fc4d6" side={THREE.DoubleSide} toneMapped={false} />
+    {Array.from({length: 26}, (_, i) => (
+      <mesh key={'r' + i} position={[0, 7.1, 2 - i * 3.6]} userData={{lintSkip: true}}>
+        <boxGeometry args={[44, 0.12, 0.14]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.6} />
+      </mesh>
+    ))}
+    {Array.from({length: 9}, (_, i) => (
+      <mesh key={'c' + i} position={[-16 + i * 4, 7.08, -36]} userData={{lintSkip: true}}>
+        <boxGeometry args={[0.12, 0.12, 100]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.6} />
+      </mesh>
+    ))}
+    {/* 左右の壁：背の高い窓が並ぶ */}
+    {[-1, 1].map((sx) => (
+      <group key={sx} position={[sx * 11.5, 0, 0]}>
+        <mesh position={[0, 3.6, -36]} rotation={[0, -sx * Math.PI / 2, 0]} userData={{lintSkip: true}}>
+          <planeGeometry args={[100, 7.2]} />
+          <meshStandardMaterial color="#e8e2d4" roughness={0.9} />
+        </mesh>
+        {Array.from({length: 20}, (_, i) => (
+          <mesh key={i} position={[-sx * 0.02, 3.5, 1 - i * 4.4]} rotation={[0, -sx * Math.PI / 2, 0]} userData={{lintSkip: true}}>
+            <planeGeometry args={[2.0, 5.0]} />
+            <meshBasicMaterial color="#d8eef8" toneMapped={false} />
+          </mesh>
+        ))}
+      </group>
+    ))}
+    {/* 天窓から落ちる光の筋（奥へ並ぶ） */}
+    {Array.from({length: 8}, (_, i) => (
+      <mesh key={'b' + i} position={[-0.8 + (i % 2) * 1.6, 3.6, -6 - i * 5.5]} rotation={[0.0, 0, 0.18]} userData={{lintSkip: true}}>
+        <cylinderGeometry args={[0.9, 1.6, 7.2, 24, 1, true]} />
+        <meshBasicMaterial color="#fff6dc" transparent opacity={0.06} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
       </mesh>
     ))}
     {[-15.5, -19.5, -28.5, -33, -38, -43].flatMap((z, i) =>
       [-1, 1].map((sx) => (
         <group key={i + '_' + sx} position={[sx * 1.0, 0, z]}>
-          <mesh position={[0, 5.6, 0]} userData={{lintSkip: true}}>
-            <cylinderGeometry args={[0.006, 0.006, 2, 4]} />
-            <meshBasicMaterial color="#1a2a36" />
+          <mesh position={[0, 5.9, 0]} userData={{lintSkip: true}}>
+            <cylinderGeometry args={[0.006, 0.006, 2.4, 4]} />
+            <meshBasicMaterial color="#8a7a5a" />
           </mesh>
-          <mesh position={[0, 4.55, 0]} userData={{lintSkip: true}}>
+          <mesh position={[0, 4.65, 0]} userData={{lintSkip: true}}>
             <coneGeometry args={[0.22, 0.18, 20, 1, true]} />
             <meshStandardMaterial color="#c9a25a" metalness={0.5} roughness={0.4} side={THREE.DoubleSide} />
           </mesh>
-          <mesh position={[0, 4.46, 0]} userData={{lintSkip: true}}>
+          <mesh position={[0, 4.56, 0]} userData={{lintSkip: true}}>
             <sphereGeometry args={[0.09, 14, 10]} />
-            <meshBasicMaterial color={i < 6 * warm + 0.01 && warm > 0 ? '#ffd98f' : '#fff1d2'} toneMapped={false} />
+            <meshBasicMaterial color={warm > 0 && i < 6 * warm ? '#ffcf6a' : '#f3efe4'} toneMapped={false} />
           </mesh>
         </group>
       )),
@@ -377,11 +422,12 @@ export const Bench: React.FC<{at: V3; w: number; d: number; rotY?: number}> = ({
 
 // 寒天の皿（菌の点々。clear=1 で菌が消え、透明な輪が広がる）
 const dishTex = (seed: number, clear: number) =>
-  canvasTex('med-dish' + seed + '_' + clear.toFixed(2), 256, 256, (g) => {
+  canvasTex('med-dish' + seed + '_' + (Math.round(clear * 20) / 20).toFixed(2), 256, 256, (g) => {
     g.fillStyle = C.agar;
     g.beginPath();
     g.arc(128, 128, 124, 0, Math.PI * 2);
     g.fill();
+    clear = Math.round(clear * 20) / 20;
     const keep = 1 - clear;
     for (let i = 0; i < 90; i++) {
       const a = h1(seed * 97 + i) * Math.PI * 2;
@@ -393,7 +439,7 @@ const dishTex = (seed: number, clear: number) =>
       g.fill();
     }
     if (clear > 0.5) {
-      g.fillStyle = 'rgba(160,225,215,0.55)';
+      g.fillStyle = `rgba(160,225,215,${0.55 * (clear - 0.5) * 2})`;
       g.beginPath();
       g.arc(128, 128, 96, 0, Math.PI * 2);
       g.fill();
@@ -568,8 +614,8 @@ export const NextStand: React.FC<{at: V3; lit: number}> = ({at, lit}) => (
 );
 
 // 机の上に立てる記録の板（実物の額。すりガラス調の明るい板）
-export const recordTex = () =>
-  canvasTex('med-record', 1024, 720, (g) => {
+export const recordTex = (stage = 3) =>
+  canvasTex('med-record' + stage, 1024, 720, (g) => {
     g.fillStyle = '#f4f7f8';
     g.beginPath();
     g.roundRect(8, 8, 1008, 704, 36);
@@ -583,7 +629,7 @@ export const recordTex = () =>
     g.fillText('マウスの実験', 70, 150);
     g.fillStyle = '#2f8a6e';
     g.font = `900 84px ${ZSANS}`;
-    g.fillText('菌の量が減った', 70, 270);
+    if (stage >= 1) g.fillText('菌の量が減った', 70, 270);
     g.strokeStyle = '#c4d2d6';
     g.lineWidth = 4;
     g.beginPath();
@@ -592,10 +638,10 @@ export const recordTex = () =>
     g.stroke();
     g.fillStyle = '#22394a';
     g.font = `900 92px ${ZSANS}`;
-    g.fillText('人では', 70, 470);
+    if (stage >= 2) g.fillText('人では', 70, 470);
     g.fillStyle = '#b0563f';
     g.font = `900 84px ${ZSANS}`;
-    g.fillText('まだ確かめていない', 70, 590);
+    if (stage >= 3) g.fillText('まだ確かめていない', 70, 590);
   });
 
 export const Easel: React.FC<{at: V3; rotY?: number; tex: THREE.Texture; w?: number}> = ({at, rotY = 0, tex, w = 0.62}) => {
@@ -615,8 +661,8 @@ export const Easel: React.FC<{at: V3; rotY?: number; tex: THREE.Texture; w?: num
 };
 
 // 増えていく菌の皿をうつす小さな画面（机の奥）
-export const growthTex = () =>
-  canvasTex('med-growth', 640, 400, (g) => {
+export const growthTex = (prog = 1) =>
+  canvasTex('med-growth' + prog.toFixed(2), 640, 400, (g) => {
     g.fillStyle = '#e8f0ef';
     g.fillRect(0, 0, 640, 400);
     g.strokeStyle = '#b9c9cb';
@@ -630,7 +676,7 @@ export const growthTex = () =>
     g.strokeStyle = '#b0563f';
     g.lineWidth = 10;
     g.beginPath();
-    for (let x = 0; x <= 560; x += 8) {
+    for (let x = 0; x <= 560 * prog; x += 8) {
       const y = 340 - 260 / (1 + Math.exp(-(x - 300) / 60));
       x === 0 ? g.moveTo(50 + x, y) : g.lineTo(50 + x, y);
     }

@@ -128,12 +128,12 @@ export const MEDS: React.FC = () => {
   const {pos, look, fov} = cams[shot];
 
   return (
-    <AbsoluteFill style={{background: '#16242f'}}>
+    <AbsoluteFill style={{background: '#dfeef4'}}>
       <ThreeCanvas width={width} height={height} linear={false} gl={{antialias: true}} camera={{fov: 40, near: 0.05, far: 200, position: [0, 3, 8]}}>
         <Cam pos={pos} look={look} fov={fov} />
-        <fog attach="fog" args={['#2c4352', shot === 0 ? 16 : 10, shot === 0 ? 70 : 46]} />
-        <hemisphereLight args={['#dceaf2', '#4d5f66', shot === 2 ? 1.3 : 1.05]} />
-        <directionalLight position={[-6, 10, 8]} intensity={shot === 2 ? 1.0 : 0.85} color={shot === 2 ? '#ffe6c4' : '#e6f0ff'} />
+        <fog attach="fog" args={['#e3eef0', shot === 0 ? 14 : 12, shot === 0 ? 85 : 60]} />
+        <hemisphereLight args={['#ffffff', '#b9b29f', 1.25]} />
+        <directionalLight position={[-6, 12, 6]} intensity={1.5} color={shot === 2 ? '#ffe9c8' : '#fff6e6'} />
         <ambientLight intensity={0.32} />
         {Array.from({length: 5}, (_, i) => <pointLight key={'a' + i} position={[0, 4.3, -4 - i * 7]} intensity={2.2} distance={9} color="#ffe9c4" />)}
         {/* 実験の一角の暖かい灯り */}
