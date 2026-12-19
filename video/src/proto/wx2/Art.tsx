@@ -391,7 +391,7 @@ const HOUSES: [number, number, number, string, string][] = [];
 export const Town: React.FC<{lit: number}> = ({lit}) => (
   <group>
     <Road at={[30, -5.99, -37.8]} rotY={0} len={60} w={2.0} />
-    <Road at={[27, -5.99, -27]} rotY={Math.PI / 2} len={18} w={1.6} />
+    <Road at={[27, -5.985, -27]} rotY={Math.PI / 2} len={18} w={1.6} />
     <Road at={[30, -5.99, -25.5]} rotY={0} len={50} w={1.6} />
     {HOUSES.map(([x, z, r, wall, roof], i) => (
       <group key={i}>
@@ -410,7 +410,7 @@ export const Town: React.FC<{lit: number}> = ({lit}) => (
       <StreetLamp key={i} at={[x + 2, -6, -39.4]} rotY={Math.PI} on={lit > 0.5} h={2.6} />
     ))}
     <Model name="kenney/sedan" at={[20, -6, -38.4]} rotY={Math.PI / 2} h={1.3} />
-    <Model name="kenney/van" at={[33.5, -6, -26.2]} rotY={-Math.PI / 2} h={1.6} />
+    <Model name="kenney/van" at={[33.8, -6, -26.2]} rotY={-Math.PI / 2} h={1.6} />
     <Model name="kenney/suv" at={[14.5, -6, -25.9]} rotY={Math.PI / 2} h={1.5} />
     {Array.from({length: 7}, (_, i) => (
       <Pine key={i} at={[58 + rnd(i) * 8, -6, -40 + i * 3.4]} s={2.4} />

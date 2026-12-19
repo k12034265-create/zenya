@@ -65,6 +65,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const kMachi6 = cue(6, '町では'), kMado = cue(6, '窓を守り'), kHinan = cue(6, '避難の道'), kTashi = cue(6, '確かめる'), kAIw = cue(6, 'AIは'), kMirai = cue(6, '未来を描く'), kKime = cue(6, '決める'), kHito = cue(6, '人です');
 
   const earth = useImgTex('wx/earth.png');
+  // 回した球の箱は大きく見積もられる（検査で模型の上のアカツキが沈んで見える）→ 形の側を回しておく
+  const globeGeo = useMemo(() => new THREE.SphereGeometry(GR, 96, 64).rotateY(FACE), []);
   const clouds = globeCloudTex();
   const tubes = useMemo(() => Array.from({length: TRACKS}, (_, i) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(i).map((p) => new THREE.Vector3(...p))), 60, 0.009, 6, false)), []);
   // 町の点の近くを通る進路（「51本の多く」）を選ぶ
@@ -212,7 +214,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const globeOn = eo(ip(t, [kKono, kKono + 0.6], [0, 1])); // 模型が目覚める
   const akaWake = eo(ip(t, [kAI, kAI + 0.5], [0, 1]));
   const akaFly = sm(ip(t, [kTano, kTano + 1.2], [0, 1]));
-  const akaPos = lerp3([3.75, 1.02, -1.25], [1.15, 4.0, 0.5], akaFly);
+  const akaUp = sm(ip(akaFly, [0, 0.55], [0, 1])), akaGo = sm(ip(akaFly, [0.45, 1], [0, 1]));
+  const akaPos: V3 = [3.45 + (2.6 - 3.45) * akaGo, 1.3 + (3.55 - 1.3) * akaUp, -1.6 + (0.6 + 1.6) * akaGo]; // 模型の斜め上（真上に重ねない）
   // 時を刻む輪：「6時間」から6時間ずつ40刻みで10日。「1分」で一周しきる
   const step = Math.floor(40 * ip(t, [k6h, k1m - 0.1], [0, 1]));
   const ringO = ip(t, [k10, k10 + 0.4], [0, 1]) * (1 - ip(t, [kTy, kTy + 0.5], [0, 1]));
@@ -278,8 +281,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {/* 地球の模型 */}
         {!outside && (
           <group position={GC} rotation={[0, FACE, 0]}>
-            <mesh>
-              <sphereGeometry args={[GR, 96, 64]} />
+            <mesh rotation={[0, -FACE, 0]} geometry={globeGeo}>
               <meshStandardMaterial map={earth} roughness={0.75} color={new THREE.Color('#7f8c9a').lerp(new THREE.Color('#ffffff'), globeOn)} />
             </mesh>
             <mesh rotation={[0, cloudRot, 0]} userData={{lintSkip: true}}>
@@ -346,11 +348,11 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {!outside && n51O > 0.01 && <BoardO at={t >= k51 ? [-0.7, 3.5, 2.3] : [-1.95, 4.05, 1.25]} w={t >= k51 ? 0.8 : 1.5} tex={bigTex('51通り', '条件を少しずつ変えて', '#ffb347')} cam={pos} o={n51O} bump={bump(t, k51, 0.4)} />}
         {/* ヨーロッパの気象機関のAI（金色）：「ヨーロッパ」で板の横に現れ、51本はこちらから降りる */}
         {!outside && euAI > 0.01 && (
-          <group position={[-0.62, 3.72, 1.05]}>
+          <group position={[-0.62, 4.22, 1.05]}>
             <AiNet2 f={f + 300} s={0.42 * (0.4 + 0.6 * euAI) * (1 + 0.2 * bump(t, k51, 0.5))} col="#ffb347" power={euAI} />
             {t > k51 && t < kStr && (
-              <mesh position={[0.45, -0.55, -0.4]} rotation={[0.6, 0, 0.75]} userData={{lintSkip: true}}>
-                <cylinderGeometry args={[0.08, 0.42, 0.9, 24, 1, true]} />
+              <mesh position={[0.5, -0.75, -0.45]} rotation={[0.6, 0, 0.75]} userData={{lintSkip: true}}>
+                <cylinderGeometry args={[0.08, 0.45, 1.25, 24, 1, true]} />
                 <meshBasicMaterial color="#ffcf7a" transparent opacity={0.2 * n51O + 0.05} toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
               </mesh>
             )}
@@ -371,9 +373,9 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                 <meshBasicMaterial color="#8fc0ff" transparent opacity={0.6 * (1 - ip(t, [kAI, kAI + 0.9], [0, 1]))} depthWrite={false} toneMapped={false} />
               </mesh>
             )}
-            <AiNet2 f={f} s={(0.34 + 0.28 * akaFly) * (1 - 0.35 * euAI) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
+            <AiNet2 f={f} s={(0.2 + 0.3 * akaFly) * (1 - 0.35 * euAI) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
             <mesh userData={{lintSkip: true}}>
-              <sphereGeometry args={[0.3 + 0.44 * akaFly, 32, 24]} />
+              <sphereGeometry args={[0.18 + 0.42 * akaFly, 32, 24]} />
               <meshBasicMaterial color="#6fa0ff" transparent opacity={(0.08 + 0.14 * akaWake) + 0.2 * bump(t, k51, 0.5)} depthWrite={false} toneMapped={false} />
             </mesh>
           </group>
@@ -543,7 +545,7 @@ const PedPanel: React.FC<{t: number; step: number; k: {kGC: number; k6h: number;
   const mode = t > k.k1m ? 2 : t > k.k10d ? 1 : 0;
   const rise = eo(ip(t, [k.kGC, k.kGC + 0.5], [0, 1]));
   return (
-    <group position={[0, 0.42 + 0.5 * rise, 1.38]} rotation={[-0.12, 0, 0]}>
+    <group position={[0, 0.42 + 0.5 * rise, 1.6]} rotation={[-0.12, 0, 0]}>
       <RBox w={1.32} h={0.52} d={0.05} r={0.02} at={[0, -0.26, -0.035]} color="#2b3440" shadow={false} />
       <mesh scale={1 + 0.06 * bump(t, k.k1m, 0.5) + 0.03 * bump(t, k.k10d, 0.4)} userData={{lintSkip: true}}>
         <planeGeometry args={[1.26, 0.47]} />
@@ -652,7 +654,7 @@ const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: 
       <Person2 at={[36.4 + famX, g, -37.6]} rotY={walking ? -Math.PI / 2 + 0.1 : Math.PI / 2 + 0.6} s={2.0} walk={walking ? t * 7 : 0} pose={walking ? 'none' : 'point'} outfit="coat" hairStyle="short" hair="#3a3230" face="focus" backpack="#4a6a9a" t={t} />
       <Person2 at={[37.4 + famX, g, -37.0]} rotY={walking ? -Math.PI / 2 + 0.2 : Math.PI / 2 - 0.2} s={1.35} kid walk={walking ? t * 8 : 0} pose="none" outfit="tee" hairStyle="twin" hair="#5a4030" face={walking ? 'smile' : 'focus'} backpack="#e06a5a" t={t} />
       <Person2 at={[38.4 + famX, g, -37.7]} rotY={walking ? -Math.PI / 2 + 0.2 : Math.PI / 2 - 0.2} s={1.95} walk={walking ? t * 7 : 0} pose="none" outfit="cardigan" hairStyle="bob" hair="#4d3426" face="focus" bag t={t} />
-      <Person2 at={[34.6 - 0.7 * famGo, g, -37.4]} rotY={walking ? -Math.PI / 2 : Math.PI / 2} s={1.9} old cane walk={walking ? t * 4 : 0} pose="none" outfit="sweater" hairStyle="short" hair="#cfcfcf" face="focus" t={t} />
+      <Person2 at={[33.6 - 0.7 * famGo, g, -38.3]} rotY={walking ? -Math.PI / 2 : Math.PI / 2} s={1.9} old cane walk={walking ? t * 4 : 0} pose="none" outfit="sweater" hairStyle="short" hair="#cfcfcf" face="focus" t={t} />
     </group>
   );
 };
