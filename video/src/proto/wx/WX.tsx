@@ -22,25 +22,25 @@ const cl = (v: number) => THREE.MathUtils.clamp(v, 0, 1);
 const ip = (t: number, a: number[], b: number[]) => interpolate(t, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 const sm = (x: number) => Easing.inOut(Easing.cubic)(cl(x));
 const eo = (x: number) => Easing.out(Easing.cubic)(cl(x));
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-const rnd = (i: number) => {
+export const rnd = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
 
 // 地球の模型
-const GC: V3 = [0, 2.05, 0]; // 中心
-const GR = 1.45; // 半径
-const FACE = 2.356; // 西太平洋（経度135度）を正面(+z)へ向ける回転
+export const GC: V3 = [0, 2.05, 0]; // 中心
+export const GR = 1.45; // 半径
+export const FACE = 2.356; // 西太平洋（経度135度）を正面(+z)へ向ける回転
 // 緯度・経度 → 球の上の点（three の SphereGeometry の貼り方に合わせる）
-const ll = (lat: number, lon: number, r = GR): V3 => {
+export const ll = (lat: number, lon: number, r = GR): V3 => {
   const phi = ((lon + 180) / 360) * Math.PI * 2, th = ((90 - lat) / 180) * Math.PI;
   return [-r * Math.cos(phi) * Math.sin(th), r * Math.cos(th), r * Math.sin(phi) * Math.sin(th)];
 };
 
 const texCache: Record<string, THREE.Texture> = {};
-const useImgTex = (file: string) =>
+export const useImgTex = (file: string) =>
   useMemo(() => {
     if (texCache[file]) return texCache[file];
     const h = delayRender('tex ' + file);
@@ -50,7 +50,7 @@ const useImgTex = (file: string) =>
     texCache[file] = t;
     return t;
   }, [file]);
-const canvasTex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+export const canvasTex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   if (texCache[key]) return texCache[key];
   const c = document.createElement('canvas');
   c.width = w;
@@ -110,7 +110,7 @@ const swirlTex = (key: string, col: string) =>
     g.fill();
   });
 // 壁の画面：天気図・雨雲レーダー・衛星・風・気温（説明の板ではなく、観測室の計器として置く）
-const wallTex = (kind: number) =>
+export const wallTex = (kind: number) =>
   canvasTex('wx-wall' + kind, 768, 432, (g) => {
     const W = 768, H = 432;
     g.fillStyle = kind === 2 ? '#0d1b2e' : '#eef3f8';
@@ -151,7 +151,7 @@ const wallTex = (kind: number) =>
     g.strokeStyle = '#3b4a5c'; g.lineWidth = 14; g.strokeRect(0, 0, W, H);
   });
 // 計器：丸い気圧計
-const gaugeTex = () =>
+export const gaugeTex = () =>
   canvasTex('wx-gauge', 256, 256, (g) => {
     g.fillStyle = '#f7f4ec'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#3a3f48'; g.lineWidth = 4;
@@ -293,7 +293,7 @@ const panelTex = (text: string, sub: string, accent: string) =>
     }
   });
 
-const Cam: React.FC<{pos: V3; look: V3; fov: number}> = ({pos, look, fov}) => {
+export const Cam: React.FC<{pos: V3; look: V3; fov: number}> = ({pos, look, fov}) => {
   const {camera} = useThree();
   camera.position.set(...pos);
   camera.lookAt(new THREE.Vector3(...look));
@@ -422,9 +422,9 @@ const Room: React.FC<{scr: number; ped: number}> = ({scr, ped}) => (
   </group>
 );
 
-const TRACKS = 51;
+export const TRACKS = 51;
 // 台風の進路（北西へ進んでから北東へ曲がる。先へ行くほど少しずつ広がる）
-const trackPts = (i: number, force?: number): V3[] => {
+export const trackPts = (i: number, force?: number): V3[] => {
   const v1 = force !== undefined ? force : (rnd(i * 3 + 1) - 0.5) * 2, v2 = force !== undefined ? -force : (rnd(i * 7 + 2) - 0.5) * 2;
   const pts: V3[] = [];
   for (let k = 0; k <= 40; k++) {
