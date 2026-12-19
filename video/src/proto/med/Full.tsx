@@ -138,7 +138,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   };
 
   // アカツキ
-  const sleepP: V3 = [DESK[0] + 0.5, BENCH_H + 0.5, DESK[2] - 0.32];
+  const sleepP: V3 = [DESK[0] + 0.28, BENCH_H + 0.55, DESK[2] - 0.32];
   const learnP: V3 = [-4.6, 2.2, -3.9];
   const aisleP: V3 = [0, 3.0, -9];
   const deskAirP: V3 = [-1.75, 1.6, 0.35];
