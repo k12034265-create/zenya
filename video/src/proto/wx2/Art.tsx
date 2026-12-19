@@ -254,6 +254,58 @@ const Sign: React.FC<{at: V3; rotY: number; text: string; sub: string; s?: numbe
   </group>
 );
 
+// 台風の立体の雲：らせんの腕に沿って、上が丸くふくらんだ雲のかたまりを並べる（目の壁は高い塔）。
+// 色は1つずつ少し変え、光（日・空・海の照り返し）で上は白、横と底は青灰になる
+const TY_N = 1700;
+const tyBlobs = (() => {
+  const out: {p: V3; s: V3; c: number}[] = [];
+  let i = 0;
+  // 目の壁：半径 8〜13 の輪に高い塔
+  for (let k = 0; k < 160; k++, i++) {
+    const a = (k / 160) * Math.PI * 2 + rnd(i) * 0.08, r = 9 + rnd(i + 1) * 5;
+    const sz = 3.4 + rnd(i + 2) * 2.8;
+    out.push({p: [Math.cos(a) * r, 15 + rnd(i + 3) * 17, Math.sin(a) * r], s: [sz, sz * (0.9 + rnd(i + 4) * 0.5), sz], c: 1});
+  }
+  // らせんの腕（4本、反時計まわりに巻く）
+  while (out.length < TY_N) {
+    const arm = i % 4, u = Math.pow(rnd(i * 3 + 7), 0.8);
+    const r = 12 + 78 * u;
+    const a = arm * (Math.PI / 2) + 1.55 * Math.log(r / 12) + (rnd(i * 5 + 1) - 0.5) * (0.5 + 0.4 * u);
+    const rr = r + (rnd(i * 11 + 3) - 0.5) * 9;
+    const sz = (5.8 - 3.0 * u) * (0.7 + 0.6 * rnd(i * 13 + 2));
+    const top = 11 + 11 * (1 - u) + rnd(i * 17 + 5) * 3;
+    out.push({p: [Math.cos(a) * rr, top, Math.sin(a) * rr], s: [sz * 1.7, sz * (0.42 + 0.2 * rnd(i + 9)), sz * 1.7], c: 0.92 + 0.08 * rnd(i * 19 + 4) - 0.08 * u});
+    i++;
+  }
+  return out;
+})();
+const TyBody: React.FC<{o: number; warm: number}> = ({o, warm}) => {
+  const ref = React.useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => new THREE.SphereGeometry(1, 20, 14), []);
+  React.useLayoutEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    const d = new THREE.Object3D();
+    const base = new THREE.Color(warm > 0.5 ? '#fff1e6' : '#ffffff'), shade = new THREE.Color(warm > 0.5 ? '#b8afbd' : '#c8d3e0');
+    tyBlobs.forEach((b, k) => {
+      d.position.set(...b.p);
+      d.scale.set(...b.s);
+      d.rotation.set(0, rnd(k + 400) * 6, 0);
+      d.updateMatrix();
+      m.setMatrixAt(k, d.matrix);
+      m.setColorAt(k, shade.clone().lerp(base, Math.min(1, b.c)));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [warm]);
+  return (
+    <instancedMesh ref={ref} args={[geo, undefined, TY_N]} userData={{lintSkip: true}} frustumCulled={false}>
+      <meshLambertMaterial emissive={warm > 0.5 ? '#3a3440' : '#2c3c52'} transparent={o < 0.99} opacity={o} />
+    </instancedMesh>
+  );
+};
+
 // 外観：丸い観測室（窓の帯つき）。中から見ると裏面になるので消える
 const shellTex = (lit: number) =>
   canvasTex('wx2-shell' + lit.toFixed(2), 1024, 256, (g) => {
@@ -268,7 +320,7 @@ const shellTex = (lit: number) =>
     for (let i = 0; i < 32; i++) g.fillRect(i * 32, 104, 4, 84);
   });
 
-export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: number; town?: boolean; people?: React.ReactNode; cam: V3}> = ({warm, tyO = 1, tyS = 1, lit, town = true, people, cam}) => {
+export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: number; town?: boolean; people?: React.ReactNode; cam: V3; spin?: number}> = ({warm, tyO = 1, tyS = 1, lit, town = true, people, cam, spin = 0}) => {
   const face = (x: number, z: number) => Math.atan2(cam[0] - (TY_P[0] + x), cam[2] - (TY_P[2] + z));
   const ty = typhoonTex();
   const rain = rainTex();
@@ -333,32 +385,28 @@ export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: n
       {/* 海岸の町 */}
       {town && <Town lit={lit} />}
       {people}
-      {/* 遠くの台風：上は渦の円盤、縁は積乱雲の壁、下は雨のすじ */}
+      {/* 遠くの台風：外は薄い筋の円盤、中は立体の雲（らせんの腕・目の壁の塔）、下は雨のすじ。日の当たる上は白く、影の側は青灰 */}
       <group position={TY_P} visible={tyO > 0.01} scale={tyS}>
-        <mesh position={[0, 30, 0]} rotation={[-Math.PI / 2, 0, 1.2]} scale={430} userData={{lintSkip: true}}>
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial map={ty} transparent opacity={0.75 * tyO} depthWrite={false} toneMapped={false} color={warm > 0.5 ? '#9a8f99' : '#7e8a9a'} side={THREE.DoubleSide} />
-        </mesh>
-        {[0, 1, 2].map((k) => (
-          <mesh key={k} position={[0, 30 + k * 3, 0]} rotation={[-Math.PI / 2, 0, k * 0.7]} scale={130 - k * 26} userData={{lintSkip: true}}>
+        <group rotation={[0, spin, 0]}>
+          <mesh position={[0, 10, 0]} rotation={[-Math.PI / 2, 0, 1.2]} scale={430} userData={{lintSkip: true}}>
             <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial map={ty} transparent opacity={tyO * (k === 0 ? 0.95 : 0.6)} depthWrite={false} toneMapped={false} color={new THREE.Color('#c3ccd6').lerp(new THREE.Color('#ffffff'), k * 0.3)} side={THREE.DoubleSide} />
+            <meshBasicMaterial map={ty} transparent opacity={0.55 * tyO} depthWrite={false} toneMapped={false} color={warm > 0.5 ? '#a59aa3' : '#c5d0dc'} side={THREE.DoubleSide} />
           </mesh>
-        ))}
-        {Array.from({length: 54}, (_, i) => {
-          const a = (i / 54) * Math.PI * 2 + rnd(i) * 0.2, r = 30 + rnd(i + 5) * 55;
-          const s = 16 + rnd(i + 11) * 22 + (r < 50 ? 14 : 0);
-          return (
-            <mesh key={i} position={[Math.cos(a) * r, -6 + s * 0.3, Math.sin(a) * r]} rotation={[0, face(Math.cos(a) * r, Math.sin(a) * r), 0]} scale={[s * 1.5, s, 1]} userData={{lintSkip: true, billboard: true}}>
-              <planeGeometry args={[1, 1]} />
-              <meshBasicMaterial map={puffTex(i % 4)} transparent opacity={tyO} depthWrite={false} toneMapped={false} color={new THREE.Color('#6f7a8a').lerp(new THREE.Color('#c9d0d8'), rnd(i + 2) * 0.45 + warm * 0.2)} />
-            </mesh>
-          );
-        })}
+          <mesh position={[0, 12, 0]} rotation={[-Math.PI / 2, 0, 0.4]} scale={190} userData={{lintSkip: true}}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={ty} transparent opacity={0.9 * tyO} depthWrite={false} toneMapped={false} color={warm > 0.5 ? '#bdb3b8' : '#e4eaf1'} side={THREE.DoubleSide} />
+          </mesh>
+          <TyBody o={tyO} warm={warm} />
+        </group>
+        {/* 海に落ちる雲の影（日の反対側へずらす） */}
+        <mesh position={[-14, -6.0, 10]} rotation={[-Math.PI / 2, 0, 0.9 + spin]} scale={175} userData={{lintSkip: true}}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={ty} transparent opacity={0.45 * tyO} depthWrite={false} color="#0e1c2c" />
+        </mesh>
         {/* 雲の底と海のあいだ：雨で煙る帯 */}
         <mesh position={[0, -2.5, 0]} userData={{lintSkip: true}}>
           <cylinderGeometry args={[62, 62, 7.5, 64, 1, true]} />
-          <meshBasicMaterial map={rain} transparent opacity={0.7 * tyO} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} color="#8e98a6" />
+          <meshBasicMaterial map={rain} transparent opacity={0.45 * tyO} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} color="#8e98a6" />
         </mesh>
         {Array.from({length: 22}, (_, i) => {
           const a = (i / 22) * Math.PI * 2, r = 25 + rnd(i + 30) * 50;
@@ -375,9 +423,10 @@ export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: n
 };
 
 // 海岸の町：家・道・街灯・木・電柱・車。手前の通り（x 40〜52, z -30〜-37）は人の動きのために空けておく
-const WALLS = ['#f2c4a8', '#a9c7e0', '#f0d79a', '#bcd8b4', '#e6c2d8', '#d7dde6', '#f5e6c8'];
-const ROOFS = ['#b35a4a', '#4a6a9a', '#5f7f4f', '#8a5a7a', '#3f5f6f', '#a0704a'];
-const HOUSES: [number, number, number, string, string][] = [];
+const WALLS = ['#f2c4a8', '#a9c7e0', '#f0d79a', '#bcd8b4', '#e6c2d8', '#d7dde6', '#f5e6c8', '#c9b8a6', '#e9e4da'];
+const ROOFS = ['#b35a4a', '#4a6a9a', '#5f7f4f', '#8a5a7a', '#3f5f6f', '#a0704a', '#5a5a62', '#7a3f35'];
+// 家の形：0 平屋・1 2階建て・2 横長＋車庫・3 平らな屋根の四角い家・4 たて長＋ポーチ
+const HOUSES: [number, number, number, string, string, number][] = [];
 {
   let i = 0;
   for (const [z, face] of [[-41.6, 0], [-34.2, Math.PI], [-28.4, 0], [-22.6, Math.PI]] as [number, number][])
@@ -385,17 +434,98 @@ const HOUSES: [number, number, number, string, string][] = [];
       const x = 8 + c * 5.4 + (rnd(i) - 0.5) * 0.8;
       if (Math.abs(x - 27) < 2.6) continue;
       if (x > 39 && z < -30) continue; // 手前の通りは人の場面として空ける（2軒は別に置く）
-      HOUSES.push([x, z + (rnd(i + 8) - 0.5) * 0.6, face + (rnd(i + 3) - 0.5) * 0.25, WALLS[i % 7], ROOFS[(i * 5) % 6]]);
+      const kind0 = (i * 3 + Math.floor(rnd(i + 21) * 2)) % 5;
+      const low = z > -36 && z < -32 && x > 28; // 最後のカット（家族の後ろ）の手前の家は低い形だけ
+      HOUSES.push([x, z + (rnd(i + 8) - 0.5) * 0.6, face + (rnd(i + 3) - 0.5) * 0.25, WALLS[(i * 4) % 9], ROOFS[(i * 5) % 8], low ? (kind0 % 2 === 0 ? 0 : 2) : kind0]);
     }
 }
+// 郵便受け（柱と箱）
+const Mailbox: React.FC<{at: V3}> = ({at}) => (
+  <group position={at}>
+    <RBox w={0.035} h={0.3} d={0.035} r={0.008} at={[0, 0, 0]} color="#6b5a48" shadow={false} />
+    <RBox w={0.1} h={0.08} d={0.14} r={0.02} at={[0, 0.3, 0]} color="#c0392b" shadow={false} sink />
+  </group>
+);
+const glassM = (glow: number) =>
+  glow > 0 ? <meshStandardMaterial color="#ffe0a0" emissive="#ffc870" emissiveIntensity={1.4 * glow} roughness={0.6} /> : <meshStandardMaterial color="#5f7d99" roughness={0.25} metalness={0.1} />;
+// 平らな屋根の四角い家（壁・へり・横長の窓・入口のひさし）
+const BoxHouse: React.FC<{wall: string; glow: number}> = ({wall, glow}) => {
+  const w = 1.3, d = 1.05, h = 1.25;
+  return (
+    <group>
+      <RBox w={w + 0.06} h={0.08} d={d + 0.06} r={0.02} at={[0, 0, 0]} color="#cfc6b8" shadow={false} />
+      <RBox w={w} h={h} d={d} r={0.03} at={[0, 0.08, 0]} color={wall} shadow={false} />
+      <RBox w={w + 0.04} h={0.07} d={d + 0.04} r={0.015} at={[0, 0.08 + h, 0]} color="#e8e8e4" shadow={false} sink />
+      {[0.42, 0.95].map((y) => (
+        <mesh key={y} position={[-0.18, 0.08 + y, d / 2 + 0.006]} userData={{lintSkip: true}}>
+          <planeGeometry args={[0.7, 0.2]} />
+          {glassM(glow)}
+        </mesh>
+      ))}
+      <RBox w={0.26} h={0.5} d={0.03} r={0.012} at={[0.4, 0.08, d / 2 + 0.012]} color="#3c3f44" shadow={false} />
+      <RBox w={0.46} h={0.035} d={0.26} r={0.01} at={[0.4, 0.66, d / 2 + 0.13]} color="#e8e8e4" shadow={false} sink />
+    </group>
+  );
+};
+// 家：形の番号で、大きさ・階数・屋根・付け足し（車庫・ポーチ・ベランダ）を変える
+export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; roof: string; kind: number; glow: number; seed: number}> = ({at, rotY, s, wall, roof, kind, glow, seed}) => {
+  const dims = [
+    {w: 1.4, d: 1.1, h: 0.9},
+    {w: 1.2, d: 1.05, h: 1.45},
+    {w: 1.75, d: 1.0, h: 0.78},
+    {w: 1.3, d: 1.05, h: 1.25},
+    {w: 1.1, d: 1.3, h: 1.0},
+  ][kind];
+  return (
+    <group position={at} rotation={[0, rotY, 0]} scale={s * (0.92 + 0.16 * rnd(seed + 50))}>
+      {kind === 3 ? <BoxHouse wall={wall} glow={glow} /> : <House at={[0, 0, 0]} w={dims.w} d={dims.d} h={dims.h} wall={wall} roof={roof} glow={glow} />}
+      {/* 2階建て：2階の窓の列とベランダ */}
+      {kind === 1 && (
+        <group>
+          {[-1, 1].map((q) => (
+            <mesh key={q} position={[q * 0.3, 1.36, dims.d / 2 + 0.006]} userData={{lintSkip: true}}>
+              <planeGeometry args={[0.24, 0.22]} />
+              {glassM(glow)}
+            </mesh>
+          ))}
+          <RBox w={0.9} h={0.05} d={0.22} r={0.01} at={[0, 1.08, dims.d / 2 + 0.11]} color="#f1efe9" shadow={false} sink />
+          <RBox w={0.9} h={0.16} d={0.02} r={0.005} at={[0, 1.13, dims.d / 2 + 0.215]} color="#f1efe9" shadow={false} sink />
+        </group>
+      )}
+      {/* 横長の家：横に車庫（シャッター） */}
+      {kind === 2 && (
+        <group position={[dims.w / 2 + 0.36, 0, 0.05]}>
+          <RBox w={0.66} h={0.62} d={0.9} r={0.02} at={[0, 0, 0]} color={WALLS[(seed + 3) % 9]} shadow={false} />
+          <RBox w={0.72} h={0.05} d={0.96} r={0.01} at={[0, 0.62, 0]} color="#8a8f96" shadow={false} sink />
+          <mesh position={[0, 0.27, 0.456]} userData={{lintSkip: true}}>
+            <planeGeometry args={[0.5, 0.46]} />
+            <meshStandardMaterial color="#b9bec5" roughness={0.6} />
+          </mesh>
+        </group>
+      )}
+      {/* たて長の家：屋根つきのポーチと柱 */}
+      {kind === 4 && (
+        <group position={[0, 0, dims.d / 2]}>
+          <RBox w={0.7} h={0.04} d={0.3} r={0.01} at={[0, 0.62, 0.15]} color={roof} shadow={false} sink />
+          {[-0.3, 0.3].map((x) => (
+            <RBox key={x} w={0.04} h={0.54} d={0.04} r={0.01} at={[x, 0.08, 0.27]} color="#f1efe9" shadow={false} />
+          ))}
+        </group>
+      )}
+      {/* 小物：郵便受け・鉢植え */}
+      <Mailbox at={[dims.w / 2 - 0.1, 0, dims.d / 2 + 0.5]} />
+      {seed % 2 === 0 && <Plant at={[-dims.w / 2 + 0.12, 0, dims.d / 2 + 0.18]} s={0.32} seed={seed + 2} />}
+    </group>
+  );
+};
 export const Town: React.FC<{lit: number}> = ({lit}) => (
   <group>
     <Road at={[30, -5.99, -37.8]} rotY={0} len={60} w={2.0} />
     <Road at={[27, -5.985, -27]} rotY={Math.PI / 2} len={18} w={1.6} />
     <Road at={[30, -5.99, -25.5]} rotY={0} len={50} w={1.6} />
-    {HOUSES.map(([x, z, r, wall, roof], i) => (
+    {HOUSES.map(([x, z, r, wall, roof, kind], i) => (
       <group key={i}>
-        <House at={[x, -6, z]} rotY={r} s={2.5} wall={wall} roof={roof} glow={lit} />
+        <VHouse at={[x, -6, z]} rotY={r} s={2.5} wall={wall} roof={roof} kind={kind} glow={lit} seed={i} />
         <Fence at={[x, -6, z + 2.0 * Math.sign(Math.cos(r))]} len={4.2} h={0.55} color="#f4f1ea" />
         {i % 3 === 0 && <Bush at={[x + 2.3, -6, z]} s={1.4} seed={i} />}
         {i % 4 === 1 && <Tree at={[x - 2.3, -6, z - 0.8]} s={1.9} seed={i} />}
@@ -494,7 +624,16 @@ const SillCounter: React.FC = () => (
     })}
   </group>
 );
-export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture}> = ({scr, ped, satTex}) => (
+const floorLightTex = () =>
+  canvasTex('wx2-floorlight', 128, 256, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.55, 'rgba(255,255,255,0.35)');
+    gr.addColorStop(1, 'rgba(255,255,255,1)');
+    g.fillStyle = gr;
+    g.fillRect(10, 0, 108, 256);
+  });
+export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture; sun?: number}> = ({scr, ped, satTex, sun = 0}) => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} userData={{lintSkip: true}}>
       <circleGeometry args={[9.3, 72]} />
@@ -637,6 +776,17 @@ export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture}>
       </group>
     ))}
     <SillCounter />
+    {/* 窓から床に落ちる光（桟の数だけ、窓ぎわが明るく奥へ消える）。sun で強さが変わる */}
+    {sun > 0.01 &&
+      Array.from({length: 8}, (_, i) => {
+        const a = Math.PI * (WA0 + ((WA1 - WA0) * (i + 0.5)) / 8);
+        return (
+          <mesh key={i} position={[Math.sin(a) * 5.6 + 0.9, 0.012, Math.cos(a) * 5.6]} rotation={[-Math.PI / 2, 0, a + 0.3]} userData={{lintSkip: true}}>
+            <planeGeometry args={[1.7, 5.6]} />
+            <meshBasicMaterial map={floorLightTex()} transparent opacity={0.36 * sun} depthWrite={false} blending={THREE.AdditiveBlending} color="#dce8ff" toneMapped={false} />
+          </mesh>
+        );
+      })}
     {/* 台座 */}
     <mesh position={[0, 0.2, 0]}>
       <cylinderGeometry args={[0.95, 1.1, 0.4, 48]} />
