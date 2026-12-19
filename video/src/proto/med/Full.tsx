@@ -34,8 +34,12 @@ const Aka: React.FC<{at: V3; s: number; power?: number; f: number}> = ({at, s, p
   <group position={at}>
     <AiNet2 f={f} s={s} col="#2f6dff" power={power} />
     <mesh userData={{lintSkip: true}}>
-      <sphereGeometry args={[s * 1.25, 32, 24]} />
-      <meshBasicMaterial color="#4f86ff" transparent opacity={0.1 + 0.14 * power} depthWrite={false} toneMapped={false} />
+      <sphereGeometry args={[s * 0.95, 32, 24]} />
+      <meshBasicMaterial color="#1c3c8c" transparent opacity={0.28 + 0.2 * power} depthWrite={false} />
+    </mesh>
+    <mesh userData={{lintSkip: true}}>
+      <sphereGeometry args={[s * 1.3, 32, 24]} />
+      <meshBasicMaterial color="#4f86ff" transparent opacity={0.12 + 0.12 * power} depthWrite={false} toneMapped={false} />
     </mesh>
     <pointLight intensity={2.5 * power} distance={5} color="#7fa8ff" />
   </group>
@@ -81,14 +85,14 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
 
   // 画角（1画角1回、ゆっくり寄るか引く。切り替えは語の瞬間）
   const shots: Shot[] = [
-    {id: 'sign', from: 0, to: kSono - 0.05, a: {pos: [0.2, 1.6, -3.2], look: [0, 4.6, -11]}, b: {pos: [0.3, 1.7, -1.6], look: [0, 4.3, -11]}, fov: 50},
+    {id: 'sign', from: 0, to: kSono - 0.05, a: {pos: [0.6, 2.9, -5.4], look: [5.6, 4.5, -11]}, b: {pos: [0.3, 2.7, -4.4], look: [5.4, 4.4, -11]}, fov: 52},
     {id: 'rack', from: kSono - 0.05, to: L(2).start - 0.15, a: {pos: [-1.95, 1.4, 3.3], look: [-2.75, 0.9, 1.05]}, b: {pos: [-2.05, 1.32, 2.85], look: [-2.75, 0.88, 1.1]}, fov: 40},
     {id: 'gate', from: L(2).start - 0.15, to: kRes - 0.05, a: {pos: [0.5, 1.7, 3.6], look: [0, 3.0, -3.9]}, b: {pos: [0.3, 1.9, 1.4], look: [0, 3.25, -3.9]}, fov: 46},
     {id: 'desk', from: kRes - 0.05, to: L(3).start - 0.15, a: {pos: [-2.0, 1.5, 4.4], look: [-2.75, 0.95, 0.8]}, b: {pos: [-2.0, 1.4, 3.7], look: [-2.75, 0.95, 0.8]}, fov: 40},
-    {id: 'learn', from: L(3).start - 0.15, to: L(4).start - 0.15, a: {pos: [-0.9, 2.0, -0.2], look: [-4.4, 1.8, -4.6]}, b: {pos: [-1.2, 2.1, -1.3], look: [-4.6, 1.8, -4.7]}, fov: 50},
+    {id: 'learn', from: L(3).start - 0.15, to: L(4).start - 0.15, a: {pos: [-0.9, 2.1, -0.2], look: [-4.4, 2.3, -4.6]}, b: {pos: [-1.2, 2.2, -1.3], look: [-4.6, 2.3, -4.7]}, fov: 50},
     {id: 'wide', from: L(4).start - 0.15, to: L(5).start - 0.15, a: {pos: [1.6, 3.6, 5.2], look: [-0.6, 1.9, -10]}, b: {pos: [2.4, 4.6, 7.6], look: [-0.8, 1.75, -10]}, fov: 50},
-    {id: 'dish', from: L(5).start - 0.15, to: L(6).start - 0.15, a: {pos: [-1.55, 1.55, 2.75], look: [-2.05, 0.6, 1.2]}, b: {pos: [-1.7, 1.4, 2.35], look: [-2.05, 0.6, 1.2]}, fov: 40},
-    {id: 'record', from: L(6).start - 0.15, to: L(7).start - 0.15, a: {pos: [-1.55, 1.4, 3.1], look: [-3.05, 0.92, 1.0]}, b: {pos: [-1.7, 1.32, 2.7], look: [-3.05, 0.92, 1.0]}, fov: 40},
+    {id: 'dish', from: L(5).start - 0.15, to: L(6).start - 0.15, a: {pos: [-1.3, 1.75, 3.4], look: [-2.3, 0.95, 1.0]}, b: {pos: [-1.42, 1.7, 3.05], look: [-2.3, 0.95, 1.0]}, fov: 44},
+    {id: 'record', from: L(6).start - 0.15, to: L(7).start - 0.15, a: {pos: [-2.5, 1.28, 3.6], look: [-3.15, 1.0, 1.2]}, b: {pos: [-2.6, 1.22, 3.2], look: [-3.15, 1.0, 1.2]}, fov: 40},
     {id: 'next', from: L(7).start - 0.15, to: 9999, a: {pos: [0.35, 1.62, 3.5], look: [-1.15, 0.82, 0.95]}, b: {pos: [1.6, 2.6, 6.2], look: [-0.9, 1.4, -6]}, fov: 46},
   ];
   const si = Math.max(0, shots.findIndex((s) => t >= s.from && t < s.to));
@@ -117,7 +121,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     const born = kTen + (d / 60) * 3.5;
     const s = eb(ip(t, [born, born + 0.35], [0, 1]));
     const gold = h1(b.k * 3.3) < 0.25;
-    return [s * (gold ? 1.25 : 1), gold ? '#ffc94a' : '#6fb6ff'];
+    return [s * (gold ? 1.4 : 1.15), gold ? '#ffb020' : '#2f7dff'];
   };
   // 3行目：最初の棚を一段ずつ読む光
   const scanX = ip(t, [kKiroku - 0.2, kKata + 1.2], [-STACK.x0 - 0.1, -STACK.x0 - STACK.len - 0.2]);
@@ -125,16 +129,17 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     if (t < kKiroku - 0.2 || t > L(4).start + 1) return [0, '#fff'];
     const dx = b.p[0] - scanX;
     const act = h1(b.k * 7.7) < 0.06; // 効いた記録（全体のごく一部）
-    if (dx > 0 && dx < 0.35) return [0.8, '#8fd0ff'];
-    if (dx >= 0.35 && act) return [1.1 * eo(ip(dx, [0.35, 0.8], [0, 1])), '#ffc94a'];
+    if (dx > 0 && dx < 0.35) return [0.5, '#2f7dff'];
+    if (dx >= 0.35 && act) return [0.75 * eo(ip(dx, [0.35, 0.8], [0, 1])), '#ffb020'];
     return [0, '#fff'];
   };
 
   // アカツキ
-  const sleepP: V3 = [DESK[0] + 1.12, BENCH_H + 0.12, DESK[2] + 0.12];
+  const sleepP: V3 = [DESK[0] + 0.45, BENCH_H + 0.17, DESK[2] + 0.3];
   const learnP: V3 = [-4.6, 2.2, -3.9];
   const aisleP: V3 = [0, 3.0, -9];
-  const deskAirP: V3 = [-1.75, 1.6, 0.75];
+  const deskAirP: V3 = [-1.75, 1.2, 0.75];
+  const recAirP: V3 = [-2.55, 1.6, 0.6];
   const standP: V3 = [-1.25, 1.65, 0.75];
   let akaP: V3 = sleepP;
   let akaS = 0.1;
@@ -143,33 +148,38 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     const up = eo(ip(t, [kAka, kAka + 0.8], [0, 1]));
     const go = sm(ip(t, [kAka + 0.6, k39 + 0.4], [0, 1]));
     akaP = lerp3(lerp3(sleepP, [sleepP[0], 1.8, sleepP[2]], up), learnP, go);
-    akaS = 0.1 + 0.2 * up;
+    akaS = 0.1 + 0.28 * up;
     akaPow = 0.25 + 0.75 * up;
   }
   if (t >= L(4).start - 0.2) {
     akaP = lerp3(learnP, aisleP, sm(ip(t, [kSoshite, k1208b + 0.6], [0, 1])));
-    akaS = 0.3 + 0.2 * eo(ip(t, [kSoshite, kTen], [0, 1]));
+    akaS = 0.38 + 0.2 * eo(ip(t, [kSoshite, kTen], [0, 1]));
     akaPow = 1;
   }
   if (t >= L(5).start - 0.2) {
     akaP = deskAirP;
-    akaS = 0.22;
+    akaS = 0.26;
+  }
+  if (t >= L(6).start - 0.2) {
+    akaP = recAirP;
+    akaS = 0.18;
   }
   if (t >= L(7).start - 0.2) {
     akaP = lerp3(standP, [STAND[0] - 0.1, 1.75, STAND[2] - 0.15], sm(ip(t, [kTsugi, kTsugi + 1], [0, 1])));
-    akaS = 0.22;
+    akaS = 0.26;
   }
 
   // 吊り看板の降りる動き
   const signDrop = (kk: number) => 3.2 * (1 - eb(ip(t, [kk - 0.05, kk + 0.6], [0, 1])));
   const bigY = 4.9 + signDrop(k1208) + 0.15 * bump(t, k1208b, 0.5);
-  const learnY = 4.3 + signDrop(k39);
+  const learnY = 3.75 + signDrop(k39);
 
   // 研究者
   const testedK = t < L(5).start ? (t > k283 ? 0.35 * eo(ip(t, [k283, k283 + 1.2], [0, 1])) : 0) : ip(t, [k283b, kOoku + 0.8], [0.35, 1]);
   const clearK = eo(ip(t, [kTome, kTome + 0.9], [0, 1]));
+  const failK = ip(t, [kKikan, kKikan + 0.8], [0, 1]);
   const molO = eb(ip(t, [kHone, kHone + 0.7], [0, 1]));
-  const recStage = t < kMouse ? 0 : t < kHeri ? 0.5 : t < kHito ? 1 : t < kMada ? 2 : 3;
+  const recStage = t < kMouse - 0.1 ? 0 : t < kHito ? 1 : t < kMada ? 2 : 3;
   const recUp = eo(ip(t, [L(6).start - 0.2, kMouse + 0.2], [0, 1]));
   const growth = ip(t, [kKiki, kMrsa + 1.4], [0.15, 1]);
   const tubeY = ip(t, [kKusuri, kDemo7 + 0.1], [0.42, 0.05]);
@@ -200,7 +210,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         <GlowSet list={first} fn={glowScan} />
         <Gate z={-3.9} />
         {/* 看板（世界の中に吊るす数字） */}
-        <HangSign at={[0, bigY, -11]} w={4.4} tex={hangTex('12,076,365', '点数をつけた化合物の数', 'all')} />
+        <HangSign at={[6.0, bigY, -11]} w={4.4} tex={hangTex('12,076,365', '点数をつけた化合物の数', 'all')} />
         {t > k39 - 0.1 && <HangSign at={[-4.6, learnY, stackZ(0) + 0.9]} w={2.6} tex={hangTex('39,312', 'まず学んだ実験の記録', 'learn')} />}
         {/* 入口の銘板のきらめき（「資料庫」で） */}
         {bump(t, kShiryo, 0.7) > 0.01 && (
@@ -215,13 +225,13 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         <group position={[DESK[0], BENCH_H, DESK[2]]}>
           <Microscope at={[-0.62, 0, -0.08]} rotY={Math.PI + 0.3} />
           <group scale={1 + 0.12 * bump(t, k283, 0.5) + 0.12 * bump(t, k283b, 0.5)} position={[-0.22, 0, 0.14]}>
-            <TubeRack at={[0, 0, 0]} label={rackTex()} tested={testedK} />
+            <TubeRack at={[0, 0, 0]} label={rackTex()} tested={testedK} hit={clearK} />
           </group>
           {Array.from({length: 8}, (_, i) => {
             const x = 0.15 + (i % 4) * 0.19;
             const z = -0.12 + Math.floor(i / 4) * 0.2;
             const win = i === 2 || i === 5;
-            return <Dish key={i} at={[x, 0, z]} seed={i + 3} clear={win ? clearK : 0} />;
+            return <Dish key={i} at={[x, 0, z]} seed={i + 3} clear={win ? clearK : 0} grow={win ? 0 : failK} />;
           })}
           {clearK > 0.05 &&
             [2, 5].map((i) => {
@@ -235,9 +245,9 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
                 </mesh>
               );
             })}
-          <Monitor at={[0.92, 0, -0.22]} rotY={-0.35} tex={growthTex(Math.round(growth * 20) / 20)} />
+          <Monitor at={[0.92, 0, -0.22]} rotY={-0.35} tex={growthTex(Math.round(growth * 20) / 20, Math.round(clearK * 10) / 10)} />
           <OpenNotebook at={[-0.55, 0, -0.22]} rotY={Math.PI + 0.15} />
-          <Mug at={[0.72, 0, 0.32]} color="#81b29a" />
+          <Mug at={[0.95, 0, 0.25]} color="#81b29a" />
           <DeskLamp at={[-1.05, 0, -0.3]} rotY={-2.2} on />
           {molO > 0.01 && (
             <group position={[0.35, 0, 0.27]}>
@@ -304,7 +314,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="bob" hair="#2e2622" glasses="square" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
         )}
         {/* 同僚（奥の机で記録を整理） */}
-        <Person2 at={[-4.75, 0, -0.6]} rotY={-Math.PI / 2} s={PS} pose="clipboard" outfit="labcoat" hairStyle="short" hair="#4a3a30" face="focus" t={t} />
+        {shot !== 'record' && <Person2 at={[-4.75, 0, -0.6]} rotY={-Math.PI / 2} s={PS} pose="clipboard" outfit="labcoat" hairStyle="short" hair="#4a3a30" face="focus" t={t} />}
 
         <Aka at={akaP} s={akaS} power={akaPow} f={f} />
         {/* 点数の波の輪 */}

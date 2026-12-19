@@ -201,7 +201,7 @@ export const Bottles: React.FC<{glow?: (b: Bottle) => number; dim?: number}> = (
 // 光る小瓶の組（毎コマ大きさだけ変える）。list は光らせ得る小瓶、fn が 0〜1 と色を返す
 export const GlowSet: React.FC<{list: Bottle[]; fn: (b: Bottle) => [number, string]}> = ({list, fn}) => {
   const mesh = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({color: '#ffffff', toneMapped: false}), Math.max(1, list.length));
+    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.14, 12, 8), new THREE.MeshBasicMaterial({color: '#ffffff', toneMapped: false}), Math.max(1, list.length));
     m.userData.lintSkip = true;
     m.frustumCulled = false;
     return m;
@@ -421,8 +421,9 @@ export const Bench: React.FC<{at: V3; w: number; d: number; rotY?: number}> = ({
 );
 
 // 寒天の皿（菌の点々。clear=1 で菌が消え、透明な輪が広がる）
-const dishTex = (seed: number, clear: number) =>
-  canvasTex('med-dish' + seed + '_' + (Math.round(clear * 20) / 20).toFixed(2), 256, 256, (g) => {
+const dishTex = (seed: number, clear: number, grow = 0) =>
+  canvasTex('med-dish' + seed + '_' + (Math.round(clear * 20) / 20).toFixed(2) + '_' + (Math.round(grow * 10) / 10).toFixed(1), 256, 256, (g) => {
+    grow = Math.round(grow * 10) / 10;
     g.fillStyle = C.agar;
     g.beginPath();
     g.arc(128, 128, 124, 0, Math.PI * 2);
@@ -435,8 +436,20 @@ const dishTex = (seed: number, clear: number) =>
       if (h1(seed * 13 + i * 3) > keep) continue;
       g.fillStyle = i % 3 ? '#d9cfa4' : '#c2b688';
       g.beginPath();
-      g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 4 + h1(i + seed) * 7, 0, Math.PI * 2);
+      g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, (4 + h1(i + seed) * 7) * (1 + 0.9 * grow), 0, Math.PI * 2);
       g.fill();
+    }
+    if (grow > 0.3) {
+      // 効かなかった皿：菌が広がったまま、赤い×
+      g.strokeStyle = `rgba(200,70,55,${Math.min(1, (grow - 0.3) / 0.5)})`;
+      g.lineWidth = 22;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(62, 62);
+      g.lineTo(194, 194);
+      g.moveTo(194, 62);
+      g.lineTo(62, 194);
+      g.stroke();
     }
     if (clear > 0.5) {
       g.fillStyle = `rgba(160,225,215,${0.55 * (clear - 0.5) * 2})`;
@@ -451,7 +464,7 @@ const dishTex = (seed: number, clear: number) =>
     }
   });
 
-export const Dish: React.FC<{at: V3; seed: number; clear?: number; r?: number}> = ({at, seed, clear = 0, r = 0.075}) => (
+export const Dish: React.FC<{at: V3; seed: number; clear?: number; grow?: number; r?: number}> = ({at, seed, clear = 0, grow = 0, r = 0.075}) => (
   <group position={at}>
     <mesh position={[0, 0.006, 0]}>
       <cylinderGeometry args={[r, r, 0.012, 32]} />
@@ -459,7 +472,7 @@ export const Dish: React.FC<{at: V3; seed: number; clear?: number; r?: number}> 
     </mesh>
     <mesh position={[0, 0.0125, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
       <circleGeometry args={[r * 0.95, 32]} />
-      <meshStandardMaterial map={dishTex(seed, clear)} roughness={0.6} />
+      <meshStandardMaterial map={dishTex(seed, clear, grow)} roughness={0.6} />
     </mesh>
     <mesh position={[0, 0.02, 0]} userData={{lintSkip: true}}>
       <cylinderGeometry args={[r * 1.03, r * 1.03, 0.012, 32, 1, true]} />
@@ -469,7 +482,7 @@ export const Dish: React.FC<{at: V3; seed: number; clear?: number; r?: number}> 
 );
 
 // 試験管立て（283本を試す見立て。札は台の正面）
-export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; tested?: number}> = ({at, rotY = 0, label, tested = 0}) => (
+export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; tested?: number; hit?: number}> = ({at, rotY = 0, label, tested = 0, hit = 0}) => (
   <group position={at} rotation={[0, rotY, 0]}>
     <RBox w={0.5} h={0.035} d={0.14} r={0.01} at={[0, 0, 0]} color="#e7eef0" shadow={false} />
     <RBox w={0.5} h={0.02} d={0.14} r={0.008} at={[0, 0.1, 0]} color="#e7eef0" shadow={false} />
@@ -479,6 +492,7 @@ export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; te
     {Array.from({length: 16}, (_, i) =>
       [0, 1].map((r) => {
         const done = i + r * 16 < tested * 32;
+        const isHit = hit > 0 && ((i === 5 && r === 0) || (i === 11 && r === 1));
         return (
           <group key={i + '_' + r} position={[-0.21 + i * 0.028, 0.02, -0.03 + r * 0.06]}>
             <mesh position={[0, 0.07, 0]}>
@@ -487,7 +501,7 @@ export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; te
             </mesh>
             <mesh position={[0, 0.035, 0]} userData={{lintSkip: true}}>
               <cylinderGeometry args={[0.0085, 0.0085, 0.06, 8]} />
-              <meshStandardMaterial color={done ? '#9fd3c7' : ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#b48ead'][Math.floor(h1(i * 5 + r) * 5)]} />
+              <meshStandardMaterial emissive={isHit ? '#ffb020' : '#000000'} emissiveIntensity={isHit ? 1.5 * hit : 0} color={isHit ? '#ffc94a' : done ? (hit > 0 ? '#aab4b8' : '#9fd3c7') : ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#b48ead'][Math.floor(h1(i * 5 + r) * 5)]} />
             </mesh>
           </group>
         );
@@ -642,6 +656,19 @@ export const recordTex = (stage = 3) =>
     g.fillStyle = '#b0563f';
     g.font = `900 84px ${ZSANS}`;
     if (stage >= 3) g.fillText('まだ確かめていない', 70, 590);
+    // マウスの絵（右上）
+    g.fillStyle = '#8c9aa3';
+    g.beginPath(); g.ellipse(860, 150, 78, 46, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(790, 112, 26, 26, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(925, 128, 34, 30, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#8c9aa3'; g.lineWidth = 8; g.beginPath(); g.moveTo(785, 165); g.quadraticCurveTo(730, 200, 720, 150); g.stroke();
+    g.fillStyle = '#22394a'; g.beginPath(); g.arc(945, 122, 6, 0, Math.PI * 2); g.fill();
+    if (stage >= 1) { g.strokeStyle = '#2f8a6e'; g.lineWidth = 14; g.beginPath(); g.moveTo(800, 250); g.lineTo(840, 290); g.lineTo(920, 210); g.stroke(); }
+    // 人の絵（右下）
+    g.fillStyle = '#8c9aa3';
+    g.beginPath(); g.arc(910, 410, 38, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.roundRect(855, 456, 110, 110, 40); g.fill();
+    if (stage >= 3) { g.fillStyle = '#b0563f'; g.font = `900 120px ${ZSANS}`; g.textAlign = 'center'; g.fillText('?', 910, 690); }
   });
 
 export const Easel: React.FC<{at: V3; rotY?: number; tex: THREE.Texture; w?: number}> = ({at, rotY = 0, tex, w = 0.62}) => {
@@ -661,8 +688,8 @@ export const Easel: React.FC<{at: V3; rotY?: number; tex: THREE.Texture; w?: num
 };
 
 // 増えていく菌の皿をうつす小さな画面（机の奥）
-export const growthTex = (prog = 1) =>
-  canvasTex('med-growth' + prog.toFixed(2), 640, 400, (g) => {
+export const growthTex = (prog = 1, drop = 0) =>
+  canvasTex('med-growth' + prog.toFixed(2) + '_' + drop.toFixed(2), 640, 400, (g) => {
     g.fillStyle = '#e8f0ef';
     g.fillRect(0, 0, 640, 400);
     g.strokeStyle = '#b9c9cb';
@@ -681,6 +708,19 @@ export const growthTex = (prog = 1) =>
       x === 0 ? g.moveTo(50 + x, y) : g.lineTo(50 + x, y);
     }
     g.stroke();
+    if (drop > 0) {
+      // 見つけた物質を入れた皿：途中から菌が減る（緑）
+      g.strokeStyle = '#2f8a6e';
+      g.lineWidth = 12;
+      g.beginPath();
+      const y0 = 340 - 260 / (1 + Math.exp(-(250 - 300) / 60));
+      g.moveTo(300, y0);
+      for (let x = 250; x <= 250 + 310 * drop; x += 8) {
+        const y = y0 + (330 - y0) * (1 - Math.exp(-(x - 250) / 90));
+        g.lineTo(50 + x, y);
+      }
+      g.stroke();
+    }
     g.fillStyle = '#22394a';
     g.font = `900 52px ${ZSANS}`;
     g.fillText('MRSA', 50, 52);
