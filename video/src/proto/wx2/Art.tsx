@@ -175,7 +175,7 @@ const seaTex = () => {
     return [c(120), c(160), c(190), 255];
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(40, 20);
+  t.repeat.set(67, 60);
   return t;
 };
 // 外の世界：岬・海・海岸の町・遠くの台風
@@ -268,7 +268,7 @@ const shellTex = (lit: number) =>
     for (let i = 0; i < 32; i++) g.fillRect(i * 32, 104, 4, 84);
   });
 
-export const Outside: React.FC<{warm: number; tyO?: number; lit: number; town?: boolean; people?: React.ReactNode; cam: V3}> = ({warm, tyO = 1, lit, town = true, people, cam}) => {
+export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: number; town?: boolean; people?: React.ReactNode; cam: V3}> = ({warm, tyO = 1, tyS = 1, lit, town = true, people, cam}) => {
   const face = (x: number, z: number) => Math.atan2(cam[0] - (TY_P[0] + x), cam[2] - (TY_P[2] + z));
   const ty = typhoonTex();
   const rain = rainTex();
@@ -293,7 +293,7 @@ export const Outside: React.FC<{warm: number; tyO?: number; lit: number; town?: 
       </mesh>
       {/* 海 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, SEA_Y, -120]} userData={{lintSkip: true}}>
-        <planeGeometry args={[600, 300]} />
+        <planeGeometry args={[1000, 900]} />
         <meshStandardMaterial map={seaTex()} color={new THREE.Color('#6f93ad').lerp(new THREE.Color('#8a90a8'), warm * 0.5)} roughness={0.55} metalness={0} />
       </mesh>
       {/* 陸（岬の台地と海岸の平地） */}
@@ -334,7 +334,7 @@ export const Outside: React.FC<{warm: number; tyO?: number; lit: number; town?: 
       {town && <Town lit={lit} />}
       {people}
       {/* 遠くの台風：上は渦の円盤、縁は積乱雲の壁、下は雨のすじ */}
-      <group position={TY_P} visible={tyO > 0.01}>
+      <group position={TY_P} visible={tyO > 0.01} scale={tyS}>
         <mesh position={[0, 30, 0]} rotation={[-Math.PI / 2, 0, 1.2]} scale={430} userData={{lintSkip: true}}>
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={ty} transparent opacity={0.75 * tyO} depthWrite={false} toneMapped={false} color={warm > 0.5 ? '#9a8f99' : '#7e8a9a'} side={THREE.DoubleSide} />

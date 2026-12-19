@@ -300,7 +300,7 @@ export const Cam: React.FC<{pos: V3; look: V3; fov: number}> = ({pos, look, fov}
   const pc = camera as THREE.PerspectiveCamera;
   pc.fov = fov;
   pc.near = 0.02;
-  pc.far = 300;
+  pc.far = 700;
   pc.updateProjectionMatrix();
   return null;
 };
