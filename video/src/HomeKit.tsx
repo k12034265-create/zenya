@@ -255,8 +255,8 @@ export const FrontDoor:React.FC<{at?:number[],rotY?:number,s?:number,n?:number,a
       return <group key={i} position={[x,yy,DT/2+0.003]}>
         <mesh rotation={[Math.PI/2,0,0]} position={[0,0,0.006]} userData={{allowSink:true}}><cylinderGeometry args={[0.05,0.05,0.012,22]}/><M c={isAI?HOME.AI:HOME.BRASS} r={0.3} m={0.5}/></mesh>
         <mesh position={[0,0.0,0.0125]}><circleGeometry args={[0.03,18]}/><M c={isAI?'#e8f0fa':HOME.BRASS2} r={0.4}/></mesh>
-        <mesh position={[0,0.006,0.0132]}><circleGeometry args={[0.009,12]}/><M c={HOME.DARK}/></mesh>
-        <mesh position={[0,-0.008,0.0132]}><planeGeometry args={[0.008,0.024]}/><M c={HOME.DARK}/></mesh>
+        <mesh position={[0,0.006,0.035]}><circleGeometry args={[0.009,12]}/><M c={HOME.DARK}/></mesh>
+        <mesh position={[0,-0.008,0.035]}><planeGeometry args={[0.008,0.024]}/><M c={HOME.DARK}/></mesh>
       </group>;})}
     {/* 足元のたたき */}
     <RBox w={1.2} h={0.03} d={0.5} r={0.01} at={[0,0,0.3]} color="#d9c6a6" shadow={false} sink/>

@@ -39,7 +39,7 @@ export const DeskCalendar:React.FC<{at?:number[],rotY?:number,s?:number,flip?:nu
     <RBox w={W+0.02} h={0.03} d={D+0.04} r={0.01} at={[0,0,0]} color={IDEA.WOOD2} shadow={false}/>
     <group position={[0,0.03,0.02]} rotation={[-0.18,0,0]}>
       <RBox w={W} h={H} d={0.05} r={0.012} at={[0,0,-0.02]} color={IDEA.PAPER} shadow={false} sink/>
-      <RBox w={W} h={0.06} d={0.06} r={0.012} at={[0,H-0.06,-0.02]} color={IDEA.RED} shadow={false} sink/>
+      <RBox w={W+0.004} h={0.064} d={0.06} r={0.012} at={[0,H-0.06,-0.02]} color={IDEA.RED} shadow={false} sink/>
       {/* 紙の重なりの線 */}
       {[0.06,0.12,0.18].map(y=><mesh key={y} position={[0,y,0.0062]}><planeGeometry args={[W-0.01,0.003]}/><M c="#e2dccf"/></mesh>)}
       {mark&&<mesh position={[0,(H-0.06)/2,0.007]}><ringGeometry args={[0.085,0.1,40]}/><M c={IDEA.RED} r={0.5}/></mesh>}
