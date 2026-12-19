@@ -541,7 +541,7 @@ export const Town: React.FC<{lit: number}> = ({lit}) => (
     ))}
     <Model name="kenney/sedan" at={[20, -6, -38.4]} rotY={Math.PI / 2} h={1.3} />
     <Model name="kenney/suv" at={[33.8, -6, -26.2]} rotY={-Math.PI / 2} h={1.5} />
-    <Model name="kenney/suv" at={[14.5, -6, -25.9]} rotY={Math.PI / 2} h={1.5} />
+    <Model name="kenney/suv" at={[14.5, -6, -25.3]} rotY={Math.PI / 2} h={1.5} />
     {Array.from({length: 7}, (_, i) => (
       <Pine key={i} at={[58 + rnd(i) * 8, -6, -40 + i * 3.4]} s={2.4} />
     ))}
