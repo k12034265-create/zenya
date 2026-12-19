@@ -13,7 +13,7 @@ import {ZSANS} from '../../zfonts';
 import {RBox, Shade} from '../../SoftKit';
 import {AiNet2} from '../../AiNet2';
 import {Person2} from '../../Person2';
-import {Desk, OfficeChair, Plant} from '../../RoomKit';
+import {Desk, Plant, Bookshelf, PaperStack, Mug, DeskLamp} from '../../RoomKit';
 import {DesktopPC} from '../../InfraKit';
 import {CharLine, Line, cueOf} from '../cue';
 
@@ -109,6 +109,57 @@ const swirlTex = (key: string, col: string) =>
     g.arc(0, 0, 14, 0, Math.PI * 2);
     g.fill();
   });
+// 壁の画面：天気図・雨雲レーダー・衛星・風・気温（説明の板ではなく、観測室の計器として置く）
+const wallTex = (kind: number) =>
+  canvasTex('wx-wall' + kind, 768, 432, (g) => {
+    const W = 768, H = 432;
+    g.fillStyle = kind === 2 ? '#0d1b2e' : '#eef3f8';
+    g.fillRect(0, 0, W, H);
+    // 陸地の形（ざっくりした島と大陸のかたまり）
+    const land = (c: string) => {
+      g.fillStyle = c;
+      for (let i = 0; i < 7; i++) {
+        g.beginPath();
+        g.ellipse(80 + rnd(i * 5 + kind) * 600, 60 + rnd(i * 9 + kind) * 300, 40 + rnd(i * 3) * 90, 20 + rnd(i * 7) * 50, rnd(i) * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    };
+    if (kind === 0) {
+      land('#cfe3c4');
+      g.strokeStyle = '#4a6a90';
+      g.lineWidth = 3;
+      for (const [cx, cy, n] of [[230, 200, 6], [560, 150, 5]]) for (let r = 1; r <= n; r++) { g.beginPath(); g.ellipse(cx, cy, r * 30, r * 22, 0.3, 0, Math.PI * 2); g.stroke(); }
+      g.font = `900 64px ${ZSANS}`; g.fillStyle = '#d64545'; g.fillText('低', 205, 222); g.fillStyle = '#2f6fd6'; g.fillText('高', 535, 172);
+      g.strokeStyle = '#2f6fd6'; g.lineWidth = 6; g.beginPath(); g.moveTo(260, 230); g.quadraticCurveTo(360, 330, 470, 400); g.stroke();
+      for (let k = 0; k < 6; k++) { const x = 280 + k * 32, y = 250 + k * 25; g.fillStyle = '#2f6fd6'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16, y - 18); g.lineTo(x + 22, y + 4); g.fill(); }
+    } else if (kind === 1) {
+      land('#d8e2d0');
+      for (let i = 0; i < 60; i++) { const x = 300 + (rnd(i) - 0.5) * 380, y = 220 + (rnd(i + 40) - 0.5) * 220; const c = ['#7ed0ff', '#4aa8ff', '#ffd23f', '#ff8a3c'][Math.floor(rnd(i + 90) * 4)]; g.fillStyle = c; g.globalAlpha = 0.75; g.beginPath(); g.arc(x, y, 8 + rnd(i + 7) * 26, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1;
+    } else if (kind === 2) {
+      land('#3c5a44');
+      for (let i = 0; i < 90; i++) { const x = rnd(i * 3) * W, y = rnd(i * 5) * H, r = 12 + rnd(i * 7) * 40; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+    } else if (kind === 3) {
+      land('#d9e6d2');
+      g.strokeStyle = '#3d6fb0'; g.lineWidth = 3;
+      for (let y = 40; y < H; y += 56) for (let x = 40; x < W; x += 64) { const a = Math.sin(x * 0.01 + y * 0.02) * 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); g.beginPath(); g.arc(x + Math.cos(a) * 34, y + Math.sin(a) * 34, 4, 0, Math.PI * 2); g.fillStyle = '#3d6fb0'; g.fill(); }
+    } else {
+      g.strokeStyle = '#c9d4e0'; g.lineWidth = 2;
+      for (let y = 60; y < H; y += 60) { g.beginPath(); g.moveTo(40, y); g.lineTo(W - 30, y); g.stroke(); }
+      for (const [c, o] of [['#ff7a59', 0], ['#3d8bfd', 2]] as const) { g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 30; i++) { const x = 40 + i * 23, y = 230 - Math.sin(i * 0.35 + o) * 70 - (rnd(i + o * 50) - 0.5) * 30; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
+    }
+    g.strokeStyle = '#3b4a5c'; g.lineWidth = 14; g.strokeRect(0, 0, W, H);
+  });
+// 計器：丸い気圧計
+const gaugeTex = () =>
+  canvasTex('wx-gauge', 256, 256, (g) => {
+    g.fillStyle = '#f7f4ec'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3a3f48'; g.lineWidth = 4;
+    for (let i = 0; i <= 20; i++) { const a = Math.PI * 0.75 + (i / 20) * Math.PI * 1.5; g.beginPath(); g.moveTo(128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100); g.lineTo(128 + Math.cos(a) * (i % 5 ? 90 : 80), 128 + Math.sin(a) * (i % 5 ? 90 : 80)); g.stroke(); }
+    g.strokeStyle = '#c0392b'; g.lineWidth = 6; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(-0.6) * 85, 128 + Math.sin(-0.6) * 85); g.stroke();
+    g.fillStyle = '#3a3f48'; g.beginPath(); g.arc(128, 128, 9, 0, Math.PI * 2); g.fill();
+  });
+
 // 世界の中に立つ光の板（文字は大きく）
 const panelTex = (text: string, sub: string, accent: string) =>
   canvasTex('wx-p-' + text + sub + accent, 1024, 512, (g) => {
@@ -154,6 +205,8 @@ const Board: React.FC<{at: V3; w: number; tex: THREE.Texture; o: number; cam: V3
   );
 };
 
+// 人と机の大きさ（人が人として読める大きさにする。机も同じ倍率）
+const PS = 1.5;
 // 観測室（丸い部屋・窓の帯・壁の画面・机）
 const Room: React.FC = () => (
   <group>
@@ -183,24 +236,53 @@ const Room: React.FC = () => (
         </mesh>
       );
     })}
-    {/* 壁の画面（観測の帯グラフ） */}
-    {[-0.32, 0, 0.32].map((d, i) => {
+    {/* 壁の画面：天気図・雨雲レーダー・衛星・風・気温 */}
+    {[-0.44, -0.22, 0, 0.22, 0.44].map((d, i) => {
       const a = Math.PI + d;
       return (
-        <group key={i} position={[Math.sin(a) * 8.9, 1.55, Math.cos(a) * 8.9]} rotation={[0, a + Math.PI, 0]}>
+        <group key={i} position={[Math.sin(a) * 8.88, 1.75, Math.cos(a) * 8.88]} rotation={[0, a + Math.PI, 0]}>
           <mesh userData={{lintSkip: true}}>
-            <planeGeometry args={[2.4, 1.1]} />
-            <meshBasicMaterial color="#1d3557" toneMapped={false} />
+            <planeGeometry args={[1.85, 1.04]} />
+            <meshBasicMaterial map={wallTex([4, 1, 0, 2, 3][i])} toneMapped={false} />
           </mesh>
-          {Array.from({length: 10}, (_, k) => (
-            <mesh key={k} position={[-1.0 + k * 0.22, -0.4 + (0.15 + rnd(k + i * 9) * 0.6) / 2, 0.01]} userData={{lintSkip: true}}>
-              <planeGeometry args={[0.13, 0.15 + rnd(k + i * 9) * 0.6]} />
-              <meshBasicMaterial color={['#7fd1ff', '#ffd166', '#9be7a0'][i]} toneMapped={false} />
-            </mesh>
-          ))}
         </group>
       );
     })}
+    {/* 壁ぎわの長い観測卓（モニター・書類・マグ・灯り） */}
+    {[-0.36, -0.12, 0.12, 0.36].map((d, i) => {
+      const a = Math.PI + d;
+      const x = Math.sin(a) * 7.7, z = Math.cos(a) * 7.7, ry = a + Math.PI;
+      const fx = (u: number, v: number): [number, number, number] => [x + Math.cos(ry) * u + Math.sin(ry) * v, 0.795, z - Math.sin(ry) * u + Math.cos(ry) * v];
+      return (
+        <group key={i}>
+          <Desk at={[x, 0, z]} rotY={ry} w={1.6} d={0.7} />
+          <DesktopPC at={fx(-0.35, -0.12)} rotY={ry} on={1} accent={['#7fd1ff', '#ffd166', '#9be7a0', '#ff9f80'][i]} />
+          <PaperStack at={fx(0.35, 0.05)} rotY={ry + 0.2} n={8} seed={i} />
+          {i % 2 === 0 ? <Mug at={fx(0.62, -0.1)} rotY={ry} /> : <DeskLamp at={fx(0.6, -0.18)} rotY={ry + 2.6} />}
+        </group>
+      );
+    })}
+    {/* 左右の壁：本棚・資料の棚・計器・時計・大きな鉢植え（床に置く） */}
+    {[[-1, Math.PI * 0.62], [1, Math.PI * 1.38]].map(([sd, a], i) => (
+      <group key={i}>
+        <Bookshelf at={[Math.sin(a) * 8.5, 0, Math.cos(a) * 8.5]} rotY={a + Math.PI} w={1.4} h={2.1} n={5} seed={i + 3} />
+        <Bookshelf at={[Math.sin(a + sd * 0.17) * 8.5, 0, Math.cos(a + sd * 0.17) * 8.5]} rotY={a + sd * 0.17 + Math.PI} w={1.4} h={2.1} n={5} seed={i + 7} />
+        <Plant at={[Math.sin(a - sd * 0.13) * 8.0, 0, Math.cos(a - sd * 0.13) * 8.0]} s={2.6} seed={i * 4 + 1} />
+      </group>
+    ))}
+    {/* 気圧計と時計（壁に掛ける） */}
+    {[Math.PI - 0.66, Math.PI + 0.66].map((a, i) => (
+      <group key={i} position={[Math.sin(a) * 8.9, 2.0, Math.cos(a) * 8.9]} rotation={[0, a + Math.PI, 0]}>
+        <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+          <cylinderGeometry args={[0.36, 0.36, 0.05, 40]} />
+          <meshStandardMaterial color="#b08a4a" metalness={0.5} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]} userData={{lintSkip: true}}>
+          <circleGeometry args={[0.31, 40]} />
+          <meshBasicMaterial map={gaugeTex()} toneMapped={false} />
+        </mesh>
+      </group>
+    ))}
     {/* 台座 */}
     <mesh position={[0, 0.2, 0]}>
       <cylinderGeometry args={[0.95, 1.1, 0.4, 48]} />
@@ -216,13 +298,17 @@ const Room: React.FC = () => (
     </mesh>
     <Shade w={2.6} d={2.6} at={[0, 0, 0]} round o={0.2} />
     {/* 研究者の机と、奥の同僚の机 */}
-    <Desk at={[-3.4, 0, 2.1]} rotY={2.4} w={1.4} d={0.7} />
-    <DesktopPC at={[-3.5, 0.795, 2.05]} rotY={2.4} on={1} />
-    <Desk at={[3.4, 0, -1.6]} rotY={-0.9} w={1.6} d={0.75} />
-    <DesktopPC at={[3.5, 0.795, -1.75]} rotY={-0.9} on={1} accent="#ffd166" />
-    <Person2 at={[3.05, 0, -0.95]} rotY={-0.9 + Math.PI} s={1} pose="typing" outfit="labcoat" hairStyle="bun" hair="#3a2a20" face="focus" t={0} />
-    <Plant at={[-5.2, 0, -2.4]} s={1.3} seed={2} />
-    <Plant at={[5.6, 0, 1.6]} s={1.2} seed={5} />
+    <group position={[-3.55, 0, -0.35]} rotation={[0, 0.9, 0]} scale={PS}>
+      <Desk at={[0, 0, 0]} rotY={0} w={1.4} d={0.7} />
+      <DesktopPC at={[-0.3, 0.795, -0.12]} rotY={0} on={1} />
+      <PaperStack at={[0.4, 0.795, 0.05]} rotY={0.15} n={6} seed={2} />
+    </group>
+    <group position={[3.5, 0, -1.3]} rotation={[0, -0.9, 0]} scale={PS}>
+      <Desk at={[0, 0, 0]} rotY={0} w={1.6} d={0.75} />
+      <DesktopPC at={[0, 0.795, -0.15]} rotY={0} on={1} accent="#ffd166" />
+      <PaperStack at={[0.55, 0.795, 0.05]} rotY={0.3} n={10} seed={4} />
+      <Person2 at={[0, 0, 0.62]} rotY={Math.PI} s={1} pose="typing" outfit="labcoat" hairStyle="bun" hair="#3a2a20" face="focus" t={0} />
+    </group>
   </group>
 );
 
@@ -275,7 +361,7 @@ export const WX: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint
   const clock = hrs < 24 ? `+${hrs}時間` : `+${Math.floor(hrs / 24)}日`;
 
   // アカツキ：研究者の机から模型の真上へ（頼まれて動く。6時間の語の前に着く）
-  const aiP = lerp3([-2.4, 2.1, 1.4], [0.0, 4.0, 0.2], sm(ip(t, [L3.start - 1.2, k6 - 0.8], [0, 1])));
+  const aiP = lerp3([-2.8, 3.3, 0.7], [0.0, 4.32, 0.2], sm(ip(t, [L3.start - 1.2, k6 - 0.8], [0, 1])));
   // カメラ：全景（研究者・模型・アカツキ）→「台風」の0.8秒後から台風へ寄る（51本の0.5秒前に止める）
   const push = sm(ip(t, [kTy + 0.8, k51 - 0.8], [0, 1]));
   const tyW = ((): V3 => {
@@ -283,11 +369,11 @@ export const WX: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint
     const c = Math.cos(rotY), s = Math.sin(rotY);
     return [GC[0] + p[0] * c + p[2] * s, GC[1] + p[1], GC[2] - p[0] * s + p[2] * c];
   })();
-  const pos = lerp3([-0.6, 3.1, 8.4], [0.9, 3.0, 5.0], push);
-  const look = lerp3([-0.5, 2.1, 0], [tyW[0] * 0.6, tyW[1] + 0.35, tyW[2] * 0.5], push);
+  const pos = lerp3([-0.6, 3.1, 8.4], [0.9, 3.15, 4.4], push);
+  const look = lerp3([-0.5, 2.1, 0], [tyW[0] * 0.6, tyW[1] + 0.62, tyW[2] * 0.5], push);
   const fov = 40;
 
-  const pressure: [number, number, number][] = [[48, 170, 0.32], [52, -35, 0.3], [-48, 70, 0.34], [-50, -120, 0.3], [40, 120, 0.22]];
+  const pressure: [number, number, number][] = [[32, -172, 0.32], [52, -35, 0.3], [-48, 70, 0.34], [-50, -120, 0.3], [40, 120, 0.22]];
 
   return (
     <AbsoluteFill style={{background: '#cbd8e6'}}>
@@ -300,7 +386,7 @@ export const WX: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint
         <pointLight position={[0, 2.2, 2.6]} intensity={3} distance={6} color="#bfe0ff" />
         <Room />
         {/* 研究者：頼んだあと、模型を見上げる → 進路が伸びると指さす */}
-        <Person2 at={[-2.7, 0, 1.6]} rotY={2.4} s={1} pose={t > kExt ? 'point' : t > k6 ? 'none' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#2e2622" face={t > k51 ? 'awe' : 'focus'} t={t} />
+        <Person2 at={[-2.55, 0, 0.75]} rotY={0.75} s={PS} pose={t > kExt ? 'point' : t > k6 ? 'none' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#2e2622" face={t > k51 ? 'awe' : 'focus'} t={t} />
         {/* 地球の模型 */}
         <group position={GC} rotation={[0, rotY, 0]}>
           <mesh>
@@ -372,18 +458,22 @@ export const WX: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint
         </group>
         {/* アカツキ（地球規模の計算をするAI）。計算中は光が強まる */}
         <group position={aiP} userData={{float: true}}>
-          <AiNet2 f={f} s={0.32} col="#3f7cff" power={t > k6 ? 1 : 0.6} />
+          <AiNet2 f={f} s={0.5} col="#2f6dff" power={1} />
+          <mesh userData={{lintSkip: true}}>
+            <sphereGeometry args={[0.6, 32, 24]} />
+            <meshBasicMaterial color="#6fa0ff" transparent opacity={t > k6 ? 0.22 : 0.14} depthWrite={false} toneMapped={false} />
+          </mesh>
         </group>
         {/* 計算の光：アカツキから模型へ降りる筋（6時間の語で現れる） */}
         {t > k6 && (
-          <mesh position={[0, 3.2, 0.15]} userData={{lintSkip: true}}>
-            <cylinderGeometry args={[0.04, 0.5, 1.2, 24, 1, true]} />
+          <mesh position={[0, 3.66, 0.2]} userData={{lintSkip: true}}>
+            <cylinderGeometry args={[0.15, 0.6, 0.42, 24, 1, true]} />
             <meshBasicMaterial color="#7fb8ff" transparent opacity={0.28 * ip(t, [k6, k6 + 0.3], [0, 1])} toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         )}
         {/* 世界の中の大きな板：時間 → 51本 */}
         <Board at={[1.9, 3.6, 1.0]} w={2.3} tex={panelTex(t < k6 ? '+0時間' : clock, '先の空', '#7fc4ff')} o={ip(t, [k6, k6 + 0.3], [0, 1]) * (1 - ip(t, [kTy + 1.3, kTy + 1.6], [0, 1]))} cam={pos} />
-        <Board at={[tyW[0] - 1.25, tyW[1] + 0.75, tyW[2] + 0.25]} w={1.5} tex={panelTex('51本', '少しずつ違う進路', '#ffb347')} o={ip(t, [k51, k51 + 0.3], [0, 1])} cam={pos} />
+        <Board at={[tyW[0] - 0.95, tyW[1] + 0.85, tyW[2] + 0.3]} w={1.25} tex={panelTex('51本', '少しずつ違う進路', '#ffb347')} o={ip(t, [k51, k51 + 0.3], [0, 1])} cam={pos} />
         {lint ? <SceneLint s={f} tag={'3D 観測室'} /> : null}
       </ThreeCanvas>
       {t >= L3.start - 0.2 && t < L3.start + L3.dur + 0.3 && (
