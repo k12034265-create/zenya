@@ -513,7 +513,7 @@ export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; ro
         </group>
       )}
       {/* 小物：郵便受け・鉢植え */}
-      <Mailbox at={[dims.w / 2 - 0.1, 0, dims.d / 2 + 0.5]} />
+      <Mailbox at={[dims.w / 2 - 0.1, 0, dims.d / 2 + 0.2]} />
       {seed % 2 === 0 && <Plant at={[-dims.w / 2 + 0.12, 0, dims.d / 2 + 0.18]} s={0.32} seed={seed + 2} />}
     </group>
   );
