@@ -87,10 +87,10 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const shots: Shot[] = [
     {id: 'sign', from: 0, to: kSono + 0.03, a: {pos: [0.6, 2.9, -5.4], look: [5.6, 4.5, -11]}, b: {pos: [0.3, 2.7, -4.4], look: [5.4, 4.4, -11]}, fov: 52},
     {id: 'rack', from: kSono + 0.03, to: L(2).start - 0.15, a: {pos: [-1.95, 1.4, 3.3], look: [-2.75, 0.9, 1.05]}, b: {pos: [-2.05, 1.32, 2.85], look: [-2.75, 0.88, 1.1]}, fov: 40},
-    {id: 'gate', from: L(2).start - 0.15, to: kRes + 0.03, a: {pos: [0.5, 1.7, 3.6], look: [0, 3.0, -3.9]}, b: {pos: [0.3, 1.9, 1.4], look: [0, 3.25, -3.9]}, fov: 46},
-    {id: 'desk', from: kRes + 0.03, to: kAka + 0.03, a: {pos: [-2.0, 1.5, 4.4], look: [-2.75, 0.95, 0.8]}, b: {pos: [-2.0, 1.4, 3.7], look: [-2.75, 0.95, 0.8]}, fov: 40},
+    {id: 'gate', from: L(2).start - 0.15, to: kRes + 0.03, a: {pos: [0.45, 1.75, 3.0], look: [0, 3.05, -3.9]}, b: {pos: [0.35, 1.85, 2.0], look: [0, 3.2, -3.9]}, fov: 46},
+    {id: 'desk', from: kRes + 0.03, to: kAka + 0.03, a: {pos: [-2.0, 1.48, 4.2], look: [-2.75, 0.95, 0.8]}, b: {pos: [-2.0, 1.42, 3.85], look: [-2.75, 0.95, 0.8]}, fov: 40},
     {id: 'learn', from: kAka + 0.03, to: L(4).start - 0.15, a: {pos: [-0.9, 2.1, -0.2], look: [-4.4, 2.3, -4.6]}, b: {pos: [-1.2, 2.2, -1.3], look: [-4.6, 2.3, -4.7]}, fov: 50},
-    {id: 'wide', from: L(4).start - 0.15, to: L(5).start - 0.15, a: {pos: [1.6, 3.6, 5.2], look: [-0.6, 1.9, -10]}, b: {pos: [2.4, 4.6, 7.6], look: [-0.8, 1.75, -10]}, fov: 50},
+    {id: 'wide', from: L(4).start - 0.15, to: L(5).start - 0.15, a: {pos: [1.8, 3.85, 5.8], look: [-0.65, 1.85, -10]}, b: {pos: [2.2, 4.35, 7.0], look: [-0.75, 1.8, -10]}, fov: 50},
     {id: 'dish', from: L(5).start - 0.15, to: kMouse + 0.03, a: {pos: [-1.3, 1.75, 3.4], look: [-2.3, 0.95, 1.0]}, b: {pos: [-1.42, 1.7, 3.05], look: [-2.3, 0.95, 1.0]}, fov: 44},
     {id: 'record', from: kMouse + 0.03, to: L(7).start - 0.15, a: {pos: [-2.5, 1.28, 3.6], look: [-3.15, 1.0, 1.2]}, b: {pos: [-2.6, 1.22, 3.2], look: [-3.15, 1.0, 1.2]}, fov: 40},
     {id: 'next', from: L(7).start - 0.15, to: kTsugi + 0.03, a: {pos: [0.35, 1.62, 3.5], look: [-1.15, 0.82, 0.95]}, b: {pos: [0.2, 1.55, 3.05], look: [-1.1, 0.85, 0.95]}, fov: 46},
@@ -114,15 +114,16 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const first = useMemo(() => B.filter((b) => b.p[0] < 0 && Math.abs(b.p[2] - stackZ(0)) < 0.5), [B]);
   // 4行目：点数の波（アカツキの位置から広がる）
   const waveC: V3 = [0, 0, -10];
-  const waveR = ip(t, [kTen, kTen + 3.5], [0, 60]);
+  const waveR = ip(t, [kTen, kTen + 2.2], [0, 60]);
   const glowWave = (b: Bottle): [number, string] => {
     if (t < kTen) return [0, '#fff'];
     const d = Math.hypot(b.p[0] - waveC[0], b.p[2] - waveC[2]);
     if (d > waveR) return [0, '#fff'];
-    const born = kTen + (d / 60) * 3.5;
+    const born = kTen + (d / 60) * 2.2;
     const s = eb(ip(t, [born, born + 0.35], [0, 1]));
     const gold = h1(b.k * 3.3) < 0.25;
-    return [s * (gold ? 1.4 : 1.15), gold ? '#ffb020' : '#2f7dff'];
+    const lift = gold ? 1 + 0.7 * eo(ip(t, [kHikari, kHikari + 0.4], [0, 1])) : 1 - 0.4 * eo(ip(t, [kHikari, kHikari + 0.4], [0, 1]));
+    return [s * (gold ? 1.4 : 1.15) * lift, gold ? '#ffb020' : '#2f7dff'];
   };
   // 3行目：最初の棚を一段ずつ読む光
   const scanX = ip(t, [kKiroku, kKata + 1.2], [-STACK.x0 - 0.1, -STACK.x0 - STACK.len - 0.2]);
@@ -256,8 +257,8 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             const e = eo(ip(t, [kHikari + i * 0.12, kHikari + i * 0.12 + 0.4], [0, 1]));
             return (
               <mesh key={'cone' + i} position={[x, 3.6, z]} userData={{lintSkip: true}}>
-                <cylinderGeometry args={[0.35, 1.3, 7.2, 32, 1, true]} />
-                <meshBasicMaterial color="#ffc860" transparent opacity={0.32 * e} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+                <cylinderGeometry args={[0.45, 1.8, 7.2, 32, 1, true]} />
+                <meshBasicMaterial color="#ffc860" transparent opacity={0.45 * e} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
               </mesh>
             );
           })}
@@ -362,7 +363,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {t > kTen - 0.1 &&
           t < L(5).start &&
           [0, 0.5, 1.0].map((d, i) => {
-            const r = ip(t, [kTen + d, kTen + d + 2.6], [0.5, 22]);
+            const r = ip(t, [kTen + d * 0.6, kTen + d * 0.6 + 1.6], [0.5, 22]);
             return (
               <mesh key={i} position={[waveC[0], 0.05, waveC[2]]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
                 <ringGeometry args={[r, r + 0.45, 96]} />
