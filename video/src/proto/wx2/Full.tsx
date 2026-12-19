@@ -67,6 +67,11 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const earth = useImgTex('wx/earth.png');
   const clouds = globeCloudTex();
   const tubes = useMemo(() => Array.from({length: TRACKS}, (_, i) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(i).map((p) => new THREE.Vector3(...p))), 60, 0.009, 6, false)), []);
+  // 町の点の近くを通る進路（「51本の多く」）を選ぶ
+  const nearTown = useMemo(() => {
+    const tp = new THREE.Vector3(...ll(TOWN_LL[0], TOWN_LL[1], GR));
+    return Array.from({length: TRACKS}, (_, i) => trackPts(i).some((p) => new THREE.Vector3(...p).distanceTo(tp) < 0.16));
+  }, []);
   const one = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(0, 0).map((p) => new THREE.Vector3(...p))), 80, 0.013, 8, false), []);
   const fan = useMemo(() => {
     const L = trackPts(-1, -1.4), Rr = trackPts(-1, 1.4);
@@ -217,7 +222,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const grow = ip(t, [k51, k51 + 1.1], [0, 1]);
   const fanO = 0.55 * ip(t, [kHiro, kHiro + 0.4], [0, 1]);
   const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.05, k51 + 0.15], [0, 1]));
-  const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kFu, kFu + 0.35], [0, 1]));
+  const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kHiro, kHiro + 0.35], [0, 1])); // 寄る前に消す（見切れ防止）
   const strW = t > kStr ? 1 : 0;
   const euAI = eo(ip(t, [kEu, kEu + 0.5], [0, 1])); // ヨーロッパの気象機関のAI（金色）。アカツキとは別のAIだと分かるように // 強さの揺れ
   const townDot = ip(t, [kSame, kSame + 0.3], [0, 1]);
@@ -303,10 +308,11 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                 const cnt = g.index ? g.index.count : 0;
                 const lead = Math.min(1, grow * (0.9 + 0.2 * rnd(i + 70)));
                 g.setDrawRange(0, Math.floor((cnt * lead) / 6) * 6);
-                const hot = t > kSame && i % 3 !== 2;
+                const hot = t > kSame && nearTown[i];
+                const cold = t > kSame && !nearTown[i];
                 return (
                   <mesh key={i} geometry={g} userData={{lintSkip: true}}>
-                    <meshBasicMaterial color={hot ? '#ffcf7a' : i % 9 === 0 ? '#ffb347' : '#ffffff'} transparent opacity={0.6 + 0.4 * bump(t, kHiro, 0.7) + 0.3 * bump(t, kSame, 0.6)} toneMapped={false} />
+                    <meshBasicMaterial color={hot ? '#ffcf7a' : i % 9 === 0 ? '#ffb347' : '#ffffff'} transparent opacity={cold ? 0.18 : 0.6 + 0.4 * bump(t, kHiro, 0.7) + 0.3 * bump(t, kSame, 0.6)} toneMapped={false} />
                   </mesh>
                 );
               })}
@@ -351,9 +357,9 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           </group>
         )}
         {/* 遠景：観測室の上にアカツキ。「未来を描く」で光る */}
-        {shot === 'wide' && (
+        {(shot === 'wide' || shot === 'end') && (
           <group position={[0, 11.5, 0]}>
-            <AiNet2 f={f} s={4.2 * (1 + 0.25 * bump(t, kMirai, 0.6))} col="#2f6dff" power={0.6 + 0.4 * eo(ip(t, [kMirai, kMirai + 0.4], [0, 1]))} />
+            <AiNet2 f={f} s={4.2 * (1 + 0.25 * bump(t, kMirai, 0.6))} col="#2f6dff" power={shot === 'end' ? 0.7 : 0.6 + 0.4 * eo(ip(t, [kMirai, kMirai + 0.4], [0, 1]))} />
           </group>
         )}
         {/* アカツキ：机で眠る →「AIに」で目覚める →「頼みます」で模型の上へ */}
