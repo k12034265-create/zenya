@@ -67,7 +67,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const earth = useImgTex('wx/earth.png');
   const clouds = globeCloudTex();
   const tubes = useMemo(() => Array.from({length: TRACKS}, (_, i) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(i).map((p) => new THREE.Vector3(...p))), 60, 0.009, 6, false)), []);
-  const one = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(0, 0).map((p) => new THREE.Vector3(...p))), 80, 0.02, 8, false), []);
+  const one = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trackPts(0, 0).map((p) => new THREE.Vector3(...p))), 80, 0.013, 8, false), []);
   const fan = useMemo(() => {
     const L = trackPts(-1, -1.4), Rr = trackPts(-1, 1.4);
     const pos: number[] = [];
@@ -124,7 +124,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     // 模型と台座・時を刻む輪・見上げる研究者
     const m = sm(moveClock(t, [k6h, k10d], kGC, k1m));
     pos = lerp3([2.6, 2.0, 5.6], [2.1, 2.1, 5.0], m);
-    look = [-0.2, 1.7, 0];
+    look = [-0.2, 1.4, 0];
     fov = 44 - 3 * eo(ip(t, [k6h, k6h + 0.4], [0, 1]));
   } else if (shot === 'gcP') {
     // 台座の表示に寄る：「1分足らず」
@@ -156,7 +156,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     // 51本の多くが同じ海岸の点へ
     const tp = onGlobe(TOWN_LL[0] - 6, TOWN_LL[1] - 1, GR);
     const out = new THREE.Vector3(tp[0] - GC[0], tp[1] - GC[1], tp[2] - GC[2]).normalize();
-    const m = sm(moveClock(t, [kSame], k51b, kMachi));
+    const m = sm(moveClock(t, [], kSame, kMachi));
     const d = 1.75 - 0.2 * m;
     pos = [GC[0] + out.x * (GR + d), GC[1] + out.y * (GR + d) + 0.35, GC[2] + out.z * (GR + d)];
     look = onGlobe(TOWN_LL[0] - 4, TOWN_LL[1], GR);
@@ -197,8 +197,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   } else {
     // 決めるのは、人です：避難の道を行く家族の後ろから、夕方の光
     const m = sm(moveClock(t, [kHito], kKime, total / FPS));
-    pos = lerp3([32.4, -3.7, -37.3], [33.4, -3.6, -37.4], m);
-    look = [47, -5.1, -38.4];
+    pos = lerp3([42.5, -1.6, -41.2], [41.8, -1.5, -41.0], m);
+    look = [17, -2.5, -25];
     fov = 44;
   }
 
@@ -218,7 +218,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const fanO = 0.55 * ip(t, [kHiro, kHiro + 0.4], [0, 1]);
   const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.05, k51 + 0.15], [0, 1]));
   const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kFu, kFu + 0.35], [0, 1]));
-  const strW = t > kStr ? 1 : 0; // 強さの揺れ
+  const strW = t > kStr ? 1 : 0;
+  const euAI = eo(ip(t, [kEu, kEu + 0.5], [0, 1])); // ヨーロッパの気象機関のAI（金色）。アカツキとは別のAIだと分かるように // 強さの揺れ
   const townDot = ip(t, [kSame, kSame + 0.3], [0, 1]);
   const qO = ip(t, [kDou, kDou + 0.3], [0, 1]) * (1 - ip(t, [kGC, kGC + 0.3], [0, 1]));
   const tySpin = 0.25 * t;
@@ -336,7 +337,25 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {!outside && t > kGC - 0.2 && t < kDemo && <PedPanel t={t} step={step} k={{kGC, k6h, k10d, k1m}} />}
         {/* 世界の中の大きな板（ヨーロッパの気象機関・51通り） */}
         {!outside && euO > 0.01 && <BoardO at={[-1.95, 3.55, 1.0]} w={2.2} tex={bigTex2('ヨーロッパの気象機関', '2025年から 毎日運用', '#7fc4ff')} cam={pos} o={euO} bump={bump(t, kEu, 0.4)} />}
-        {!outside && n51O > 0.01 && <BoardO at={t >= k51 ? [-0.95, 3.62, 2.05] : [-1.95, 4.05, 1.25]} w={t >= k51 ? 0.95 : 1.5} tex={bigTex('51通り', '条件を少しずつ変えて', '#ffb347')} cam={pos} o={n51O} bump={bump(t, k51, 0.4)} />}
+        {!outside && n51O > 0.01 && <BoardO at={t >= k51 ? [-0.7, 3.5, 2.3] : [-1.95, 4.05, 1.25]} w={t >= k51 ? 0.8 : 1.5} tex={bigTex('51通り', '条件を少しずつ変えて', '#ffb347')} cam={pos} o={n51O} bump={bump(t, k51, 0.4)} />}
+        {/* ヨーロッパの気象機関のAI（金色）：「ヨーロッパ」で板の横に現れ、51本はこちらから降りる */}
+        {!outside && euAI > 0.01 && (
+          <group position={[-0.62, 3.72, 1.05]}>
+            <AiNet2 f={f + 300} s={0.42 * (0.4 + 0.6 * euAI) * (1 + 0.2 * bump(t, k51, 0.5))} col="#ffb347" power={euAI} />
+            {t > k51 && t < kStr && (
+              <mesh position={[0.45, -0.55, -0.4]} rotation={[0.6, 0, 0.75]} userData={{lintSkip: true}}>
+                <cylinderGeometry args={[0.08, 0.42, 0.9, 24, 1, true]} />
+                <meshBasicMaterial color="#ffcf7a" transparent opacity={0.2 * n51O + 0.05} toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        )}
+        {/* 遠景：観測室の上にアカツキ。「未来を描く」で光る */}
+        {shot === 'wide' && (
+          <group position={[0, 11.5, 0]}>
+            <AiNet2 f={f} s={4.2 * (1 + 0.25 * bump(t, kMirai, 0.6))} col="#2f6dff" power={0.6 + 0.4 * eo(ip(t, [kMirai, kMirai + 0.4], [0, 1]))} />
+          </group>
+        )}
         {/* アカツキ：机で眠る →「AIに」で目覚める →「頼みます」で模型の上へ */}
         {!outside && (
           <group position={akaPos}>
@@ -346,7 +365,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                 <meshBasicMaterial color="#8fc0ff" transparent opacity={0.6 * (1 - ip(t, [kAI, kAI + 0.9], [0, 1]))} depthWrite={false} toneMapped={false} />
               </mesh>
             )}
-            <AiNet2 f={f} s={(0.34 + 0.28 * akaFly) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
+            <AiNet2 f={f} s={(0.34 + 0.28 * akaFly) * (1 - 0.35 * euAI) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
             <mesh userData={{lintSkip: true}}>
               <sphereGeometry args={[0.3 + 0.44 * akaFly, 32, 24]} />
               <meshBasicMaterial color="#6fa0ff" transparent opacity={(0.08 + 0.14 * akaWake) + 0.2 * bump(t, k51, 0.5)} depthWrite={false} toneMapped={false} />
@@ -360,20 +379,20 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           </mesh>
         )}
         {/* 研究者 */}
-        {shot === 'win' && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kKiga ? 'worried' : 'focus'} look={t > kKiga ? [0.3, 0.2] : [0, -0.3]} t={t} />}
+        {shot === 'win' && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kKiga ? 'thinking' : 'flat'} look={t > kKiga ? [0.3, 0.2] : [0, -0.3]} t={t} />}
         {shot === 'win' && <Person2 at={[-5.8, 0, -3.9]} rotY={2.0} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={t} />}
         {(shot === 'room' || shot === 'ask') && (
-          <Person2 at={resRoom} rotY={resRotRoom} s={PS2} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > kTano && t < kKono + 0.4 ? 'point' : 'tablet'} from={t > kKono ? 'point' : 'tablet'} blend={t > kKono ? ip(t, [kKono + 0.4, kKono + 0.8], [0, 1]) : ip(t, [kTano, kTano + 0.35], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kDou ? 'thinking' : t > kKono ? 'awe' : 'determined'} t={t} />
+          <Person2 at={resRoom} rotY={resRotRoom} s={PS2} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > kTano && t < kKono + 0.4 ? 'point' : 'tablet'} from={t > kKono ? 'point' : 'tablet'} blend={t > kKono ? ip(t, [kKono + 0.4, kKono + 0.8], [0, 1]) : ip(t, [kTano, kTano + 0.35], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kDou ? 'thinking' : t > kKono ? 'awe' : 'flat'} t={t} />
         )}
         {(shot === 'room' || shot === 'ask') && <Person2 at={[4.4, 0, 1.9]} rotY={-0.9} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face={t > kKono ? 'surprised' : 'focus'} t={t} />}
         {(shot === 'gcW' || shot === 'gcP' || shot === 'gcT' || shot === 'A' || shot === 'B' || shot === 'C') && (
-          <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose={t > k51 + 0.2 ? 'point' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kStr ? 'worried' : t > kFu ? 'thinking' : t > k51 ? 'awe' : t > k1m ? 'surprised' : 'focus'} look={[0.6, 0.5]} t={t} />
+          <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose={t > k51 + 0.2 ? 'point' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kStr ? 'thinking' : t > kFu ? 'thinking' : t > k51 ? 'awe' : t > k1m ? 'surprised' : 'focus'} look={[0.6, 0.5]} t={t} />
         )}
         {(shot === 'gcW' || shot === 'gcP' || shot === 'gcT' || shot === 'A' || shot === 'B' || shot === 'C') && (
-          <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose={t > kEu && t < k51 + 1 ? 'typing' : 'tablet'} outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={t} />
+          <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose={t > kEu && t < k51 + 1 ? 'typing' : 'clipboard'} outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={t} />
         )}
         {(shot === 'phone') && (
-          <Person2 at={[2.6, 0, -7.0]} rotY={Math.PI - 0.95} s={PS2} pose={t > kRes5 ? 'phoneCall' : 'tablet'} from="tablet" blend={ip(t, [kRes5, kRes5 + 0.4], [0, 1])} holdR={t > kRes5 ? 'phone' : undefined} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kSonae ? 'talk' : 'determined'} t={t} />
+          <Person2 at={[2.6, 0, -7.0]} rotY={Math.PI - 0.95} s={PS2} pose={t > kRes5 ? 'speech' : 'tablet'} from="tablet" blend={ip(t, [kRes5, kRes5 + 0.4], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kSonae ? 'talk' : 'flat'} t={t} />
         )}
         {lint ? <SceneLint s={f} tag={'3D ' + shot} /> : null}
       </ThreeCanvas>
@@ -594,7 +613,7 @@ const FHouse: React.FC<{at: V3; wall: string; roof: string; boards: number}> = (
       const k = cl(boards * 2 - i);
       return k > 0.01 ? (
         <group key={q} scale={[1, 1, 1]}>
-          <group position={[q * 0.392, 0.575, 0.6 + 0.2 * (1 - eo(k))]}>
+          <group position={[q * 0.392, 0.575, 0.6]}>
             <Boards at={[0, 0, 0]} w={0.3 * (0.6 + 0.4 * eo(k))} h={0.3 * (0.6 + 0.4 * eo(k))} />
           </group>
         </group>
@@ -607,7 +626,7 @@ const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: 
   const boards = ip(t, [k.kMado, k.kMado + 1.2], [0, 1]);
   const hammer = t > k.kMado - 0.3 && t < k.kMado + 1.6;
   const famGo = Math.max(0, t - k.kTashi);
-  const famX = 1.05 * famGo;
+  const famX = -1.05 * famGo;
   const walking = t > k.kTashi;
   return (
     <group>
@@ -620,14 +639,14 @@ const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: 
       <Person2 at={[40.6, g, -38.9]} rotY={1.5} s={1.95} pose="carryBox" hold="box" outfit="apron" hairStyle="pony" hair="#4d3426" face="focus" t={t} cloth="#d98a5a" />
       {/* 避難の道：「避難の道」で矢印が順に光る */}
       {[32, 35.5, 39, 42.5, 46, 49.5].map((x, i) => (
-        <Arrow key={i} at={[x, g + 0.02, -37.2]} rotY={-Math.PI / 2} s={1.6} o={0.25 + 0.75 * ip(t, [k.kHinan + i * 0.15, k.kHinan + i * 0.15 + 0.25], [0, 1])} />
+        <Arrow key={i} at={[x, g + 0.02, -37.2]} rotY={Math.PI / 2} s={1.6} o={0.25 + 0.75 * ip(t, [k.kHinan + (5 - i) * 0.15, k.kHinan + (5 - i) * 0.15 + 0.25], [0, 1])} />
       ))}
-      <Sign at={[38.9, g, -36.2]} rotY={1.0} text="避難所" sub="高台の学校へ →" s={2.0} />
+      <Sign at={[38.9, g, -36.2]} rotY={1.0} text="避難所" sub="← 高台の学校へ" s={2.0} />
       {/* 家族：看板を見て確かめ、「確かめる」で歩き出す */}
-      <Person2 at={[36.4 + famX, g, -37.6]} rotY={walking ? Math.PI / 2 - 0.1 : Math.PI / 2 + 0.6} s={2.0} walk={walking ? t * 7 : 0} pose={walking ? 'none' : 'point'} outfit="coat" hairStyle="short" hair="#3a3230" face="focus" backpack="#4a6a9a" t={t} />
-      <Person2 at={[35.3 + famX, g, -37.0]} rotY={Math.PI / 2 - 0.2} s={1.35} kid walk={walking ? t * 8 : 0} pose="none" outfit="tee" hairStyle="twin" hair="#5a4030" face={walking ? 'smile' : 'focus'} backpack="#e06a5a" t={t} />
-      <Person2 at={[34.0 + famX, g, -37.7]} rotY={Math.PI / 2 - 0.2} s={1.95} walk={walking ? t * 7 : 0} pose="none" outfit="cardigan" hairStyle="bob" hair="#4d3426" face="focus" bag t={t} />
-      <Person2 at={[31.5 + 0.7 * famGo, g, -37.4]} rotY={Math.PI / 2} s={1.9} old cane walk={walking ? t * 4 : 0} pose="none" outfit="sweater" hairStyle="short" hair="#cfcfcf" face="focus" t={t} />
+      <Person2 at={[36.4 + famX, g, -37.6]} rotY={walking ? -Math.PI / 2 + 0.1 : Math.PI / 2 + 0.6} s={2.0} walk={walking ? t * 7 : 0} pose={walking ? 'none' : 'point'} outfit="coat" hairStyle="short" hair="#3a3230" face="focus" backpack="#4a6a9a" t={t} />
+      <Person2 at={[37.4 + famX, g, -37.0]} rotY={walking ? -Math.PI / 2 + 0.2 : Math.PI / 2 - 0.2} s={1.35} kid walk={walking ? t * 8 : 0} pose="none" outfit="tee" hairStyle="twin" hair="#5a4030" face={walking ? 'smile' : 'focus'} backpack="#e06a5a" t={t} />
+      <Person2 at={[38.4 + famX, g, -37.7]} rotY={walking ? -Math.PI / 2 + 0.2 : Math.PI / 2 - 0.2} s={1.95} walk={walking ? t * 7 : 0} pose="none" outfit="cardigan" hairStyle="bob" hair="#4d3426" face="focus" bag t={t} />
+      <Person2 at={[34.6 - 0.7 * famGo, g, -37.4]} rotY={walking ? -Math.PI / 2 : Math.PI / 2} s={1.9} old cane walk={walking ? t * 4 : 0} pose="none" outfit="sweater" hairStyle="short" hair="#cfcfcf" face="focus" t={t} />
     </group>
   );
 };
