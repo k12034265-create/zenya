@@ -468,7 +468,7 @@ const BoxHouse: React.FC<{wall: string; glow: number}> = ({wall, glow}) => {
   );
 };
 // 家：形の番号で、大きさ・階数・屋根・付け足し（車庫・ポーチ・ベランダ）を変える
-export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; roof: string; kind: number; glow: number; seed: number}> = ({at, rotY, s, wall, roof, kind, glow, seed}) => {
+export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; roof: string; kind: number; glow: number; seed: number; mail?: boolean}> = ({at, rotY, s, wall, roof, kind, glow, seed, mail = true}) => {
   const dims = [
     {w: 1.4, d: 1.1, h: 0.9},
     {w: 1.2, d: 1.05, h: 1.45},
@@ -513,7 +513,7 @@ export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; ro
         </group>
       )}
       {/* 小物：郵便受け・鉢植え */}
-      <Mailbox at={[dims.w / 2 - 0.1, 0, dims.d / 2 + 0.2]} />
+      {mail && <Mailbox at={[dims.w / 2 - 0.1, 0, dims.d / 2 + 0.2]} />}
       {seed % 2 === 0 && <Plant at={[-dims.w / 2 + 0.12, 0, dims.d / 2 + 0.18]} s={0.32} seed={seed + 2} />}
     </group>
   );
@@ -525,7 +525,7 @@ export const Town: React.FC<{lit: number}> = ({lit}) => (
     <Road at={[30, -5.99, -25.5]} rotY={0} len={50} w={1.6} />
     {HOUSES.map(([x, z, r, wall, roof, kind], i) => (
       <group key={i}>
-        <VHouse at={[x, -6, z]} rotY={r} s={2.5} wall={wall} roof={roof} kind={kind} glow={lit} seed={i} />
+        <VHouse at={[x, -6, z]} rotY={r} s={2.5} wall={wall} roof={roof} kind={kind} glow={lit} seed={i} mail={![[20, -38.4], [33.8, -26.2], [14.5, -25.9]].some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 4)} />
         <Fence at={[x, -6, z + 2.0 * Math.sign(Math.cos(r))]} len={4.2} h={0.55} color="#f4f1ea" />
         {i % 3 === 0 && <Bush at={[x + 2.3, -6, z]} s={1.4} seed={i} />}
         {i % 4 === 1 && <Tree at={[x - 2.3, -6, z - 0.8]} s={1.9} seed={i} />}
@@ -541,7 +541,7 @@ export const Town: React.FC<{lit: number}> = ({lit}) => (
     ))}
     <Model name="kenney/sedan" at={[20, -6, -38.4]} rotY={Math.PI / 2} h={1.3} />
     <Model name="kenney/suv" at={[33.8, -6, -26.2]} rotY={-Math.PI / 2} h={1.5} />
-    <Model name="kenney/suv" at={[14.5, -6, -25.3]} rotY={Math.PI / 2} h={1.5} />
+    <Model name="kenney/suv" at={[14.5, -6, -25.9]} rotY={Math.PI / 2} h={1.5} />
     {Array.from({length: 7}, (_, i) => (
       <Pine key={i} at={[58 + rnd(i) * 8, -6, -40 + i * 3.4]} s={2.4} />
     ))}
