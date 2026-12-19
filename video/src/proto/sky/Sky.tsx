@@ -12,6 +12,7 @@ import {BgmTrack} from '../../Bgm';
 import {ZSANS} from '../../zfonts';
 import {RBox, Shade, Magnifier} from '../../SoftKit';
 import {AiNet2} from '../../AiNet2';
+import {Person2} from '../../Person2';
 import {Tree, Bush, StreetLamp} from '../../TownKit';
 import {CharLine, Line, cueOf} from '../cue';
 import {Panel, Iris, DTitle, Src, Split, Timeline, Icon, C2, easeOut} from '../kit2/Diag';
@@ -129,7 +130,7 @@ const Observatory: React.FC<{t: number; f: number; slit: number}> = ({t, f, slit
     </mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, 0]} userData={{lintSkip: true}}>
       <circleGeometry args={[300, 48]} />
-      <meshStandardMaterial color="#3f5640" roughness={1} />
+      <meshStandardMaterial color="#557055" roughness={1} />
     </mesh>
     {/* 遠くの丘と町の灯り（人が暮らしている） */}
     {[[-40, -60, 26], [30, -70, 30], [0, -90, 34]].map(([x, z, r], i) => (
@@ -150,7 +151,7 @@ const Observatory: React.FC<{t: number; f: number; slit: number}> = ({t, f, slit
       <meshStandardMaterial color="#b9a88a" roughness={1} />
     </mesh>
     {/* 小さな望遠鏡（三脚） */}
-    <group position={[-1.2, 2.05, 1.4]}>
+    <group position={[-1.2, 1.72, 1.4]}>
       {[0, 2.1, 4.2].map((a) => (
         <mesh key={a} position={[Math.sin(a) * 0.15, 0.35, Math.cos(a) * 0.15]} rotation={[Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35]}>
           <cylinderGeometry args={[0.02, 0.02, 0.75, 6]} />
@@ -170,7 +171,7 @@ const Observatory: React.FC<{t: number; f: number; slit: number}> = ({t, f, slit
       </mesh>
       <mesh position={[0, 2.4, 0]}>
         <sphereGeometry args={[2.25, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#d7dde6" roughness={0.35} metalness={0.3} />
+        <meshStandardMaterial color="#d7dde6" roughness={0.7} metalness={0.05} />
       </mesh>
       {/* ドームの細い開き（スリット） */}
       <mesh position={[0, 3.6, 1.25]} rotation={[-0.62, 0, 0]} userData={{lintSkip: true}}>
@@ -193,6 +194,8 @@ const Observatory: React.FC<{t: number; f: number; slit: number}> = ({t, f, slit
     <Bush at={[-2.8, 1.75, 0.6]} s={1.6} seed={3} />
     <Bush at={[2.9, 1.75, 0.7]} s={1.5} seed={4} />
     <StreetLamp at={[1.6, 1.9, 1.6]} h={2.4} on />
+    {/* 扉の前で空を見上げる観測所の人 */}
+    <Person2 at={[1.15, 1.48, 2.5]} rotY={-0.35} s={1} pose="point" face="awe" outfit="coat" cloth="#5a6f9a" hairStyle="short" t={t} />
     {/* 小さな望遠鏡の前のAI（主役は1つ） */}
     <group position={[-2.6, 3.4, 1.6]}>
       <AiNet2 f={f} s={0.3} col="#3f7cff" />
@@ -225,7 +228,7 @@ const LightTable: React.FC<{shift: number; glow: number; t: number}> = ({shift, 
   <group position={[100, 0, 0]}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} userData={{lintSkip: true}}>
       <planeGeometry args={[20, 14]} />
-      <meshStandardMaterial color="#3a3446" roughness={1} />
+      <meshStandardMaterial color="#6a6280" roughness={1} />
     </mesh>
     <RBox w={3.6} h={0.8} d={2.6} r={0.06} at={[0, 0, 0]} color="#5b4a3c" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.805, 0]} userData={{lintSkip: true}}>
@@ -252,7 +255,7 @@ const OldPlate: React.FC<{t: number}> = () => (
   <group position={[200, 0, 0]}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} userData={{lintSkip: true}}>
       <planeGeometry args={[20, 14]} />
-      <meshStandardMaterial color="#4a3f35" roughness={1} />
+      <meshStandardMaterial color="#7a6552" roughness={1} />
     </mesh>
     <RBox w={3.0} h={0.8} d={2.2} r={0.06} at={[0, 0, 0]} color="#7a5f45" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.805, 0]} userData={{lintSkip: true}}>
@@ -271,7 +274,7 @@ const OldPlate: React.FC<{t: number}> = () => (
     ))}
     <Magnifier at={[0.18, 0.8, 0.06]} s={1.6} rotY={0.5} />
     {/* 古い札（紙のラベル） */}
-    <RBox w={0.5} h={0.012} d={0.18} r={0.005} at={[-0.55, 0.805, 0.58]} color="#e8dcc0" shadow={false} />
+    <RBox w={0.5} h={0.012} d={0.18} r={0.005} at={[-0.55, 0.8, 0.58]} color="#e8dcc0" shadow={false} />
   </group>
 );
 
@@ -298,7 +301,7 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const sceneOld = t >= S(4) - 0.2 && t < kSleep; // 古い乾板
   const sceneA2 = t >= kSleep; // 観測所に戻る
   const fan = ip(t, [kTry, kTry + 0.55], [0, 1]) * (1 - ip(t, [S(4) - 0.4, S(4) - 0.1], [0, 1])); // 扇の図（全画面）→ 左右の比べへ
-  const splitK = ip(t, [kHours, kHours + 0.6], [0, 1]);
+  const splitK = ip(t, [S(3) - 0.1, S(3) + 0.45], [0, 1]); // 字幕が変わる瞬間に左右比べへ（時計の針は「5時間」で動く）
   const tl = ip(t, [k16, k16 + 0.55], [0, 1]) * (1 - ip(t, [kSleep, kSleep + 0.5], [0, 1]));
 
   const tilesOn = (i: number) => ip(t, [kData + i * 0.05, kData + i * 0.05 + 0.5], [0, 1]);
@@ -329,13 +332,13 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     fov = 44;
   }
   const night = sceneA2 ? 1 : ip(t, [0, kData], [0.55, 0.85]);
-  const skyCol = '#' + new THREE.Color('#5a6aa0').lerp(new THREE.Color('#141c3e'), night).getHexString();
+  const skyCol = '#' + new THREE.Color('#6f86c4').lerp(new THREE.Color('#34508f'), night).getHexString();
 
   return (
-    <AbsoluteFill style={{background: '#1a2550'}}>
+    <AbsoluteFill style={{background: '#34508f'}}>
       <ThreeCanvas width={width} height={height} linear={false} gl={{antialias: true}} camera={{fov: 40, near: 0.02, far: 600, position: [0, 4, 14]}}>
         <Cam pos={pos} look={look} fov={fov} />
-        <color attach="background" args={[sceneB ? '#2a2634' : sceneOld ? '#2f2822' : skyCol]} />
+        <color attach="background" args={[sceneB ? '#5d5870' : sceneOld ? '#6a5848' : skyCol]} />
         <hemisphereLight args={['#c9d6ff', '#4a3f35', sceneB || sceneOld ? 0.7 : 0.75]} />
         <directionalLight position={[-6, 10, 8]} intensity={sceneB || sceneOld ? 0.6 : 0.9} color="#ffe6c8" />
         <ambientLight intensity={0.2} />
@@ -344,7 +347,7 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
             <Stars tw={t} />
             <Observatory t={t} f={f} slit={ip(t, [kData - 0.4, kData], [0, 1])} />
             {!sceneA2 && TILES.map((p, i) => <SkyTile key={i} at={[p[0] * (0.4 + 0.6 * tilesOn(i)), 3.8 + (p[1] - 3.8) * tilesOn(i), p[2]]} seed={i + 1} on={tilesOn(i)} glow={i === 3 ? mark : 0} mark={i === 3 ? mark : 0} t={t} />)}
-            {sceneA2 && MANY.map((p, i) => <SkyTile key={i} at={p} s={1.2} seed={i + 20} on={ip(t, [kSleep + rnd(i) * 0.4, kSleep + 0.4 + rnd(i) * 0.4], [0, 1])} q={ip(t, [kHow + rnd(i + 5) * 0.8, kHow + 0.3 + rnd(i + 5) * 0.8], [0, 1])} t={t} />)}
+            {sceneA2 && MANY.map((p, i) => <SkyTile key={i} at={p} s={1.2} seed={i + 20} on={ip(t, [kSleep + rnd(i) * 0.4, kSleep + 0.4 + rnd(i) * 0.4], [0, 1])} q={i % 5 === 2 ? ip(t, [kHow + rnd(i + 5) * 0.8, kHow + 0.3 + rnd(i + 5) * 0.8], [0, 1]) : 0} t={t} />)}
             <pointLight position={[1.6, 4.4, 1.8]} intensity={4} distance={6} color="#ffd98a" />
           </>
         )}
@@ -392,6 +395,7 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
       {/* ③ 扇の図（全画面）：重なった点から丸く開く */}
       <Iris cx={760} cy={560} k={fan}>
         <Panel kind="night">
+          <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(circle at 760px 600px, #4a6fb0 0%, #2f5590 45%, #284a80 100%)'}} />
           <DTitle dark text="1区画ごとに、動き方を総当たり" sub="向きと速さを変えて、ずらし方を試す" />
           <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
             {Array.from({length: 72}, (_, i) => {
@@ -425,7 +429,7 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                   return <path d={`M480 540 L480 390 A150 150 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y} Z`} fill={C2.orange} opacity={0.75} />;
                 })()}
                 <circle cx={480} cy={540} r={12} fill={C2.ink} />
-                <text x={480} y={820} textAnchor="middle" fontFamily={ZSANS} fontSize={84} fontWeight={900} fill={C2.ink}>5時間弱</text>
+                <text x={480} y={820} textAnchor="middle" fontFamily={ZSANS} fontSize={84} fontWeight={900} fill={C2.ink} opacity={ip(t, [kHours, kHours + 0.3], [0, 1])}>5時間弱</text>
               </svg>
             }
             right={
@@ -436,7 +440,7 @@ export const Sky: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                   <circle cx={0} cy={0} r={67} fill="#e9a25a" />
                 </g>
                 <line x1={360} y1={720} x2={720} y2={720} stroke={C2.sub} strokeWidth={3} strokeDasharray="8 8" opacity={ip(t, [kThird, kThird + 0.3], [0, 1])} />
-                <text x={720} y={790} textAnchor="middle" fontFamily={ZSANS} fontSize={44} fontWeight={900} fill="#c0701e" opacity={ip(t, [kThird, kThird + 0.3], [0, 1])}>およそ3分の1</text>
+                <text x={720} y={790} textAnchor="middle" fontFamily={ZSANS} fontSize={44} fontWeight={900} fill="#c0701e" opacity={ip(t, [kThird, kThird + 0.3], [0, 1])}>直径で、およそ3分の1</text>
                 <text x={720} y={840} textAnchor="middle" fontFamily={ZSANS} fontSize={28} fontWeight={700} fill={C2.sub} opacity={ip(t, [kThird, kThird + 0.3], [0, 1])}>直径 約700〜900km</text>
               </svg>
             }

@@ -13,7 +13,7 @@ export const Agents4Root: React.FC = () => (
     durationInFrames={1800}
     defaultProps={{lines: [], chars: [], total: 1800, lint: false}}
     calculateMetadata={async ({props}) => {
-      const v = await loadVoice('agents', FPS);
+      const v = await loadVoice('agents', FPS, 3.0);
       return {durationInFrames: v.total, props: {...props, ...v}};
     }}
   />

@@ -527,6 +527,7 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     [kFast + 0.8, 2.0, barZ, 0],
     [E(1), 3.6, -3.3, 0],
     // 2行目：輪の下で、クリックの瞬間に押す
+    [kSee - 0.6, 3.0, 1.0, 0], // 「見て」の前に止まって待つ（語の前の動きを消す）
     [kClick - 0.35, 3.0, 1.0, 0],
     [kClick, 3.0, 1.0, 1],
     [kClick + 0.3, 3.0, 1.0, 0],
@@ -650,7 +651,7 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     look = [a[0] + 0.2, 0.8, a[2] - 0.8];
     fov = 42;
   } else if (t < S(3) - 0.2) {
-    const k = kc(S(2), E(2));
+    const k = sm(ip(t, [kRep + 0.8, S(3) - 0.3], [0, 1])); // 見て・考えて・クリックの間はカメラを止め、くり返しの後だけ回す
     pos = [Math.sin(-0.5 + k * 0.6) * 11.5 + 3.4, 7.2 - k * 0.8, Math.cos(-0.5 + k * 0.6) * 11.5];
     look = [3.4, 1.7, -0.6]; // 輪を画面の左に置き、右半分は青図の流れ図
     fov = 38;
@@ -743,7 +744,7 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
       </ThreeCanvas>
       <Hook on={ip(t, [0.15, 0.35, E(1) + 0.3, E(1) + 0.6], [0, 1, 1, 0])} />
       <Chip text={chip} warn={cur === 8} />
-      <Counter on={winIn(k300, S(7) + 0.3)} n={nCount} />
+      <Counter on={winIn(k300, S(7) - 0.4)} n={nCount} />
       {/* ② 3D＋青図：右半分に「見る→考える→押す」の流れ図。語の瞬間にその箱が光る */}
       {(() => {
         const o = ip(t, [S(2) - 0.1, S(2) + 0.4, E(2) + 0.1, E(2) + 0.45], [0, 1, 1, 0]);
@@ -757,14 +758,14 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
               <Flow
                 dark
                 nodes={[
-                  {id: 'see', x: 1240, y: 330, label: '画面を見る', icon: 'eye', on: ip(t, [kSee - 0.05, kSee + 0.2], [0.35, 1]), hl: hl(kSee, kThink)},
-                  {id: 'think', x: 1720, y: 330, label: '考える', icon: 'brain', on: ip(t, [kThink - 0.05, kThink + 0.2], [0.35, 1]), hl: hl(kThink, kClick)},
-                  {id: 'click', x: 1480, y: 640, label: 'クリック', icon: 'cursor', on: ip(t, [kClick - 0.05, kClick + 0.2], [0.35, 1]), hl: hl(kClick, kRep)},
+                  {id: 'see', x: 1240, y: 330, label: '画面を見る', icon: 'eye', on: ip(t, [kSee - 0.02, kSee + 0.15], [0.12, 1]), hl: hl(kSee, kThink)},
+                  {id: 'think', x: 1720, y: 330, label: '考える', icon: 'brain', on: ip(t, [kThink - 0.02, kThink + 0.15], [0.12, 1]), hl: hl(kThink, kClick)},
+                  {id: 'click', x: 1480, y: 640, label: 'クリック', icon: 'cursor', on: ip(t, [kClick - 0.02, kClick + 0.15], [0.12, 1]), hl: hl(kClick, kRep)},
                 ]}
                 edges={[
                   {from: 'see', to: 'think', k: ip(t, [kThink, kThink + 0.4], [0, 1])},
                   {from: 'think', to: 'click', k: ip(t, [kClick, kClick + 0.4], [0, 1])},
-                  {from: 'click', to: 'see', k: ip(t, [kRep, kRep + 0.5], [0, 1]), label: 'くり返す', color: '#ffb347'},
+                  {from: 'click', to: 'see', k: ip(t, [kRep, kRep + 0.35], [0, 1]), label: 'くり返す', color: '#ffb347'},
                 ]}
               />
             </div>
@@ -793,7 +794,7 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         />
       </Iris>
       {/* ④ 全画面の棒グラフ：1問にかかる時間。人の棒が出ると目盛りが縮み、AIの2分が小さく見える */}
-      <Iris cx={960} cy={540} k={ip(t, [k11 - 0.05, k11 + 0.45], [0, 1]) * (1 - ip(t, [S(6) - 0.45, S(6) - 0.1], [0, 1]))}>
+      <Iris cx={960} cy={540} k={ip(t, [C(4, 'オープン') - 0.1, C(4, 'オープン') + 0.4], [0, 1]) * (1 - ip(t, [S(6) - 0.45, S(6) - 0.1], [0, 1]))}>
         <Panel kind="paper">
           <DTitle text="1問を解くのにかかる時間" sub={t < kHuman ? 'AIがパソコンを操作したとき' : 'AIと、人（真ん中の人）'} />
           <BarRace
@@ -813,10 +814,10 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         </Panel>
       </Iris>
       {/* ⑦ 左右比べ：100マスのうち何マスか */}
-      {t > k75 - 0.1 && t < S(8) && (
+      {t > S(7) && t < S(8) && (
         <div style={{position: 'absolute', inset: 0, opacity: ip(t, [S(8) - 0.45, S(8) - 0.1], [1, 0])}}>
           <Split
-            k={ip(t, [k75 - 0.05, k75 + 0.5], [0, 1])}
+            k={ip(t, [S(7) + 0.05, S(7) + 0.55], [0, 1])}
             lt="OpenAIの社員"
             rt="普通の会社"
             left={
@@ -832,7 +833,7 @@ export const PC3: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
               </>
             }
           />
-          <div style={{position: 'absolute', left: 0, right: 0, top: 128, textAlign: 'center', fontFamily: ZSANS, fontSize: 24, fontWeight: 600, color: '#7a8494'}}>パソコン作業をAIに任せている人の割合／OpenAI 2026年12月15日</div>
+          <div style={{position: 'absolute', left: 960, width: 960, top: 122, textAlign: 'center', fontFamily: ZSANS, fontSize: 22, fontWeight: 600, color: '#7a8494'}}>パソコン作業をAIに任せている人の割合／OpenAI 2026年12月15日</div>
         </div>
       )}
       <Swap on={winIn(kOp, E(8) + 1)} k={ip(t, [kAsk - 0.1, kAsk + 0.4], [0, 1])} />

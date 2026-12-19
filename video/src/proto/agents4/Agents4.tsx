@@ -201,6 +201,9 @@ const Street: React.FC<{t: number}> = ({t}) => (
     <StreetLamp at={[-6.4, 0, BD / 2 + 4.8]} h={4.2} />
     <StreetLamp at={[6.4, 0, BD / 2 + 4.8]} h={4.2} />
     <Bench at={[8.6, 0, BD / 2 + 3.8]} rotY={Math.PI} />
+    {/* 歩道を歩く人（暮らしの気配） */}
+    {t < 9.5 && <Person2 at={[-5 + 0.9 * t, 0.06, BD / 2 + 3.6]} rotY={Math.PI / 2} s={1} walk={t * 6} outfit="coat" cloth="#7a8fb8" hairStyle="short" t={t} />}
+    {t < 9.5 && <Person2 at={[5 - 0.8 * t, 0.06, BD / 2 + 2.4]} rotY={-Math.PI / 2} s={1} walk={t * 5.5} outfit="hoodie" cloth="#e7a04a" hairStyle="bob" hair="#4a3226" bag t={t} />}
     {/* 止まっている車（道の向きにそろえる） */}
     <Car at={[-11, 0, BD / 2 + 7.2]} rotY={Math.PI / 2} color="#e7a04a" s={2.2} />
     <Car at={[12.5, 0, BD / 2 + 10.0]} rotY={-Math.PI / 2} color="#5b8fd6" s={2.2} />
@@ -270,7 +273,7 @@ const DeskSet: React.FC<{t: number; f: number; card: number; pop: number}> = ({t
       </group>
       {/* 社員証と紐 */}
       {card > 0.01 && (
-        <group position={cp}>
+        <group position={cp} userData={{float: true}}>
           <IdCard k={card} pop={pop} />
         </group>
       )}
@@ -378,7 +381,7 @@ export const Agents4: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   const sceneB = t >= S(2) - 0.2; // 机の寄り
   const irisBP = ip(t, [kOut, kOut + 0.55], [0, 1]) * (1 - ip(t, [S(3) - 0.35, S(3) + 0.15], [0, 1])); // 青図（全画面）
   const sceneC = t >= S(3) - 0.35; // 管理室
-  const irisEnd = ip(t, [kEight, kEight + 0.55], [0, 1]); // 紙の面
+  const irisEnd = ip(t, [kRatioS - 0.05, kRatioS + 0.45], [0, 1]); // 字幕が「人1人に」へ変わる瞬間に開く（8体の印は語の瞬間） // 紙の面
 
   // カメラ（語の前後は止める。動かすのは語のあと）
   let pos: V3, look: V3, fov = 40;
