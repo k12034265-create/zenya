@@ -102,37 +102,39 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     t < kObs ? 'sky' : t < kRes2 ? 'win' : t < kKono ? 'room' : t < kGC ? 'ask' : t < k1m ? 'gcW' : t < kTy ? 'gcP' : t < kDemo ? 'gcT' : t < k51 ? 'A' : t < kStr ? 'B' : t < k51b ? 'C' : t < kMachi ? 'town51' : t < kRes5 ? 'call' : t < kSonae ? 'phone' : t < kMachi6 ? 'spk' : t < kMado ? 'street' : t < kHinan ? 'board' : t < kAIw ? 'street' : t < kKime ? 'wide' : 'end';
   const outside = shot === 'sky' || shot === 'spk' || shot === 'board' || shot === 'street' || shot === 'wide' || shot === 'end';
 
+  // カメラは1画角につき1回、ゆっくり寄るか引くだけ（語で画角をつめる・止まっては動くをやめる、KOH 12/19）
+  const glide = (a: number, b: number) => Easing.inOut(Easing.sin)(cl((t - a) / Math.max(0.1, b - a)));
   let pos: V3 = [0, 3, 8], look: V3 = [0, 2, 0], fov = 40;
   if (shot === 'sky') {
     // 高い空から南の海の渦を見下ろす →「生まれた」のあと、北の岬の方へ少し流れる
-    const m = sm(moveClock(t, [kBorn], 0, kObs));
+    const m = glide(0, kObs);
     pos = lerp3([-120, 175, -40], [-95, 150, 10], m);
     look = lerp3([-95, 10, -175], [-70, 0, -120], m);
     fov = 48;
   } else if (shot === 'win') {
     // 窓辺の研究者。後ろに窓・海・沖の台風。「気がかり」で一段寄る
-    const m = sm(moveClock(t, [kRes, kKiga], kObs, kRes2));
-    pos = lerp3([-0.55, 1.62, -5.0], [-0.7, 1.6, -5.35], m);
+    const m = glide(kObs, kRes2);
+    pos = lerp3([-0.5, 1.62, -4.9], [-0.85, 1.56, -5.7], m);
     look = [-1.9, 1.2, -9.4];
-    fov = 44 - 4 * eo(ip(t, [kKiga, kKiga + 0.4], [0, 1]));
+    fov = 42;
   } else if (shot === 'room') {
     // 部屋の奥から：研究者が窓から模型の前へ歩く。右の机でアカツキが目覚め、模型の上へ
-    const m = sm(moveClock(t, [kAI, kTano], kRes2, kKono));
+    const m = glide(kRes2, kKono);
     pos = lerp3([1.6, 2.7, 7.6], [1.3, 2.65, 7.0], m);
     look = [-0.4, 1.7, -1.4];
     fov = 48;
   } else if (shot === 'ask') {
     // 模型が目覚める：研究者の肩ごしに模型と台風
-    const m = sm(moveClock(t, [k10, kDou], kKono, kGC));
-    pos = lerp3([0.9, 2.15, 6.2], [0.7, 2.2, 5.6], m);
+    const m = glide(kKono, kGC);
+    pos = lerp3([0.95, 2.15, 6.4], [0.6, 2.2, 5.2], m);
     look = [-0.6, 2.25, 0.4];
-    fov = 42 - 2.5 * eo(ip(t, [k10, k10 + 0.4], [0, 1])) - 3 * eo(ip(t, [kDou, kDou + 0.4], [0, 1]));
+    fov = 40;
   } else if (shot === 'gcW') {
     // 模型と台座・時を刻む輪・見上げる研究者
-    const m = sm(moveClock(t, [k6h, k10d], kGC, k1m));
-    pos = lerp3([2.6, 2.0, 5.6], [2.1, 2.1, 5.0], m);
+    const m = glide(kGC, k1m);
+    pos = lerp3([2.6, 2.0, 5.6], [1.9, 2.05, 4.7], m);
     look = [-0.2, 1.4, 0];
-    fov = 44 - 3 * eo(ip(t, [k6h, k6h + 0.4], [0, 1]));
+    fov = 43;
   } else if (shot === 'gcP') {
     // 台座の表示に寄る：「1分足らず」
     pos = [0.9, 1.35, 3.6];
@@ -140,19 +142,19 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     fov = 40;
   } else if (shot === 'gcT') {
     // 模型の台風に寄る：北へ1本の道
-    const m = sm(moveClock(t, [kKita, kRoad], kTy, kDemo));
-    pos = lerp3([1.1, 3.0, 3.7], [0.95, 3.1, 3.4], m);
+    const m = glide(kTy, kDemo);
+    pos = lerp3([1.1, 3.0, 3.75], [0.88, 3.08, 3.2], m);
     look = [-0.2, 2.75, 0.4];
-    fov = 38 - 3 * eo(ip(t, [kKita, kKita + 0.4], [0, 1]));
+    fov = 37;
   } else if (shot === 'A') {
-    const m = sm(moveClock(t, [kIppon, kEu], kDemo, k51));
+    const m = glide(kDemo, k51);
     pos = lerp3([2.3, 2.55, 5.9], [1.95, 2.55, 5.2], m);
     look = lerp3([-0.6, 2.45, -0.4], [-0.6, 2.5, -0.3], m);
   } else if (shot === 'B') {
-    const m = sm(moveClock(t, [kHiro, kFu], k51, kStr));
-    pos = lerp3([0.95, 3.25, 4.4], [0.75, 3.25, 3.9], m);
+    const m = glide(k51, kStr);
+    pos = lerp3([0.95, 3.25, 4.45], [0.62, 3.2, 3.55], m);
     look = lerp3([-0.45, 2.95, 0.3], [-0.5, 3.0, 0.4], m);
-    fov = 40 - 2.5 * eo(ip(t, [kHiro, kHiro + 0.4], [0, 1])) - 2 * eo(ip(t, [kFu, kFu + 0.4], [0, 1]));
+    fov = 39;
   } else if (shot === 'C') {
     // 強さ：台風の輪がぼやけて揺れる。研究者の顔も入れる
     const ty = onGlobe(16, 137, GR);
@@ -163,14 +165,14 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     // 51本の多くが同じ海岸の点へ
     const tp = onGlobe(TOWN_LL[0] - 6, TOWN_LL[1] - 1, GR);
     const out = new THREE.Vector3(tp[0] - GC[0], tp[1] - GC[1], tp[2] - GC[2]).normalize();
-    const m = sm(moveClock(t, [], kSame, kMachi));
+    const m = glide(kSame, kMachi);
     const d = 1.75 - 0.2 * m;
     pos = [GC[0] + out.x * (GR + d), GC[1] + out.y * (GR + d) + 0.35, GC[2] + out.z * (GR + d)];
     look = onGlobe(TOWN_LL[0] - 4, TOWN_LL[1], GR);
     fov = 40;
   } else if (shot === 'call') {
     // 模型の町の点から、窓の外の本物の町へ（同じ町）
-    const m = sm(moveClock(t, [], kMachi, kRes5));
+    const m = glide(kMachi, kRes5);
     pos = lerp3([2.6, 2.1, -7.55], [2.8, 2.05, -7.75], m);
     look = [38, -4.5, -36];
     fov = 40;
@@ -181,29 +183,29 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     fov = 50;
   } else if (shot === 'spk') {
     // 町の拡声器：「早めの備え」で灯り、「呼びかけ」で音の輪が町へ広がる
-    const m = sm(moveClock(t, [kYobi], kSonae, kMachi6));
+    const m = glide(kSonae, kMachi6);
     pos = lerp3([39.5, -4.4, -30.5], [39.0, -4.2, -30.0], m);
     look = [44.2, -1.6, -36.6];
-    fov = 46 + 3 * eo(ip(t, [kYobi, kYobi + 0.5], [0, 1]));
+    fov = 47;
   } else if (shot === 'board') {
     // 窓を守る：板を打つ人に寄る
     pos = [49.6, -4.3, -36.4];
     look = [46.0, -4.7, -40.6];
     fov = 40;
   } else if (shot === 'street') {
-    const m = sm(moveClock(t, [kHinan, kTashi], t < kMado ? kMachi6 : kHinan, kAIw));
+    const m = glide((t < kMado ? kMachi6 : kHinan), kAIw);
     pos = lerp3([50.2, -3.3, -30.6], [49.0, -3.5, -31.4], m);
     look = lerp3([40.5, -4.6, -41.5], [39.5, -4.8, -40.5], m);
     fov = 46;
   } else if (shot === 'wide') {
     // 岬の観測室と町を一緒に：「未来を描く」で観測室の窓が灯る
-    const m = sm(moveClock(t, [kMirai], kAIw, kKime));
-    pos = lerp3([66, 6, -2], [62, 9, -6], m);
-    look = lerp3([14, -1, -24], [8, 0, -18], eo(ip(t, [kMirai, kMirai + 0.5], [0, 1])));
-    fov = 44 - 10 * eo(ip(t, [kMirai, kMirai + 0.5], [0, 1]));
+    const m = glide(kAIw, kKime);
+    pos = lerp3([66, 6, -2], [57, 8, -10], m);
+    look = lerp3([14, -1, -24], [8, 0, -18], m);
+    fov = 40;
   } else {
     // 決めるのは、人です：避難の道を行く家族の後ろから、夕方の光
-    const m = sm(moveClock(t, [kHito], kKime, total / FPS));
+    const m = glide(kKime, total / FPS);
     pos = lerp3([42.5, -1.6, -41.2], [41.8, -1.5, -41.0], m);
     look = [17, -2.5, -25];
     fov = 44;
@@ -224,8 +226,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const oneO = t < kDemo ? 1 : 1 - ip(t, [kDemo, kDemo + 0.45], [0, 1]);
   const grow = ip(t, [k51, k51 + 1.1], [0, 1]);
   const fanO = 0.55 * ip(t, [kHiro, kHiro + 0.4], [0, 1]);
-  const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.05, k51 + 0.15], [0, 1]));
-  const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kHiro, kHiro + 0.35], [0, 1])); // 寄る前に消す（見切れ防止）
+  const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.35, k51 - 0.05], [0, 1])); // 出きってから次の板
+  const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kStr - 0.4, kStr - 0.1], [0, 1])); // 画面に固定（寄りと連動させない）
   const strW = t > kStr ? 1 : 0;
   const euAI = eo(ip(t, [kEu, kEu + 0.5], [0, 1])); // ヨーロッパの気象機関のAI（金色）。アカツキとは別のAIだと分かるように // 強さの揺れ
   const townDot = ip(t, [kSame, kSame + 0.3], [0, 1]);
@@ -344,8 +346,6 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {!outside && shot !== 'gcP' && ringO > 0.01 && <TimeRing step={step} o={ringO} done={t > k1m} pulse={bump(t, k1m, 0.6) + bump(t, k10, 0.6) + bump(t, k6h, 0.5)} />}
         {!outside && t > kGC - 0.2 && t < kDemo && <PedPanel t={t} step={step} k={{kGC, k6h, k10d, k1m}} />}
         {/* 世界の中の大きな板（ヨーロッパの気象機関・51通り） */}
-        {!outside && euO > 0.01 && <BoardO at={[-1.95, 3.55, 1.0]} w={2.2} tex={bigTex2('ヨーロッパの気象機関', '2025年から 毎日運用', '#7fc4ff')} cam={pos} o={euO} bump={bump(t, kEu, 0.4)} />}
-        {!outside && n51O > 0.01 && <BoardO at={t >= k51 ? [-0.7, 3.5, 2.3] : [-1.95, 4.05, 1.25]} w={t >= k51 ? 0.8 : 1.5} tex={bigTex('51通り', '条件を少しずつ変えて', '#ffb347')} cam={pos} o={n51O} bump={bump(t, k51, 0.4)} />}
         {/* ヨーロッパの気象機関のAI（金色）：「ヨーロッパ」で板の横に現れ、51本はこちらから降りる */}
         {!outside && euAI > 0.01 && (
           <group position={[-0.62, 4.22, 1.05]}>
@@ -404,6 +404,9 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         )}
         {lint ? <SceneLint s={f} tag={'3D ' + shot} /> : null}
       </ThreeCanvas>
+      {/* 板は画面の安全な位置に固定（すりガラス調）。前の板が消えてから次を出す */}
+      {euO > 0.01 && <Glass o={euO} bump={bump(t, kEu, 0.4)} title="ヨーロッパの気象機関" sub="2025年から 毎日運用" accent="#2f7fd6" />}
+      {n51O > 0.01 && <Glass o={n51O} bump={bump(t, k51, 0.4)} title="51通り" sub="条件を少しずつ変えて" accent="#d9822b" big />}
       {lines.map((ln, li) =>
         t >= ln.start - 0.2 && t < ln.start + ln.dur + 0.3 ? (
           <div key={li} style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
@@ -427,7 +430,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           <Audio src={staticFile(`wx2/${String(i + 1).padStart(3, '0')}.wav`)} />
         </Sequence>
       ))}
-      <BgmTrack totalFrames={total} src="wx2/bgm.m4a" />
+      <BgmTrack totalFrames={total} src="wx2/bgm.m4a" gain={0.8} />
     </AbsoluteFill>
   );
 };
@@ -512,7 +515,7 @@ const TimeRing: React.FC<{step: number; o: number; done: boolean; pulse: number}
 // 台座の表示：「グラフキャスト型のAI」→ 6時間ずつ進む時刻 →「10日分」→「計算 1分足らず」
 const panelTex = (step: number, mode: number) =>
   canvasTex('wxf-panel' + step + '-' + mode, 1024, 384, (g) => {
-    g.fillStyle = '#0c1626';
+    g.fillStyle = 'rgba(238,244,250,0.94)';
     g.beginPath();
     g.roundRect(4, 4, 1016, 376, 28);
     g.fill();
@@ -520,23 +523,23 @@ const panelTex = (step: number, mode: number) =>
     g.lineWidth = 8;
     g.stroke();
     g.textAlign = 'center';
-    g.fillStyle = '#9fd0ff';
+    g.fillStyle = '#2f6db0';
     g.font = `800 58px ${ZSANS}`;
     g.fillText('グラフキャスト型のAI', 512, 86);
     if (mode === 2) {
-      g.fillStyle = '#ffd166';
+      g.fillStyle = '#c9761a';
       g.font = `900 150px ${ZSANS}`;
       g.fillText('1分足らず', 512, 280);
-      g.fillStyle = '#ffffff';
+      g.fillStyle = '#26364a';
       g.font = `800 50px ${ZSANS}`;
       g.fillText('10日分の計算', 512, 350);
     } else {
       const h = step * 6;
       const txt = step === 0 ? '6時間ずつ' : h < 24 ? `+${h}時間` : h % 24 === 0 ? `+${h / 24}日` : `+${Math.floor(h / 24)}日${h % 24}時間`;
-      g.fillStyle = '#ffffff';
+      g.fillStyle = '#1d2b3d';
       g.font = `900 150px ${ZSANS}`;
       g.fillText(txt, 512, 270);
-      g.fillStyle = '#9fd0ff';
+      g.fillStyle = '#2f6db0';
       g.font = `800 46px ${ZSANS}`;
       g.fillText(mode === 1 ? '10日先まで' : '先へ進める', 512, 345);
     }
@@ -546,7 +549,7 @@ const PedPanel: React.FC<{t: number; step: number; k: {kGC: number; k6h: number;
   const rise = eo(ip(t, [k.kGC, k.kGC + 0.5], [0, 1]));
   return (
     <group position={[0, 0.42 + 0.5 * rise, 1.6]} rotation={[-0.12, 0, 0]}>
-      <RBox w={1.32} h={0.52} d={0.05} r={0.02} at={[0, -0.26, -0.035]} color="#2b3440" shadow={false} />
+      <RBox w={1.32} h={0.52} d={0.05} r={0.02} at={[0, -0.26, -0.035]} color="#dfe8f2" shadow={false} />
       <mesh scale={1 + 0.06 * bump(t, k.k1m, 0.5) + 0.03 * bump(t, k.k10d, 0.4)} userData={{lintSkip: true}}>
         <planeGeometry args={[1.26, 0.47]} />
         <meshBasicMaterial map={panelTex(Math.min(step, 40), mode)} toneMapped={false} />
@@ -658,3 +661,13 @@ const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: 
     </group>
   );
 };
+
+// すりガラスの板（画面の左上、安全な範囲に固定。寄りと連動しない）
+const Glass: React.FC<{o: number; bump: number; title: string; sub: string; accent: string; big?: boolean}> = ({o, bump, title, sub, accent, big}) => (
+  <div style={{position: 'absolute', left: 110, top: 90, opacity: o, transform: `translateY(${(1 - eo(o)) * 18}px) scale(${1 + 0.05 * bump})`, transformOrigin: 'left top',
+    background: 'rgba(246,250,255,0.72)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '2px solid rgba(255,255,255,0.9)', borderLeft: `10px solid ${accent}`,
+    borderRadius: 26, padding: big ? '22px 46px 24px 40px' : '24px 44px 26px 40px', boxShadow: '0 12px 40px rgba(20,40,70,0.18)', fontFamily: ZSANS}}>
+    <div style={{fontWeight: 900, fontSize: big ? 112 : 64, color: '#17263a', lineHeight: 1.05}}>{title}</div>
+    <div style={{fontWeight: 800, fontSize: big ? 44 : 40, color: accent, marginTop: 12}}>{sub}</div>
+  </div>
+);
