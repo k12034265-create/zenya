@@ -31,7 +31,7 @@ const RES_DESK: V3 = [-3.1, 0, 0.7];
 const STAND: V3 = [-0.85, 0, 1.0];
 
 const Aka: React.FC<{at: V3; s: number; power?: number; f: number}> = ({at, s, power = 1, f}) => (
-  <group position={at}>
+  <group position={at} userData={{float: true}}>
     <AiNet2 f={f} s={s} col="#2f6dff" power={power} />
     <mesh userData={{lintSkip: true}}>
       <sphereGeometry args={[s * 0.95, 32, 24]} />
@@ -122,7 +122,8 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     const born = kTen + (d / 60) * 2.2;
     const s = eb(ip(t, [born, born + 0.35], [0, 1]));
     const gold = h1(b.k * 3.3) < 0.25;
-    const lift = gold ? 1 + 0.7 * eo(ip(t, [kHikari, kHikari + 0.4], [0, 1])) : 1 - 0.4 * eo(ip(t, [kHikari, kHikari + 0.4], [0, 1]));
+    const hk = eo(ip(t, [kHikari, kHikari + 0.4], [0, 1])) * (1 - ip(t, [kHikari + 1.4, kHikari + 2.4], [0, 1]));
+    const lift = gold ? 1 + 0.3 * hk : 1 - 0.4 * hk;
     return [s * (gold ? 1.4 : 1.15) * lift, gold ? '#ffb020' : '#2f7dff'];
   };
   // 3行目：最初の棚を一段ずつ読む光
@@ -137,7 +138,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   };
 
   // アカツキ
-  const sleepP: V3 = [DESK[0] + 0.45, BENCH_H + 0.17, DESK[2] + 0.3];
+  const sleepP: V3 = [DESK[0] + 0.5, BENCH_H + 0.5, DESK[2] - 0.32];
   const learnP: V3 = [-4.6, 2.2, -3.9];
   const aisleP: V3 = [0, 3.0, -9];
   const deskAirP: V3 = [-1.75, 1.6, 0.35];
@@ -173,7 +174,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
 
   // 吊り看板の降りる動き
   const signDrop = (kk: number) => 3.2 * (1 - eb(ip(t, [kk - 0.05, kk + 0.6], [0, 1])));
-  const bigY = 4.9 + signDrop(k1208) + 0.15 * bump(t, k1208b, 0.5);
+  const bigY = 5.35 + signDrop(k1208) + 0.15 * bump(t, k1208b, 0.5);
   const learnY = 3.75 + signDrop(k39);
 
   // 研究者

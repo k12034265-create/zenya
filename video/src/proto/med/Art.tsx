@@ -501,7 +501,7 @@ export const TubeRack: React.FC<{at: V3; rotY?: number; label: THREE.Texture; te
             </mesh>
             <mesh position={[0, 0.035, 0]} userData={{lintSkip: true}}>
               <cylinderGeometry args={[0.0085, 0.0085, 0.06, 8]} />
-              <meshStandardMaterial emissive={isHit ? '#ffb020' : '#000000'} emissiveIntensity={isHit ? 1.5 * hit : 0} color={isHit ? '#ffc94a' : done ? (hit > 0 ? '#aab4b8' : '#9fd3c7') : ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#b48ead'][Math.floor(h1(i * 5 + r) * 5)]} />
+              <meshStandardMaterial emissive={isHit ? '#ff8a00' : '#000000'} emissiveIntensity={isHit ? 3 * hit : 0} color={isHit ? '#ffa31a' : done ? (hit > 0 ? '#aab4b8' : '#9fd3c7') : ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#b48ead'][Math.floor(h1(i * 5 + r) * 5)]} />
             </mesh>
           </group>
         );
