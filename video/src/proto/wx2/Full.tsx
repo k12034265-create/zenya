@@ -220,12 +220,12 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const akaPos: V3 = [3.45 + (2.6 - 3.45) * akaGo, 1.3 + (3.55 - 1.3) * akaUp, -1.6 + (0.6 + 1.6) * akaGo]; // 模型の斜め上（真上に重ねない）
   // 時を刻む輪：「6時間」から6時間ずつ40刻みで10日。「1分」で一周しきる
   const step = Math.floor(40 * ip(t, [k6h, k1m - 0.1], [0, 1]));
-  const ringO = ip(t, [k10, k10 + 0.4], [0, 1]) * (1 - ip(t, [kTy, kTy + 0.5], [0, 1]));
+  const ringO = ip(t, [k10, k10 + 0.2], [0, 1]) * (1 - ip(t, [kTy, kTy + 0.5], [0, 1]));
   const cloudRot = 0.012 * step; // 刻みごとに雲が東へ
   const oneGrow = ip(t, [kKita, kKita + 1.0], [0, 1]);
   const oneO = t < kDemo ? 1 : 1 - ip(t, [kDemo, kDemo + 0.45], [0, 1]);
   const grow = ip(t, [k51, k51 + 1.1], [0, 1]);
-  const fanO = 0.55 * ip(t, [kHiro, kHiro + 0.4], [0, 1]);
+  const fanO = 0.5 * eo(ip(t, [kHiro, kHiro + 0.25], [0, 1]));
   const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.35, k51 - 0.05], [0, 1])); // 出きってから次の板
   const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kStr - 0.4, kStr - 0.1], [0, 1])); // 画面に固定（寄りと連動させない）
   const strW = t > kStr ? 1 : 0;
@@ -294,6 +294,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
             {/* 「一本では」：台風のまわりに広がる輪 */}
             {t > kIppon && t < kIppon + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [kIppon, kIppon + 0.8], [0, 1])} />}
             {t > kKono && t < kKono + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [kKono, kKono + 0.8], [0, 1])} />}
+            {t > k10 && t < k10 + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [k10, k10 + 0.8], [0, 1])} />}
+            {t > kFu && t < kFu + 1.0 && <Ripple p={ll(24, 142, GR + 0.05)} k={ip(t, [kFu, kFu + 1.0], [0, 1])} col="#ffb347" big />}
             {/* 強さ：台風のまわりの輪が、大きくなったり小さくなったりして定まらない */}
             {strW > 0 &&
               [0, 1, 2].map((q) => (
@@ -367,6 +369,12 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {/* アカツキ：机で眠る →「AIに」で目覚める →「頼みます」で模型の上へ */}
         {!outside && (
           <group position={akaPos}>
+            {t > kTano && t < kTano + 0.7 && (
+              <mesh scale={0.3 + 1.8 * eo(ip(t, [kTano, kTano + 0.7], [0, 1]))} userData={{lintSkip: true}}>
+                <sphereGeometry args={[0.5, 24, 16]} />
+                <meshBasicMaterial color="#8fc0ff" transparent opacity={0.55 * (1 - ip(t, [kTano, kTano + 0.7], [0, 1]))} depthWrite={false} toneMapped={false} />
+              </mesh>
+            )}
             {t > kAI && t < kAI + 0.9 && (
               <mesh scale={0.2 + 1.6 * eo(ip(t, [kAI, kAI + 0.9], [0, 1]))} userData={{lintSkip: true}}>
                 <sphereGeometry args={[0.5, 24, 16]} />
@@ -404,6 +412,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         )}
         {lint ? <SceneLint s={f} tag={'3D ' + shot} /> : null}
       </ThreeCanvas>
+      {shot === 'win' && <div style={{position: 'absolute', inset: 0, background: '#eef4ff', opacity: 0.32 * bump(t, kKiga + 0.05, 0.35), mixBlendMode: 'screen'}} />}
       {/* 板は画面の安全な位置に固定（すりガラス調）。前の板が消えてから次を出す */}
       {euO > 0.01 && <Glass o={euO} bump={bump(t, kEu, 0.4)} title="ヨーロッパの気象機関" sub="2025年から 毎日運用" accent="#2f7fd6" />}
       {n51O > 0.01 && <Glass o={n51O} bump={bump(t, k51, 0.4)} title="51通り" sub="条件を少しずつ変えて" accent="#d9822b" big />}
@@ -435,10 +444,10 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   );
 };
 
-const Ripple: React.FC<{p: V3; k: number}> = ({p, k}) => (
-  <mesh position={p} rotation={tangent(p)} scale={0.5 + 2.4 * eo(k)} userData={{lintSkip: true}}>
+const Ripple: React.FC<{p: V3; k: number; col?: string; big?: boolean}> = ({p, k, col = '#ffffff', big}) => (
+  <mesh position={p} rotation={tangent(p)} scale={0.5 + (big ? 3.0 : 2.4) * eo(k)} userData={{lintSkip: true}}>
     <ringGeometry args={[0.2, 0.25, 48]} />
-    <meshBasicMaterial color="#ffffff" transparent opacity={0.95 * (1 - k)} depthWrite={false} toneMapped={false} />
+    <meshBasicMaterial color={col} transparent opacity={(big ? 0.6 : 0.95) * (1 - k)} depthWrite={false} toneMapped={false} />
   </mesh>
 );
 
