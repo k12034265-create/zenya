@@ -32,7 +32,7 @@ const onGlobe = (lat: number, lon: number, r = GR): V3 => {
 // 語の前後はカメラを止める：動いてよい窓（語の0.8秒後〜次の語の0.5秒前）だけ進む時計
 const moveClock = (t: number, keys: number[], from: number, to: number) => {
   let done = 0, total = 0;
-  const ks = [from - 0.8, ...keys, to + 0.5];
+  const ks = [from, ...keys, to]; // 切り替えの直後0.8秒と次の切り替えの0.5秒前も止める
   for (let i = 0; i < ks.length - 1; i++) {
     const a = ks[i] + 0.8, b = ks[i + 1] - 0.5;
     if (b > a) {
@@ -90,10 +90,10 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   });
 
   // ---- 場面（語の瞬間に切り替える） ----
-  type Shot = 'sky' | 'win' | 'room' | 'ask' | 'gcW' | 'gcP' | 'gcT' | 'A' | 'B' | 'C' | 'town51' | 'call' | 'phone' | 'spk' | 'street' | 'wide' | 'end';
+  type Shot = 'sky' | 'win' | 'room' | 'ask' | 'gcW' | 'gcP' | 'gcT' | 'A' | 'B' | 'C' | 'town51' | 'call' | 'phone' | 'spk' | 'board' | 'street' | 'wide' | 'end';
   const shot: Shot =
-    t < kObs ? 'sky' : t < kRes2 ? 'win' : t < kKono ? 'room' : t < kGC ? 'ask' : t < k1m ? 'gcW' : t < kTy ? 'gcP' : t < kDemo ? 'gcT' : t < k51 ? 'A' : t < kStr ? 'B' : t < k51b ? 'C' : t < kMachi ? 'town51' : t < kRes5 ? 'call' : t < kSonae ? 'phone' : t < kMachi6 ? 'spk' : t < kAIw ? 'street' : t < kKime ? 'wide' : 'end';
-  const outside = shot === 'sky' || shot === 'spk' || shot === 'street' || shot === 'wide' || shot === 'end';
+    t < kObs ? 'sky' : t < kRes2 ? 'win' : t < kKono ? 'room' : t < kGC ? 'ask' : t < k1m ? 'gcW' : t < kTy ? 'gcP' : t < kDemo ? 'gcT' : t < k51 ? 'A' : t < kStr ? 'B' : t < k51b ? 'C' : t < kMachi ? 'town51' : t < kRes5 ? 'call' : t < kSonae ? 'phone' : t < kMachi6 ? 'spk' : t < kMado ? 'street' : t < kHinan ? 'board' : t < kAIw ? 'street' : t < kKime ? 'wide' : 'end';
+  const outside = shot === 'sky' || shot === 'spk' || shot === 'board' || shot === 'street' || shot === 'wide' || shot === 'end';
 
   let pos: V3 = [0, 3, 8], look: V3 = [0, 2, 0], fov = 40;
   if (shot === 'sky') {
@@ -105,8 +105,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   } else if (shot === 'win') {
     // 窓辺の研究者。後ろに窓・海・沖の台風。「気がかり」で一段寄る
     const m = sm(moveClock(t, [kRes, kKiga], kObs, kRes2));
-    pos = lerp3([0.35, 1.75, -4.0], [0.05, 1.72, -4.6], m);
-    look = [-1.9, 1.6, -9.4];
+    pos = lerp3([-0.55, 1.62, -5.0], [-0.7, 1.6, -5.35], m);
+    look = [-1.9, 1.2, -9.4];
     fov = 44 - 4 * eo(ip(t, [kKiga, kKiga + 0.4], [0, 1]));
   } else if (shot === 'room') {
     // 部屋の奥から：研究者が窓から模型の前へ歩く。右の机でアカツキが目覚め、模型の上へ
@@ -119,13 +119,13 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     const m = sm(moveClock(t, [k10, kDou], kKono, kGC));
     pos = lerp3([0.9, 2.15, 6.2], [0.7, 2.2, 5.6], m);
     look = [-0.6, 2.25, 0.4];
-    fov = 42 - 3 * eo(ip(t, [kDou, kDou + 0.4], [0, 1]));
+    fov = 42 - 2.5 * eo(ip(t, [k10, k10 + 0.4], [0, 1])) - 3 * eo(ip(t, [kDou, kDou + 0.4], [0, 1]));
   } else if (shot === 'gcW') {
     // 模型と台座・時を刻む輪・見上げる研究者
     const m = sm(moveClock(t, [k6h, k10d], kGC, k1m));
     pos = lerp3([2.6, 2.0, 5.6], [2.1, 2.1, 5.0], m);
     look = [-0.2, 1.7, 0];
-    fov = 44;
+    fov = 44 - 3 * eo(ip(t, [k6h, k6h + 0.4], [0, 1]));
   } else if (shot === 'gcP') {
     // 台座の表示に寄る：「1分足らず」
     pos = [0.9, 1.35, 3.6];
@@ -136,7 +136,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     const m = sm(moveClock(t, [kKita, kRoad], kTy, kDemo));
     pos = lerp3([1.1, 3.0, 3.7], [0.95, 3.1, 3.4], m);
     look = [-0.2, 2.75, 0.4];
-    fov = 38;
+    fov = 38 - 3 * eo(ip(t, [kKita, kKita + 0.4], [0, 1]));
   } else if (shot === 'A') {
     const m = sm(moveClock(t, [kIppon, kEu], kDemo, k51));
     pos = lerp3([2.3, 2.55, 5.9], [1.95, 2.55, 5.2], m);
@@ -164,7 +164,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   } else if (shot === 'call') {
     // 模型の町の点から、窓の外の本物の町へ（同じ町）
     const m = sm(moveClock(t, [], kMachi, kRes5));
-    pos = lerp3([0.2, 2.2, -5.4], [0.5, 2.15, -6.0], m);
+    pos = lerp3([2.6, 2.1, -7.55], [2.8, 2.05, -7.75], m);
     look = [38, -4.5, -36];
     fov = 40;
   } else if (shot === 'phone') {
@@ -177,9 +177,14 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     const m = sm(moveClock(t, [kYobi], kSonae, kMachi6));
     pos = lerp3([39.5, -4.4, -30.5], [39.0, -4.2, -30.0], m);
     look = [44.2, -1.6, -36.6];
-    fov = 46 + 6 * eo(ip(t, [kYobi, kYobi + 0.5], [0, 1]));
+    fov = 46 + 3 * eo(ip(t, [kYobi, kYobi + 0.5], [0, 1]));
+  } else if (shot === 'board') {
+    // 窓を守る：板を打つ人に寄る
+    pos = [49.6, -4.3, -36.4];
+    look = [46.0, -4.7, -40.6];
+    fov = 40;
   } else if (shot === 'street') {
-    const m = sm(moveClock(t, [kMado, kHinan, kTashi], kMachi6, kAIw));
+    const m = sm(moveClock(t, [kHinan, kTashi], t < kMado ? kMachi6 : kHinan, kAIw));
     pos = lerp3([50.2, -3.3, -30.6], [49.0, -3.5, -31.4], m);
     look = lerp3([40.5, -4.6, -41.5], [39.5, -4.8, -40.5], m);
     fov = 46;
@@ -187,8 +192,8 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
     // 岬の観測室と町を一緒に：「未来を描く」で観測室の窓が灯る
     const m = sm(moveClock(t, [kMirai], kAIw, kKime));
     pos = lerp3([66, 6, -2], [62, 9, -6], m);
-    look = lerp3([14, -1, -24], [12, 0, -22], m);
-    fov = 44;
+    look = lerp3([14, -1, -24], [8, 0, -18], eo(ip(t, [kMirai, kMirai + 0.5], [0, 1])));
+    fov = 44 - 10 * eo(ip(t, [kMirai, kMirai + 0.5], [0, 1]));
   } else {
     // 決めるのは、人です：避難の道を行く家族の後ろから、夕方の光
     const m = sm(moveClock(t, [kHito], kKime, total / FPS));
@@ -205,7 +210,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const akaPos = lerp3([3.75, 1.02, -1.25], [1.15, 4.0, 0.5], akaFly);
   // 時を刻む輪：「6時間」から6時間ずつ40刻みで10日。「1分」で一周しきる
   const step = Math.floor(40 * ip(t, [k6h, k1m - 0.1], [0, 1]));
-  const ringO = ip(t, [kGC, kGC + 0.4], [0, 1]) * (1 - ip(t, [kTy, kTy + 0.5], [0, 1]));
+  const ringO = ip(t, [k10, k10 + 0.4], [0, 1]) * (1 - ip(t, [kTy, kTy + 0.5], [0, 1]));
   const cloudRot = 0.012 * step; // 刻みごとに雲が東へ
   const oneGrow = ip(t, [kKita, kKita + 1.0], [0, 1]);
   const oneO = t < kDemo ? 1 : 1 - ip(t, [kDemo, kDemo + 0.45], [0, 1]);
@@ -220,9 +225,9 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   // 光：前半は灰青、模型が目覚めると青、4行目は外の雲が近づき少し暗い、町は夕方。「人です」で雲の切れ目から日が差す
   const darken = ip(t, [kDemo, kDemo + 2], [0, 0.25]) * (1 - ip(t, [k51b, k51b + 0.5], [0, 1]));
   const sun = outside && shot !== 'sky' ? 1.3 + 1.3 * eo(ip(t, [kHito, kHito + 0.8], [0, 1])) : 0;
-  const warm = shot === 'spk' || shot === 'street' || shot === 'wide' || shot === 'end' ? 1 : 0;
+  const warm = shot === 'spk' || shot === 'board' || shot === 'street' || shot === 'wide' || shot === 'end' ? 1 : 0;
   const shellLit = shot === 'wide' || shot === 'end' ? (t > kMirai ? 1 : 0.4) : 0.4;
-  const sayO = shot === 'spk' ? ip(t, [kSonae, kSonae + 0.3], [0, 1]) : shot === 'street' || shot === 'wide' || shot === 'end' ? 1 : 0;
+  const sayO = shot === 'spk' ? ip(t, [kSonae, kSonae + 0.3], [0, 1]) : shot === 'board' || shot === 'street' || shot === 'wide' || shot === 'end' ? 1 : 0;
 
   // 人
   const walkK = ip(t, [kRes2 + 0.1, kKono - 0.2], [0, 1]);
@@ -255,12 +260,12 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           </>
         )}
         <Outside warm={warm} lit={shellLit} cam={pos} tyS={tyBorn} people={outside && shot !== 'sky' && shot !== 'spk' ? <TownLife t={t} k={{kMado, kHinan, kTashi, kKime}} sayO={sayO} /> : shot === 'call' || shot === 'phone' || shot === 'spk' ? <TownLife t={t} k={{kMado: 999, kHinan: 999, kTashi: 999, kKime: 999}} sayO={sayO} /> : null} />
-        <Speaker t={t} on={sayO} kYobi={shot === 'spk' ? kYobi : -99} />
+        <Speaker t={t} on={sayO} kYobi={shot === 'spk' ? kYobi : 9999} />
         {/* 観測室の窓の帯：「未来を描く」で模型の青い光が外へ灯る */}
         {(shot === 'wide' || shot === 'end') && (
           <mesh position={[0, 2.25, 0]} userData={{lintSkip: true}}>
-            <cylinderGeometry args={[9.3, 9.3, 1.6, 72, 1, true]} />
-            <meshBasicMaterial color="#8fd4ff" transparent opacity={0.85 * eo(ip(t, [kMirai, kMirai + 0.4], [0, 1]))} toneMapped={false} depthWrite={false} />
+            <cylinderGeometry args={[9.32, 9.32, 1.9, 72, 1, true]} />
+            <meshBasicMaterial color="#9fe0ff" transparent opacity={0.95 * eo(ip(t, [kMirai, kMirai + 0.4], [0, 1]))} toneMapped={false} depthWrite={false} />
           </mesh>
         )}
         {!(shot === 'sky' || shot === 'wide') && <Room2 scr={1} ped={0.3 + 0.7 * globeOn} satTex={sat} />}
@@ -327,7 +332,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           </group>
         )}
         {/* 時を刻む輪（6時間ずつ40刻み＝10日）と台座の表示 */}
-        {!outside && shot !== 'gcP' && ringO > 0.01 && <TimeRing step={step} o={ringO} done={t > k1m} pulse={bump(t, k1m, 0.6)} />}
+        {!outside && shot !== 'gcP' && ringO > 0.01 && <TimeRing step={step} o={ringO} done={t > k1m} pulse={bump(t, k1m, 0.6) + bump(t, k10, 0.6) + bump(t, k6h, 0.5)} />}
         {!outside && t > kGC - 0.2 && t < kDemo && <PedPanel t={t} step={step} k={{kGC, k6h, k10d, k1m}} />}
         {/* 世界の中の大きな板（ヨーロッパの気象機関・51通り） */}
         {!outside && euO > 0.01 && <BoardO at={[-1.95, 3.55, 1.0]} w={2.2} tex={bigTex2('ヨーロッパの気象機関', '2025年から 毎日運用', '#7fc4ff')} cam={pos} o={euO} bump={bump(t, kEu, 0.4)} />}
@@ -335,7 +340,13 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {/* アカツキ：机で眠る →「AIに」で目覚める →「頼みます」で模型の上へ */}
         {!outside && (
           <group position={akaPos}>
-            <AiNet2 f={f} s={(0.26 + 0.36 * akaFly) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
+            {t > kAI && t < kAI + 0.9 && (
+              <mesh scale={0.2 + 1.6 * eo(ip(t, [kAI, kAI + 0.9], [0, 1]))} userData={{lintSkip: true}}>
+                <sphereGeometry args={[0.5, 24, 16]} />
+                <meshBasicMaterial color="#8fc0ff" transparent opacity={0.6 * (1 - ip(t, [kAI, kAI + 0.9], [0, 1]))} depthWrite={false} toneMapped={false} />
+              </mesh>
+            )}
+            <AiNet2 f={f} s={(0.34 + 0.28 * akaFly) * (1 + 0.15 * bump(t, k51, 0.5) + 0.2 * bump(t, kAI, 0.5))} col="#2f6dff" power={0.3 + 0.7 * akaWake} />
             <mesh userData={{lintSkip: true}}>
               <sphereGeometry args={[0.3 + 0.44 * akaFly, 32, 24]} />
               <meshBasicMaterial color="#6fa0ff" transparent opacity={(0.08 + 0.14 * akaWake) + 0.2 * bump(t, k51, 0.5)} depthWrite={false} toneMapped={false} />
@@ -354,7 +365,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
         {(shot === 'room' || shot === 'ask') && (
           <Person2 at={resRoom} rotY={resRotRoom} s={PS2} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > kTano && t < kKono + 0.4 ? 'point' : 'tablet'} from={t > kKono ? 'point' : 'tablet'} blend={t > kKono ? ip(t, [kKono + 0.4, kKono + 0.8], [0, 1]) : ip(t, [kTano, kTano + 0.35], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kDou ? 'thinking' : t > kKono ? 'awe' : 'determined'} t={t} />
         )}
-        {(shot === 'room' || shot === 'ask') && <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face={t > kKono ? 'surprised' : 'focus'} t={t} />}
+        {(shot === 'room' || shot === 'ask') && <Person2 at={[4.4, 0, 1.9]} rotY={-0.9} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face={t > kKono ? 'surprised' : 'focus'} t={t} />}
         {(shot === 'gcW' || shot === 'gcP' || shot === 'gcT' || shot === 'A' || shot === 'B' || shot === 'C') && (
           <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose={t > k51 + 0.2 ? 'point' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kStr ? 'worried' : t > kFu ? 'thinking' : t > k51 ? 'awe' : t > k1m ? 'surprised' : 'focus'} look={[0.6, 0.5]} t={t} />
         )}
