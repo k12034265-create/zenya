@@ -10,10 +10,10 @@ import {Cam, GC, GR, FACE, ll, useImgTex, canvasTex, trackPts, TRACKS, rnd, V3} 
 import {House} from '../../TownKit';
 import {PS2, Room2, Outside, globeCloudTex, typhoonTex, Sandbags, Boards, Arrow, Sign, TOWN_C} from './Art';
 
-const tangent = (p: V3, up = new THREE.Vector3(0, 0, 1)) => new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(...p).normalize()));
+export const tangent = (p: V3, up = new THREE.Vector3(0, 0, 1)) => new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(...p).normalize()));
 
 // 世界の中に立つ大きな光の板
-const bigTex = (text: string, sub: string, accent: string) =>
+export const bigTex = (text: string, sub: string, accent: string) =>
   canvasTex('wx2-big' + text + sub, 1024, 512, (g) => {
     g.fillStyle = 'rgba(14,24,40,0.88)';
     g.beginPath();
@@ -30,14 +30,14 @@ const bigTex = (text: string, sub: string, accent: string) =>
     g.font = `800 72px ${ZSANS}`;
     g.fillText(sub, 512, 420);
   });
-const Board: React.FC<{at: V3; w: number; tex: THREE.Texture; cam: V3}> = ({at, w, tex, cam}) => (
+export const Board: React.FC<{at: V3; w: number; tex: THREE.Texture; cam: V3}> = ({at, w, tex, cam}) => (
   <mesh position={at} rotation={[0, Math.atan2(cam[0] - at[0], cam[2] - at[2]), 0]} userData={{lintSkip: true}}>
     <planeGeometry args={[w, w / 2]} />
     <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
   </mesh>
 );
 
-const Typhoon3D: React.FC<{lat: number; lon: number; s: number}> = ({lat, lon, s}) => {
+export const Typhoon3D: React.FC<{lat: number; lon: number; s: number}> = ({lat, lon, s}) => {
   const tex = typhoonTex();
   const p = ll(lat, lon, GR + 0.02);
   return (
@@ -182,10 +182,10 @@ export const WX2S: React.FC = () => {
           </mesh>
         )}
         {/* 研究者 */}
-        {shot === 0 && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#2e2622" face="worried" t={2} />}
-        {shot === 0 && <Person2 at={[-5.8, 0, -3.9]} rotY={2.0} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#3a2a20" face="focus" t={2} />}
-        {shot === 1 && <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#2e2622" face="awe" look={[0.6, 0.5, 0]} t={2} />}
-        {shot === 1 && <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#3a2a20" face="focus" t={2} />}
+        {shot === 0 && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#4a362b" face="worried" t={2} />}
+        {shot === 0 && <Person2 at={[-5.8, 0, -3.9]} rotY={2.0} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={2} />}
+        {shot === 1 && <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#4a362b" face="awe" look={[0.6, 0.5, 0]} t={2} />}
+        {shot === 1 && <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={2} />}
       </ThreeCanvas>
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
         <span style={{display: 'inline-block', maxWidth: 1840, fontFamily: ZSANS, fontWeight: 900, fontSize: 50, color: '#fff', WebkitTextStroke: '10px #15151c', paintOrder: 'stroke fill', lineHeight: 1.35}}>{SUB[shot]}</span>
@@ -209,17 +209,17 @@ const TownPeople: React.FC = () => {
       <FHouse at={[40.2, g, -41.6]} wall="#bcd8b4" roof="#b35a4a" />
       <Sandbags at={[45.8, g, -39.65]} n={8} />
       <Sandbags at={[40.2, g, -39.65]} n={5} />
-      <Person2 at={[47.0, g, -39.5]} rotY={Math.PI - 0.6} s={2.0} pose="operate" holdR="wrench" outfit="work" hairStyle="short" hair="#222" face="determined" t={2} />
-      <Person2 at={[42.6, g, -38.3]} rotY={1.35} s={2.0} pose="carryBox" hold="box" outfit="hoodie" hairStyle="short" hair="#3a2a20" face="determined" t={2} cloth="#5a7fb0" />
-      <Person2 at={[40.6, g, -38.9]} rotY={1.5} s={1.95} pose="carryBox" hold="box" outfit="apron" hairStyle="pony" hair="#2a1d16" face="focus" t={2} cloth="#d98a5a" />
+      <Person2 at={[47.0, g, -39.5]} rotY={Math.PI - 0.6} s={2.0} pose="operate" holdR="wrench" outfit="work" hairStyle="short" hair="#3a3230" face="determined" t={2} />
+      <Person2 at={[42.6, g, -38.3]} rotY={1.35} s={2.0} pose="carryBox" hold="box" outfit="hoodie" hairStyle="short" hair="#5a4030" face="determined" t={2} cloth="#5a7fb0" />
+      <Person2 at={[40.6, g, -38.9]} rotY={1.5} s={1.95} pose="carryBox" hold="box" outfit="apron" hairStyle="pony" hair="#4d3426" face="focus" t={2} cloth="#d98a5a" />
       {/* 避難の道：道に描いた矢印と看板、高台の学校へ歩く家族 */}
       {[32, 35.5, 39, 42.5].map((x, k) => (
         <Arrow key={k} at={[x, g + 0.02, -37.2]} rotY={-Math.PI / 2} s={1.6} />
       ))}
-      <Sign at={[37.2, g, -36.0]} rotY={0.9} text="避難所" sub="高台の学校へ →" s={2.0} />
-      <Person2 at={[36.4, g, -37.6]} rotY={Math.PI / 2 - 0.2} s={2.0} walk={1} pose="none" outfit="coat" hairStyle="short" hair="#222" face="focus" backpack="#4a6a9a" t={2.1} />
-      <Person2 at={[35.3, g, -37.0]} rotY={Math.PI / 2 - 0.2} s={1.35} kid walk={1} pose="none" outfit="tee" hairStyle="twin" hair="#3a2a20" face="smile" backpack="#e06a5a" t={2.3} />
-      <Person2 at={[34.0, g, -37.7]} rotY={Math.PI / 2 - 0.2} s={1.95} walk={1} pose="none" outfit="cardigan" hairStyle="bob" hair="#2a1d16" face="focus" bag t={2.0} />
+      <Sign at={[38.9, g, -36.2]} rotY={1.0} text="避難所" sub="高台の学校へ →" s={2.0} />
+      <Person2 at={[36.4, g, -37.6]} rotY={Math.PI / 2 - 0.2} s={2.0} walk={1} pose="none" outfit="coat" hairStyle="short" hair="#3a3230" face="focus" backpack="#4a6a9a" t={2.1} />
+      <Person2 at={[35.3, g, -37.0]} rotY={Math.PI / 2 - 0.2} s={1.35} kid walk={1} pose="none" outfit="tee" hairStyle="twin" hair="#5a4030" face="smile" backpack="#e06a5a" t={2.3} />
+      <Person2 at={[34.0, g, -37.7]} rotY={Math.PI / 2 - 0.2} s={1.95} walk={1} pose="none" outfit="cardigan" hairStyle="bob" hair="#4d3426" face="focus" bag t={2.0} />
       <Person2 at={[31.5, g, -37.4]} rotY={Math.PI / 2} s={1.9} old cane walk={0.6} pose="none" outfit="sweater" hairStyle="short" hair="#cfcfcf" face="focus" t={2} />
     </group>
   );
