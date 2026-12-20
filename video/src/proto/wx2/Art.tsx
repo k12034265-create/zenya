@@ -733,7 +733,7 @@ const plankTex = () => {
     const seam = (y % 64 < 2) || ((x + off) % 256 < 2) ? 0.82 : 1;
     const n = 0.92 + 0.08 * fbm(x * 0.01 + row * 5, y * 0.2, 61, 3);
     const k = seam * n * (0.95 + 0.05 * rnd(row * 7 + Math.floor((x + off) / 256)));
-    return [Math.round(214 * k), Math.round(196 * k), Math.round(170 * k), 255];
+    return [Math.round(196 * k), Math.round(146 * k), Math.round(100 * k), 255]; // 温かい木の床
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(6, 6);
@@ -813,29 +813,43 @@ export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture; 
     {/* 床の敷物（地図の模様の丸いじゅうたん） */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} userData={{lintSkip: true}}>
       <ringGeometry args={[1.6, 3.4, 72]} />
-      <meshStandardMaterial color="#3d5874" roughness={0.95} />
+      <meshStandardMaterial color="#e3c9a2" roughness={1} />
     </mesh>
     {[1.75, 3.25].map((r) => (
       <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.009, 0]} userData={{lintSkip: true}}>
-        <ringGeometry args={[r, r + 0.04, 96]} />
-        <meshBasicMaterial color="#d8b25a" />
+        <ringGeometry args={[r, r + 0.05, 96]} />
+        <meshStandardMaterial color="#c0704a" roughness={1} />
       </mesh>
     ))}
     {/* 奥の壁：海の側は床近くまでの大きな窓。左右は壁（画面・計器） */}
     <mesh position={[0, 0.375, 0]} userData={{lintSkip: true}}>
       <cylinderGeometry args={[9, 9, 0.75, 72, 1, true, Math.PI * 0.5, Math.PI]} />
-      <meshStandardMaterial color="#b9c6d2" roughness={0.95} side={THREE.BackSide} />
+      <meshStandardMaterial color="#b98a5e" roughness={0.95} side={THREE.BackSide} />
     </mesh>
     {[[0.5, WA0 - 0.5], [WA1, 1.5 - WA1]].map(([st, len], i) => (
       <mesh key={i} position={[0, 2.95, 0]} userData={{lintSkip: true}}>
         <cylinderGeometry args={[9, 9, 4.4, 48, 1, true, Math.PI * st, Math.PI * len]} />
-        <meshStandardMaterial color="#c9d4de" roughness={0.95} side={THREE.BackSide} />
+        <meshStandardMaterial color="#efdfc6" roughness={1} side={THREE.BackSide} />
       </mesh>
     ))}
     <mesh position={[0, 4.85, 0]} userData={{lintSkip: true}}>
       <cylinderGeometry args={[9, 9, 0.6, 72, 1, true, Math.PI * WA0, Math.PI * (WA1 - WA0)]} />
-      <meshStandardMaterial color="#c9d4de" roughness={0.95} side={THREE.BackSide} />
+      <meshStandardMaterial color="#efdfc6" roughness={1} side={THREE.BackSide} />
     </mesh>
+    {/* 窓の両端のカーテン（たっぷりのひだ。光の向きは窓のまま） */}
+    {[WA0 + 0.012, WA1 - 0.012].map((d, i) => (
+      <group key={'cur' + i}>
+        {Array.from({length: 7}, (_, k) => {
+          const a = Math.PI * (d + (i ? -1 : 1) * (k - 3) * 0.0042);
+          return (
+            <mesh key={k} position={[Math.sin(a) * (8.78 - 0.06 * (k % 2)), 2.5, Math.cos(a) * (8.78 - 0.06 * (k % 2))]} userData={{lintSkip: true}}>
+              <cylinderGeometry args={[0.085, 0.1, 4.6, 12]} />
+              <meshStandardMaterial color={k % 2 ? '#e8cfa8' : '#f1dcbb'} roughness={1} />
+            </mesh>
+          );
+        })}
+      </group>
+    ))}
     {/* 窓台 */}
     <mesh position={[0, 0.775, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
       <ringGeometry args={[8.4, 9.0, 72, 1, Math.PI * WA0 - Math.PI / 2, Math.PI * (WA1 - WA0)]} />
@@ -899,7 +913,7 @@ export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture; 
     ))}
     {/* 観測用の気球（ゾンデ）を置いた台 */}
     <group position={[Math.sin(Math.PI * 0.73) * 7.9, 0, Math.cos(Math.PI * 0.73) * 7.9]}>
-      <RBox w={0.7} h={0.6} d={0.5} r={0.04} at={[0, 0, 0]} color="#8a99a8" shadow={false} />
+      <RBox w={0.7} h={0.6} d={0.5} r={0.04} at={[0, 0, 0]} color="#a8784e" shadow={false} />
       <RBox w={0.22} h={0.14} d={0.16} r={0.03} at={[0, 0.6, 0]} color="#f0a040" shadow={false} />
       <mesh position={[0, 1.15, 0]} userData={{lintSkip: true}}>
         <cylinderGeometry args={[0.006, 0.006, 0.8, 6]} />
@@ -912,7 +926,7 @@ export const Room2: React.FC<{scr: number; ped: number; satTex?: THREE.Texture; 
     </group>
     {/* 風速計（三つの杯） */}
     <group position={[Math.sin(Math.PI * 1.265) * 7.9, 0, Math.cos(Math.PI * 1.265) * 7.9]}>
-      <RBox w={0.6} h={0.9} d={0.45} r={0.04} at={[0, 0, 0]} color="#a9b6c3" shadow={false} />
+      <RBox w={0.6} h={0.9} d={0.45} r={0.04} at={[0, 0, 0]} color="#b08560" shadow={false} />
       <mesh position={[0, 1.15, 0]} userData={{lintSkip: true}}>
         <cylinderGeometry args={[0.02, 0.02, 0.5, 8]} />
         <meshStandardMaterial color="#7d8792" metalness={0.5} />
