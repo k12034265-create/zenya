@@ -178,7 +178,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const learnY = 3.75 + signDrop(k39);
 
   // 研究者
-  const testedK = t < L(5).start ? 0.35 * ip(t, [kSono + 1.2, k283 + 0.1], [0, 1]) : ip(t, [k283b, kOoku + 0.8], [0.35, 1]);
+  const testedK = t < L(5).start ? 0.35 * ip(t, [kSono + 1.0, k283 - 0.7], [0, 1]) : ip(t, [k283b, kOoku + 0.8], [0.35, 1]);
   const clearK = eo(ip(t, [kTome, kTome + 0.9], [0, 1]));
   const failK = ip(t, [kKikan, kKikan + 0.8], [0, 1]);
   const molO = eb(ip(t, [kHone, kHone + 0.7], [0, 1]));
@@ -266,8 +266,8 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {/* 1行目：資料庫から選ばれた小瓶が実験台の試験管立てへ飛んで集まる */}
         {t > kSono && t < k283 + 0.4 &&
           Array.from({length: 18}, (_, i) => {
-            const st = kSono + 0.3 + i * 0.13;
-            const u = ip(t, [st, st + 0.9], [0, 1]);
+            const st = kSono + 0.2 + i * 0.09;
+            const u = ip(t, [st, st + 0.8], [0, 1]);
             if (u <= 0 || u >= 1) return null;
             const e = sm(u);
             const a: V3 = [-0.6 + (i % 4) * 0.5, 2.6 + (i % 3) * 0.25, -2.6 - (i % 5) * 0.6];
