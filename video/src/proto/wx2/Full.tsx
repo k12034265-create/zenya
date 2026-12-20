@@ -14,7 +14,7 @@ import {House} from '../../TownKit';
 import {RBox} from '../../SoftKit';
 import {CharLine, Line, cueOf} from '../cue';
 import {Cam, GC, GR, FACE, ll, useImgTex, canvasTex, trackPts, TRACKS, rnd, V3} from '../wx/WX';
-import {PS2, Room2, Outside, globeCloudTex, typhoonTex, Sandbags, Boards, Arrow, Sign} from './Art';
+import {PS2, Room2, Outside, HouseSkin, globeCloudTex, typhoonTex, Sandbags, Boards, Arrow, Sign} from './Art';
 import {bigTex, tangent} from './Stills';
 
 export const FPS = 30;
@@ -231,7 +231,9 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const euO = ip(t, [kEu, kEu + 0.3], [0, 1]) * (1 - ip(t, [k51 - 0.35, k51 - 0.05], [0, 1])); // 出きってから次の板
   const n51O = ip(t, [k51, k51 + 0.3], [0, 1]) * (1 - ip(t, [kStr - 0.4, kStr - 0.1], [0, 1])); // 画面に固定（寄りと連動させない）
   const strW = t > kStr ? 1 : 0;
-  const euAI = eo(ip(t, [kEu, kEu + 0.5], [0, 1])); // ヨーロッパの気象機関のAI（金色）。アカツキとは別のAIだと分かるように // 強さの揺れ
+  // 36〜44秒の視線：51本→ばらつき→強さ の順に1つずつ。強さの間は線と帯を下げて輪だけを見せる
+  const strDim = 1 - 0.65 * ip(t, [kStr - 0.1, kStr + 0.3], [0, 1]) * (1 - ip(t, [k51b - 0.4, k51b], [0, 1]));
+  const euAI = eo(ip(t, [kEu, kEu + 0.5], [0, 1])) * (1 - ip(t, [k51 + 1.1, k51 + 1.6], [0, 1])); // 51本を降ろしたら下がる // ヨーロッパの気象機関のAI（金色）。アカツキとは別のAIだと分かるように // 強さの揺れ
   const townDot = ip(t, [kSame, kSame + 0.3], [0, 1]);
   const qO = ip(t, [kDou, kDou + 0.3], [0, 1]) * (1 - ip(t, [kGC, kGC + 0.3], [0, 1]));
   const tySpin = 0.25 * t;
@@ -250,15 +252,15 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   const scC = 40 * ip(t, [k6h, k1m - 0.1], [0, 1]);
   const REST: V3 = [2.6, 3.55, 0.6], SIDE: V3 = [1.6, 3.4, 1.0];
   const tyW = onGlobe(16, 137, GR + 0.32);
-  const orb: V3 = [tyW[0] + Math.cos(t * 2.4) * 0.38, tyW[1] + 0.1 + Math.sin(t * 2.4) * 0.12, tyW[2] + Math.sin(t * 2.4) * 0.38];
+  const orb: V3 = [tyW[0] + Math.cos(t * 2.4) * 0.5, tyW[1] + 0.12 + Math.sin(t * 2.4) * 0.12, tyW[2] + Math.sin(t * 2.4) * 0.5]; // 輪の外側を回って測る
   const PIN = onGlobe(TOWN_LL[0] + 3, TOWN_LL[1] + 5, GR + 0.42);
   let aka: V3 = akaPos, akaK = 1;
   if (t > kGC + 0.1) {
     if (t < k6h) { aka = lerp3(REST, ringW(0, 0), sm(ip(t, [kGC + 0.1, k6h], [0, 1]))); akaK = 1 - 0.4 * sm(ip(t, [kGC + 0.1, k6h], [0, 1])); }
     else if (t < kTy) { aka = ringW(Math.min(40, scC), t < k1m ? Math.abs(Math.sin(Math.PI * scC)) * 0.14 : 0.06 * bump(t, k1m, 0.6)); akaK = 0.6; }
     else if (t < kDemo) { aka = t < kKita ? lerp3(ringW(40, 0), tipW(0), sm(ip(t, [kTy, kKita], [0, 1]))) : tipW(eo(oneGrow)); akaK = 0.6 - 0.32 * sm(ip(t, [kTy, kKita], [0, 1])); }
-    else if (t < kStr) { aka = lerp3(tipW(1), SIDE, sm(ip(t, [kDemo, kDemo + 0.9], [0, 1]))); akaK = 0.28 + 0.4 * sm(ip(t, [kDemo, kDemo + 0.9], [0, 1])); }
-    else if (t < k51b) { aka = lerp3(SIDE, orb, sm(ip(t, [kStr, kStr + 0.6], [0, 1]))); akaK = 0.68 - 0.4 * sm(ip(t, [kStr, kStr + 0.6], [0, 1])); }
+    else if (t < kStr) { aka = lerp3(tipW(1), SIDE, sm(ip(t, [kDemo, kDemo + 0.9], [0, 1]))); akaK = 0.28 + 0.06 * sm(ip(t, [kDemo, kDemo + 0.9], [0, 1])); } // 51本の間は脇で小さく（視線を線に集める）
+    else if (t < k51b) { aka = lerp3(SIDE, orb, sm(ip(t, [kStr, kStr + 0.6], [0, 1]))); akaK = 0.34 - 0.14 * sm(ip(t, [kStr, kStr + 0.6], [0, 1])); }
     else { aka = lerp3(orb, PIN, sm(ip(t, [k51b, k51b + 0.9], [0, 1]))); akaK = 0.26; }
   }
   // 遠景のアカツキ：観測室の上 →「未来を描く」で町の上へ出て輪を広げる → 最後は町の上で控えめに
@@ -349,7 +351,7 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
             {t > kIppon && t < kIppon + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [kIppon, kIppon + 0.8], [0, 1])} />}
             {t > kKono && t < kKono + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [kKono, kKono + 0.8], [0, 1])} />}
             {t > k10 && t < k10 + 0.8 && <Ripple p={ll(16, 137, GR + 0.05)} k={ip(t, [k10, k10 + 0.8], [0, 1])} />}
-            {t > kFu && t < kFu + 1.0 && <Ripple p={ll(24, 142, GR + 0.05)} k={ip(t, [kFu, kFu + 1.0], [0, 1])} col="#ffb347" big />}
+            
             {/* 強さ：台風のまわりの輪が、大きくなったり小さくなったりして定まらない */}
             {strW > 0 &&
               [0, 1, 2].map((q) => (
@@ -372,13 +374,13 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
                 const cold = t > kSame && !nearTown[i];
                 return (
                   <mesh key={i} geometry={g} userData={{lintSkip: true}}>
-                    <meshBasicMaterial color={hot ? '#ffcf7a' : '#ffffff'} transparent opacity={cold ? 0.18 : 0.6 + 0.4 * bump(t, kHiro, 0.7) + 0.3 * bump(t, kSame, 0.6)} toneMapped={false} />
+                    <meshBasicMaterial color={hot ? '#ffcf7a' : '#ffffff'} transparent opacity={(cold ? 0.18 : 0.6 + 0.4 * bump(t, kHiro, 0.7) + 0.3 * bump(t, kSame, 0.6)) * strDim} toneMapped={false} />
                   </mesh>
                 );
               })}
             {fanO > 0.01 && (
               <mesh geometry={fan} scale={1 + 0.004 * bump(t, kFu, 0.6)} userData={{lintSkip: true}}>
-                <meshBasicMaterial color="#ffb347" transparent opacity={(0.8 * fanO + 0.2 * bump(t, kFu, 0.6)) * (t > k51b ? 0.35 : 1)} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+                <meshBasicMaterial color="#ffb347" transparent opacity={(0.8 * fanO + 0.2 * bump(t, kFu, 0.6)) * (t > k51b ? 0.35 : 1) * strDim} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
               </mesh>
             )}
             {/* 同じ海岸の町：光る点と広がる輪 */}
@@ -451,20 +453,20 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
           </group>
         )}
         {/* 研究者 */}
-        {shot === 'win' && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kKiga ? 'thinking' : 'flat'} look={t > kKiga ? [0.3, 0.2] : [0, -0.3]} t={t} />}
+        {shot === 'win' && <Person2 at={[-1.55, 0, -7.15]} rotY={0.3} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bob" hairFine hair="#86604a" face={t > kKiga ? 'thinking' : 'flat'} look={t > kKiga ? [0.3, 0.2] : [0, -0.3]} t={t} />}
         {shot === 'win' && <Person2 at={[-5.8, 0, -3.9]} rotY={2.0} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={t} />}
         {(shot === 'room' || shot === 'ask') && (
-          <Person2 at={resRoom} rotY={resRotRoom} s={PS2} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > kTano && t < kKono + 0.4 ? 'point' : 'tablet'} from={t > kKono ? 'point' : 'tablet'} blend={t > kKono ? ip(t, [kKono + 0.4, kKono + 0.8], [0, 1]) : ip(t, [kTano, kTano + 0.35], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kDou ? 'thinking' : t > kKono ? 'awe' : 'flat'} t={t} />
+          <Person2 at={resRoom} rotY={resRotRoom} s={PS2} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > kTano && t < kKono + 0.4 ? 'point' : 'tablet'} from={t > kKono ? 'point' : 'tablet'} blend={t > kKono ? ip(t, [kKono + 0.4, kKono + 0.8], [0, 1]) : ip(t, [kTano, kTano + 0.35], [0, 1])} outfit="labcoat" hairStyle="bob" hairFine hair="#86604a" face={t > kDou ? 'thinking' : t > kKono ? 'awe' : 'flat'} t={t} />
         )}
         {(shot === 'room' || shot === 'ask') && <Person2 at={[4.4, 0, 1.9]} rotY={-0.9} s={PS2} pose="tablet" outfit="labcoat" hairStyle="bun" hair="#5a4030" face={t > kKono ? 'surprised' : 'focus'} t={t} />}
         {(shot === 'gcW' || shot === 'gcP' || shot === 'gcT' || shot === 'A' || shot === 'B' || shot === 'C') && (
-          <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose={t > k51 + 0.2 ? 'point' : 'tablet'} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kStr ? 'thinking' : t > kFu ? 'thinking' : t > k51 ? 'awe' : t > k1m ? 'surprised' : 'focus'} look={[0.6, 0.5]} t={t} />
+          <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} s={PS2} pose={t > k51 + 0.2 ? 'point' : 'tablet'} outfit="labcoat" hairStyle="bob" hairFine hair="#86604a" face={t > kStr ? 'thinking' : t > kFu ? 'thinking' : t > k51 ? 'awe' : t > k1m ? 'surprised' : 'focus'} look={[0.6, 0.5]} t={t} />
         )}
         {(shot === 'gcW' || shot === 'gcP' || shot === 'gcT' || shot === 'A' || shot === 'B' || shot === 'C') && (
           <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose={t > kEu && t < k51 + 1 ? 'typing' : 'clipboard'} outfit="labcoat" hairStyle="bun" hair="#5a4030" face="focus" t={t} />
         )}
         {(shot === 'phone') && (
-          <Person2 at={[2.6, 0, -7.0]} rotY={Math.PI - 0.95} s={PS2} pose={t > kRes5 ? 'speech' : 'tablet'} from="tablet" blend={ip(t, [kRes5, kRes5 + 0.4], [0, 1])} outfit="labcoat" hairStyle="bob" hair="#4a362b" face={t > kSonae ? 'talk' : 'flat'} t={t} />
+          <Person2 at={[2.6, 0, -7.0]} rotY={Math.PI - 0.95} s={PS2} pose={t > kRes5 ? 'speech' : 'tablet'} from="tablet" blend={ip(t, [kRes5, kRes5 + 0.4], [0, 1])} outfit="labcoat" hairStyle="bob" hairFine hair="#86604a" face={t > kSonae ? 'talk' : 'flat'} t={t} />
         )}
         {lint ? <SceneLint s={f} tag={'3D ' + shot} /> : null}
       </ThreeCanvas>
@@ -645,6 +647,7 @@ const Speaker: React.FC<{t: number; on: number; kYobi: number}> = ({t, on, kYobi
 const FHouse: React.FC<{at: V3; wall: string; roof: string; boards: number; w?: number; h?: number; d?: number; upper?: boolean}> = ({at, wall, roof, boards, w = 1.4, h = 0.9, d = 1.1, upper}) => (
   <group position={at} scale={2.5}>
     <House at={[0, 0, 0]} wall={wall} roof={roof} w={w} h={h} d={d} />
+    <HouseSkin w={w} d={d} h={h} seed={wall.charCodeAt(2) + wall.charCodeAt(4)} />
     {upper && (
       <group>
         {[-1, 1].map((q) => (

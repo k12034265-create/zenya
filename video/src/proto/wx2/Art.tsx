@@ -2,6 +2,7 @@
 // 雲と台風は、ぼかしの丸ではなく、ノイズで描いた筋と渦（衛星写真のような見え方）にする。
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {useFrame, useThree} from '@react-three/fiber';
 import {ZSANS} from '../../zfonts';
 import {RBox, Shade} from '../../SoftKit';
 import {Desk, Plant, Bookshelf, PaperStack, Mug, DeskLamp} from '../../RoomKit';
@@ -279,30 +280,100 @@ const tyBlobs = (() => {
   }
   return out;
 })();
+// 雲の粒（やわらかい縁の白い綿。縁はノイズで崩す）
+const puffSprite = () =>
+  pixTex('wx2-puffsprite', 128, 128, (x, y) => {
+    const dx = (x - 64) / 64, dy = (y - 64) / 64;
+    const r = Math.hypot(dx, dy);
+    const n = fbm(x * 0.06, y * 0.06, 91, 4);
+    const a = Math.pow(1 - ss(0.0, 1.0, r + 0.25 * (n - 0.5)), 1.6) * (0.75 + 0.5 * n);
+    const lit = 0.9 + 0.1 * ss(0.6, -0.4, dy); // 上側を少し明るく
+    const v = Math.round(255 * lit);
+    return [v, v, v, Math.round(255 * Math.min(1, Math.max(0, a)))];
+  });
+// 台風の雲：ひとつのかたまりを数個の粒に分けて、低い物から高い物の順に描く（上から見て手前が後から重なる）。
+// 色は粒ごとに焼き込む（高いほど白、日の当たる東は明るく、低い所と西は青灰）。光の計算はしない
 const TyBody: React.FC<{o: number; warm: number}> = ({o, warm}) => {
-  const ref = React.useRef<THREE.InstancedMesh>(null);
-  const geo = useMemo(() => new THREE.SphereGeometry(1, 20, 14), []);
-  React.useLayoutEffect(() => {
-    const m = ref.current;
-    if (!m) return;
-    const d = new THREE.Object3D();
-    const base = new THREE.Color(warm > 0.5 ? '#fff1e6' : '#ffffff'), shade = new THREE.Color(warm > 0.5 ? '#b8afbd' : '#c8d3e0');
-    tyBlobs.forEach((b, k) => {
-      d.position.set(...b.p);
-      d.scale.set(...b.s);
-      d.rotation.set(0, rnd(k + 400) * 6, 0);
-      d.updateMatrix();
-      m.setMatrixAt(k, d.matrix);
-      m.setColorAt(k, shade.clone().lerp(base, Math.min(1, b.c)));
+  const tex = puffSprite();
+  const sets = useMemo(() => {
+    const base = new THREE.Color(warm > 0.5 ? '#fff0e4' : '#ffffff'), shadeC = new THREE.Color(warm > 0.5 ? '#8a8298' : '#8494aa');
+    const cls: {p: number[]; c: number[]; ys: number[]}[] = [0, 1, 2].map(() => ({p: [], c: [], ys: []}));
+    const all: {x: number; y: number; z: number; k: number; cl: number}[] = [];
+    tyBlobs.forEach((bl, i) => {
+      const [x, y, z] = bl.p, sx = bl.s[0], sy = bl.s[1];
+      const n = 3;
+      for (let j = 0; j < n; j++) {
+        const px = x + (rnd(i * 7 + j) - 0.5) * sx * 1.2, pz = z + (rnd(i * 11 + j + 3) - 0.5) * sx * 1.2, py = y + (rnd(i * 13 + j + 5) - 0.3) * sy * 1.4;
+        const k = Math.min(1, Math.max(0, 0.35 + 0.5 * ((py - 9) / 20) + 0.18 * (px / 90) + 0.1 * rnd(i * 17 + j)));
+        all.push({x: px, y: py, z: pz, k, cl: sx > 6 ? 2 : sx > 4 ? 1 : 0});
+      }
     });
-    m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    m.computeBoundingSphere();
+    all.sort((a, b) => a.y - b.y);
+    for (const q of all) {
+      const c = shadeC.clone().lerp(base, q.k);
+      cls[q.cl].p.push(q.x, q.y, q.z);
+      cls[q.cl].c.push(c.r, c.g, c.b);
+    }
+    return cls.map((cs) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(cs.p, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cs.c, 3));
+      return g;
+    });
   }, [warm]);
   return (
-    <instancedMesh ref={ref} args={[geo, undefined, TY_N]} userData={{lintSkip: true}} frustumCulled={false}>
-      <meshLambertMaterial emissive={warm > 0.5 ? '#3a3440' : '#2c3c52'} transparent={o < 0.99} opacity={o} />
-    </instancedMesh>
+    <group>
+      {sets.map((g, i) => (
+        <points key={i} geometry={g} userData={{lintSkip: true}} frustumCulled={false}>
+          <pointsMaterial map={tex} size={[24, 34, 46][i]} sizeAttenuation vertexColors transparent opacity={0.5 * o} depthWrite={false} toneMapped={false} alphaTest={0.01} />
+        </points>
+      ))}
+    </group>
+  );
+};
+
+// 雨の柱：雲の底から海へ、上と下がぼけて消える、少し斜めの細い筋の束
+const rainShaftTex = () =>
+  canvasTex('wx2-rainshaft2', 128, 256, (g) => {
+    g.clearRect(0, 0, 128, 256);
+    for (let i = 0; i < 700; i++) {
+      const x = rnd(i * 3 + 1) * 128, y = rnd(i * 5 + 2) * 256, L = 10 + 30 * rnd(i * 7 + 3);
+      const env = Math.exp(-Math.pow((x - 64) / 40, 2)) * Math.min(1, y / 70) * Math.min(1, (256 - y) / 60);
+      g.strokeStyle = `rgba(185,196,212,${(0.12 + 0.25 * rnd(i * 11)) * env})`; g.lineWidth = 0.6 + rnd(i * 13);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - L * 0.18, y + L); g.stroke();
+    }
+    const gr = g.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, 'rgba(120,132,150,0)'); gr.addColorStop(0.5, 'rgba(120,132,150,0.22)'); gr.addColorStop(1, 'rgba(120,132,150,0)');
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = gr; g.fillRect(0, 30, 128, 196);
+  });
+// 雨の柱（上から見下ろすカメラでは消す：真上からは棒に見えるため）
+const RainShafts: React.FC<{o: number}> = ({o}) => {
+  const {camera} = useThree();
+  const g = React.useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (!g.current) return;
+    const wp = new THREE.Vector3(); g.current.getWorldPosition(wp);
+    const v = camera.position.clone().sub(wp).normalize();
+    const side = 1 - ss(0.55, 0.8, v.y);
+    g.current.children.forEach((c) => {
+      ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = (c.userData.o as number) * o * side;
+      const cw = new THREE.Vector3(); c.getWorldPosition(cw);
+      c.rotation.set(0, Math.atan2(camera.position.x - cw.x, camera.position.z - cw.z), c.userData.tilt as number, 'YXZ');
+    });
+  });
+  return (
+    <group ref={g}>
+      {Array.from({length: 30}, (_, i) => {
+        const a = 1.55 * Math.log((14 + rnd(i + 30) * 60) / 12) + (i % 4) * (Math.PI / 2) + (rnd(i + 5) - 0.5) * 0.5;
+        const r = 14 + rnd(i + 30) * 60, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const w = 12 + rnd(i + 40) * 16, h = 18 + rnd(i + 50) * 6;
+        return (
+          <mesh key={i} position={[x, -6 + h / 2 - 1, z]} scale={[w, h, 1]} userData={{lintSkip: true, o: 0.45 + 0.35 * rnd(i + 70), tilt: (rnd(i + 60) - 0.5) * 0.2}}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={rainShaftTex()} transparent opacity={0} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
+          </mesh>
+        );
+      })}
+    </group>
   );
 };
 
@@ -323,7 +394,6 @@ const shellTex = (lit: number) =>
 export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: number; town?: boolean; people?: React.ReactNode; cam: V3; spin?: number}> = ({warm, tyO = 1, tyS = 1, lit, town = true, people, cam, spin = 0}) => {
   const face = (x: number, z: number) => Math.atan2(cam[0] - (TY_P[0] + x), cam[2] - (TY_P[2] + z));
   const ty = typhoonTex();
-  const rain = rainTex();
   const hill = useMemo(() => {
     const pts: THREE.Vector2[] = [];
     for (let i = 0; i <= 24; i++) {
@@ -403,20 +473,8 @@ export const Outside: React.FC<{warm: number; tyO?: number; tyS?: number; lit: n
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={ty} transparent opacity={0.45 * tyO} depthWrite={false} color="#0e1c2c" />
         </mesh>
-        {/* 雲の底と海のあいだ：雨で煙る帯 */}
-        <mesh position={[0, -2.5, 0]} userData={{lintSkip: true}}>
-          <cylinderGeometry args={[62, 62, 7.5, 64, 1, true]} />
-          <meshBasicMaterial map={rain} transparent opacity={0.45 * tyO} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} color="#8e98a6" />
-        </mesh>
-        {Array.from({length: 22}, (_, i) => {
-          const a = (i / 22) * Math.PI * 2, r = 25 + rnd(i + 30) * 50;
-          return (
-            <mesh key={i} position={[Math.cos(a) * r, -1, Math.sin(a) * r]} rotation={[0, face(Math.cos(a) * r, Math.sin(a) * r), 0]} scale={[34, 20, 1]} userData={{lintSkip: true}}>
-              <planeGeometry args={[1, 1]} />
-              <meshBasicMaterial map={rain} transparent opacity={0.55 * tyO} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} />
-            </mesh>
-          );
-        })}
+        {/* 雨：らせんの腕の下に、細い筋の束の雨の柱（上下がぼけて消える） */}
+        <RainShafts o={tyO} />
       </group>
     </group>
   );
@@ -439,6 +497,100 @@ const HOUSES: [number, number, number, string, string, number][] = [];
       HOUSES.push([x, z + (rnd(i + 8) - 0.5) * 0.6, face + (rnd(i + 3) - 0.5) * 0.25, WALLS[(i * 4) % 9], ROOFS[(i * 5) % 8], low ? (kind0 % 2 === 0 ? 0 : 2) : kind0]);
     }
 }
+// 外壁の仕上げ（家ごとに3種）：横張りの板・れんが・吹き付けのむら。壁の色に重ねる半透明の模様
+const facadeTex = (kind: number) =>
+  canvasTex('wx2-facade' + kind, 256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    if (kind === 0) {
+      for (let y = 0; y < 256; y += 16) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, y + 13, 256, 3); g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, y, 256, 2); }
+    } else if (kind === 1) {
+      for (let r = 0; r < 16; r++) for (let c = -1; c < 9; c++) {
+        const x = c * 32 + (r % 2) * 16, y = r * 16, k = rnd(r * 13 + c * 7 + 5);
+        g.fillStyle = `rgba(${k > 0.5 ? '90,40,20' : '255,235,220'},${0.06 + 0.1 * k})`; g.fillRect(x + 1, y + 1, 30, 14);
+        g.fillStyle = 'rgba(240,235,225,0.35)'; g.fillRect(x, y, 32, 1.5); g.fillRect(x, y, 1.5, 16);
+      }
+    } else {
+      for (let i = 0; i < 900; i++) { const k = rnd(i * 3 + 1); g.fillStyle = `rgba(${k > 0.5 ? '0,0,0' : '255,255,255'},${0.04 + 0.05 * rnd(i * 7)})`; g.beginPath(); g.arc(rnd(i * 5 + 2) * 256, rnd(i * 11 + 3) * 256, 2 + 6 * rnd(i * 13), 0, Math.PI * 2); g.fill(); }
+      const gr = g.createLinearGradient(0, 180, 0, 256); gr.addColorStop(0, 'rgba(60,50,40,0)'); gr.addColorStop(1, 'rgba(60,50,40,0.22)'); g.fillStyle = gr; g.fillRect(0, 180, 256, 76);
+    }
+  });
+// 屋根の瓦・スレートの段（横の段と、段ごとにずれる縦の切れ目、色むら）
+const shingleTex = () =>
+  canvasTex('wx2-shingle', 256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    for (let r = 0; r < 16; r++) {
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, r * 16 + 13, 256, 3);
+      for (let c = 0; c < 9; c++) {
+        const x = c * 32 + (r % 2) * 16, k = rnd(r * 17 + c * 5 + 9);
+        g.fillStyle = `rgba(${k > 0.5 ? '255,255,255' : '0,0,0'},${0.05 + 0.08 * rnd(r * 3 + c)})`; g.fillRect(x, r * 16, 30, 13);
+        g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x + 30, r * 16, 2, 13);
+      }
+    }
+  });
+// 道路の上の汚れ・補修跡・マンホール（道ごとの継ぎはぎ）
+const roadWearTex = () =>
+  canvasTex('wx2-roadwear', 512, 128, (g) => {
+    g.clearRect(0, 0, 512, 128);
+    for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(20,20,24,${0.12 + 0.1 * rnd(i + 3)})`; g.fillRect(rnd(i * 7) * 460, 10 + rnd(i * 9) * 70, 30 + 60 * rnd(i * 11), 18 + 26 * rnd(i * 13)); }
+    for (let i = 0; i < 60; i++) { g.strokeStyle = 'rgba(15,15,18,0.25)'; g.lineWidth = 1; g.beginPath(); let x = rnd(i * 3) * 512, y = rnd(i * 5) * 128; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd(i * 7 + k) - 0.5) * 30; y += (rnd(i * 9 + k) - 0.5) * 20; g.lineTo(x, y); } g.stroke(); }
+    const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(0,0,0,0.18)'); gr.addColorStop(0.2, 'rgba(0,0,0,0)'); gr.addColorStop(0.8, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.18)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+  });
+const Overlay: React.FC<{map: THREE.Texture; w: number; h: number; at: V3; rot?: V3; o?: number; rep?: [number, number]}> = ({map, w, h, at, rot = [0, 0, 0], o = 1, rep}) => {
+  const m = useMemo(() => { const t = map.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]); t.needsUpdate = true; return t; }, [map, rep?.[0], rep?.[1]]);
+  return (
+    <mesh position={at} rotation={rot} userData={{lintSkip: true}}>
+      <planeGeometry args={[w, h]} />
+      <meshStandardMaterial map={m} transparent opacity={o} depthWrite={false} roughness={0.9} polygonOffset polygonOffsetFactor={-2} />
+    </mesh>
+  );
+};
+// 庭：芝の色むら・花壇・飛び石（家ごとに組み合わせを変える）
+const FLOWERS = ['#e8546b', '#f2c14e', '#f6f1e7', '#b98ae0', '#ff8a5b'];
+const Garden: React.FC<{w: number; d: number; seed: number}> = ({w, d, seed}) => {
+  const z0 = d / 2 + 0.42;
+  return (
+    <group>
+      <mesh position={[0, 0.004, z0]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+        <planeGeometry args={[w + 0.5, 0.75]} />
+        <meshStandardMaterial color={['#6f9a4f', '#7fa65a', '#5f8f48'][seed % 3]} roughness={1} />
+      </mesh>
+      {[0, 1, 2].map((k) => (
+        <mesh key={k} position={[0.02 + (k - 1) * 0.03, 0.007, d / 2 + 0.2 + k * 0.2]} rotation={[-Math.PI / 2, 0, rnd(seed + k) * 0.6]} userData={{lintSkip: true}}>
+          <circleGeometry args={[0.07, 7]} />
+          <meshStandardMaterial color="#c9c2b4" roughness={0.9} />
+        </mesh>
+      ))}
+      {seed % 3 !== 1 && (
+        <group position={[(seed % 2 ? -1 : 1) * (w / 2 - 0.25), 0, z0 + 0.1]}>
+          <RBox w={0.42} h={0.05} d={0.16} r={0.01} at={[0, 0, 0]} color="#7a5a3e" shadow={false} sink />
+          {Array.from({length: 7}, (_, k) => (
+            <mesh key={k} position={[-0.17 + k * 0.057, 0.075, (rnd(seed * 7 + k) - 0.5) * 0.08]} userData={{lintSkip: true}}>
+              <sphereGeometry args={[0.032, 8, 6]} />
+              <meshStandardMaterial color={FLOWERS[(seed + k * (1 + (seed % 3))) % 5]} roughness={0.8} />
+            </mesh>
+          ))}
+        </group>
+      )}
+    </group>
+  );
+};
+// 家の肌：外壁の仕上げ（前と両横）と屋根の段。TownKit の House と同じ寸法で重ねる
+export const HouseSkin: React.FC<{w: number; d: number; h: number; seed: number; roof?: boolean}> = ({w, d, h, seed, roof = true}) => {
+  const ft = facadeTex(seed % 3), y = 0.08 + h / 2;
+  const rs = Math.hypot(d / 2 + 0.1, 0.55), ra = Math.atan2(0.55, d / 2 + 0.1);
+  return (
+    <group>
+      <Overlay map={ft} w={w - 0.04} h={h - 0.04} at={[0, y, d / 2 + 0.004]} rep={[w * 2, h * 2]} />
+      {[-1, 1].map((q) => (
+        <Overlay key={q} map={ft} w={d - 0.04} h={h - 0.04} at={[q * (w / 2 + 0.004), y, 0]} rot={[0, (q * Math.PI) / 2, 0]} rep={[d * 2, h * 2]} />
+      ))}
+      {roof &&
+        [-1, 1].map((q) => (
+          <Overlay key={'r' + q} map={shingleTex()} w={w + 0.2} h={rs - 0.02} o={0.9} at={[0, 0.08 + h - 0.02 + 0.275 + 0.018 * Math.cos(ra), q * ((d / 2 + 0.1) / 2 + 0.018 * Math.sin(ra))]} rot={q > 0 ? [-(Math.PI / 2 - ra), 0, 0] : [Math.PI / 2 - ra, Math.PI, 0]} rep={[(w + 0.2) * 3, rs * 3]} />
+        ))}
+    </group>
+  );
+};
 // 郵便受け（柱と箱）
 const Mailbox: React.FC<{at: V3}> = ({at}) => (
   <group position={at}>
@@ -479,6 +631,9 @@ export const VHouse: React.FC<{at: V3; rotY: number; s: number; wall: string; ro
   return (
     <group position={at} rotation={[0, rotY, 0]} scale={s * (0.92 + 0.16 * rnd(seed + 50))}>
       {kind === 3 ? <BoxHouse wall={wall} glow={glow} /> : <House at={[0, 0, 0]} w={dims.w} d={dims.d} h={dims.h} wall={wall} roof={roof} glow={glow} />}
+      {/* 外壁の仕上げ（前と両横）と屋根の段 */}
+      <HouseSkin w={dims.w} d={dims.d} h={dims.h} seed={seed} roof={kind !== 3} />
+      <Garden w={dims.w} d={dims.d} seed={seed} />
       {/* 2階建て：2階の窓の列とベランダ */}
       {kind === 1 && (
         <group>
@@ -523,6 +678,22 @@ export const Town: React.FC<{lit: number}> = ({lit}) => (
     <Road at={[30, -5.99, -37.8]} rotY={0} len={60} w={2.0} />
     <Road at={[27, -5.985, -27]} rotY={Math.PI / 2} len={18} w={1.6} />
     <Road at={[30, -5.99, -25.5]} rotY={0} len={50} w={1.6} />
+    {/* 道の汚れ・補修跡、交差点の止まれ線 */}
+    <Overlay map={roadWearTex()} w={60} h={2.0} at={[30, -5.982, -37.8]} rot={[-Math.PI / 2, 0, 0]} o={0.9} rep={[6, 1]} />
+    <Overlay map={roadWearTex()} w={50} h={1.6} at={[30, -5.982, -25.5]} rot={[-Math.PI / 2, 0, 0]} o={0.9} rep={[5, 1]} />
+    <Overlay map={roadWearTex()} w={18} h={1.6} at={[27, -5.978, -27]} rot={[-Math.PI / 2, 0, Math.PI / 2]} o={0.9} rep={[2, 1]} />
+    {[[27, -35.6], [27, -27.9]].map(([x, z], k) => (
+      <mesh key={k} position={[x, -5.976, z]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+        <planeGeometry args={[1.5, 0.12]} />
+        <meshStandardMaterial color="#eeeeea" roughness={0.9} />
+      </mesh>
+    ))}
+    {[[18, -37.4], [36, -25.6], [44, -38.2]].map(([x, z], k) => (
+      <mesh key={'mh' + k} position={[x, -5.979, z]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
+        <circleGeometry args={[0.22, 20]} />
+        <meshStandardMaterial color="#3d3f44" roughness={0.6} metalness={0.3} />
+      </mesh>
+    ))}
     {HOUSES.map(([x, z, r, wall, roof, kind], i) => (
       <group key={i}>
         <VHouse at={[x, -6, z]} rotY={r} s={2.5} wall={wall} roof={roof} kind={kind} glow={lit} seed={i} mail={![[20, -38.4], [33.8, -26.2], [14.5, -25.9]].some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 4)} />
