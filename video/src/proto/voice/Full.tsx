@@ -99,11 +99,58 @@ const SRC26 = 'Nature Medicine 2026（UC Davis ほか）';
 
 type Shot = {id: string; from: number; to: number; a: {pos: V3; look: V3}; b: {pos: V3; look: V3}; fov: number};
 
+// ---- 字幕を句に分ける（1行22字まで。、で区切り、長い句は助詞のあとで割る） ----
+const MAXC = 22;
+const splitLong = (x: string): string[] => {
+  if (x.length <= MAXC + 2) return [x];
+  const mid = x.length / 2;
+  let best = -1;
+  for (let i = 4; i < x.length - 4; i++) if ('はがをにでとものへ'.includes(x[i]) && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
+  if (best < 0) best = Math.round(mid);
+  return [...splitLong(x.slice(0, best)), ...splitLong(x.slice(best))];
+};
+export const phrases = (text: string): {x: string; i0: number}[] => {
+  const out: {x: string; i0: number}[] = [];
+  let pos = 0;
+  for (const sent of text.split(/(?<=。)/)) {
+    const segs = sent.split(/(?<=、)/).filter((z) => z.length);
+    let buf = '', b0 = pos;
+    for (const sg of segs) {
+      if (buf && (buf + sg).replace(/[、。]$/, '').length > MAXC) {
+        let q = b0;
+        for (const z of splitLong(buf)) { out.push({x: z, i0: q}); q += z.length; }
+        b0 += buf.length; buf = '';
+      }
+      buf += sg;
+    }
+    if (buf) { let q = b0; for (const z of splitLong(buf)) { out.push({x: z, i0: q}); q += z.length; } }
+    pos += sent.length;
+  }
+  return out;
+};
+const HI = /(62語|23\.8パーセント|3倍以上|ほぼ2年|56語|99パーセント以上|参加者は1人|頭の手術|日本語での結果|本人)/;
+const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: HI.test(z)}));
+
 export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; extra: Extra; lint?: boolean}> = ({lines, chars, total, extra, lint}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const t = f / FPS;
   const cue = cueOf(chars);
+  const subs = React.useMemo(() => {
+    const L: {s: number; e: number; parts: {x: string; hi: boolean}[]}[] = [];
+    lines.forEach((ln, li) => {
+      const ch = chars[li];
+      const ph = phrases(ln.text);
+      const nextLine = li + 1 < lines.length ? lines[li + 1].start - 0.05 : ln.start + ln.dur + 0.6;
+      ph.forEach((q, k) => {
+        const st = ch && ch.t[q.i0] !== undefined ? ch.t[q.i0] - 0.12 : ln.start + (ln.dur * q.i0) / ln.text.length;
+        const nx = k + 1 < ph.length ? (ch && ch.t[ph[k + 1].i0] !== undefined ? ch.t[ph[k + 1].i0] - 0.12 : ln.start + (ln.dur * ph[k + 1].i0) / ln.text.length) : Math.min(ln.start + ln.dur + 0.35, nextLine);
+        L.push({s: Math.max(st, li ? 0 : 0), e: nx, parts: hiParts(q.x.replace(/[、。]+$/, ''))});
+      });
+    });
+    return L;
+  }, [lines, chars]);
+  const subAt = (tt: number) => subs.find((u) => tt >= u.s && tt < u.e) || null;
   const L = (n: number) => lines[n - 1] || {start: 999, dur: 0, text: ''};
   const E: Extra = extra || {sent: '', wrong: ['', ''], talk2: '', mail: ''};
   // 語の時刻
@@ -258,8 +305,8 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         })}
         <Room ph={ph} lamp={lamp} hour={hour} season={season} month={month} />
         <Table tab={tab} screen={screen} />
-        <Chair at={[-1.02, 0, 0.25]} rotY={Math.PI / 2} />
-        <Chair at={[1.02, 0, 0.25]} rotY={-Math.PI / 2} />
+        <Chair at={[-1.02, 0, 0.25]} rotY={Math.PI / 2} w={1.2} />
+        <Chair at={[1.02, 0, 0.25]} rotY={-Math.PI / 2} w={1.2} />
         <Cork z={WIN.z} />
         {cards.map((c) =>
           t >= c.tIn ? (
@@ -270,8 +317,8 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Plant at={[-1.05, 0, 2.7]} s={1.6} seed={11} />
         <Plant at={[2.2, 0, 2.6]} s={1.7} seed={12} />
         {/* 父と娘（架空の家族） */}
-        <Person2 at={[-1.0, 0, 0.25]} rotY={Math.PI / 2} s={PS} sit={0.47} pose={dadPose as any} outfit="cardigan" top="#5f7d9a" hairStyle="dad" hair="#6a4e3c" skin="#e2b48e" glasses face={dadFace as any} look={dadLook} t={t} />
-        <Person2 at={[1.0, 0, 0.25]} rotY={-Math.PI / 2} s={1.75} sit={0.47} kid pose={girlPose as any} outfit="tee" top="#e88a6a" hairStyle="girl" hair="#7a5236" face={girlFace as any} t={t} />
+        <Person2 at={[-0.92, 0, 0.25]} rotY={Math.PI / 2} s={PS} sit={0.505} pose={dadPose as any} outfit="cardigan" top="#5f7d9a" hairStyle="dad" hair="#6a4e3c" skin="#e2b48e" glasses face={dadFace as any} look={dadLook} t={t} />
+        <Person2 at={[0.93, 0, 0.25]} rotY={-Math.PI / 2} s={1.75} sit={0.505} kid pose={girlPose as any} outfit="tee" top="#e88a6a" hairStyle="girl" hair="#7a5236" face={girlFace as any} t={t} />
         {/* アカツキ（タブレットの上の小さな光） */}
         {akaOn > 0.01 && (
           <group position={[-0.3, 0.98, 1.02]} userData={{float: true}}>
@@ -319,25 +366,21 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {famO > 0.01 && (
         <div style={{position: 'absolute', right: 44, top: 40, opacity: famO, background: 'rgba(40,34,30,0.72)', color: '#fff', borderRadius: 16, padding: '10px 22px', fontFamily: ZSANS, fontWeight: 800, fontSize: 28}}>たとえの家族（架空）</div>
       )}
-      {/* 字幕 */}
-      {lines.map((ln, li) =>
-        t >= ln.start - 0.2 && t < ln.start + ln.dur + 0.3 ? (
-          <div key={li} style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
-            <span style={{display: 'inline-block', maxWidth: 1840, fontFamily: ZSANS, fontWeight: 900, fontSize: 50, color: '#fff', WebkitTextStroke: '10px #15151c', paintOrder: 'stroke fill', lineHeight: 1.35, whiteSpace: 'pre-wrap'}}>
-              {(() => {
-                const sents = ln.text.split(/(?<=。)/).filter((x) => x.trim());
-                const ch = chars[li];
-                let p2 = 0, cur = sents[0];
-                for (const sn of sents) {
-                  if (ch && t >= ch.t[p2] - 0.1) cur = sn;
-                  p2 += sn.length;
-                }
-                return cur;
-              })()}
+      {/* 字幕：句ごとに1行で出す（声の文字の時刻で切り替え、帯の上に） */}
+      {(() => {
+        const cur = subAt(t);
+        if (!cur) return null;
+        const a = eo(ip(t, [cur.s, cur.s + 0.14], [0, 1])) * (1 - ip(t, [cur.e - 0.1, cur.e], [0, 1]));
+        return (
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 62, textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 10}px)`}}>
+            <span style={{display: 'inline-block', fontFamily: ZSANS, fontWeight: 900, fontSize: 56, color: '#fff', background: 'rgba(24,20,26,0.58)', borderRadius: 18, padding: '8px 30px 12px', WebkitTextStroke: '5px #18141a', paintOrder: 'stroke fill', lineHeight: 1.3, whiteSpace: 'nowrap', letterSpacing: 1}}>
+              {cur.parts.map((pp, k) => (
+                <span key={k} style={{color: pp.hi ? '#ffb85c' : '#fff'}}>{pp.x}</span>
+              ))}
             </span>
           </div>
-        ) : null,
-      )}
+        );
+      })()}
       {lines.map((ln, i) => (
         <Sequence key={i} from={Math.round(ln.start * FPS)} layout="none">
           <Audio src={staticFile(`voice/${String(i + 1).padStart(3, '0')}.wav`)} />

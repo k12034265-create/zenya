@@ -546,8 +546,8 @@ export const Table: React.FC<{tab: number; screen?: THREE.Texture | null}> = ({t
     </group>
   </group>
 );
-export const Chair: React.FC<{at: V3; rotY: number}> = ({at, rotY}) => (
-  <group position={at} rotation={[0, rotY, 0]}>
+export const Chair: React.FC<{at: V3; rotY: number; w?: number}> = ({at, rotY, w = 1}) => (
+  <group position={at} rotation={[0, rotY, 0]} scale={[w, 1, 1]}>
     <Shade w={0.55} d={0.55} at={[0, 0, 0]} h={0.45} o={0.28} />
     <RBox w={0.48} h={0.05} d={0.46} r={0.02} at={[0, 0.4, 0]} color="#8f5e38" shadow={false} />
     <RBox w={0.44} h={0.04} d={0.4} r={0.02} at={[0, 0.45, 0.01]} color="#d9b27a" shadow={false} />
