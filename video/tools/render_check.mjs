@@ -20,8 +20,10 @@ export const LIMITS = {
   silenceSec: 3.0,   // これ以上の無音は止める（一瞬の無音の演出は3秒未満）
   lufs: [-17, -11],  // 統合ラウドネスの許容（目安 -14）
   avDiff: 0.5,       // 映像と音の長さのずれ（秒）
-  voiceGapMax: 24,   // 声とBGMの差がこれより大きい＝BGMが聞こえない（止める）。KOH承認の設計は約20dB
-  voiceGapMin: 14,   // これより小さい＝BGMが声の邪魔（知らせるだけ）
+  voiceGapMax: 18,   // 声とBGMの差がこれより大きい＝BGMが聞こえない（止める）。2026-12-20 KOH「22dBで入ってないように聞こえた、12〜16dBを起点に」
+  voiceGapMin: 10,   // これより小さい＝BGMが声の邪魔（知らせるだけ）
+  bgmFloorMin: -38,  // 声の切れ目のBGM（静かな方15%）がこれより小さい＝BGMが無い／聞こえない（止める）。天気10分：v6 約-39で「入ってない」、v8 約-33で「少しうるさい」→ 目安 -35前後
+  phoneFloorMin: -40, // 天気10分：v6 -49で聞こえない、v8 -36で少しうるさい。 スマホのスピーカーの見立て（300Hz以下を落とす）で、声の切れ目のBGMがこれより小さい＝スマホでは聞こえない（止める）
 };
 
 export function renderCheck(file, {sheet} = {}) {
@@ -64,6 +66,14 @@ export function renderCheck(file, {sheet} = {}) {
     const voiced = L.filter((v) => v > bgm + 8);
     if (voiced.length > 20) gap = pct(voiced, 0.5) - bgm;
   }
+  // BGMの有無・大きさは差だけでなく絶対の音量でも見る（差だけだと、声もBGMも小さい／低音だけのBGMが通ってしまう）
+  const lvl = (af) => [...String(run(['-ss', String(st), '-t', String(len), '-i', file, '-vn', '-af',
+    `${af}aresample=44100,asetnsamples=4410,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-`, '-f', 'null', '-']).stdout || '')
+    .matchAll(/RMS_level=(-?[\d.]+|-inf)/g)].map((m) => (m[1] === '-inf' ? -120 : Number(m[1])));
+  const floor = L.length > 50 ? pct(L, 0.15) : NaN;
+  const P = lvl('highpass=f=300:poles=2,highpass=f=300:poles=2,'); const phone = P.length > 50 ? pct(P, 0.15) : NaN;
+  if (!Number.isNaN(floor) && floor < LIMITS.bgmFloorMin) ng.push(`声の切れ目のBGM ${floor.toFixed(0)}dB＝BGMが無いか小さすぎる（${LIMITS.bgmFloorMin}dB以上に）`);
+  if (!Number.isNaN(phone) && phone < LIMITS.phoneFloorMin) ng.push(`スマホの見立て（300Hz以下カット）で声の切れ目のBGM ${phone.toFixed(0)}dB＝スマホでは聞こえない（${LIMITS.phoneFloorMin}dB以上に。低音だけの曲は高い音を足すか曲を替える）`);
   if (!Number.isNaN(gap) && gap > LIMITS.voiceGapMax) ng.push(`声とBGMの差 約${gap.toFixed(0)}dB＝BGMが聞こえない（${LIMITS.voiceGapMin}〜${LIMITS.voiceGapMax}dBに、推定）`);
   else if (!Number.isNaN(gap) && gap < LIMITS.voiceGapMin) warn.push(`声とBGMの差 約${gap.toFixed(0)}dB＝BGMが大きめ（${LIMITS.voiceGapMin}〜${LIMITS.voiceGapMax}dB、推定）`);
 
@@ -73,8 +83,8 @@ export function renderCheck(file, {sheet} = {}) {
     if (t.status !== 0) warn.push('一覧画像を作れなかった'); else info.push(`一覧=${sheet.split('/').pop()}`);
   }
 
-  info.unshift(`${mmss(dur)}・${fps}fps・${Number.isNaN(lufs) ? '?' : lufs}LUFS` + (Number.isNaN(gap) ? '' : `・声とBGMの差 約${gap.toFixed(0)}dB`));
-  return {ok: ng.length === 0, ng, warn, info, lufs, gap, dur};
+  info.unshift(`${mmss(dur)}・${fps}fps・${Number.isNaN(lufs) ? '?' : lufs}LUFS` + (Number.isNaN(gap) ? '' : `・声とBGMの差 約${gap.toFixed(0)}dB`) + (Number.isNaN(floor) ? '' : `・切れ目のBGM ${floor.toFixed(0)}dB（スマホ見立て ${Number.isNaN(phone) ? '?' : phone.toFixed(0)}dB）`));
+  return {ok: ng.length === 0, ng, warn, info, lufs, gap, floor, phone, dur};
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

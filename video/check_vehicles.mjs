@@ -7,13 +7,13 @@ import {bundle} from '@remotion/bundler';
 import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';
 import path from 'path';import fs from 'fs';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>=0?process.argv[i+1]:d;};
-const entry=arg('entry'),id=arg('id');if(!entry||!id){console.error('--entry と --id が要ります');process.exit(2);}
+const entry=arg('entry'),id=arg('id');if((!entry&&!arg('serve'))||!id){console.error('--entry と --id が要ります');process.exit(2);}
 const step=Number(arg('step','0.5')),from=Number(arg('from','0')),out=arg('out','vehicle_report');const DF=4;
-const serveUrl=await bundle({entryPoint:path.resolve(entry)});
+const serveUrl=arg('serve')?path.resolve(arg('serve')):await bundle({entryPoint:path.resolve(entry)}); // --serve 書き出し済みの bundle（Macで回すとき）
 const browser=await openBrowser('chrome',{browserExecutable:process.env.CHROME||undefined,chromiumOptions:{gl:process.env.GL||'angle'}});
-const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser});
+const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000)});
 const FPS=composition.fps,to=Math.min(Number(arg('to',1e9)),composition.durationInFrames/FPS-0.2);
-const grab=async(f)=>{let r=null;await renderStill({serveUrl,composition,frame:f,output:'/tmp/veh_still.jpeg',imageFormat:'jpeg',scale:0.2,inputProps:{lint:true},puppeteerInstance:browser,
+const grab=async(f)=>{let r=null;await renderStill({serveUrl,composition,frame:f,output:'/tmp/veh_still_'+process.pid+'.jpeg',imageFormat:'jpeg',scale:0.2,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
   onBrowserLog:(l)=>{if(l.text.startsWith('[VEH]'))r=JSON.parse(l.text.slice(5));}});return r;};
 const tf=(t)=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 const ev=[];let seen=0;
