@@ -93,12 +93,20 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     {id: 'proof', from: s0(5), to: s0(6), a: {pos: [-2.6, 9.4, 9.4], look: [-0.6, 0, -0.4]}, b: {pos: [-2.4, 8.8, 8.6], look: [-0.6, 0, -0.4]}, fov: 52},
     {id: 'easels', from: s0(6), to: s0(7), a: {pos: [1.4, 3.6, 5.4], look: [-1.6, 1.8, -8.0]}, b: {pos: [1.2, 3.4, 4.6], look: [-1.6, 1.8, -8.0]}, fov: 54},
     {id: 'side', from: s0(7), to: s0(8), a: {pos: [8.6, 3.2, 6.6], look: [0, 0.6, -0.6]}, b: {pos: [8.0, 3.0, 6.0], look: [0, 0.6, -0.6]}, fov: 50},
-    {id: 'final', from: s0(8), to: 9999, a: {pos: [-3.0, 2.1, 10.2], look: [-5.4, 0.7, 5.6]}, b: {pos: [-0.8, 4.2, 13.6], look: [-4.6, 0.8, 4.4]}, fov: 50},
+    {id: 'final', from: s0(8), to: 9999, a: {pos: [-3.0, 2.1, 10.2], look: [-5.4, 0.7, 5.6]}, b: {pos: [-1.0, 4.0, 13.2], look: [-5.4, 0.8, 4.4]}, fov: 50},
   ];
   const si = Math.max(0, shots.findIndex((s) => t >= s.from && t < s.to));
   const S = shots[si];
   const endT = Math.min(S.to, total / FPS);
-  const k = sm(ip(t, [S.from, endT], [0, 1]));
+  // 語の前後（-0.6〜+0.8秒）はカメラを止める「止まる時計」
+  const cueTimes = [kToki, kTomatta, kIppon, kJibun, kTen, kSen, kOku, k900, kKoko, kHojo, kKigou, kIppo, k30, k25, k10, kKika, kKakinaoshi, kUke, kSaki, kJisen];
+  const moving = (x: number) => (cueTimes.some((c) => x > c - 0.6 && x < c + 0.8) ? 0 : 1);
+  const clock = (a: number, b: number) => {
+    let acc = 0;
+    for (let x = a; x < b; x += 1 / FPS) acc += moving(x);
+    return acc;
+  };
+  const k = sm(clock(S.from, Math.min(t, endT)) / Math.max(0.001, clock(S.from, endT)));
   const pos = lerp3(S.a.pos, S.b.pos, k);
   const look = lerp3(S.a.look, S.b.look, k);
   const shot = S.id;
@@ -140,6 +148,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const ckK = (d: number, i = 9) => eo(ip(t, early(i) ? [kJibun + 1.2 + d, kJibun + 1.5 + d] : [kShomei + d, kShomei + d + 0.3], [0, 1]));
   // 飛ぶ紙（工房 → 塔のてっぺん）
   const flyOn = t > kJibun && t < L(5).start;
+  const flyClock = flyOn ? clock(kJibun, t) / FPS * 30 / 30 : 0;
   // 5行目：補助線と裏返し
   const dK = eo(ip(t, [kKoko, kKoko + 0.4], [0, 1]));
   const adK = eo(ip(t, [kHojo, kHojo + 0.9], [0, 1]));
@@ -186,23 +195,31 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
 
   // 語の直後に物を照らす光
   const cueLights: {k: number; p: V3; c: string; pow: number; d: number}[] = [
-    {k: kToki, p: [0, 1.2, -0.5], c: '#ffd36a', pow: 3, d: 7},
+    {k: kToki, p: [0, 1.6, -0.5], c: '#ffd36a', pow: 5, d: 9},
     {k: kTomatta, p: [STU[0], 1.6, STU[2]], c: '#fff1d0', pow: 2, d: 3},
+    {k: kIppon, p: [0, 1.2, -0.5], c: '#ffd36a', pow: 5, d: 7},
     {k: kJibun, p: [SHOP[0], 1.4, SHOP[2]], c: '#bcd6ff', pow: 3, d: 5},
+    {k: kSen, p: [5.5, 1.2, -0.7], c: '#bcd6ff', pow: 5, d: 5},
     {k: kOku, p: [2, 6, -12], c: '#fff1d0', pow: 4, d: 18},
+    {k: k900, p: [2, 5, -14], c: '#ffc845', pow: 7, d: 20},
     {k: kKoko, p: [Dm[0], 1.0, Dm[2]], c: '#ffd36a', pow: 3, d: 4},
+    {k: kHojo, p: [0, 1.4, -0.5], c: '#ffd36a', pow: 5, d: 6},
+    {k: kKigou, p: [0, 1.6, 0], c: '#fff6dc', pow: 5, d: 7},
+    {k: kIppo, p: [-1.2, 1.4, 0], c: '#7fb0ff', pow: 6, d: 6},
     {k: k25, p: [0, 2.2, -6.5], c: '#ffd36a', pow: 3, d: 8},
-    {k: kJisen, p: [MINE[0], 1.4, MINE[2]], c: '#ffd36a', pow: 3, d: 4},
+    {k: k10, p: [-3.4, 3.0, -8.0], c: '#ffffff', pow: 6, d: 9},
+    {k: kUke, p: [MINE[0], 1.2, MINE[2] - 0.6], c: '#ffd36a', pow: 5, d: 4},
+    {k: kJisen, p: [MINE[0], 1.4, MINE[2]], c: '#ffd36a', pow: 6, d: 5},
     {k: kKika, p: [0, 1.5, 0], c: '#fff1d0', pow: 3, d: 7},
   ];
 
   // 人：高校生（架空）
-  const stuAt: V3 = t < s0(8) ? STU : [MINE[0] - 0.7, 0, MINE[2] + 1.1];
+  const stuAt: V3 = t < s0(8) ? STU : [MINE[0] - 0.2, 0, MINE[2] + 1.5];
   const stuRot = t < s0(8) ? Math.atan2(-STU[0] + 0.5, -STU[2] + 0.5) : Math.atan2(MINE[0] - stuAt[0], MINE[2] - stuAt[2]);
   const stuPose = t < s0(8) ? (t > kTomatta && t < kTomatta + 2.6 ? 'whiteboard' : 'think') : t < kUke ? 'think' : t < kSaki ? 'crouch' : t < kJisen + 1.4 ? 'crouch' : 'none';
   const stuFace = t < s0(8) ? (t < kIppon ? 'focus' : 'worried') : t < kUke ? 'thinking' : t < kJisen ? 'focus' : 'happy';
 
-  const PAPER: V3 = [4.2, 2.3, 1.4];
+  const PAPER: V3 = [6.3, 1.9, 2.4];
   const paperO = eo(ip(t, [kKika, kKika + 0.4], [0, 1])) * (1 - ip(t, [s0(8) - 0.3, s0(8)], [0, 1]));
   const paperFlip = sm(ip(t, [kKakinaoshi, kKakinaoshi + 0.7], [0, 1]));
   const CNT_P: V3 = [Math.sin(0.42) * 9.9, 0, -Math.cos(0.42) * 9.9];
@@ -211,7 +228,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const SCORE_R = 0.36;
   // 板の出入り
   const inOut = (a: number, b: number) => eo(ip(t, [a, a + 0.4], [0, 1])) * (1 - ip(t, [b - 0.35, b], [0, 1]));
-  const tagO = eo(ip(t, [kTosh, kTosh + 0.5], [0, 1])) * (1 - ip(t, [s0(3) - 0.3, s0(3)], [0, 1])) + inOut(L(8).start, E(8) + 0.4);
+  const tagO = eo(ip(t, [kTosh, kTosh + 0.5], [0, 1])) * (1 - ip(t, [s0(3) - 0.3, s0(3)], [0, 1]));
   const agO = inOut(k2024 - 0.05, s0(4));
   const howO = inOut(kKoko - 0.05, s0(6));
   const limO = inOut(kKika - 0.05, s0(8));
@@ -224,7 +241,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
       <ThreeCanvas width={width} height={height} linear={false} gl={{antialias: true}} camera={{fov: 45, near: 0.05, far: 300, position: [0, 3, 8]}}>
         <Cam pos={pos} look={look} fov={S.fov} />
         <fog attach="fog" args={[sky, 26, 60]} />
-        <hemisphereLight args={[lerpC('#eef4ff', '#ffe2c0', ph / 3), '#6a5a40', hemiI]} />
+        <hemisphereLight args={[lerpC('#eef4ff', '#ffe2c0', ph / 3), '#6a5a40', hemiI + 0.35 * lamps]} />
         <directionalLight position={sunPos} intensity={sunI} color={sunC} />
         <ambientLight intensity={0.18} />
         {cueLights.map((c, i) => {
@@ -345,13 +362,14 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {flyOn &&
           Array.from({length: 12}, (_, i) => {
             const per = t > kOku ? 0.9 : 1.6;
-            const q = ((t - kJibun) / per + i / 12) % 1;
-            const T = towers[(i * 7) % towers.length];
+            const q = ((flyClock) / per + i / 12) % 1;
+            const far = towers.filter((q) => Math.abs(q.x) > 7.5);
+            const T = far[(i * 7) % far.length];
             const th = T.h * (0.12 + 0.88 * grow);
             const s: V3 = [5.6, 1.4, -1.6];
             const e: V3 = [T.x, th + 0.3, T.z];
             const p = lerp3(s, e, q);
-            p[1] += Math.sin(Math.PI * q) * 3.2;
+            p[1] += Math.sin(Math.PI * q) * 1.6;
             const o = Math.sin(Math.PI * q);
             return (
               <mesh key={'fly' + i} position={p} rotation={[0.4 + q * 2, i + q * 3, 0.2]} userData={{lintSkip: true}}>
@@ -389,7 +407,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         {paperO > 0.001 && (
           <group position={PAPER} rotation={[0, Math.atan2(pos[0] - PAPER[0], pos[2] - PAPER[2]), 0]} userData={{float: true}}>
             <mesh scale={[Math.max(0.02, Math.abs(Math.cos(Math.PI * paperFlip))), 1, 1]} userData={{lintSkip: true}}>
-              <planeGeometry args={[2.6, 1.79]} />
+              <planeGeometry args={[2.2, 1.51]} />
               <meshBasicMaterial map={paperTex(paperFlip > 0.5 ? 1 : 0)} transparent opacity={paperO} toneMapped={false} side={THREE.DoubleSide} />
             </mesh>
           </group>
@@ -426,8 +444,8 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
         </div>
         {([['AB＝AC（はじめから）', kKigou], ['BD＝DC（Dは真ん中）', kKigou + 0.7], ['ADは2つの三角形で共通', kIppo], ['だから ∠B＝∠C', kIppo + 1.8]] as [string, number][]).map(([l, kk], i) => (
           <div key={l} style={{display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, opacity: bar(kk, 0.4)}}>
-            <span style={{fontSize: 34, fontWeight: 900, color: i === 3 ? '#c88a00' : '#2a9a5a'}}>✓</span>
-            <span style={{fontSize: 34, fontWeight: 900, color: i === 3 ? '#9a6a00' : '#1f2d3d'}}>{l}</span>
+            <span style={{fontSize: 34, fontWeight: 900, color: i === 3 ? '#b05a00' : '#2a9a5a'}}>✓</span>
+            <span style={{fontSize: 34, fontWeight: 900, color: i === 3 ? '#a04a00' : '#1f2d3d'}}>{l}</span>
           </div>
         ))}
       </Board>

@@ -300,7 +300,7 @@ export const Plaza: React.FC<{lamps: number}> = ({lamps}) => {
       {[-0.65, 0.65, 1.95, -1.95, 2.75, -2.75].map((a, i) => (
         <Bench key={'b' + i} p={[Math.sin(a) * (FLOOR_R + 1.2), 0, -Math.cos(a) * (FLOOR_R + 1.2)]} rot={-a + Math.PI} s={1.2} />
       ))}
-      {[-1.25, 1.25, -2.2, 2.2, 3.05, -3.05, 0.0].map((a, i) => (
+      {[-1.25, 1.25, -2.2, 2.2, 0.0].map((a, i) => (
         <Tree key={'t' + i} p={[Math.sin(a) * (DECK_R + 0.9), 0, -Math.cos(a) * (DECK_R + 0.9)]} s={2.2 + rnd(i * 4) * 0.8} kind={i % 3 === 2 ? 'pine' : 'round'} />
       ))}
       {[-0.15, 0.15, 1.45, -1.45, 2.5, -2.5].map((a, i) => (
