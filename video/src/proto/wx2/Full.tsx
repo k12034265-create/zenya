@@ -25,7 +25,7 @@ const sm = (x: number) => Easing.inOut(Easing.cubic)(cl(x));
 const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const bump = (t: number, k: number, d = 0.5) => Math.sin(Math.PI * ip(t, [k, k + d], [0, 1]));
 // 球の上の点（模型の回転 FACE と中心 GC を足した世界の座標）
-const onGlobe = (lat: number, lon: number, r = GR): V3 => {
+export const onGlobe = (lat: number, lon: number, r = GR): V3 => {
   const p = new THREE.Vector3(...ll(lat, lon, r)).applyAxisAngle(new THREE.Vector3(0, 1, 0), FACE);
   return [p.x + GC[0], p.y + GC[1], p.z + GC[2]];
 };
@@ -43,8 +43,8 @@ const moveClock = (t: number, keys: number[], from: number, to: number) => {
   return total > 0 ? done / total : 0;
 };
 
-const TOWN_LL: [number, number] = [33.8, 139.3]; // 51本の多くが通る海岸の点（町の名前は出さない）
-const SPK: V3 = [44.2, -6, -36.6]; // 町の拡声器の柱
+export const TOWN_LL: [number, number] = [33.8, 139.3]; // 51本の多くが通る海岸の点（町の名前は出さない）
+export const SPK: V3 = [44.2, -6, -36.6]; // 町の拡声器の柱
 
 export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint?: boolean}> = ({lines, chars, total, lint}) => {
   const f = useCurrentFrame();
@@ -507,14 +507,14 @@ export const WXF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lin
   );
 };
 
-const Ripple: React.FC<{p: V3; k: number; col?: string; big?: boolean}> = ({p, k, col = '#ffffff', big}) => (
+export const Ripple: React.FC<{p: V3; k: number; col?: string; big?: boolean}> = ({p, k, col = '#ffffff', big}) => (
   <mesh position={p} rotation={tangent(p)} scale={0.5 + (big ? 3.0 : 2.4) * eo(k)} userData={{lintSkip: true}}>
     <ringGeometry args={[0.2, 0.25, 48]} />
     <meshBasicMaterial color={col} transparent opacity={(big ? 0.6 : 0.95) * (1 - k)} depthWrite={false} toneMapped={false} />
   </mesh>
 );
 
-const OneLine: React.FC<{geo: THREE.TubeGeometry; grow: number; o: number; glow: number}> = ({geo, grow, o, glow}) => {
+export const OneLine: React.FC<{geo: THREE.TubeGeometry; grow: number; o: number; glow: number}> = ({geo, grow, o, glow}) => {
   const cnt = geo.index ? geo.index.count : 0;
   geo.setDrawRange(0, Math.floor((cnt * eo(grow)) / 6) * 6);
   return (
@@ -525,7 +525,7 @@ const OneLine: React.FC<{geo: THREE.TubeGeometry; grow: number; o: number; glow:
 };
 
 // 台風（模型の上）
-const TyOnGlobe: React.FC<{spin: number; pulse: number; o: number; wob: number}> = ({spin, pulse, o, wob}) => {
+export const TyOnGlobe: React.FC<{spin: number; pulse: number; o: number; wob: number}> = ({spin, pulse, o, wob}) => {
   const p = ll(16, 137, GR + 0.02);
   const tex = typhoonTex();
   return (
@@ -554,7 +554,7 @@ const qTex = () =>
     g.fillStyle = '#ffffff';
     g.fillText('？', 128, 205);
   });
-const QMark: React.FC<{p: V3; o: number; pulse: number; cam: V3}> = ({p, o, pulse}) => (
+export const QMark: React.FC<{p: V3; o: number; pulse: number; cam: V3}> = ({p, o, pulse}) => (
   <group position={p} rotation={[0, -FACE, 0]}>
     <mesh scale={0.8 * (1 + 0.25 * pulse)} userData={{lintSkip: true}}>
       <planeGeometry args={[1, 1]} />
@@ -564,7 +564,7 @@ const QMark: React.FC<{p: V3; o: number; pulse: number; cam: V3}> = ({p, o, puls
 );
 
 // 時を刻む輪：模型のまわりに40の刻み（6時間ずつ＝10日）。進んだ刻みが光る
-const TimeRing: React.FC<{step: number; o: number; done: boolean; pulse: number}> = ({step, o, done, pulse}) => (
+export const TimeRing: React.FC<{step: number; o: number; done: boolean; pulse: number}> = ({step, o, done, pulse}) => (
   <group position={[GC[0], GC[1] - 0.35, GC[2]]} rotation={[0.18, 0, 0]}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
       <ringGeometry args={[1.78, 1.8, 96]} />
@@ -610,7 +610,7 @@ const bigTex2 = (text: string, sub: string, accent: string) =>
   });
 
 // 町の拡声器：「早めの備え」で光り、「呼びかけ」で音の輪が町へ広がる
-const Speaker: React.FC<{t: number; on: number; kYobi: number}> = ({t, on, kYobi}) => (
+export const Speaker: React.FC<{t: number; on: number; kYobi: number}> = ({t, on, kYobi}) => (
   <group position={SPK}>
     <RBox w={0.22} h={5.2} d={0.22} r={0.05} at={[0, 0, 0]} color="#9aa3ad" shadow={false} />
     {[0, 1, 2].map((q) => {
@@ -644,7 +644,7 @@ const Speaker: React.FC<{t: number; on: number; kYobi: number}> = ({t, on, kYobi
 
 // 町の人々：窓に板を打つ・土のうを積む・避難の道を確かめて歩く家族
 // 手前の2軒は形を変える（平屋と2階建て）。板は窓の位置に合わせる
-const FHouse: React.FC<{at: V3; wall: string; roof: string; boards: number; w?: number; h?: number; d?: number; upper?: boolean}> = ({at, wall, roof, boards, w = 1.4, h = 0.9, d = 1.1, upper}) => (
+export const FHouse: React.FC<{at: V3; wall: string; roof: string; boards: number; w?: number; h?: number; d?: number; upper?: boolean}> = ({at, wall, roof, boards, w = 1.4, h = 0.9, d = 1.1, upper}) => (
   <group position={at} scale={2.5}>
     <House at={[0, 0, 0]} wall={wall} roof={roof} w={w} h={h} d={d} />
     <HouseSkin w={w} d={d} h={h} seed={wall.charCodeAt(2) + wall.charCodeAt(4)} />
@@ -670,7 +670,7 @@ const FHouse: React.FC<{at: V3; wall: string; roof: string; boards: number; w?: 
     })}
   </group>
 );
-const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: number; kKime: number}; sayO: number}> = ({t, k}) => {
+export const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: number; kKime: number}; sayO: number}> = ({t, k}) => {
   const g = -6;
   const boards = ip(t, [k.kMado, k.kMado + 1.2], [0, 1]);
   const hammer = t > k.kMado - 0.3 && t < k.kMado + 1.6;
@@ -701,7 +701,7 @@ const TownLife: React.FC<{t: number; k: {kMado: number; kHinan: number; kTashi: 
 };
 
 // すりガラスの板（画面の左上、安全な範囲に固定。寄りと連動しない）
-const Glass: React.FC<{o: number; bump: number; title: string; sub: string; accent: string; big?: boolean; legend?: number}> = ({o, bump, title, sub, accent, big, legend = 0}) => (
+export const Glass: React.FC<{o: number; bump: number; title: string; sub: string; accent: string; big?: boolean; legend?: number}> = ({o, bump, title, sub, accent, big, legend = 0}) => (
   <div style={{position: 'absolute', left: 110, top: 90, opacity: o, transform: `translateY(${(1 - eo(o)) * 18}px) scale(${1 + 0.05 * bump})`, transformOrigin: 'left top',
     background: 'rgba(246,250,255,0.72)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '2px solid rgba(255,255,255,0.9)', borderLeft: `10px solid ${accent}`,
     borderRadius: 26, padding: big ? '22px 46px 24px 40px' : '24px 44px 26px 40px', boxShadow: '0 12px 40px rgba(20,40,70,0.18)', fontFamily: ZSANS}}>
@@ -721,7 +721,7 @@ const Glass: React.FC<{o: number; bump: number; title: string; sub: string; acce
 );
 
 // 数字の板：6時間ずつ進む時刻 →「10日分の空」→「1分足らず」（ストップウォッチは1周の手前で止まる）
-const NumGlass: React.FC<{o: number; t: number; step: number; k: {k10d: number; k1m: number}}> = ({o, t, step, k}) => {
+export const NumGlass: React.FC<{o: number; t: number; step: number; k: {k10d: number; k1m: number}}> = ({o, t, step, k}) => {
   const h = Math.min(40, step) * 6;
   const clock = h === 0 ? '+6時間' : h < 24 ? `+${h}時間` : h % 24 === 0 ? `+${h / 24}日` : `+${Math.floor(h / 24)}日${h % 24}時間`;
   const fin = t > k.k1m;
@@ -755,7 +755,7 @@ const NumGlass: React.FC<{o: number; t: number; step: number; k: {k10d: number; 
 };
 
 // 冒頭の約束：台風から北へ伸びる白い1本と、そこから分かれる線の束（世界の大きさで、空の高さに描く）
-const PreTrack: React.FC<{line: number; fan: number; o: number}> = ({line, fan, o}) => {
+export const PreTrack: React.FC<{line: number; fan: number; o: number}> = ({line, fan, o}) => {
   const curves = useMemo(
     () =>
       Array.from({length: 13}, (_, i) => {
@@ -784,7 +784,7 @@ const PreTrack: React.FC<{line: number; fan: number; o: number}> = ({line, fan, 
 };
 
 // 町の印（模型の海岸）：小さな家の集まり＋橙のピン
-const TownPin: React.FC<{p: V3; o: number; pulse: number}> = ({p, o, pulse}) => (
+export const TownPin: React.FC<{p: V3; o: number; pulse: number}> = ({p, o, pulse}) => (
   <group position={p} rotation={tangent(p)}>
     {[[-0.022, -0.01, '#f2c4a8'], [0.02, -0.014, '#a9c7e0'], [0, 0.02, '#f0d79a']].map(([x, y, c], i) => (
       <group key={i} position={[x as number, y as number, 0.008]}>
@@ -810,7 +810,7 @@ const TownPin: React.FC<{p: V3; o: number; pulse: number}> = ({p, o, pulse}) => 
 );
 
 // 空を読み取る光の輪（模型を下から上へ）
-const ScanRing: React.FC<{k: number}> = ({k}) => {
+export const ScanRing: React.FC<{k: number}> = ({k}) => {
   const lat = -60 + 120 * k;
   const r = GR * Math.cos((lat * Math.PI) / 180) + 0.015;
   return (
