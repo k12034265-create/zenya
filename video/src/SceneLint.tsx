@@ -9,6 +9,7 @@ import {VehicleLint} from './VehicleLint';
 
 const EPS=0.004;
 const isSurf=(o:{b:THREE.Box3,flat:number})=>{const z=o.b.getSize(new THREE.Vector3());const a=[z.x,z.y,z.z].sort((p,q)=>q-p);return a[0]*a[1]>2&&a[2]<0.1;}; // 床・壁・天井のような大きい面
+const unitOf=(o:THREE.Object3D|null):THREE.Object3D|null=>{let u:THREE.Object3D|null=null;for(let p=o;p;p=p.parent)if(p.userData.unit)u=p;return u;}; // いちばん外側の unit
 const isGhost=(m:THREE.Mesh)=>{const mt=m.material as any;return !!mt&&mt.transparent&&(mt.opacity<0.6||mt.blending===THREE.AdditiveBlending);}; // 光の筋・もや // 4mm より大きい隙間・めり込みを問題にする
 type Item={m:THREE.Mesh,b:THREE.Box3,flat:number,desc:string};
 const descOf=(m:THREE.Mesh,b:THREE.Box3)=>{const mat=m.material as any;const c=mat?.color?('#'+mat.color.getHexString()):'';const g=(m.geometry as any).type.replace('Geometry','');const ce=b.getCenter(new THREE.Vector3());const sz=b.getSize(new THREE.Vector3());
@@ -46,6 +47,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       if(sink>EPS*2&&sink<ah*0.5&&a.b.min.y>b.b.min.y+0.01&&a.b.max.y>b.b.max.y+0.02&&overlapXZ(a.b,b.b,0.01)){
         // 机の脚と天板のような「部品どうし」は同じ親の中なら許す
         if(a.m.parent===b.m.parent&&a.m.parent!==scene&&a.m.userData.part!==false)continue;
+        // 1つの物として作った部品の集まり（userData.unit をつけた group の中どうし）も許す（2026-12-20 お店の回）
+        if(unitOf(a.m)&&unitOf(a.m)===unitOf(b.m))continue;
         out.push({k:'めり込み',d:`${a.desc} が ${b.desc} に ${(sink*100).toFixed(1)}cm 沈む`});}}}
     // 3) ちらつき：向きが同じ板（またはその面）が 2mm 以内の距離で重なっている
     for(let i=0;i<items.length;i++){const a=items[i];if(a.flat<0)continue;for(let j=i+1;j<items.length;j++){const b=items[j];

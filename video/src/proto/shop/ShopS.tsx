@@ -17,7 +17,7 @@ const rnd = (i: number) => {
 
 // ---- 文字・模様のテクスチャ（フォントの読み込みを待ってから描く） ----
 const texCache: Record<string, THREE.CanvasTexture> = {};
-const tex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+export const tex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   if (texCache[key]) return texCache[key];
   const c = document.createElement('canvas');
   c.width = w;
@@ -29,7 +29,7 @@ const tex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext
   texCache[key] = t;
   return t;
 };
-const useFonts = () => {
+export const useFonts = () => {
   const [ok, setOk] = useState(false);
   const [h] = useState(() => delayRender('shop-fonts'));
   useEffect(() => {
@@ -43,7 +43,7 @@ const useFonts = () => {
   return ok;
 };
 // 板の字：大きく、太く、紙の上の墨色
-const textTex = (key: string, w: number, h: number, bg: string, lines: {t: string; size: number; col: string; y: number; w?: number}[], border?: string) =>
+export const textTex = (key: string, w: number, h: number, bg: string, lines: {t: string; size: number; col: string; y: number; w?: number}[], border?: string) =>
   tex(key, w, h, (g) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
@@ -72,21 +72,23 @@ const textTex = (key: string, w: number, h: number, bg: string, lines: {t: strin
     });
   });
 
-const M: React.FC<{c: string; r?: number; e?: string; ei?: number; map?: THREE.Texture; side?: THREE.Side; o?: number}> = ({c, r = 0.85, e, ei = 0, map, side, o}) => (
+export const M: React.FC<{c: string; r?: number; e?: string; ei?: number; map?: THREE.Texture; side?: THREE.Side; o?: number}> = ({c, r = 0.85, e, ei = 0, map, side, o}) => (
   <meshStandardMaterial color={c} roughness={r} metalness={0} emissive={e ?? '#000'} emissiveIntensity={ei} map={map} side={side} transparent={o !== undefined} opacity={o ?? 1} />
 );
 
 // ---- ロボットの店主（髪なし・丸い粘土の体・顔は画面）。性格は色と姿勢で分ける ----
-export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: number; mood?: 'sell' | 'promise' | 'idle' | 'proud'; ghost?: boolean; arm?: number}> = ({at, color, rotY = 0, s = 1, mood = 'sell', ghost = false, arm = 0}) => {
-  const o = ghost ? 0.62 : undefined;
+export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: number; mood?: 'sell' | 'promise' | 'idle' | 'proud'; ghost?: boolean; arm?: number; aL?: number; aR?: number; tilt?: number; eyeK?: 'round' | 'tall' | 'line' | 'x'; bob?: number; ant?: number; yaw?: number; o?: number}> = ({at, color, rotY = 0, s = 1, mood = 'sell', ghost = false, arm = 0, aL, aR, tilt, eyeK, bob = 0, ant, yaw = 0, o: oo}) => {
+  const o = oo !== undefined ? oo : ghost ? 0.62 : undefined;
   const face = '#2b2f3a';
   const eye = mood === 'idle' ? '#9fd8c8' : '#fff4c8';
-  const headTilt = mood === 'idle' ? 0.32 : mood === 'promise' ? -0.12 : 0;
-  const armL = mood === 'promise' ? -2.3 : mood === 'sell' ? -0.9 : mood === 'proud' ? -2.6 : 0.15;
-  const armR = mood === 'sell' ? -1.2 + arm : mood === 'proud' ? -0.5 : 0.2;
+  const headTilt = tilt ?? (mood === 'idle' ? 0.32 : mood === 'promise' ? -0.12 : 0);
+  const armL = aL ?? (mood === 'promise' ? -2.3 : mood === 'sell' ? -0.9 : mood === 'proud' ? -2.6 : 0.15);
+  const armR = aR ?? (mood === 'sell' ? -1.2 + arm : mood === 'proud' ? -0.5 : 0.2);
+  const ek = eyeK ?? (mood === 'idle' ? 'line' : mood === 'promise' ? 'tall' : 'round');
+  const antG = ant ?? 0.5;
   return (
-    <group position={at as any} rotation={[0, rotY, 0]} scale={s}>
-      {!ghost && <Shade w={0.7} d={0.6} at={[0, 0, 0]} h={1.2} round o={0.42} />}
+    <group position={at as any} rotation={[0, rotY, 0]} scale={s} userData={{unit: true}}>
+      {!ghost && oo === undefined && <Shade w={0.7} d={0.6} at={[0, 0, 0]} h={1.2} round o={0.42} />}
       {/* 足 */}
       {[-0.14, 0.14].map((x) => (
         <mesh key={x} position={[x, 0.09, 0]}>
@@ -94,6 +96,7 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
           <M c="#5b4a3f" o={o} />
         </mesh>
       ))}
+      <group position={[0, bob, 0]}>
       {/* 体 */}
       <mesh position={[0, 0.48, 0]} scale={[1, 1.05, 0.85]}>
         <capsuleGeometry args={[0.27, 0.32, 10, 28]} />
@@ -123,7 +126,7 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
         </group>
       ))}
       {/* 頭 */}
-      <group position={[0, 0.98, 0]} rotation={[0, 0, headTilt]}>
+      <group position={[0, 0.98, 0]} rotation={[0, yaw, headTilt]}>
         <mesh scale={[1.15, 0.92, 0.95]}>
           <sphereGeometry args={[0.27, 32, 24]} />
           <M c={color} r={0.9} o={o} />
@@ -132,7 +135,16 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
           <sphereGeometry args={[0.22, 28, 20]} />
           <M c={face} r={0.5} o={o} />
         </mesh>
-        {mood === 'idle'
+        {ek === 'x'
+          ? [-0.075, 0.075].map((x) =>
+              [0.7, -0.7].map((r) => (
+                <mesh key={x + '' + r} position={[x, 0.01, 0.282]} rotation={[0, 0, r]}>
+                  <boxGeometry args={[0.07, 0.016, 0.01]} />
+                  <M c="#ff8a7a" e="#ff8a7a" ei={0.8} o={o} />
+                </mesh>
+              )),
+            )
+          : ek === 'line'
           ? [-0.075, 0.075].map((x) => (
               <mesh key={x} position={[x, 0.0, 0.282]}>
                 <boxGeometry args={[0.07, 0.016, 0.01]} />
@@ -140,7 +152,7 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
               </mesh>
             ))
           : [-0.075, 0.075].map((x) => (
-              <mesh key={x} position={[x, 0.01, 0.28]} scale={[1, mood === 'promise' ? 1.3 : 1, 0.4]}>
+              <mesh key={x} position={[x, 0.01, 0.28]} scale={[1, ek === 'tall' ? 1.3 : 1, 0.4]}>
                 <sphereGeometry args={[0.036, 16, 12]} />
                 <M c={eye} e={eye} ei={0.9} o={o} />
               </mesh>
@@ -159,15 +171,16 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
         </mesh>
         <mesh position={[0, 0.37, 0]}>
           <sphereGeometry args={[0.045, 16, 12]} />
-          <M c={mood === 'promise' ? '#ff9db0' : '#ffd36b'} e={mood === 'promise' ? '#ff6f8f' : '#ffb84a'} ei={0.5} o={o} />
+          <M c={mood === 'promise' ? '#ff9db0' : '#ffd36b'} e={mood === 'promise' ? '#ff6f8f' : '#ffb84a'} ei={antG} o={o} />
         </mesh>
+      </group>
       </group>
     </group>
   );
 };
 
 // ---- コイン山（溶けかけ melt 0..1：上の段がだれて、縁が流れる） ----
-const COIN = '#e8b84a';
+export const COIN = '#e8b84a';
 export const CoinPile: React.FC<{at: number[]; n: number; melt?: number; seed?: number; r?: number}> = ({at, n, melt = 0, seed = 0, r = 0.075}) => {
   const coins = useMemo(() => {
     const a: {p: number[]; rot: number[]}[] = [];
@@ -185,7 +198,7 @@ export const CoinPile: React.FC<{at: number[]; n: number; melt?: number; seed?: 
     return a;
   }, [n, seed]);
   return (
-    <group position={at as any}>
+    <group userData={{unit: true}} position={at as any}>
       <Shade w={0.6} d={0.6} at={[0, 0, 0]} h={0.2} round o={0.35} />
       {coins.map((c, i) => {
         const top = c.p[1] > 0.06;
@@ -210,7 +223,7 @@ export const CoinPile: React.FC<{at: number[]; n: number; melt?: number; seed?: 
 };
 
 // 1枚のチラシ（紙）。coin=0..1 でコインから紙へ変わる途中
-const Flyer: React.FC<{at: number[]; rot: number[]; label: string; k: number; coin?: number}> = ({at, rot, label, k, coin = 1}) => {
+export const Flyer: React.FC<{at: number[]; rot: number[]; label: string; k: number; coin?: number}> = ({at, rot, label, k, coin = 1}) => {
   const t = textTex('fly-' + label, 256, 340, '#fbf3e2', [
     {t: label, size: 92, col: '#c2412d', y: 120},
     {t: '¥', size: 1, col: '#fff', y: -10},
@@ -232,7 +245,7 @@ const Flyer: React.FC<{at: number[]; rot: number[]; label: string; k: number; co
 };
 
 // ---- 看板（大きな字の板） ----
-const Sign: React.FC<{at: number[]; w: number; h: number; text: string; bg: string; col: string; size?: number; rotY?: number; rotX?: number; border?: string; k: string; sub?: string; subCol?: string}> = ({at, w, h, text, bg, col, size, rotY = 0, rotX = 0, border, k, sub, subCol}) => {
+export const Sign: React.FC<{at: number[]; w: number; h: number; text: string; bg: string; col: string; size?: number; rotY?: number; rotX?: number; border?: string; k: string; sub?: string; subCol?: string}> = ({at, w, h, text, bg, col, size, rotY = 0, rotX = 0, border, k, sub, subCol}) => {
   const W = 1024, H = Math.round((1024 * h) / w);
   const lines = sub
     ? [
@@ -242,12 +255,12 @@ const Sign: React.FC<{at: number[]; w: number; h: number; text: string; bg: stri
     : [{t: text, size: size ?? Math.round(H * 0.62), col, y: H * 0.54}];
   const t = textTex('sg-' + k, W, H, bg, lines, border);
   return (
-    <group position={at as any} rotation={[rotX, rotY, 0]}>
-      <mesh position={[0, 0, -0.03]}>
+    <group position={at as any} rotation={[rotX, rotY, 0]} userData={{float: true}}>
+      <mesh position={[0, 0, -0.03]} userData={{allowSink: true}}>
         <boxGeometry args={[w + 0.08, h + 0.08, 0.05]} />
         <M c="#7a5236" />
       </mesh>
-      <mesh>
+      <mesh userData={{allowSink: true}}>
         <planeGeometry args={[w, h]} />
         <M c="#ffffff" map={t} r={0.92} />
       </mesh>
@@ -256,7 +269,7 @@ const Sign: React.FC<{at: number[]; w: number; h: number; text: string; bg: stri
 };
 
 // 日よけ（縞の布）
-const awningTex = (c1: string, key: string) =>
+export const awningTex = (c1: string, key: string) =>
   tex('aw-' + key, 512, 128, (g) => {
     for (let i = 0; i < 8; i++) {
       g.fillStyle = i % 2 ? '#f6ecd8' : c1;
@@ -264,7 +277,7 @@ const awningTex = (c1: string, key: string) =>
     }
   });
 // シャッター（波板）
-const shutterTex = () =>
+export const shutterTex = () =>
   tex('shutter', 256, 512, (g) => {
     for (let y = 0; y < 512; y += 16) {
       const gr = g.createLinearGradient(0, y, 0, y + 16);
@@ -369,7 +382,7 @@ export const Shop: React.FC<{
 };
 
 // ---- 通りと背景 ----
-const cobbleTex = () => {
+export const cobbleTex = () => {
   const t = tex('cobble', 512, 512, (g) => {
     g.fillStyle = '#c99a72';
     g.fillRect(0, 0, 512, 512);
@@ -387,7 +400,7 @@ const cobbleTex = () => {
   t.repeat.set(8, 6);
   return t;
 };
-const skyTex = (night: number) =>
+export const skyTex = (night: number) =>
   tex('sky' + night, 64, 512, (g) => {
     const gr = g.createLinearGradient(0, 0, 0, 512);
     if (night) {
@@ -402,8 +415,8 @@ const skyTex = (night: number) =>
     g.fillStyle = gr;
     g.fillRect(0, 0, 64, 512);
   });
-const Backdrop: React.FC<{night?: number}> = ({night = 0}) => (
-  <group>
+export const Backdrop: React.FC<{night?: number; win?: (i: number) => number}> = ({night = 0, win}) => (
+  <group userData={{unit: true}}>
     <mesh position={[0, 6, -26]}>
       <planeGeometry args={[120, 34]} />
       <meshBasicMaterial map={skyTex(night)} />
@@ -424,7 +437,7 @@ const Backdrop: React.FC<{night?: number}> = ({night = 0}) => (
           {[-0.5, 0.5].map((wx) => (
             <mesh key={wx} position={[wx, h * 0.6, 1.01]}>
               <planeGeometry args={[0.45, 0.5]} />
-              <M c="#ffe0a3" e="#ffc46b" ei={night ? 1.2 : rnd(i + wx) > 0.5 ? 0.7 : 0.1} />
+              <M c="#ffe0a3" e="#ffc46b" ei={win ? win(i) : night ? 1.2 : rnd(i + wx) > 0.5 ? 0.7 : 0.1} />
             </mesh>
           ))}
         </group>
@@ -434,7 +447,7 @@ const Backdrop: React.FC<{night?: number}> = ({night = 0}) => (
 );
 
 // 77時間の時計塔（文字盤に「77」の目盛り・残り時間の扇）
-const DialOnly: React.FC<{frac: number; label: string}> = ({frac, label}) => {
+export const DialOnly: React.FC<{frac: number; label: string}> = ({frac, label}) => {
   const dial = tex('dial' + frac, 512, 512, (g) => {
     g.fillStyle = '#fbf1dc';
     g.beginPath();
@@ -474,7 +487,7 @@ const DialOnly: React.FC<{frac: number; label: string}> = ({frac, label}) => {
     </group>
   );
 };
-const ClockTower: React.FC<{at: number[]; frac: number; label: string; s?: number}> = ({at, frac, label, s = 1}) => (
+export const ClockTower: React.FC<{at: number[]; frac: number; label: string; s?: number}> = ({at, frac, label, s = 1}) => (
   <group position={at as any} scale={s}>
     <RBox w={1.6} h={6.2} d={1.6} color="#d9b38a" r={0.08} />
     <mesh position={[0, 6.9, 0]} rotation={[0, Math.PI / 4, 0]}>
@@ -493,8 +506,8 @@ const WallDial: React.FC<{at: number[]; frac: number; label: string; s?: number}
 );
 
 // 提灯の列
-const Lanterns: React.FC<{z: number; y: number; on?: number}> = ({z, y, on = 1}) => (
-  <group>
+export const Lanterns: React.FC<{z: number; y: number; on?: number}> = ({z, y, on = 1}) => (
+  <group userData={{unit: true, float: true}}>
     {Array.from({length: 15}, (_, i) => {
       const x = -7 + i;
       const sag = -0.18 * Math.sin((i / 14) * Math.PI);
@@ -513,8 +526,8 @@ const Lanterns: React.FC<{z: number; y: number; on?: number}> = ({z, y, on = 1})
 );
 
 // 前景の小物（鉢植え・木箱）
-const Pot: React.FC<{at: number[]; s?: number; seed?: number}> = ({at, s = 1, seed = 0}) => (
-  <group position={at as any} scale={s}>
+export const Pot: React.FC<{at: number[]; s?: number; seed?: number}> = ({at, s = 1, seed = 0}) => (
+  <group userData={{unit: true}} position={at as any} scale={s}>
     <Shade w={0.6} d={0.6} at={[0, 0, 0]} h={0.8} round o={0.4} />
     <mesh position={[0, 0.2, 0]}>
       <cylinderGeometry args={[0.24, 0.18, 0.4, 24]} />
@@ -528,8 +541,8 @@ const Pot: React.FC<{at: number[]; s?: number; seed?: number}> = ({at, s = 1, se
     ))}
   </group>
 );
-const Crate: React.FC<{at: number[]; rotY?: number}> = ({at, rotY = 0}) => (
-  <group>
+export const Crate: React.FC<{at: number[]; rotY?: number}> = ({at, rotY = 0}) => (
+  <group userData={{unit: true}}>
     <RBox w={0.6} h={0.42} d={0.45} at={at} color="#b98a5a" r={0.03} rotY={rotY} />
     <group position={[at[0], at[1] + 0.42, at[2]]} rotation={[0, rotY, 0]}>
       {[-0.15, 0, 0.15].map((x, i) => (
@@ -555,7 +568,7 @@ const Cam: React.FC<{pos: number[]; look: number[]; fov: number}> = ({pos, look,
   return null;
 };
 
-const Lights: React.FC<{dusk?: number}> = ({dusk = 0}) => (
+export const Lights: React.FC<{dusk?: number}> = ({dusk = 0}) => (
   <group>
     <hemisphereLight args={[dusk ? '#b8b4d8' : '#ffe9c8', '#a27a58', dusk ? 0.75 : 0.95]} />
     <ambientLight intensity={0.22} color="#ffe6c8" />
