@@ -68,6 +68,20 @@ const screenTex = (kind: 0 | 1, text: string) =>
     if (kind === 1) for (let i = 0; i < 3; i++) g.fillRect(22, 230 + i * 30, 300 + i * 40, 12);
   });
 
+const envTex = () =>
+  canvasTex('vf-env', 256, 180, (g) => {
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.roundRect(8, 8, 240, 164, 16);
+    g.fill();
+    g.strokeStyle = '#2f6dff';
+    g.lineWidth = 12;
+    g.beginPath();
+    g.moveTo(20, 24);
+    g.lineTo(128, 104);
+    g.lineTo(236, 24);
+    g.stroke();
+  });
 // ---- 2Dの板（左上）----
 const Board: React.FC<{o: number; w?: number; children: React.ReactNode; src?: string}> = ({o, w = 620, children, src}) =>
   o <= 0.001 ? null : (
@@ -132,14 +146,14 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const month = sOn ? [6, 7, 9, 11, 1, 2, 4, 5][Math.min(7, Math.floor(sp * 8))] : t > L(8).start ? 5 : 11;
   const hour = ip(t, [0, L(4).start, L(8).start, total / FPS], [17.4, 17.8, 18.6, 19.6]);
   const tabOn = ip(t, [kDenkyoku, kDenkyoku + 0.6], [0.15, 1]) * (t < kModoru ? 1 : 1 - 0.5 * ip(t, [kHonnin, kHonnin + 1], [0, 1]));
-  const tab = t < kMoji ? 0 : t < L(4).start ? 0.25 * Math.sin(Math.PI * ip(t, [kMoji, kMoji + 1.2], [0, 1])) : tabOn;
+  const tab = t < kMoji ? 0 : t < L(4).start ? 0.8 * Math.sin(Math.PI * ip(t, [kMoji, kMoji + 2.4], [0, 1])) : tabOn;
   const screen = t > kMail - 0.1 && t < kKazoku ? screenTex(1, E.mail) : screenTex(0, t > kKazoku && t < L(8).start ? E.talk2 : E.sent);
 
   // 光の量（連続）
   const lit = (a: number, b: number, c: number) => (ph < 1 ? a + (b - a) * ph : b + (c - b) * (ph - 1));
-  const hemiI = lit(0.5, 0.3, 0.26) + 0.12 * lamp;
+  const hemiI = lit(0.95, 0.75, 0.5) + 0.35 * lamp;
   const hemiSky = ph < 1 ? lerpC('#ffe6c4', '#d8b4a4', ph) : lerpC('#d8b4a4', '#a8a8c8', ph - 1);
-  const sunI = lit(1.7, 0.6, 0.3);
+  const sunI = lit(2.3, 1.0, 0.45);
   const sunC = ph < 1 ? lerpC('#ffc27a', '#e89a7a', ph) : lerpC('#e89a7a', '#6a7aa8', ph - 1);
   const bg = ph < 1 ? lerpC('#f4cf9c', '#8a7690', ph) : lerpC('#8a7690', '#2a3350', ph - 1);
   const tabLight = 0.8 * tab;
@@ -148,15 +162,22 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const sentLen = [...E.sent].length;
   let sentShown = 0, sentO = 0, wrongK = 0, sentText = E.sent;
   let sentAt: V3 = [0.05, 1.5, 0.35];
+  if (t >= kMoji - 0.1 && t < kMoji + 2.4) {
+    // 1行目「文字になる」：タブレットから文が一瞬立ち上がる（予告）
+    sentShown = Math.floor(ip(t, [kMoji, kMoji + 0.8], [0, sentLen]));
+    sentO = eo(ip(t, [kMoji, kMoji + 0.3], [0, 1])) * (1 - ip(t, [kMoji + 1.8, kMoji + 2.4], [0, 1]));
+    sentAt = [-0.1, 1.25 + 0.15 * ip(t, [kMoji, kMoji + 2.4], [0, 1]), 0.55];
+  }
   if (t >= L(3).start - 0.1 && t < L(4).start - 0.2) {
     // 3行目：声にならない問い（宙に薄く出て、崩れて消える）
     sentShown = sentLen;
-    sentO = 0.5 * eo(ip(t, [L(3).start, L(3).start + 0.5], [0, 1])) * (1 - ip(t, [L(3).start + L(3).dur, L(4).start - 0.3], [0, 1]));
+    sentO = 0.8 * eo(ip(t, [L(3).start, L(3).start + 0.5], [0, 1])) * (1 - ip(t, [L(3).start + L(3).dur, L(4).start - 0.3], [0, 1]));
     sentAt = [0, 1.55 + 0.15 * ip(t, [L(3).start, L(4).start], [0, 1]), 0.25];
   }
   if (t >= kBun - 0.1 && t < L(7).start - 0.2) {
     sentShown = Math.floor(ip(t, [kBun, kBun + 1.6], [0, sentLen]));
     sentO = 1;
+    sentAt = [shot === 'close' ? 0.05 : 0.45, 1.5, 0.35];
     wrongK = eo(ip(t, [k238, k238 + 0.5], [0, 1])) * (1 - eo(ip(t, [L(6).start + L(6).dur, L(6).start + L(6).dur + 0.6], [0, 1])));
   }
   if (t >= kKazoku && t < L(8).start - 0.2) {
@@ -195,7 +216,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     {k: k99, p: [-0.35, 0.85, 0.75], c: '#9cc4ff', pow: 2, d: 1.0},
   ];
   // 人の表情・動き
-  const dadFace = t < L(4).start ? (t > L(3).start - 0.2 && t < L(4).start ? 'sad' : 'worried') : t < kBun ? 'focus' : t < k238 ? 'talk' : t < L(7).start ? 'thinking' : t < L(8).start ? 'smile' : t < kModoru ? 'thinking' : t < kHonnin ? 'happy' : 'laugh';
+  const dadFace = t < L(4).start ? 'sad' : t < kBun ? 'focus' : t < k238 ? 'talk' : t < L(7).start ? 'thinking' : t < L(8).start ? 'smile' : t < kModoru ? 'thinking' : t < kHonnin ? 'happy' : 'laugh';
   const dadPose = t > k4go && t < k4go + 1.6 ? 'headShake' : t > kMail - 0.2 && t < kKazoku ? 'typing' : 'none';
   const girlFace = t < L(3).start ? 'smile' : t < L(4).start ? 'worried' : t < kBun ? 'focus' : t < k238 ? 'surprised' : t < L(7).start ? 'smile' : t < kModoru ? (t > kKazoku ? 'talk' : 'smile') : 'laugh';
   const girlPose = t > kKazoku && t < L(8).start ? 'nodYes' : t > kModoru + 0.4 ? 'clap' : 'none';
@@ -204,12 +225,12 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   // 2Dの板（左上）の出入り
   const inOut = (a: number, b: number) => eo(ip(t, [a, a + 0.4], [0, 1])) * (1 - ip(t, [b - 0.35, b], [0, 1]));
   const famO = eo(ip(t, [kTosh, kTosh + 0.5], [0, 1])) * (1 - ip(t, [L(10).start + L(10).dur - 0.5, L(10).start + L(10).dur + 0.3], [0, 1]));
-  const brainO = inOut(kDenkyoku - 0.1, L(5).start - 0.15);
+  const brainO = inOut(L(4).start + 0.3, L(5).start - 0.15);
   const speedO = inOut(k62 - 0.05, L(6).start - 0.15);
   const errO = inOut(k238 - 0.05, L(7).start - 0.15);
   const n26O = inOut(k2026 - 0.05, L(8).start - 0.15);
   const n56O = inOut(k56 - 0.05, L(9).start - 0.15);
-  const limO = inOut(kHitori - 0.05, L(10).start - 0.15);
+  const limO = inOut(L(9).start + 0.2, L(10).start - 0.15);
   const bar = (k: number) => eo(ip(t, [k, k + 0.9], [0, 1]));
 
   return (
@@ -219,9 +240,9 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <color attach="background" args={[bg]} />
         <hemisphereLight args={[hemiSky, '#5a4030', hemiI]} />
         <directionalLight position={[1.35 + 1.2, 2.6, -6]} intensity={sunI} color={sunC} />
-        <ambientLight intensity={0.1} />
+        <ambientLight intensity={0.28} />
         {/* 部屋の暖かい返し（顔が青白く浮かないように） */}
-        <pointLight position={[0.2, 1.9, 1.8]} intensity={0.9 * cl(ph)} distance={4.5} decay={1.5} color="#ffb48a" />
+        <pointLight position={[0.2, 1.9, 1.8]} intensity={1.0 + 1.2 * cl(ph)} distance={5.5} decay={1.3} color="#ffb48a" />
         {lamp > 0.01 && <pointLight position={[0, 2.15, 0.25]} intensity={4.2 * lamp} distance={5.5} decay={1.4} color="#ffc878" />}
         {tabLight > 0.01 && <pointLight position={[-0.2, 0.78, 0.7]} intensity={tabLight} distance={1.5} color="#9cc4ff" />}
         {faceLit > 0.01 && <pointLight position={[-0.4, 1.5, 0.6]} intensity={2.2 * faceLit + 6 * honPulse} distance={2.2} color="#ffe2b8" />}
@@ -238,7 +259,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Person2 at={[1.0, 0, 0.25]} rotY={-Math.PI / 2} s={1.75} sit={0.47} kid pose={girlPose as any} outfit="tee" top="#e88a6a" hairStyle="girl" hair="#7a5236" face={girlFace as any} t={t} />
         {/* アカツキ（タブレットの上の小さな光） */}
         {akaOn > 0.01 && (
-          <group position={[-0.2, 0.98, 0.98]} userData={{float: true}}>
+          <group position={[-0.3, 0.98, 1.02]} userData={{float: true}}>
             <AiNet2 f={f} s={akaS} col="#2f6dff" power={0.7 * akaPow} />
           </group>
         )}
@@ -254,11 +275,17 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
             const k2 = cl((mouthK - d) / 0.5);
             return k2 > 0 && k2 < 1 ? (
               <mesh key={'mr' + i} position={[-0.86, 1.2, 0.25]} rotation={[0, Math.PI / 2, 0]} userData={{lintSkip: true}}>
-                <ringGeometry args={[0.04 + 0.3 * k2, 0.055 + 0.3 * k2, 48]} />
+                <ringGeometry args={[0.04 + 0.45 * k2, 0.07 + 0.45 * k2, 48]} />
                 <meshBasicMaterial color="#6fa8ff" transparent opacity={0.9 * (1 - k2)} toneMapped={false} depthWrite={false} side={THREE.DoubleSide} />
               </mesh>
             ) : null;
           })}
+        {t > kMail && t < kMail + 2.2 && (
+          <mesh position={[-0.3 + 0.5 * ip(t, [kMail, kMail + 2.2], [0, 1]), 1.0 + 0.6 * eo(ip(t, [kMail, kMail + 2.2], [0, 1])), 0.6]} rotation={[0, Math.atan2(pos[0] + 0.1, pos[2] - 0.6), 0]} userData={{lintSkip: true}}>
+            <planeGeometry args={[0.2, 0.14]} />
+            <meshBasicMaterial map={envTex()} transparent opacity={1 - ip(t, [kMail + 1.6, kMail + 2.2], [0, 1])} toneMapped={false} depthWrite={false} />
+          </mesh>
+        )}
         {/* 音のかけら */}
         {partO > 0.01 &&
           Array.from({length: 14}, (_, i) => {
@@ -282,6 +309,9 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Big s={36}>話すための動きを命じる脳の場所</Big>
         <svg width={640} height={250} viewBox="0 0 640 250" style={{marginTop: 10}}>
           <path d="M70 200 C40 120 90 40 190 30 C300 18 380 60 390 130 C396 175 360 200 330 205 L320 235 L250 235 L245 210 C180 215 110 220 70 200 Z" fill="#f3d3c6" stroke="#b98a7a" strokeWidth="4" />
+          {['M110 120 C140 90 170 140 200 110', 'M120 160 C160 140 190 175 230 150', 'M240 70 C270 95 300 60 330 90', 'M260 160 C290 140 320 170 350 145', 'M150 70 C175 95 200 60 225 85'].map((d, i) => (
+            <path key={'gy' + i} d={d} fill="none" stroke="#d9a898" strokeWidth="4" strokeLinecap="round" />
+          ))}
           <ellipse cx="225" cy="118" rx="62" ry="40" fill={lerpC('#f3d3c6', '#9cc4ff', bar(kDenkyoku))} opacity={0.9} />
           {[0, 1, 2, 3].map((i) => (
             <rect key={i} x={192 + (i % 2) * 40} y={94 + Math.floor(i / 2) * 32} width={24} height={20} rx={4} fill={lerpC('#7a8796', '#2f6dff', bar(kDenkyoku + i * 0.12))} />
@@ -294,13 +324,13 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         </svg>
       </Board>
       {/* 5行目：速さ */}
-      <Board o={speedO} src={SRC23} w={640}>
-        <Big s={34}>1分間に伝えられる語の数（英語）</Big>
+      <Board o={speedO} src={SRC23} w={540}>
+        <Big s={30}>1分間に伝えられる語の数（英語）</Big>
         {([['それまでの記録（手書きを読む方式）', 18, '#9aa7b6', k62 - 0.05], ['2023年の研究', 62, '#2f6dff', k62 + 0.3], ['ふつうの会話', 160, '#d99a3a', k3bai]] as [string, number, string, number][]).map(([l, v, c, kk]) => (
           <div key={l} style={{marginTop: 14}}>
             <div style={{fontSize: 26, fontWeight: 800, color: '#3a4656'}}>{l}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: 4}}>
-              <div style={{height: 34, width: (v / 160) * 430 * bar(kk), background: c, borderRadius: 10}} />
+              <div style={{height: 30, width: (v / 160) * 360 * bar(kk), background: c, borderRadius: 10}} />
               <span style={{fontSize: 36, fontWeight: 900, opacity: bar(kk)}}>{v}</span>
             </div>
           </div>
@@ -321,8 +351,8 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {/* 7行目：2026年 */}
       <Board o={n26O} src={SRC26} w={620}>
         <Big s={54}>2026年・別の参加者</Big>
-        <Small s={30} c={bar(kHobo) > 0.5 ? '#26364a' : '#9aa7b6'}>家で、ほぼ2年（3,800時間以上）</Small>
-        <Small s={30} c={bar(kMail) > 0.5 ? '#26364a' : '#9aa7b6'}>研究者の手を借りずに使う</Small>
+        <Small s={30} c={bar(kHobo) > 0.5 ? '#26364a' : '#6a7482'}>家で、ほぼ2年（3,800時間以上）</Small>
+        <Small s={30} c={bar(kMail) > 0.5 ? '#26364a' : '#6a7482'}>研究者の手を借りずに使う</Small>
       </Board>
       {/* 8行目：56語・99% */}
       <Board o={n56O} src={SRC26} w={720}>

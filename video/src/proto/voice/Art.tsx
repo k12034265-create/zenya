@@ -169,15 +169,35 @@ export const seasonTex = (kind: 'rain' | 'snow' | 'sakura' | 'day') =>
     if (kind === 'day') {
       const sky = g.createLinearGradient(0, 0, 0, 512);
       sky.addColorStop(0, '#8fc3ec');
-      sky.addColorStop(1, '#d9eef8');
+      sky.addColorStop(1, '#e3f2f8');
       g.fillStyle = sky;
-      g.fillRect(0, 0, 768, 330);
+      g.fillRect(0, 0, 768, 512);
       for (let i = 0; i < 4; i++) {
         g.fillStyle = 'rgba(255,255,255,0.9)';
         g.beginPath();
-        g.ellipse(120 + i * 190, 90 + (i % 2) * 50, 70, 22, 0, 0, Math.PI * 2);
+        g.ellipse(120 + i * 190, 70 + (i % 2) * 40, 60, 18, 0, 0, Math.PI * 2);
         g.fill();
       }
+      [[0.7, '#c9b49a', 330], [1, '#a88a6e', 380]].forEach(([, col, base], L) => {
+        let x = -20;
+        let k = L * 50;
+        while (x < 790) {
+          const w = 70 + rnd(k) * 70, h = 40 + rnd(k + 1) * 60;
+          const y0 = (base as number) - h;
+          g.fillStyle = col as string;
+          g.fillRect(x, y0, w, 512 - y0);
+          g.beginPath();
+          g.moveTo(x - 6, y0);
+          g.lineTo(x + w / 2, y0 - 26 - rnd(k + 2) * 14);
+          g.lineTo(x + w + 6, y0);
+          g.closePath();
+          g.fill();
+          g.fillStyle = '#e8eef2';
+          for (let j = 0; j < 3; j++) g.fillRect(x + 12 + j * 20, y0 + 16, 10, 12);
+          x += w + 4;
+          k += 3;
+        }
+      });
     }
     if (kind === 'rain') {
       g.fillStyle = 'rgba(70,80,100,0.45)';
@@ -204,16 +224,23 @@ export const seasonTex = (kind: 'rain' | 'snow' | 'sakura' | 'day') =>
       g.fillRect(0, 470, 768, 42);
     }
     if (kind === 'sakura') {
-      for (let i = 0; i < 6; i++) {
-        g.fillStyle = 'rgba(248,196,214,0.95)';
+      // 左上から伸びる桜の枝と、舞う花びら（家並みは隠さない）
+      g.strokeStyle = '#6a4a3a';
+      g.lineWidth = 8;
+      g.beginPath();
+      g.moveTo(0, 40);
+      g.quadraticCurveTo(160, 60, 300, 20);
+      g.stroke();
+      for (let i = 0; i < 26; i++) {
+        g.fillStyle = 'rgba(248,190,210,0.95)';
         g.beginPath();
-        g.arc(60 + i * 130, 300 + (i % 2) * 30, 80, 0, Math.PI * 2);
+        g.arc(20 + rnd(i * 2.9) * 290, 25 + rnd(i * 4.3) * 55, 10 + rnd(i) * 8, 0, Math.PI * 2);
         g.fill();
       }
       g.fillStyle = '#f7a9c2';
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < 40; i++) {
         g.beginPath();
-        g.ellipse(rnd(i * 1.7) * 768, rnd(i * 3.3) * 300, 5, 3, rnd(i) * 3, 0, Math.PI * 2);
+        g.ellipse(rnd(i * 1.7) * 768, 80 + rnd(i * 3.3) * 400, 5, 3, rnd(i) * 3, 0, Math.PI * 2);
         g.fill();
       }
     }
