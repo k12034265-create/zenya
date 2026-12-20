@@ -106,8 +106,15 @@ const Lock:React.FC<{H:number,R:number,a:number,th:number,len:number,w:number,cu
   const p=new THREE.Vector3(Math.sin(th)*Math.sin(a),Math.cos(th),Math.sin(th)*Math.cos(a)).multiplyScalar(H*R);
   return <group position={p} quaternion={lockQ(a,th)}>
     <group rotation={[curl,0,0]}><mesh position={[0,-H*len*0.5,0]} scale={[1,1,0.42]} rotation={[Math.PI,0,0]} {...SK}><coneGeometry args={[H*w,H*len,10,1]}/>{mat}</mesh></group></group>;};
-export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,color})=>{
-  const m=<meshStandardMaterial color={color} map={strandTex()} roughness={0.6} side={THREE.DoubleSide}/>;
+// 細かい髪（fine）：筋の濃淡を強く、つやの帯を2本。前髪とすその毛束を細く多くして、生え際とすそが殻の縁に見えないようにする（天気の回 2026-12-20）
+let strandTexF:THREE.Texture|null=null;
+const strandTexFine=()=>{if(strandTexF)return strandTexF;const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d')!;
+  g.fillStyle='#e2e2e2';g.fillRect(0,0,256,256);
+  for(let i=0;i<220;i++){const x=rnd(i*3+7)*256,w=0.8+rnd(i*5+9)*2.2,l=0.45+rnd(i*7+5)*0.45;g.fillStyle=`rgba(${Math.round(150*l)},${Math.round(150*l)},${Math.round(150*l)},0.6)`;g.fillRect(x,0,w,256);}
+  for(const [y0,y1,a] of [[30,90,0.32],[120,150,0.15]] as [number,number,number][]){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,y0,256,y1-y0);}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,1);strandTexF=t;return t;};
+export const Hair2:React.FC<{style:Hair2Style,H:number,color:string,fine?:boolean}>=({style,H,color,fine})=>{
+  const m=fine?<meshStandardMaterial color={color} map={strandTexFine()} roughness={0.78} side={THREE.DoubleSide}/>:<meshStandardMaterial color={color} map={strandTex()} roughness={0.6} side={THREE.DoubleSide}/>;
   const md=<meshStandardMaterial color={shade(color,0.85)} roughness={0.9}/>;
   const FRONT=0.95;
   // 頭の上の部分（おでこの上まで）＋横と後ろ（えり足まで・顔の前は空ける）。傾けない
@@ -119,11 +126,13 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,
     const yy=Math.cos(b)*R,rr=Math.sin(b)*R;const x=Math.sin(a)*rr,z=Math.cos(a)*rr;if(z>H*0.55&&yy<H*0.7)return null; // 顔の前は空ける
     return <mesh key={i} position={[x,yy,z]} {...SK}><sphereGeometry args={[H*r*(0.8+rnd(seed*5+i)*0.4),10,8]}/>{i%3?m:md}</mesh>;});
   // 前髪：額の線をまっすぐにしないよう、長さの違う毛束を並べる（目にはかからない）
-  const fringe=(n=7,span=0.62,len=0.42,th=0.27)=>Array.from({length:n},(_,i)=>{const a=-span+(2*span*i)/(n-1)+(rnd(i+41)-0.5)*0.08;
+  const fringe=(n=7,span=0.62,len=0.42,th=0.27)=>fine?Array.from({length:n*2+3},(_,i)=>{const N=n*2+3;const a=-span*1.08+(2*span*1.08*i)/(N-1)+(rnd(i+41)-0.5)*0.06;const row=i%2;
+    return <Lock key={'f'+i} H={H} R={1.065+row*0.02} a={a} th={Math.PI*(th-0.03+row*0.05)} len={len*(0.6+0.6*rnd(i+17))*(1-Math.abs(a)*0.3)} w={0.15} curl={0.14+row*0.08} mat={m}/>;})
+    :Array.from({length:n},(_,i)=>{const a=-span+(2*span*i)/(n-1)+(rnd(i+41)-0.5)*0.08;
     return <Lock key={'f'+i} H={H} R={1.07} a={a} th={Math.PI*th} len={len*(0.75+0.5*rnd(i+17))*(1-Math.abs(a)*0.35)} w={0.25} curl={0.18} mat={m}/>;});
   // すその毛束：帽子のような水平の切れ目を、毛先の並びに変える（顔の前は空ける）
-  const hem=(th:number,len=0.3,from=1.05,n=12,k=1.06)=>Array.from({length:n},(_,i)=>{const a=from+((Math.PI*2-from*2)*i)/(n-1);
-    return <Lock key={'h'+i} H={H} R={k} a={a} th={Math.PI*th-0.05} len={len*(0.7+0.6*rnd(i+29))} w={0.24} curl={0.04} mat={m}/>;});
+  const hem=(th:number,len=0.3,from=1.05,n=12,k=1.06)=>{const N=fine?n*2:n;return Array.from({length:N},(_,i)=>{const a=from+((Math.PI*2-from*2)*i)/(N-1);
+    return <Lock key={'h'+i} H={H} R={k+(fine?(i%2)*0.015:0)} a={a} th={Math.PI*th-0.05} len={len*(fine?0.55+0.9*rnd(i+29):0.7+0.6*rnd(i+29))} w={fine?0.16:0.24} curl={fine?0.03+0.08*rnd(i+31):0.04} mat={m}/>;});};
   switch(style){
     case 'bald':return <mesh position={[0,0,-0.002]} {...SK}><sphereGeometry args={[H*1.05,24,10,Math.PI/2+FRONT+0.35,Math.PI*2-FRONT*2-0.7,Math.PI*0.36,Math.PI*0.2]}/>{m}</mesh>;
     case 'receding':return <group><mesh position={[0,0,-0.002]} {...SK}><sphereGeometry args={[H*1.05,24,12,Math.PI/2+FRONT+0.1,Math.PI*2-FRONT*2-0.2,Math.PI*0.22,Math.PI*0.34]}/>{m}</mesh>
@@ -165,6 +174,9 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,
     {style==='short'&&<mesh position={[H*0.1,H*0.7,H*0.5]} rotation={[0.7,0,-0.2]} scale={[1.7,0.5,0.9]} {...SK}><sphereGeometry args={[H*0.3,14,10]}/>{m}</mesh>}
     {style==='short'&&<mesh position={[-H*0.12,H*1.12,H*0.15]} rotation={[0.2,0,0.55]} {...SK}><capsuleGeometry args={[H*0.055,H*0.3,4,8]}/>{m}</mesh>}
     {style==='bob'&&[-1,1].map(q=><Lock key={q} H={H} R={1.05} a={q*1.15} th={Math.PI*0.42} len={0.75} w={0.3} curl={0.02} mat={m}/>)}
+    {fine&&Array.from({length:34},(_,i)=>{const a=1.05+(Math.PI*2-2.1)*(i/33)+(rnd(i+80)-0.5)*0.12;const th=Math.PI*(0.1+0.12*rnd(i+90));
+      return <Lock key={'c'+i} H={H} R={1.085+0.015*(i%2)} a={a} th={th} len={0.3+0.15*rnd(i+95)} w={0.2} curl={0.38} mat={m}/>;})}
+    {fine&&style==='bob'&&[-1,1].map(q=>[0,1,2].map(k=><Lock key={q+'s'+k} H={H} R={1.07+k*0.01} a={q*(1.0+k*0.16)} th={Math.PI*(0.36+k*0.03)} len={0.55+0.2*rnd(k+q*5+60)} w={0.14} curl={0.06} mat={m}/>))}
   </group>;};
 
 // =====================================================================
@@ -323,7 +335,7 @@ export type Person2Props={at?:number[],rotY?:number,s?:number,
   walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
   kid?:boolean,old?:boolean,age?:Age,build?:Build,height?:number,
   glasses?:boolean|'round'|'square',cane?:boolean,bag?:boolean,backpack?:string|boolean,
-  face?:Face2Kind,look?:number[],hairStyle?:Hair2Style,beard?:'none'|'beard'|'mustache'|'stubble',
+  face?:Face2Kind,look?:number[],hairStyle?:Hair2Style,hairFine?:boolean,beard?:'none'|'beard'|'mustache'|'stubble',
   skirt?:string,outfit?:Outfit,bottom?:Bottom,shoes?:Shoes,shoeColor?:string,
   hat?:Hat,hatColor?:string,mask?:boolean,headset?:boolean,stethoscope?:boolean,lanyard?:boolean,goggles?:boolean|'up',vest?:boolean,watch?:boolean,
   pose?:Pose2Name,from?:Pose2Name,blend?:number,t?:number,hold?:Hold,holdL?:Hold,holdR?:Hold,gripL?:Grip,gripR?:Grip,
@@ -544,7 +556,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
           {[-1,1].map(q=><mesh key={'ear'+q} position={[q*H*0.97,-H*0.08,-H*0.05]} scale={[0.5,1,0.75]} {...SK}><sphereGeometry args={[H*0.2,10,8]}/><M c={shade(skin,0.96)} r={0.7}/></mesh>)}
           <mesh position={[0,-H*0.13,H*0.985]} scale={[1.1,0.8,0.7]} {...SK}><sphereGeometry args={[H*0.075,10,8]}/><M c={shade(skin,0.93)} r={0.65}/></mesh>
           <Face2 kind={face} H={H} t={t} look={look} brow={old&&hs!=='bald'?shade(hc,0.7):shade(hc,0.9)} skin={skin}/>
-          {hs!=='bald'||true?<Hair2 style={hs} H={H} color={hc}/>:null}
+          {hs!=='bald'||true?<Hair2 style={hs} H={H} color={hc} fine={p.hairFine}/>:null}
           {p.beard&&p.beard!=='none'&&<group>
             {(p.beard==='beard'||p.beard==='stubble')&&<mesh position={[0,-H*0.18,0.0]} rotation={[0.3,0,0]} {...SK}><sphereGeometry args={[H*1.02,24,12,-1.25+Math.PI/2+Math.PI,2.5,Math.PI*0.55,Math.PI*0.3]}/><M c={p.beard==='stubble'?shade(skin,0.78):hc} r={0.95} side={THREE.DoubleSide}/></mesh>}
             {(p.beard==='mustache'||p.beard==='beard')&&[-1,1].map(q=><FM key={q} a={q*0.13} b={-0.27} H={H*1.01}><mesh rotation={[0,0,q*0.25]} scale={[1.7,0.7,0.5]} {...SK}><sphereGeometry args={[H*0.09,10,8]}/><M c={hc} r={0.9}/></mesh></FM>)}
