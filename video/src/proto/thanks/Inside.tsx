@@ -320,7 +320,7 @@ export const ArchiveInside: React.FC<{t: number; open: [number, number, number];
         <group position={[2.1, 1.55, 0.3]}>
           <mesh geometry={rgeo(0.6, 0.3, 0.2, 0.04)} material={mat('#3a2c22', 0.6)} userData={{lintSkip: true}} />
           <mesh position={[-0.12 + 0.24 * sm(lock), 0.0, 0.11]} material={mat('#f2d06a', 0.6)} userData={{lintSkip: true}}><boxGeometry args={[0.18, 0.18, 0.06]} /></mesh>
-          <mesh position={[0, 0.26, 0]}><planeGeometry args={[0.8, 0.22]} /><meshBasicMaterial map={paperTex('dr-set', '設定しだい', {w: 360, h: 100, bg: '#fbf6ea', px: 56})} /></mesh>
+          <mesh position={[0, 0.26, 0]} userData={{lintSkip: true}}><planeGeometry args={[0.8, 0.22]} /><meshBasicMaterial map={paperTex('dr-set', '設定しだい', {w: 360, h: 100, bg: '#fbf6ea', px: 56})} /></mesh>
         </group>
       </group>
       {/* ずっと後で：封筒の写しの一部だけが奥の「将来の改善」の箱へ運ばれる */}
@@ -443,7 +443,7 @@ export const TrainSeat: React.FC<{t: number; type: number; star: number; tod: nu
       {Array.from({length: 8}, (_, i) => <group key={i} position={[-4.2 + i * 1.2, 2.2, 0.2]} rotation={[Math.sin(t * 2 + i) * 0.08, 0, 0]}><mesh position={[0, -0.15, 0]} material={mat('#ddd')} userData={{lintSkip: true}}><boxGeometry args={[0.02, 0.3, 0.02]} /></mesh><mesh position={[0, -0.36, 0]} material={mat('#f2d06a')} userData={{lintSkip: true}}><torusGeometry args={[0.07, 0.015, 6, 14]} /></mesh></group>)}
       {/* 乗客の手元 */}
       <group position={[0, 0.45, -0.7]}>
-        <group userData={{lintSkip: true}}><Phone at={[0, 0.25, 0.1]} rot={[-1.0, 0, 0]} tex={tx} s={1.5} /></group>
+        <Phone at={[0, 0.25, 0.1]} rot={[-1.0, 0, 0]} tex={tx} s={1.5} held />
         <Hand at={[0.02, 0.15, 0.25]} rot={[-0.4, Math.PI, 0]} s={1.3} sleeve={C.sleeve4} pose={type > 0 ? 'type' : 'hold'} k={t} />
       </group>
       <pointLight position={[0, 2.2, 0]} intensity={4} distance={8} decay={1.5} color="#fff0d0" />

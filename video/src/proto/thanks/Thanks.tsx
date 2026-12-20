@@ -139,7 +139,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const WA = S(6) - 0.2, WB = c(6, '数千万ドル') + 0.3, BA = S(14) - 0.4, BB = c(14, 'ひとつ目') - 1.0;
   const shots: Shot[] = useMemo(() => {
     const desk: V3 = [DESK.x, DESK_TOP, DESK.z];
-    const aka: V3 = [AKA_AT[0], AKA_AT[1] + 0.2, AKA_AT[2]];
+    const aka: V3 = [AKA_AT[0], AKA_AT[1] + 0.27, AKA_AT[2]];
     const winC: V3 = [WIN.x, (WIN.y0 + WIN.y1) / 2, RZ0];
     const town: V3 = [0, 0, -52];
     const exam: V3 = EXAM_AT;
@@ -730,7 +730,7 @@ const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; 
       <Hand at={[0.8, DESK_TOP + 0.03, -1.05]} rot={[0.05, Math.PI + 0.15, 0]} s={1.05} sleeve={C.sleeve} pose={typing ? 'type' : 'flat'} k={t} />
       {/* アカツキ */}
       <Stand at={AKA_AT} />
-      <group position={[AKA_AT[0], AKA_AT[1] + 0.215, AKA_AT[2]]}>
+      <group position={[AKA_AT[0], AKA_AT[1] + 0.27, AKA_AT[2]]}>
         <AiNet2 f={f} s={0.15} col="#7fb2ff" power={night > 0.5 ? 0.85 : 0.6} />
       </group>
       {/* 1個目のブロック（ありがとうの瞬間に机へ落ちる） */}

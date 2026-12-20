@@ -165,10 +165,11 @@ const wrap = (g: CanvasRenderingContext2D, s: string, w: number) => {
 export const roundRect = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 };
-export const Phone: React.FC<{at: V3; rot?: V3; tex: THREE.Texture; s?: number; glow?: number}> = ({at, rot = [-Math.PI / 2, 0, 0], tex, s = 1, glow = 1}) => (
+export const Phone: React.FC<{at: V3; rot?: V3; tex: THREE.Texture; s?: number; glow?: number; held?: boolean}> = ({at, rot = [-Math.PI / 2, 0, 0], tex, s = 1, glow = 1, held}) => (
   <group position={at} rotation={rot} scale={s}>
-    <mesh geometry={rgeo(0.082, 0.16, 0.009, 0.012)} material={mat('#2a2f38', 0.5)} />
-    <mesh position={[0, 0, 0.0052]}><planeGeometry args={[0.072, 0.146]} /><meshBasicMaterial map={tex} color={new THREE.Color(glow, glow, glow)} toneMapped={false} /></mesh>
+    {/* held：手に持っている（下に支えが無いのが正しい）ので浮きの検査から外す */}
+    <mesh geometry={rgeo(0.082, 0.16, 0.009, 0.012)} material={mat('#2a2f38', 0.5)} userData={held ? {lintSkip: true} : {}} />
+    <mesh position={[0, 0, 0.0052]} userData={held ? {lintSkip: true} : {}}><planeGeometry args={[0.072, 0.146]} /><meshBasicMaterial map={tex} color={new THREE.Color(glow, glow, glow)} toneMapped={false} /></mesh>
   </group>
 );
 
