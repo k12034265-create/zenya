@@ -19,7 +19,14 @@ export function bgmCheck(file, dur) {
   if (!has) return {ok: false, msg: '音声の流れが無い'};
   const bStart = dur >= 100 ? 40 : 32;
   const bLen = Math.min(60, dur - bStart - 1);
-  if (bLen < 4) return {ok: false, msg: `動画が短すぎて段差を測れない（${dur.toFixed(1)}秒）`};
+  if (bLen < 4) {
+    // 短いショート（約37秒未満）は段差の区間が無いので、声の切れ目にBGMが鳴っているかだけ測る（2026-12-20 声の回）
+    const L0 = levels(file, 0.5, Math.max(1, dur - 1)); const L = L0.filter((v) => v > -75);
+    if (L.length < 20) return {ok: false, msg: `ほぼ無音（音のある0.1秒が${L.length}）。BGMが入っていない`};
+    const q = pct(L, 0.15);
+    if (q < -60) return {ok: false, msg: `声の切れ目がほぼ無音（${q.toFixed(1)}dB）。BGMが入っていない`};
+    return {ok: true, msg: `短いショート：声の切れ目でBGM ${q.toFixed(1)}dB（段差は測らない、${dur.toFixed(1)}秒）`};
+  }
   // 完全な無音（BGMを切った一瞬の無音の演出など）は除いて、静かな方から15%の所を取る
   const A0 = levels(file, 3, 26), B0 = levels(file, bStart, bLen);
   const silent = B0.filter((v) => v <= -75).length / (B0.length || 1);
