@@ -48,12 +48,14 @@ const floorTex = () => {
   return t;
 };
 const plasterTex = () => {
-  const t = pix('s-plaster', 256, 256, (x, y) => {
-    const n = 0.93 + 0.07 * fbm(x * 0.025, y * 0.025, 5, 4);
-    return [Math.round(226 * n), Math.round(178 * n), Math.round(128 * n), 255];
+  // 上ほど少し暗い暖色のグラデーション（奥と天井を層で分ける）
+  const t = pix('s-plaster2', 256, 512, (x, y) => {
+    const n = 0.94 + 0.06 * fbm(x * 0.025, y * 0.025, 5, 4);
+    const g = 0.78 + 0.22 * (y / 511);
+    return [Math.round(232 * n * g), Math.round(184 * n * g), Math.round(134 * n * g), 255];
   });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 2);
+  t.wrapS = THREE.RepeatWrapping;
+  t.repeat.set(3, 1);
   return t;
 };
 const rugTex = () =>
@@ -419,7 +421,7 @@ export const Shelves: React.FC<{lit: (i: number) => number}> = ({lit}) => {
               {/* 小さな札（真鍮） */}
               <mesh position={[0, -c.h / 2 - 0.035, c.d / 2 + 0.003]} userData={{lintSkip: true}}>
                 <planeGeometry args={[0.1, 0.035]} />
-                <meshStandardMaterial color="#c9a45a" metalness={0.4} roughness={0.4} />
+                <meshStandardMaterial color="#efe2c4" roughness={1} />
               </mesh>
               {/* 灯り（上の板の下の小さな電球） */}
               <mesh position={[0, c.h / 2 - 0.05, c.d / 2 - 0.06]} userData={{lintSkip: true}}>
@@ -543,8 +545,22 @@ export const Room: React.FC<{sun: number; lamp: number}> = ({sun, lamp}) => {
         <Mug at={[0.28, 0.8, 0.06]} color="#c96a4a" />
       </group>
       {/* 部屋の手前の隅の大きな鉢 */}
+      <Shade w={0.6} d={0.6} at={[-2.75, 0, 1.95]} h={0.3} o={0.3} round />
       <Plant at={[-2.75, 0, 1.95]} s={2.2} seed={1} />
+      <Shade w={0.45} d={0.45} at={[2.0, 0, 2.3]} h={0.3} o={0.3} round />
       <Plant at={[2.0, 0, 2.3]} s={1.6} seed={3} />
+      {/* 手前の層：ひじ掛け椅子と膝かけ、床の本の山 */}
+      <group position={[1.35, 0, 1.75]} rotation={[0, -0.6, 0]}>
+        <Shade w={0.95} d={0.9} at={[0, 0, 0]} h={0.5} o={0.32} />
+        <RBox w={0.8} h={0.42} d={0.75} r={0.08} at={[0, 0, 0]} color="#7a4a5a" shadow={false} />
+        <RBox w={0.8} h={0.5} d={0.18} r={0.08} at={[0, 0.42, -0.3]} color="#7a4a5a" shadow={false} />
+        {[-1, 1].map((k) => <RBox key={k} w={0.16} h={0.22} d={0.75} r={0.07} at={[k * 0.36, 0.42, 0]} color="#6e4050" shadow={false} />)}
+        <RBox w={0.5} h={0.04} d={0.55} r={0.02} at={[0.05, 0.42, 0.05]} color="#e9d7b0" shadow={false} />
+      </group>
+      {[0, 1, 2, 3].map((i) => (
+        <RBox key={'fb' + i} w={0.3 - i * 0.02} h={0.06} d={0.22} r={0.008} at={[-1.95, i * 0.06, 2.15]} rotY={i * 0.25} color={['#a0523a', '#5a7a5a', '#d6b46a', '#3a5068'][i]} shadow={false} />
+      ))}
+      <Shade w={0.45} d={0.35} at={[-1.95, 0, 2.15]} h={0.25} o={0.28} />
       {/* 部屋の手前のつり下げの灯り */}
       <group position={[-1.7, RH - 0.16, 1.4]}>
         <mesh position={[0, -0.4, 0]} userData={{lintSkip: true}}>
@@ -598,5 +614,115 @@ export const Desk: React.FC<{lampOn: number}> = ({lampOn}) => (
     ))}
     <Plant at={[0.55, TOP, -0.12]} s={0.55} seed={6} />
     <Frame at={[-0.2, TOP + 0.09, -0.12]} w={0.16} h={0.12} seed={0} standing rotY={0.2} />
+  </group>
+);
+
+// ---- 世界の中の数字 ----
+// 帯の下の木の物差し（帯＝1.4mの紙。目盛りは0.1mごと）
+const rulerTex = () =>
+  canvasTex('s-ruler', 2048, 128, (g) => {
+    g.fillStyle = '#d9b37a';
+    g.fillRect(0, 0, 2048, 128);
+    g.fillStyle = '#3a2a1c';
+    for (let i = 0; i <= 14; i++) {
+      const x = 4 + (i / 14) * 2036;
+      g.fillRect(x - 2, 0, 4, i % 5 === 0 ? 58 : 34);
+      for (let k = 1; k < 10 && i < 14; k++) g.fillRect(x + (k * 2036) / 140 - 1, 0, 2, 16);
+    }
+    g.font = `900 46px ${ZSANS}`;
+    g.textBaseline = 'alphabetic';
+    [[0, '0'], [5, '0.5 m'], [10, '1 m']].forEach(([i, l]) => g.fillText(l as string, 4 + ((i as number) / 14) * 2036 + 10, 112));
+    g.fillStyle = '#9a2e14';
+    g.font = `900 64px ${ZSANS}`;
+    g.textAlign = 'right';
+    g.fillText('1.4 m', 2036, 116);
+  });
+export const Ruler: React.FC<{k: number; o: number}> = ({k, o}) => {
+  const clip = useMemo(() => new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), []);
+  clip.constant = BAND.x0 + BAND.w * k + 0.001;
+  if (o <= 0.01 || k <= 0.001) return null;
+  const cx = BAND.x0 + BAND.w / 2;
+  return (
+    <mesh geometry={bandGeo(BAND.w, 0.11)} position={[cx, BAND.y - BAND.h / 2 - 0.14, BAND.z + 0.02]} userData={{lintSkip: true}}>
+      <meshStandardMaterial map={rulerTex()} roughness={1} transparent opacity={o} clippingPlanes={[clip]} side={THREE.DoubleSide} />
+    </mesh>
+  );
+};
+// 各段の下の紙の札（段の番号）。n 枚目まで出す
+const tagTex = (i: number, gold: boolean) =>
+  canvasTex('s-tag' + i + (gold ? 'g' : ''), 128, 96, (g) => {
+    g.fillStyle = gold ? '#f3c66a' : '#f2e6cc';
+    g.fillRect(0, 0, 128, 96);
+    g.strokeStyle = '#8a6a44';
+    g.lineWidth = 4;
+    g.strokeRect(2, 2, 124, 92);
+    g.fillStyle = '#3a2a1c';
+    g.font = `900 62px ${ZSANS}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(String(i + 1), 64, 52);
+  });
+export const ColTags: React.FC<{n: number; lastGold: number}> = ({n, lastGold}) => {
+  const cw = BAND.w / BAND.cols, cx = BAND.x0 + BAND.w / 2;
+  return (
+    <group>
+      {Array.from({length: Math.min(BAND.cols, Math.ceil(n))}, (_, i) => {
+        const x = BAND.x0 + cw * (i + 0.5);
+        const z = BAND.z - ((x - cx) * (x - cx)) / (2 * 5.5) + 0.02;
+        const k = Math.min(1, Math.max(0, n - i));
+        const gold = i === BAND.cols - 1 && lastGold > 0.5;
+        return (
+          <group key={i} position={[x, BAND.y - BAND.h / 2 - 0.13, z]} rotation={[0, -Math.atan((x - cx) / 5.5), 0]} scale={0.7 + 0.3 * k}>
+            <mesh position={[0, 0.06, -0.002]} userData={{lintSkip: true}}>
+              <planeGeometry args={[0.004, 0.06]} />
+              <meshStandardMaterial color="#8a6a44" roughness={1} />
+            </mesh>
+            <mesh userData={{lintSkip: true}}>
+              <planeGeometry args={[0.085, 0.064]} />
+              <meshStandardMaterial map={tagTex(i, gold)} roughness={1} transparent opacity={k} emissive={gold ? '#ffcf70' : '#000000'} emissiveIntensity={gold ? 0.5 : 0} />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+// 立て掛けの黒板（チョークで「まだ巻いたまま 数百巻」）。w=書き進み 0..1
+const chalkTex = (w: number, l1: string, l2: string) =>
+  canvasTex('s-chalk' + w.toFixed(2) + l1 + l2, 512, 640, (g) => {
+    g.fillStyle = '#2f3e36';
+    g.fillRect(0, 0, 512, 640);
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = 'rgba(255,255,255,0.03)';
+      g.fillRect(rnd(i) * 512, rnd(i + 9) * 640, 60, 6);
+    }
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, 512 * Math.min(1, w * 2), 330);
+    g.rect(0, 330, 512 * Math.max(0, w * 2 - 1), 310);
+    g.clip();
+    g.fillStyle = '#f2eee0';
+    g.textAlign = 'center';
+    g.font = `800 56px ${ZSANS}`;
+    g.fillText(l1, 256, 230);
+    g.font = `900 132px ${ZSANS}`;
+    g.fillStyle = '#ffd98a';
+    g.fillText(l2, 256, 470);
+    g.restore();
+  });
+export const Chalkboard: React.FC<{at: V3; rotY: number; w: number; l1: string; l2: string}> = ({at, rotY, w, l1, l2}) => (
+  <group position={at} rotation={[0, rotY, 0]}>
+    <Shade w={0.75} d={0.55} at={[0, 0, -0.05]} h={0.6} o={0.3} />
+    <group position={[0, 0, 0]} rotation={[-0.14, 0, 0]}>
+      <RBox w={0.66} h={0.84} d={0.035} r={0.012} at={[0, 0.62, 0]} color="#8a5a36" shadow={false} />
+      <mesh position={[0, 1.04, 0.019]} userData={{lintSkip: true}}>
+        <planeGeometry args={[0.58, 0.72]} />
+        <meshStandardMaterial map={chalkTex(Math.round(w * 20) / 20, l1, l2)} roughness={1} />
+      </mesh>
+      {[-1, 1].map((k) => <RBox key={k} w={0.04} h={0.64} d={0.04} r={0.01} at={[k * 0.28, 0, 0]} color="#6a4428" shadow={false} />)}
+    </group>
+    <group rotation={[0.3, 0, 0]} position={[0, 0, -0.08]}>
+      <RBox w={0.04} h={1.4} d={0.03} r={0.01} at={[0, 0, -0.02]} color="#6a4428" shadow={false} />
+    </group>
   </group>
 );

@@ -13,7 +13,8 @@ import {AiNet2} from '../../AiNet2';
 import {Person2} from '../../Person2';
 import {CharLine, Line, cueOf} from '../cue';
 import {Cam, V3} from '../wx/WX';
-import {BAND, CUBBIES, CUBBY_ORDER, Band, Checks, ClipOn, Desk, HeroScroll, PS, Room, SCR, Shelves} from './Art';
+import {BAND, CUBBIES, CUBBY_ORDER, Band, Chalkboard, Checks, ClipOn, ColTags, Desk, HeroScroll, PS, Room, Ruler, SCR, Shelves} from './Art';
+import {Shade} from '../../SoftKit';
 
 export const FPS = 30;
 const cl = (v: number) => THREE.MathUtils.clamp(v, 0, 1);
@@ -100,6 +101,10 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   const ghost = eo(ip(t, [kNokotta, kNokotta + 0.8], [0, 1])) * (1 - ip(t, [kSaigoDan - 0.3, kSaigoDan], [0, 1]));
   const last = t > kSaigoDan ? eo(ip(t, [kSaigoDan, kSaigoDan + 0.4], [0, 1])) * (1 - ip(t, [L(7).start - 0.4, L(7).start], [0, 1])) : 0;
   const colN = t > k20 - 0.3 ? Math.round(ip(t, [k20 - 0.3, kSaigoMade + 0.6], [1, BAND.cols])) : 0;
+  const rulerK = eo(ip(t, [kKobushi, k14 + 0.2], [0, 1]));
+  const rulerO = t > kKobushi - 0.1 ? 1 - ip(t, [L(6).start - 0.3, L(6).start + 0.2], [0, 1]) : 0;
+  const tagsN = t > k20 - 0.3 ? ip(t, [k20 - 0.3, kSaigoMade + 0.6], [0, BAND.cols]) : 0;
+  const chalkW = ip(t, [kSuhyaku - 0.6, kSuhyaku + 0.5], [0, 1]);
   // 光：朝のほの暗さ(0) → 日が差す(1)
   const sun = eo(ip(t, [kAI, L(6).start + 1.5], [0, 1])) * 0.85 + 0.15 * eo(ip(t, [kUshina, kUshina + 1.5], [0, 1])) + 0.12;
   // 7行目：棚の灯りがひと仕切りずつ
@@ -129,8 +134,9 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
     {k: kSumi, p: [sc[0], sc[1] + 0.5, sc[2] + 0.3], c: '#ffd9a0', pow: 1.2, d: 1.2},
     {k: kKuzure, p: [0.5, 1.05, 0.6], c: '#ffd9a0', pow: 2, d: 0.9},
     {k: kXsen, p: [sc[0], sc[1] + 0.25, sc[2] + 0.25], c: '#9fd0ff', pow: 1, d: 0.8},
-    {k: k14, p: [bandC[0], BAND.y, 0.6], c: '#ffe2b0', pow: 3, d: 2.2},
+    {k: k14, p: [BAND.x0 + BAND.w - 0.2, BAND.y - 0.3, 0.5], c: '#ffe2b0', pow: 2, d: 1.2},
     {k: kHitomoji, p: [bandC[0], BAND.y, 0.6], c: '#ffe2b0', pow: 2, d: 2.2},
+    {k: kSuhyaku, p: [-1.1, 0.9, 1.6], c: '#ffe2b0', pow: 2.5, d: 1.4},
     {k: kNamae, p: [1.33, BAND.y, 0.5], c: '#ffd27a', pow: 3, d: 1.2},
   ];
 
@@ -174,7 +180,11 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         <Desk lampOn={lampOn} />
         <HeroScroll xray={xray} ringX={ringX} ringO={ringO} trace={trace} glow={0} chips={chips} />
         <Band un={un} reveal={reveal} ghost={ghost} last={last} o={bandO} dark={dark} />
-        <Checks n={checks} />
+        <Checks n={t < L(6).start + 0.4 ? checks : 0} />
+        <Ruler k={rulerK} o={rulerO} />
+        <ColTags n={tagsN} lastGold={last} />
+        <Chalkboard at={[-1.6, 0, 0.55]} rotY={0.81} w={chalkW} l1="まだ巻いたまま" l2="数百巻" />
+        <Shade w={0.62} d={0.5} at={[0.15, 0, -0.55]} h={0.4} o={0.32} round />
         {/* 学者（架空）：作業台の奥に立つ */}
         <Person2 at={[0.15, 0, -0.55]} rotY={0} s={PS} pose={schPose as any} outfit="cardigan" top="#a8643a" hairStyle="lowbun" hair="#4a3428" skin="#e8bf98" glasses face={face as any} look={schLook} t={t} />
         {/* アカツキ（帯の前を、墨の跡を探しながら動く） */}
@@ -211,16 +221,6 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         </svg>
         <Small s={30} c={bar(kTede) > 0.5 ? '#2e2a26' : 'rgba(46,42,38,0.35)'}>のちに手で開いた巻物の多くは、崩れた</Small>
       </Glass>
-      {/* 4行目：拳ほどの太さに 1.4m */}
-      <Glass o={g4} src={SRC} w={760}>
-        <Small s={30}>巻物の中の紙の長さ</Small>
-        <svg width={700} height={150} viewBox="0 0 700 150" style={{marginTop: 6}}>
-          <circle cx="50" cy="75" r="38" fill="#3a2c22" stroke="#7a5a40" strokeWidth="4" />
-          <text x="50" y="140" textAnchor="middle" fontSize="22" fontWeight="800" fill="#3a3530">拳ほど</text>
-          <rect x="110" y="62" width={570 * bar(k14 - 0.3)} height="26" rx="6" fill="#c98a4a" />
-          <text x={110 + 570 * bar(k14 - 0.3) - 6} y="44" textAnchor="end" fontSize="44" fontWeight="900" fill="#7a3a1a" opacity={bar(k14)}>1.4 m</text>
-        </svg>
-      </Glass>
       {/* 5行目：読み方の5つの手順 */}
       <Glass o={g5} src={SRC} w={640}>
         <Big s={38}>読み方</Big>
@@ -247,10 +247,6 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
             <Small s={28}>元の高さ 19〜24cm のうち</Small>
             <Big s={48} c="#7a3a1a">残った下の約8cm</Big>
             <Small s={26}>欠けた所もある</Small>
-            <div style={{marginTop: 14, opacity: bar(k20 - 0.3)}}>
-              <Small s={28}>読めた段</Small>
-              <Big s={56}>{colN > 0 ? colN : 1}<span style={{fontSize: 30}}> 段目 ／ 20あまり</span></Big>
-            </div>
           </div>
         </div>
       </Glass>
@@ -260,12 +256,6 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         <Small s={27}>哲学者クリュシッポスの甥で弟子</Small>
         <Small s={25} c="#5e5850">内容：倫理を論じた哲学の書</Small>
       </Glass>
-      {/* 7行目：まだ開いていない巻物 */}
-      <Glass o={g7} src={SRC} w={560}>
-        <Small s={30}>まだ巻いたままの巻物</Small>
-        <Big s={70} c="#7a3a1a">数百巻</Big>
-      </Glass>
-
       {/* 字幕 */}
       {lines.map((ln, li) =>
         t >= ln.start - 0.2 && t < ln.start + ln.dur + 0.3 ? (
