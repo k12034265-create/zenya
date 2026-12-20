@@ -416,7 +416,7 @@ export const Shelves: React.FC<{lit: (i: number) => number}> = ({lit}) => {
               {/* 奥の板 */}
               <mesh position={[0, 0, -c.d / 2 + 0.005]} userData={{lintSkip: true}}>
                 <planeGeometry args={[c.w - 0.02, c.h - 0.02]} />
-                <meshStandardMaterial color={L > 0.01 ? new THREE.Color('#6a4024').lerp(new THREE.Color('#ffcf8a'), L) : '#6a4024'} emissive="#ffb060" emissiveIntensity={0.9 * L} roughness={1} />
+                <meshStandardMaterial color={L > 0.01 ? new THREE.Color('#9a6a44').lerp(new THREE.Color('#ffcf8a'), L) : '#9a6a44'} emissive="#ffb060" emissiveIntensity={0.9 * L} roughness={1} />
               </mesh>
               {/* 小さな札（真鍮） */}
               <mesh position={[0, -c.h / 2 - 0.035, c.d / 2 + 0.003]} userData={{lintSkip: true}}>
@@ -554,7 +554,7 @@ export const Room: React.FC<{sun: number; lamp: number}> = ({sun, lamp}) => {
         ))}
         <Plant at={[-0.6, 0.8, 0]} s={1.1} seed={2} />
         <Plant at={[0.62, 0.8, 0.02]} s={0.8} seed={5} />
-        <Frame at={[0.0, 0.8 + 0.115, 0.0]} w={0.22} h={0.17} seed={2} standing />
+        <Frame at={[0.0, 0.8 + 0.113, 0.0]} w={0.22} h={0.17} seed={2} standing />
         <Mug at={[0.28, 0.8, 0.06]} color="#c96a4a" />
       </group>
       {/* 部屋の手前の隅の大きな鉢 */}

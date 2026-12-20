@@ -118,9 +118,9 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
     const first = r < 3 ? kSuhyaku + 0.15 * r : litT0 + ((r - 3) / CUBBIES.length) * (litT1 - litT0);
     return eo(ip(t, [first, first + 0.35], [0, 1]));
   };
-  const hemiI = 0.62 + 0.22 * sun;
-  const sunI = 0.4 + 1.3 * sun;
-  const bg = lerpC('#3a2c22', '#5a4430', sun);
+  const hemiI = 1.3 + 0.15 * sun;
+  const sunI = 0.7 + 1.3 * sun;
+  const bg = lerpC('#5a4636', '#7a6046', sun);
   const lampOn = 1;
   // アカツキ（帯の前を左から右へ。5行目だけ）
   const aiO = t > kAI - 0.3 && t < L(6).start + 0.5 ? eo(ip(t, [kAI - 0.3, kAI + 0.3], [0, 1])) * (1 - ip(t, [L(6).start, L(6).start + 0.5], [0, 1])) : 0;
@@ -160,10 +160,12 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         <ClipOn />
         <Cam pos={pos} look={look} fov={S.fov} />
         <color attach="background" args={[bg]} />
-        <hemisphereLight args={[lerpC('#ffe2c0', '#fff0d8', sun), '#5a3a26', hemiI]} />
+        <hemisphereLight args={[lerpC('#ffe2c0', '#fff0d8', sun), '#7a5236', hemiI]} />
         {/* 高窓（奥・右上）からの一方向の光 */}
         <directionalLight position={[1.8, 6.5, -7]} intensity={sunI} color={lerpC('#dfe6f0', '#ffe2a8', sun)} />
-        <ambientLight intensity={0.12} />
+        <ambientLight intensity={0.42} />
+        {/* 暖色の返し光（手前の下から。暗い書庫でも壁と人の輪郭を保つ） */}
+        <directionalLight position={[-1.5, 1.2, 4]} intensity={0.45} color="#ffcf9a" />
         {/* 作業台の灯り・つり下げの灯り（暖色、暮らしの光） */}
         <pointLight position={[0.8, TOPL + 0.42, 0.05]} intensity={1.6 * lampOn} distance={2.2} decay={1.6} color="#ffc27a" />
         {/* 炭の巻物の輪郭を拾う青みの縁の光（冒頭の寄りと棚の場面で黒く潰れないように） */}
