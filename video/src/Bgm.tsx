@@ -15,8 +15,9 @@ export const bgmVolume = (t: number, totalSec: number) => {
 };
 
 // gain：回ごとの全体の音量（声との差が足りないとき 0.8 などで下げる。頭とその後の段差は変えない）
-export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string; gain?: number}> = ({totalFrames, fps = 30, src = BGM_FILE, gain = 1}) => {
-  const seg = Math.floor(BGM_SEC * fps);
+// sec：曲の長さ（秒）。長い曲（Sunoの約6分半など）は曲の長さで区切って並べる
+export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string; gain?: number; sec?: number}> = ({totalFrames, fps = 30, src = BGM_FILE, gain = 1, sec = BGM_SEC}) => {
+  const seg = Math.floor(sec * fps);
   const totalSec = totalFrames / fps;
   const n = Math.ceil(totalFrames / seg);
   return (
