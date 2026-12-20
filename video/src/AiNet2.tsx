@@ -45,7 +45,7 @@ export const AiNet2:React.FC<any>=({f=0,p=[0,0,0],s=1,power=1,n=46,dead=0,col='#
       <group position={[-0.5,-0.7,0.05]}><Glow r={1.0} color={mix(GOLD)} o={0.06*power*(1-dead)}/></group>
     </group>
     {/* 中心の縦の細い軸（上下に薄れる） */}
-    <mesh position={[0,0,0]}><cylinderGeometry args={[0.0025,0.0025,3.2,6]}/><meshBasicMaterial color={mix(GOLD)} transparent opacity={0.22*(1-dead)}/></mesh>
+    <mesh position={[0,0,0]} userData={{lintSkip:true}}><cylinderGeometry args={[0.0025,0.0025,3.2,6]}/><meshBasicMaterial color={mix(GOLD)} transparent opacity={0.22*(1-dead)}/></mesh>
     <group rotation={[0.3,t,0]}>
       <lineSegments geometry={g.lg}><lineBasicMaterial color={mix(col)} transparent opacity={0.8-0.35*dead}/></lineSegments>
       <lineSegments geometry={g.lg2}><lineBasicMaterial color={mix(BLUE)} transparent opacity={0.2}/></lineSegments>
