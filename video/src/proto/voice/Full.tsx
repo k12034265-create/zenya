@@ -131,10 +131,31 @@ export const phrases = (text: string): {x: string; i0: number}[] => {
 const HI = /(62語|23\.8パーセント|3倍以上|ほぼ2年|56語|99パーセント以上|参加者は1人|頭の手術|日本語での結果|本人)/;
 const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: HI.test(z)}));
 
-export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; extra: Extra; lint?: boolean}> = ({lines, chars, total, extra, lint}) => {
-  const f = useCurrentFrame();
+// ---- 縦（ショート）の画角：人と食卓が縦に収まるよう、近めで広めに ----
+const portraitShot = (S: Shot, L: (n: number) => Line): Shot => {
+  if (S.id === 'enter' || S.id === 'over') return {...S, a: {pos: [1.75, 1.5, 1.85], look: [-0.75, 1.05, 0.2]}, b: {pos: [1.55, 1.45, 1.6], look: [-0.75, 1.08, 0.2]}, fov: 66};
+  if (S.id === 'final') return {...S, a: {pos: [0, 1.55, 3.15], look: [0, 1.0, 0.25]}, b: {pos: [0, 1.7, 3.6], look: [0, 1.05, 0.2]}, fov: 74};
+  return {...S, fov: S.fov * 1.45};
+};
+// ショート用：字幕の句と時刻（本編と同じ分け方）
+export const subsOf = (lines: Line[], chars: CharLine[]) => {
+  const L: {s: number; e: number; parts: {x: string; hi: boolean}[]}[] = [];
+  lines.forEach((ln, li) => {
+    const ch = chars[li];
+    const ph = phrases(ln.text);
+    const nextLine = li + 1 < lines.length ? lines[li + 1].start - 0.05 : ln.start + ln.dur + 0.6;
+    const at = (i0: number) => (ch && ch.t[i0] !== undefined ? ch.t[i0] - 0.12 : ln.start + (ln.dur * i0) / ln.text.length);
+    ph.forEach((q, k) => L.push({s: at(q.i0), e: k + 1 < ph.length ? at(ph[k + 1].i0) : Math.min(ln.start + ln.dur + 0.35, nextLine), parts: hiParts(q.x.replace(/[、。]+$/, ''))}));
+  });
+  return L;
+};
+
+export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; extra: Extra; lint?: boolean; tMain?: number; sceneOnly?: boolean}> = ({lines, chars, total, extra, lint, tMain, sceneOnly}) => {
+  const f0 = useCurrentFrame();
   const {width, height} = useVideoConfig();
-  const t = f / FPS;
+  const t = tMain ?? f0 / FPS;
+  const f = Math.round(t * FPS);
+  const portrait = height > width;
   const cue = cueOf(chars);
   const subs = React.useMemo(() => {
     const L: {s: number; e: number; parts: {x: string; hi: boolean}[]}[] = [];
@@ -177,7 +198,8 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     {id: 'final', from: L(10).start - 0.15, to: 9999, a: {pos: [1.5, 1.75, 3.4], look: [-0.1, 1.1, -0.2]}, b: {pos: [1.9, 2.05, 4.3], look: [-0.1, 1.1, -0.3]}, fov: 50},
   ];
   const si = Math.max(0, shots.findIndex((s) => t >= s.from && t < s.to));
-  const S = shots[si];
+  const S0 = shots[si];
+  const S = portrait ? portraitShot(S0, L) : S0;
   const endT = Math.min(S.to, total / FPS);
   const k = sm(ip(t, [S.from, endT], [0, 1]));
   const pos = lerp3(S.a.pos, S.b.pos, k);
@@ -221,7 +243,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     // 3行目：声にならない問い（宙に薄く出て、崩れて消える）
     sentShown = sentLen;
     sentO = 0.8 * eo(ip(t, [L(3).start, L(3).start + 0.5], [0, 1])) * (1 - ip(t, [L(3).start + L(3).dur, L(4).start - 0.3], [0, 1]));
-    sentAt = [0, 1.55 + 0.15 * ip(t, [L(3).start, L(4).start], [0, 1]), 0.25];
+    sentAt = portrait ? [-0.3, 1.52 + 0.04 * ip(t, [L(3).start, L(4).start], [0, 1]), 0.35] : [0, 1.55 + 0.15 * ip(t, [L(3).start, L(4).start], [0, 1]), 0.25];
   }
   if (t >= kBun - 0.1 && t < L(7).start - 0.2) {
     sentShown = Math.floor(ip(t, [kBun, kBun + 1.6], [0, sentLen]));
@@ -327,7 +349,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         )}
         {/* 宙の文（タブレットから立ち上がる） */}
         {sentTx && (
-          <mesh position={sentAt} scale={sentPop} rotation={[0, Math.atan2(pos[0] - sentAt[0], pos[2] - sentAt[2]), 0]} userData={{lintSkip: true}}>
+          <mesh position={sentAt} scale={sentPop * (portrait ? 0.6 : 1)} rotation={[0, Math.atan2(pos[0] - sentAt[0], pos[2] - sentAt[2]), 0]} userData={{lintSkip: true}}>
             <planeGeometry args={[1.9, 0.24]} />
             <meshBasicMaterial map={sentTx} transparent opacity={sentO} toneMapped={false} depthWrite={false} />
           </mesh>
@@ -362,6 +384,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         {lint ? <SceneLint s={f} tag={'3D ' + shot} /> : null}
       </ThreeCanvas>
 
+      {sceneOnly ? null : (<>
       {/* 右上：架空の家族の札 */}
       {famO > 0.01 && (
         <div style={{position: 'absolute', right: 44, top: 40, opacity: famO, background: 'rgba(40,34,30,0.72)', color: '#fff', borderRadius: 16, padding: '10px 22px', fontFamily: ZSANS, fontWeight: 800, fontSize: 28}}>たとえの家族（架空）</div>
@@ -387,6 +410,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         </Sequence>
       ))}
       <BgmTrack totalFrames={total} src="voice/bgm.m4a" gain={0.8} />
+      </>)}
     </AbsoluteFill>
   );
 };
