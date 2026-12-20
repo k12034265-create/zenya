@@ -108,7 +108,8 @@ const Lock:React.FC<{H:number,R:number,a:number,th:number,len:number,w:number,cu
     <group rotation={[curl,0,0]}><mesh position={[0,-H*len*0.5,0]} scale={[1,1,0.42]} rotation={[Math.PI,0,0]} {...SK}><coneGeometry args={[H*w,H*len,10,1]}/>{mat}</mesh></group></group>;};
 // 2026-12-20 自然な髪（dad/girl/crop/bobA/lowbun/pony2/gray）は名前で選ぶ。旧の髪型はそのまま。
 export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,color})=>{
-  const m=<meshStandardMaterial color={color} map={strandTex()} roughness={0.6} side={THREE.DoubleSide}/>;
+  const NATS=['dad','girl','crop','bobA','lowbun','pony2','gray'];
+  const m=<meshStandardMaterial color={color} map={strandTex()} roughness={NATS.includes(style)?0.95:0.6} side={THREE.DoubleSide}/>; // 自然な髪はマット（美術方針 2026-12-20）
   const md=<meshStandardMaterial color={shade(color,0.85)} roughness={0.9}/>;
   const FRONT=0.95;
   // 頭の上の部分（おでこの上まで）＋横と後ろ（えり足まで・顔の前は空ける）。傾けない

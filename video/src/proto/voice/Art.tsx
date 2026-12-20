@@ -396,6 +396,9 @@ export const Room: React.FC<RoomState> = ({ph, lamp, hour, season, month = 11}) 
       <Plant at={[3.6, 1.66, WIN.z + 0.1]} s={0.6} seed={5} />
       <Frame at={[3.35, 2.45, WIN.z + 0.03]} w={0.62} h={0.46} seed={2} />
       {/* 左：本棚・飾り棚（家族写真・花瓶）・壁の写真・時計・カレンダー */}
+      <Shade w={1.3} d={0.5} at={[-3.3, 0, -2.2]} h={1.9} o={0.35} />
+      <Shade w={1.7} d={0.55} at={[-1.6, 0, -2.25]} h={0.8} o={0.35} />
+      <Shade w={0.8} d={0.8} at={[3.3, 0, -1.9]} h={0.6} o={0.3} round />
       <Bookshelf at={[-3.3, 0, -2.3]} w={1.1} h={1.95} seed={9} />
       <group>
         <RBox w={1.5} h={0.78} d={0.42} r={0.03} at={[-1.6, 0, -2.35]} color="#a8754a" />
@@ -417,8 +420,8 @@ export const Room: React.FC<RoomState> = ({ph, lamp, hour, season, month = 11}) 
           ))}
         </group>
       </group>
-      <Frame at={[-1.9, 2.15, WIN.z + 0.03]} w={0.55} h={0.42} seed={1} />
-      <Frame at={[-1.15, 2.05, WIN.z + 0.03]} w={0.34} h={0.44} seed={0} />
+      <Frame at={[-1.85, 2.62, WIN.z + 0.03]} w={0.42} h={0.3} seed={1} />
+      <Frame at={[-1.15, 2.6, WIN.z + 0.03]} w={0.28} h={0.34} seed={0} />
       <Frame at={[-3.3, 2.55, WIN.z + 0.03]} w={0.7} h={0.42} seed={1} />
       <WallClock at={[-0.35, 2.4, WIN.z + 0.03]} hour={hour} r={0.19} />
       {/* カレンダー（時計の下） */}

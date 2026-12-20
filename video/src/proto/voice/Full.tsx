@@ -12,7 +12,9 @@ import {AiNet2} from '../../AiNet2';
 import {Person2} from '../../Person2';
 import {CharLine, Line, cueOf} from '../cue';
 import {Cam, V3, canvasTex} from '../wx/WX';
-import {PS, Room, Table, Chair, TOP} from './Art';
+import {PS, Room, Table, Chair, TOP, WIN} from './Art';
+import {Card, Cork, SLOTS} from './Cards';
+import {Plant} from '../../RoomKit';
 
 export const FPS = 30;
 const cl = (v: number) => THREE.MathUtils.clamp(v, 0, 1);
@@ -225,13 +227,17 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   // 2Dの板（左上）の出入り
   const inOut = (a: number, b: number) => eo(ip(t, [a, a + 0.4], [0, 1])) * (1 - ip(t, [b - 0.35, b], [0, 1]));
   const famO = eo(ip(t, [kTosh, kTosh + 0.5], [0, 1])) * (1 - ip(t, [L(10).start + L(10).dur - 0.5, L(10).start + L(10).dur + 0.3], [0, 1]));
-  const brainO = inOut(L(4).start + 0.3, L(5).start - 0.15);
-  const speedO = inOut(k62 - 0.05, L(6).start - 0.15);
-  const errO = inOut(k238 - 0.05, L(7).start - 0.15);
-  const n26O = inOut(k2026 - 0.05, L(8).start - 0.15);
-  const n56O = inOut(k56 - 0.05, L(9).start - 0.15);
-  const limO = inOut(L(9).start + 0.2, L(10).start - 0.15);
   const bar = (k: number) => eo(ip(t, [k, k + 0.9], [0, 1]));
+  // 世界の中の紙のカード：差し出す（tIn）→ 次の行の前にコルク板へ貼る
+  const stOf = (ks: number[]) => ks.filter((x) => t >= x).length;
+  const cards = [
+    {id: 0, tIn: L(4).start + 0.3, tFly: L(5).start - 1.0, st: stOf([kDenkyoku, kKokoro, kKuchi])},
+    {id: 1, tIn: k62 - 0.05, tFly: L(6).start - 1.0, st: stOf([k62 + 0.3, k3bai])},
+    {id: 2, tIn: k238 - 0.05, tFly: L(7).start - 1.0, st: stOf([k4go])},
+    {id: 3, tIn: k2026 - 0.05, tFly: L(8).start - 1.0, st: stOf([kHobo, kMail])},
+    {id: 4, tIn: k56 - 0.05, tFly: L(9).start - 1.0, st: stOf([k99])},
+    {id: 5, tIn: L(9).start + 0.2, tFly: L(10).start - 1.0, st: stOf([kHitori, kShujutsu, kNihon])},
+  ];
 
   return (
     <AbsoluteFill style={{background: bg}}>
@@ -254,6 +260,15 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Table tab={tab} screen={screen} />
         <Chair at={[-1.02, 0, 0.25]} rotY={Math.PI / 2} />
         <Chair at={[1.02, 0, 0.25]} rotY={-Math.PI / 2} />
+        <Cork z={WIN.z} />
+        {cards.map((c) =>
+          t >= c.tIn ? (
+            <Card key={c.id} id={c.id} st={c.st} k={ip(t, [c.tFly, c.tFly + 0.8], [0, 1])} o={eo(ip(t, [c.tIn, c.tIn + 0.3], [0, 1]))} camPos={pos} camLook={look} slot={SLOTS[c.id]} wallZ={WIN.z} aspect={width / height} fov={S.fov} />
+          ) : null,
+        )}
+        {/* 手前の層（前景）：鉢植えと上着かけ */}
+        <Plant at={[-1.05, 0, 2.7]} s={1.6} seed={11} />
+        <Plant at={[2.2, 0, 2.6]} s={1.7} seed={12} />
         {/* 父と娘（架空の家族） */}
         <Person2 at={[-1.0, 0, 0.25]} rotY={Math.PI / 2} s={PS} sit={0.47} pose={dadPose as any} outfit="cardigan" top="#5f7d9a" hairStyle="dad" hair="#6a4e3c" skin="#e2b48e" glasses face={dadFace as any} look={dadLook} t={t} />
         <Person2 at={[1.0, 0, 0.25]} rotY={-Math.PI / 2} s={1.75} sit={0.47} kid pose={girlPose as any} outfit="tee" top="#e88a6a" hairStyle="girl" hair="#7a5236" face={girlFace as any} t={t} />
@@ -304,76 +319,6 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {famO > 0.01 && (
         <div style={{position: 'absolute', right: 44, top: 40, opacity: famO, background: 'rgba(40,34,30,0.72)', color: '#fff', borderRadius: 16, padding: '10px 22px', fontFamily: ZSANS, fontWeight: 800, fontSize: 28}}>たとえの家族（架空）</div>
       )}
-      {/* 4行目：話すための動きを命じる場所 */}
-      <Board o={brainO} src={SRC23} w={700}>
-        <Big s={36}>話すための動きを命じる脳の場所</Big>
-        <svg width={640} height={250} viewBox="0 0 640 250" style={{marginTop: 10}}>
-          <path d="M70 200 C40 120 90 40 190 30 C300 18 380 60 390 130 C396 175 360 200 330 205 L320 235 L250 235 L245 210 C180 215 110 220 70 200 Z" fill="#f3d3c6" stroke="#b98a7a" strokeWidth="4" />
-          {['M110 120 C140 90 170 140 200 110', 'M120 160 C160 140 190 175 230 150', 'M240 70 C270 95 300 60 330 90', 'M260 160 C290 140 320 170 350 145', 'M150 70 C175 95 200 60 225 85'].map((d, i) => (
-            <path key={'gy' + i} d={d} fill="none" stroke="#d9a898" strokeWidth="4" strokeLinecap="round" />
-          ))}
-          <ellipse cx="225" cy="118" rx="62" ry="40" fill={lerpC('#f3d3c6', '#9cc4ff', bar(kDenkyoku))} opacity={0.9} />
-          {[0, 1, 2, 3].map((i) => (
-            <rect key={i} x={192 + (i % 2) * 40} y={94 + Math.floor(i / 2) * 32} width={24} height={20} rx={4} fill={lerpC('#7a8796', '#2f6dff', bar(kDenkyoku + i * 0.12))} />
-          ))}
-          <text x="405" y="70" fontSize="26" fontWeight="800" fill="#7a8796" style={{textDecoration: 'line-through'}} opacity={bar(kKokoro)}>心（考え）</text>
-          <text x="405" y="135" fontSize="28" fontWeight="900" fill="#2f6dff" opacity={bar(kKuchi)}>口・舌を</text>
-          <text x="405" y="170" fontSize="28" fontWeight="900" fill="#2f6dff" opacity={bar(kKuchi)}>動かそうとする</text>
-          <text x="405" y="205" fontSize="28" fontWeight="900" fill="#2f6dff" opacity={bar(kKuchi)}>信号</text>
-          <text x="150" y="245" fontSize="22" fontWeight="700" fill="#3a4656" opacity={bar(kDenkyoku)}>小さな電極（4つ）</text>
-        </svg>
-      </Board>
-      {/* 5行目：速さ */}
-      <Board o={speedO} src={SRC23} w={540}>
-        <Big s={30}>1分間に伝えられる語の数（英語）</Big>
-        {([['それまでの記録（手書きを読む方式）', 18, '#9aa7b6', k62 - 0.05], ['2023年の研究', 62, '#2f6dff', k62 + 0.3], ['ふつうの会話', 160, '#d99a3a', k3bai]] as [string, number, string, number][]).map(([l, v, c, kk]) => (
-          <div key={l} style={{marginTop: 14}}>
-            <div style={{fontSize: 26, fontWeight: 800, color: '#3a4656'}}>{l}</div>
-            <div style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: 4}}>
-              <div style={{height: 30, width: (v / 160) * 360 * bar(kk), background: c, borderRadius: 10}} />
-              <span style={{fontSize: 36, fontWeight: 900, opacity: bar(kk)}}>{v}</span>
-            </div>
-          </div>
-        ))}
-      </Board>
-      {/* 6行目：誤り */}
-      <Board o={errO} src={SRC23} w={600}>
-        <Small s={30}>単語の誤り</Small>
-        <Big s={92} c="#e0742a">23.8%</Big>
-        <Small s={28}>12万5千語の中から選ぶとき</Small>
-        <div style={{display: 'flex', gap: 10, marginTop: 14}}>
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{width: 74, height: 44, borderRadius: 10, background: i === 1 ? lerpC('#cfd8e6', '#ff9a3c', bar(k4go)) : '#cfd8e6'}} />
-          ))}
-        </div>
-        <Small s={26}>4語に1語は、まだちがう言葉</Small>
-      </Board>
-      {/* 7行目：2026年 */}
-      <Board o={n26O} src={SRC26} w={620}>
-        <Big s={54}>2026年・別の参加者</Big>
-        <Small s={30} c={bar(kHobo) > 0.5 ? '#26364a' : '#6a7482'}>家で、ほぼ2年（3,800時間以上）</Small>
-        <Small s={30} c={bar(kMail) > 0.5 ? '#26364a' : '#6a7482'}>研究者の手を借りずに使う</Small>
-      </Board>
-      {/* 8行目：56語・99% */}
-      <Board o={n56O} src={SRC26} w={720}>
-        <Small s={28}>家での平均</Small>
-        <Big s={70} c="#2f6dff">1分に56語</Big>
-        <div style={{opacity: bar(k99), marginTop: 10}}>
-          <Small s={28}>決まった文で試したとき</Small>
-          <Big s={52} c="#2f6dff">単語の99%以上が正しい</Big>
-        </div>
-      </Board>
-      {/* 9行目：課題 */}
-      <Board o={limO} w={620}>
-        <Big s={44}>まだ残る課題</Big>
-        {([['どちらの研究も、参加者は1人', kHitori], ['頭の手術が必要', kShujutsu], ['日本語での結果は、まだない', kNihon]] as [string, number][]).map(([l, kk]) => (
-          <div key={l} style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: 14, opacity: bar(kk), transform: `translateX(${(1 - bar(kk)) * -20}px)`}}>
-            <div style={{width: 18, height: 18, borderRadius: 9, background: '#e0742a'}} />
-            <span style={{fontSize: 36, fontWeight: 900}}>{l}</span>
-          </div>
-        ))}
-      </Board>
-
       {/* 字幕 */}
       {lines.map((ln, li) =>
         t >= ln.start - 0.2 && t < ln.start + ln.dur + 0.3 ? (
