@@ -36,10 +36,10 @@ export const ShortVoice: React.FC<{lines: Line[]; chars: CharLine[]; total: numb
         <div style={{fontSize: 104, whiteSpace: 'nowrap'}}>話そうとするだけで</div>
         <div style={{fontSize: 104, whiteSpace: 'nowrap'}}>言葉が<span style={{color: '#ffb85c'}}>文字</span>に</div>
       </div>
-      <div style={{position: 'absolute', left: '50%', transform: 'translateX(-50%)', top: 1478, whiteSpace: 'nowrap', background: 'rgba(40,34,30,0.72)', color: '#fff', borderRadius: 14, padding: '8px 20px', fontFamily: zheavy(), fontWeight: 900, fontSize: 30}}>たとえの家族（架空）</div>
+      <div style={{position: 'absolute', left: '50%', transform: 'translateX(-50%)', top: 1300, whiteSpace: 'nowrap', background: 'rgba(40,34,30,0.72)', color: '#fff', borderRadius: 14, padding: '8px 20px', fontFamily: zheavy(), fontWeight: 900, fontSize: 30}}>たとえの家族（架空）</div>
       {/* 字幕：中央より少し下、下の2割より上 */}
       {cur && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 1250, textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 10}px)`}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1110, textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 10}px)`}}>
           <span style={{display: 'inline-block', fontFamily: zheavy(), fontWeight: 900, fontSize: Math.min(60, Math.floor(980 / Math.max(1, cur.parts.reduce((n, q) => n + q.x.length, 0)))), color: '#fff', background: 'rgba(24,20,26,0.62)', borderRadius: 18, padding: '10px 28px 14px', WebkitTextStroke: '6px #18141a', paintOrder: 'stroke fill' as any, whiteSpace: 'nowrap', maxWidth: 1040}}>
             {cur.parts.map((pp, k) => (
               <span key={k} style={{color: pp.hi ? '#ffb85c' : '#fff'}}>{pp.x}</span>
@@ -48,8 +48,8 @@ export const ShortVoice: React.FC<{lines: Line[]; chars: CharLine[]; total: numb
         </div>
       )}
       {/* 誇張しないための一言（下の2割より上、中央） */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1420, textAlign: 'center'}}>
-        <span style={{display: 'inline-block', fontFamily: zheavy(), fontWeight: 900, fontSize: 32, color: '#fff', background: 'rgba(24,20,26,0.55)', borderRadius: 12, padding: '6px 18px'}}>研究の参加者は1人・頭の手術が必要・日本語はまだ</span>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1236, textAlign: 'center'}}>
+        <span style={{display: 'inline-block', fontFamily: zheavy(), fontWeight: 900, fontSize: 36, color: '#fff', background: 'rgba(24,20,26,0.55)', borderRadius: 12, padding: '6px 18px'}}>研究の参加者は1人・頭の手術が必要・日本語はまだ</span>
       </div>
     </AbsoluteFill>
   );

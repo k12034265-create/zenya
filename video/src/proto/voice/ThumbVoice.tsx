@@ -1,10 +1,10 @@
 // 声の回のサムネ3案（1280×720）。絵は Gemini（文字なし）、字は zheavy() だけ（Mac で書き出す）。
 import React from 'react';
-import {AbsoluteFill, Composition, Img, registerRoot, staticFile} from 'remotion';
+import {AbsoluteFill, Composition, Img, staticFile} from 'remotion';
 import {zheavy} from '../../zfonts';
 const stW = {WebkitTextStroke: '12px #14101a', paintOrder: 'stroke fill' as any};
 const stD = {WebkitTextStroke: '10px #fffaf0', paintOrder: 'stroke fill' as any};
-const T: React.FC<{v: number}> = ({v}) => (
+export const ThumbVoice: React.FC<{v: number}> = ({v}) => (
   <AbsoluteFill>
     <Img src={staticFile(`voice/thumb/bg${v}.jpg`)} style={{width: 1280, height: 720}} />
     {v === 1 && (
@@ -33,10 +33,10 @@ const T: React.FC<{v: number}> = ({v}) => (
     )}
   </AbsoluteFill>
 );
-registerRoot(() => (
+export const ThumbComps: React.FC = () => (
   <>
     {[1, 2, 3].map((v) => (
-      <Composition key={v} id={`VTHUMB${v}`} component={T as any} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{v}} />
+      <Composition key={v} id={`VTHUMB${v}`} component={ThumbVoice as any} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{v}} />
     ))}
   </>
-));
+);
