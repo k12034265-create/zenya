@@ -14,7 +14,8 @@ export const bgmVolume = (t: number, totalSec: number) => {
   return base * tail;
 };
 
-export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string}> = ({totalFrames, fps = 30, src = BGM_FILE}) => {
+// gain：回ごとの全体の音量（声との差が足りないとき 0.8 などで下げる。頭とその後の段差は変えない）
+export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string; gain?: number}> = ({totalFrames, fps = 30, src = BGM_FILE, gain = 1}) => {
   const seg = Math.floor(BGM_SEC * fps);
   const totalSec = totalFrames / fps;
   const n = Math.ceil(totalFrames / seg);
@@ -22,7 +23,7 @@ export const BgmTrack: React.FC<{totalFrames: number; fps?: number; src?: string
     <>
       {Array.from({length: n}, (_, k) => (
         <Sequence key={'bgm' + k} from={k * seg} durationInFrames={seg} layout="none">
-          <Audio src={staticFile(src)} volume={(fr: number) => bgmVolume((fr + k * seg) / fps, totalSec)} />
+          <Audio src={staticFile(src)} volume={(fr: number) => gain * bgmVolume((fr + k * seg) / fps, totalSec)} />
         </Sequence>
       ))}
     </>
