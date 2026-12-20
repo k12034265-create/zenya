@@ -137,6 +137,7 @@ export const Tri: React.FC<{p: [V3, V3, V3]; col: string; o: number; y?: number}
 };
 
 // 紙の塔（AIが自分で作った問題の山）。grow 0..1 で伸びる。gold 0..1 で約9%の段が金色に光る
+const PLAZA_TREE_A = [-1.25, 1.25, -2.2, 2.2, 0.0]; // Plaza の木と同じ角度
 type TowerDef = {x: number; z: number; rot: number; h: number; w: number};
 export const towers: TowerDef[] = (() => {
   const out: TowerDef[] = [];
@@ -148,6 +149,7 @@ export const towers: TowerDef[] = (() => {
       const R = DECK_R + 2.9 + rnd(i * 3 + k * 37) * (3.5 + k * 0.1);
       const x = Math.sin(a) * R, z = -Math.cos(a) * R;
       if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.9 * (o.w + w) + 0.25)) continue;
+      if (PLAZA_TREE_A.some((ta) => Math.hypot(Math.sin(ta) * (DECK_R + 0.9) - x, -Math.cos(ta) * (DECK_R + 0.9) - z) < 1.9 + 0.9 * w)) continue; // 木の葉と重ねない
       out.push({x, z, rot: -a + (rnd(i) - 0.5) * 0.4, h: 3 + rnd(i * 7) * 7, w});
       break;
     }
