@@ -119,7 +119,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const sunI = rampN([1.15, 1.45, 1.35, 1.05], ph);
   const hemiI = rampN([0.9, 0.95, 0.85, 0.7], ph);
   const sunPos: V3 = [rampN([-9, -4, 6, 12], ph), rampN([10, 14, 9, 4.5], ph), rampN([6, 4, 3, -2], ph)];
-  const lamps = eo(ip(t, [kSaki - 0.2, kSaki + 0.8], [0, 1]));
+  const lamps = eo(ip(t, [kSaki + 0.03, kSaki + 0.6], [0, 1]));
 
   // ---- 物の状態 ----
   // 塔：最初は低い → 自分で問題を作るたび少しずつ → 「1億問」で一気に
@@ -154,7 +154,7 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const adK = eo(ip(t, [kHojo, kHojo + 0.9], [0, 1]));
   const tick1 = eo(ip(t, [kKigou, kKigou + 0.35], [0, 1]));
   const tick2 = eo(ip(t, [kKigou + 0.7, kKigou + 1.05], [0, 1]));
-  const flip = sm(ip(t, [kIppo, kIppo + 1.8], [0, 1]));
+  const flip = eo(ip(t, [kIppo + 0.03, kIppo + 1.6], [0, 1]));
   const triO = eo(ip(t, [kIppo - 0.3, kIppo], [0, 1])) * (1 - ip(t, [E(5) + 0.6, L(6).start + 0.6], [0, 1]));
   const angK = eo(ip(t, [kIppo + 1.8, kIppo + 2.2], [0, 1]));
   // 6行目：30枚の黒板
@@ -196,20 +196,20 @@ export const GEOF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   // 語の直後に物を照らす光
   const cueLights: {k: number; p: V3; c: string; pow: number; d: number}[] = [
     {k: kToki, p: [0, 1.6, -0.5], c: '#ffd36a', pow: 5, d: 9},
-    {k: kTomatta, p: [STU[0], 1.6, STU[2]], c: '#fff1d0', pow: 2, d: 3},
+    {k: kTomatta, p: [STU[0], 1.6, STU[2]], c: '#fff1d0', pow: 6, d: 4},
     {k: kIppon, p: [0, 1.2, -0.5], c: '#ffd36a', pow: 5, d: 7},
     {k: kJibun, p: [SHOP[0], 1.4, SHOP[2]], c: '#bcd6ff', pow: 3, d: 5},
-    {k: kSen, p: [5.5, 1.2, -0.7], c: '#bcd6ff', pow: 5, d: 5},
+    {k: kSen, p: [5.5, 1.2, -0.7], c: '#bcd6ff', pow: 10, d: 6},
     {k: kOku, p: [2, 6, -12], c: '#fff1d0', pow: 4, d: 18},
-    {k: k900, p: [2, 5, -14], c: '#ffc845', pow: 7, d: 20},
+    {k: k900, p: [2, 5, -14], c: '#ffc845', pow: 12, d: 22},
     {k: kKoko, p: [Dm[0], 1.0, Dm[2]], c: '#ffd36a', pow: 3, d: 4},
     {k: kHojo, p: [0, 1.4, -0.5], c: '#ffd36a', pow: 5, d: 6},
     {k: kKigou, p: [0, 1.6, 0], c: '#fff6dc', pow: 5, d: 7},
-    {k: kIppo, p: [-1.2, 1.4, 0], c: '#7fb0ff', pow: 6, d: 6},
+    {k: kIppo, p: [-1.2, 1.4, 0], c: '#7fb0ff', pow: 10, d: 7},
     {k: k25, p: [0, 2.2, -6.5], c: '#ffd36a', pow: 3, d: 8},
     {k: k10, p: [-3.4, 3.0, -8.0], c: '#ffffff', pow: 6, d: 9},
     {k: kUke, p: [MINE[0], 1.2, MINE[2] - 0.6], c: '#ffd36a', pow: 5, d: 4},
-    {k: kJisen, p: [MINE[0], 1.4, MINE[2]], c: '#ffd36a', pow: 6, d: 5},
+    {k: kJisen, p: [MINE[0], 1.4, MINE[2]], c: '#ffd36a', pow: 10, d: 6},
     {k: kKika, p: [0, 1.5, 0], c: '#fff1d0', pow: 3, d: 7},
   ];
 

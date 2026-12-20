@@ -140,10 +140,17 @@ export const Tri: React.FC<{p: [V3, V3, V3]; col: string; o: number; y?: number}
 type TowerDef = {x: number; z: number; rot: number; h: number; w: number};
 export const towers: TowerDef[] = (() => {
   const out: TowerDef[] = [];
+  // 塔どうし・木と重ならないよう、置く前に距離を確かめる（幾何検査で塔の食い込みが出た 12/20）
   for (let i = 0; i < 34; i++) {
-    const a = -1.45 + (i / 33) * 2.9 + (rnd(i * 5) - 0.5) * 0.05;
-    const R = DECK_R + 2.0 + rnd(i * 3) * 3.5;
-    out.push({x: Math.sin(a) * R, z: -Math.cos(a) * R, rot: -a + (rnd(i) - 0.5) * 0.4, h: 3 + rnd(i * 7) * 7, w: 1.0 + rnd(i * 11) * 0.5});
+    const w = 1.0 + rnd(i * 11) * 0.5;
+    for (let k = 0; k < 40; k++) {
+      const a = -1.45 + (i / 33) * 2.9 + (rnd(i * 5 + k * 101) - 0.5) * (0.05 + k * 0.01);
+      const R = DECK_R + 2.9 + rnd(i * 3 + k * 37) * (3.5 + k * 0.1);
+      const x = Math.sin(a) * R, z = -Math.cos(a) * R;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.9 * (o.w + w) + 0.25)) continue;
+      out.push({x, z, rot: -a + (rnd(i) - 0.5) * 0.4, h: 3 + rnd(i * 7) * 7, w});
+      break;
+    }
   }
   return out;
 })();
@@ -359,8 +366,8 @@ export const Sign: React.FC<{p: V3; rot: number; w: number; h: number; tex: THRE
   <group position={p} rotation={[0, rot, 0]}>
     <Blob s={[w * 0.4, 0.4]} o={0.8} />
     {[-w * 0.38, w * 0.38].map((x) => (
-      <mesh key={x} position={[x, post / 2, -0.04]}>
-        <cylinderGeometry args={[0.07, 0.08, post, 12]} />
+      <mesh key={x} position={[x, (post - 0.1) / 2, -0.04]}>
+        <cylinderGeometry args={[0.07, 0.08, post - 0.1, 12]} />
         <meshStandardMaterial color="#8a5c38" roughness={0.85} />
       </mesh>
     ))}
