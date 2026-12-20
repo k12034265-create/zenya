@@ -492,6 +492,7 @@ const HOUSES: [number, number, number, string, string, number][] = [];
       const x = 8 + c * 5.4 + (rnd(i) - 0.5) * 0.8;
       if (Math.abs(x - 27) < 2.6) continue;
       if (x > 39 && z < -30) continue; // 手前の通りは人の場面として空ける（2軒は別に置く）
+      if (z === -41.6 && Math.abs(x - 35.2) < 2) continue; // 母の家（本番10分の FHouse）の場所は空ける
       const kind0 = (i * 3 + Math.floor(rnd(i + 21) * 2)) % 5;
       const low = z > -36 && z < -32 && x > 28; // 最後のカット（家族の後ろ）の手前の家は低い形だけ
       HOUSES.push([x, z + (rnd(i + 8) - 0.5) * 0.6, face + (rnd(i + 3) - 0.5) * 0.25, WALLS[(i * 4) % 9], ROOFS[(i * 5) % 8], low ? (kind0 % 2 === 0 ? 0 : 2) : kind0]);
@@ -606,7 +607,7 @@ const BoxHouse: React.FC<{wall: string; glow: number}> = ({wall, glow}) => {
   return (
     <group>
       <RBox w={w + 0.06} h={0.08} d={d + 0.06} r={0.02} at={[0, 0, 0]} color="#cfc6b8" shadow={false} />
-      <RBox w={w} h={h} d={d} r={0.03} at={[0, 0.08, 0]} color={wall} shadow={false} />
+      <RBox w={w} h={h} d={d} r={0.03} at={[0, 0.08, 0]} color={wall} shadow={false} sink />
       <RBox w={w + 0.04} h={0.07} d={d + 0.04} r={0.015} at={[0, 0.08 + h, 0]} color="#e8e8e4" shadow={false} sink />
       {[0.42, 0.95].map((y) => (
         <mesh key={y} position={[-0.18, 0.08 + y, d / 2 + 0.006]} userData={{lintSkip: true}}>

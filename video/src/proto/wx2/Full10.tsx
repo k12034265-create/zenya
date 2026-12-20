@@ -33,7 +33,7 @@ const CAL_A = Math.PI * 0.6;
 const CAL_P: V3 = [Math.sin(CAL_A) * 8.86, 4.0, Math.cos(CAL_A) * 8.86];
 // 母の家（町の奥の2階建ての前）
 const MOM_HOUSE: V3 = [35.2, -6, -42.4];
-const MOM_AT: V3 = [35.9, -6, -39.9];
+const MOM_AT: V3 = [35.9, -6, -39.5];
 
 // 区分の印（画面の右上）：本物の記録・作り話・しくみ・予測
 type Kind = '記録' | '作り話' | 'しくみ' | '予測' | '';
@@ -609,7 +609,7 @@ const Mom: React.FC<{t: number; sh: string; k49m: number; k54: number; k52c: num
       <FHouse at={MOM_HOUSE} wall="#e9d6b8" roof="#7a5a4a" boards={t > k52c ? 1 : 0} w={1.3} h={0.95} d={1.05} upper />
       {/* 庭の鉢と小さな花壇 */}
       <RBox w={0.5} h={0.4} d={0.5} r={0.08} at={[MOM_HOUSE[0] + 2.0, -6, MOM_HOUSE[2] + 2.0]} color="#b5694a" shadow={false} />
-      <mesh position={[MOM_HOUSE[0] + 2.0, -5.35, MOM_HOUSE[2] + 2.0]}>
+      <mesh position={[MOM_HOUSE[0] + 2.0, -5.35, MOM_HOUSE[2] + 2.0]} userData={{allowSink: true}}>
         <sphereGeometry args={[0.36, 16, 12]} />
         <meshStandardMaterial color="#5f8f4e" roughness={0.9} />
       </mesh>
@@ -801,8 +801,8 @@ const Racks: React.FC<{t: number; k10e: number}> = ({t, k10e}) => (
       </group>
     ))}
     {/* 電気のメーター */}
-    <group position={[1.35, 0.9, 0.2]}>
-      <RBox w={0.5} h={0.5} d={0.12} r={0.04} at={[0, -0.25, 0]} color="#e8dcc6" shadow={false} />
+    <group position={[1.35, 0.9, 0.32]}>
+      <RBox w={0.5} h={0.5} d={0.12} r={0.04} at={[0, -0.25, 0]} color="#e8dcc6" shadow={false} sink />
       <mesh position={[0, 0, 0.07]} rotation={[0, 0, 0.9 - 1.8 * eo(ip(t, [k10e, k10e + 0.8], [0, 1])) + 0.05 * Math.sin(t * 20)]} userData={{lintSkip: true}}>
         <planeGeometry args={[0.02, 0.36]} />
         <meshBasicMaterial color="#c0392b" />
