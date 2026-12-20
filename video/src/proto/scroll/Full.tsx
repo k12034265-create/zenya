@@ -103,7 +103,7 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   const last = t > kSaigoDan ? eo(ip(t, [kSaigoDan, kSaigoDan + 0.4], [0, 1])) * (1 - ip(t, [L(7).start - 0.4, L(7).start], [0, 1])) : 0;
   const colN = t > k20 - 0.3 ? Math.round(ip(t, [k20 - 0.3, kSaigoMade + 0.6], [1, BAND.cols])) : 0;
   const rulerK = eo(ip(t, [kKobushi, k14 + 0.2], [0, 1]));
-  const rulerO = t > kKobushi - 0.1 ? 1 - ip(t, [L(6).start - 0.3, L(6).start + 0.2], [0, 1]) : 0;
+  const rulerO = t > kKobushi - 0.1 ? 1 - ip(t, [L(5).start - 0.3, L(5).start + 0.1], [0, 1]) : 0;
   const tagsN = t > k20 ? ip(t, [k20, kSaigoMade + 0.6], [0, BAND.cols]) : 0;
   const chalkW = ip(t, [kSuhyaku - 0.6, kSuhyaku + 0.5], [0, 1]);
   // 光：朝のほの暗さ(0) → 日が差す(1)
@@ -166,6 +166,8 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         <ambientLight intensity={0.12} />
         {/* 作業台の灯り・つり下げの灯り（暖色、暮らしの光） */}
         <pointLight position={[0.8, TOPL + 0.42, 0.05]} intensity={1.6 * lampOn} distance={2.2} decay={1.6} color="#ffc27a" />
+        {/* 炭の巻物の輪郭を拾う青みの縁の光（冒頭の寄りと棚の場面で黒く潰れないように） */}
+        <pointLight position={[sc[0] - 0.35, sc[1] + 0.45, sc[2] - 0.45]} intensity={0.9 * (1 - xray)} distance={1.4} decay={1.5} color="#b9cdf0" />
         <pointLight position={[-1.7, 2.2, 1.4]} intensity={2.4} distance={4.5} decay={1.4} color="#ffcf8f" />
         {xray > 0.01 && <pointLight position={[sc[0], sc[1] + 0.12, sc[2] + 0.1]} intensity={0.7 * xray} distance={0.8} color="#8fd0ff" />}
         {cueLights.map((c, i) => {

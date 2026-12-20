@@ -4,7 +4,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
-import {RBox, Shade} from '../../SoftKit';
+import {Magnifier, RBox, Shade} from '../../SoftKit';
 import {Plant, Mug, Bookshelf, WallClock, OpenNotebook, Pen, DeskLamp} from '../../RoomKit';
 import {canvasTex, rnd, V3} from '../wx/WX';
 import {fbm} from '../wx2/Art';
@@ -338,7 +338,7 @@ export const Band: React.FC<{un: number; reveal: number; ghost: number; last: nu
         const x = BAND.x0 + cw * (BAND.cols - 0.5);
         const z = BAND.z - ((x - cx) * (x - cx)) / (2 * 5.5) + 0.012;
         return (
-          <mesh position={[x, BAND.y + 0.01, z]} rotation={[0, -Math.atan((x - cx) / 5.5), 0]} userData={{lintSkip: true}}>
+          <mesh position={[x, BAND.y + 0.01, z]} rotation={[0, -Math.atan((x - cx) / 5.5), 0]} scale={[(cw * 1.02) / 0.205, (BAND.h * 1.04) / 0.205, 1]} userData={{lintSkip: true}}>
             <ringGeometry args={[0.13, 0.145, 4, 1, Math.PI / 4]} />
             <meshBasicMaterial color="#ffd27a" transparent opacity={last} toneMapped={false} side={THREE.DoubleSide} />
           </mesh>
@@ -358,7 +358,7 @@ export const Checks: React.FC<{n: number}> = ({n}) => {
         const k = Math.min(1, n - i);
         return (
           <mesh key={i} position={[x, BAND.y - BAND.h / 2 - 0.05, z]} scale={0.6 + 0.4 * k} userData={{lintSkip: true}}>
-            <circleGeometry args={[0.016, 20]} />
+            <circleGeometry args={[0.03, 24]} />
             <meshBasicMaterial color="#7fd88a" toneMapped={false} />
           </mesh>
         );
@@ -524,7 +524,7 @@ export const Room: React.FC<{sun: number; lamp: number}> = ({sun, lamp}) => {
       {/* 光の柱（窓から作業台の手前の床へ）と、床の光のだまり */}
       <mesh position={[WINDOW.x * 0.55, 1.45, -1.35]} rotation={[0.72, 0, 0.32]} userData={{lintSkip: true}}>
         <cylinderGeometry args={[0.42, 0.95, 3.9, 24, 1, true]} />
-        <meshBasicMaterial color="#ffe2a8" transparent opacity={0.02 + 0.06 * sun} toneMapped={false} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color="#ffe2a8" transparent opacity={0.01 + 0.035 * sun} toneMapped={false} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0.3]} position={[0.45, 0.008, 0.25]} userData={{lintSkip: true}}>
         <circleGeometry args={[0.95, 40]} />
@@ -626,7 +626,7 @@ export const Desk: React.FC<{lampOn: number}> = ({lampOn}) => (
       <RBox key={'bk' + i} w={0.26 - i * 0.02} h={0.045} d={0.19} r={0.006} at={[0.75, TOP + i * 0.045, -0.1]} rotY={i * 0.15} color={['#5a7a5a', '#a0523a', '#3a5068'][i]} shadow={false} />
     ))}
     <Plant at={[0.55, TOP, -0.12]} s={0.55} seed={6} />
-    <Frame at={[-0.2, TOP + 0.09, -0.12]} w={0.16} h={0.12} seed={0} standing rotY={0.2} />
+    <Magnifier at={[-0.18, TOP, -0.1]} s={0.6} rotY={0.4} />
   </group>
 );
 
@@ -734,8 +734,8 @@ export const Chalkboard: React.FC<{at: V3; rotY: number; w: number; l1: string; 
       </mesh>
       {[-1, 1].map((k) => <RBox key={k} w={0.04} h={0.62} d={0.04} r={0.01} at={[k * 0.28, 0, 0]} color="#6a4428" shadow={false} />)}
     </group>
-    <group rotation={[0.3, 0, 0]} position={[0, 0, -0.6]}>
-      <RBox w={0.04} h={1.4} d={0.03} r={0.01} at={[0, 0, -0.02]} color="#6a4428" shadow={false} />
+    <group rotation={[0.3, 0, 0]} position={[0, 0, -0.75]}>
+      <RBox w={0.04} h={1.3} d={0.03} r={0.01} at={[0, 0, -0.02]} color="#6a4428" shadow={false} />
     </group>
   </group>
 );
