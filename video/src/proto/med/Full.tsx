@@ -368,19 +368,18 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             s={PS}
             pose={shot === 'learn' ? 'lookUp' : shot === 'dish' ? (t > kTome ? 'fistUp' : 'pipette') : shot === 'record' ? (t < kMouse + 0.3 ? 'present' : 'think') : shot === 'rack' ? (t < k283 + 0.15 ? 'present' : 'pipette') : shot === 'desk' && t > kMrsa ? 'think' : 'microscope'}
             outfit="labcoat"
-            hairStyle="layered"
-            hair="#2e2622"
-            glasses="square3d"
+            hairStyle="dad"
+            hair="#3b2c24"
             face={resFace as any}
             t={t}
           />
         )}
-        {shot === 'wide' && <Person2 at={[-0.7, 0, -1.9]} rotY={Math.PI * 0.95} s={PS} pose="lookUp" outfit="labcoat" hairStyle="layered" hair="#2e2622" glasses="square3d" face="awe" t={t} />}
+        {shot === 'wide' && <Person2 at={[-0.7, 0, -1.9]} rotY={Math.PI * 0.95} s={PS} pose="lookUp" outfit="labcoat" hairStyle="dad" hair="#3b2c24" face="awe" t={t} />}
         {(shot === 'next' || shot === 'final') && (
-          <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="layered" hair="#2e2622" glasses="square3d" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
+          <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="dad" hair="#3b2c24" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
         )}
         {/* 同僚（奥の机で記録を整理） */}
-        {shot !== 'record' && shot !== 'wide' && <Person2 at={[-4.75, 0, -0.6]} rotY={-Math.PI / 2} s={PS} pose="clipboard" outfit="labcoat" hairStyle="short" hair="#4a3a30" face="focus" t={t} />}
+        {shot !== 'record' && shot !== 'wide' && <Person2 at={[-4.75, 0, -0.6]} rotY={-Math.PI / 2} s={PS} pose="clipboard" outfit="labcoat" hairStyle="bobA" hair="#6b4a36" face="focus" t={t} />}
 
         <Aka at={akaP} s={akaS} power={akaPow} f={f} />
         {/* 点数の波の輪 */}

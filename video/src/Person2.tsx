@@ -88,7 +88,7 @@ export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],br
 // 髪型（Hair2）：旧7種（short・bob・long・pony・bun・twin・bald）＋ side（七三）・bangs（ぱっつん）・spiky（つんつん）・curly（くせ毛）・afro・buzz（坊主）
 //   ・wavy（ゆるい長め）・braid（三つ編み）・receding（おでこが広い年配の男性）・manbun（後ろでまとめる）・perm（年配の女性のパーマ）
 // =====================================================================
-export type Hair2Style='layered'|'short'|'bob'|'long'|'pony'|'bun'|'twin'|'bald'|'side'|'bangs'|'spiky'|'curly'|'afro'|'buzz'|'wavy'|'braid'|'receding'|'manbun'|'perm';
+export type Hair2Style='layered'|'dad'|'crop'|'bobA'|'lowbun'|'pony2'|'gray'|'short'|'bob'|'long'|'pony'|'bun'|'twin'|'bald'|'side'|'bangs'|'spiky'|'curly'|'afro'|'buzz'|'wavy'|'braid'|'receding'|'manbun'|'perm';
 export const HAIRS2:Hair2Style[]=['short','side','bangs','spiky','curly','afro','buzz','bob','long','wavy','pony','braid','bun','twin','manbun','perm','receding','bald'];
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 // 髪の筋の模様（つむじから下へ流れる筋と、つやの帯）。球の u=周り・v=上から下 に貼る
@@ -114,7 +114,8 @@ const strandTexFine=()=>{if(strandTexF)return strandTexF;const c=document.create
   for(const [y0,y1,a] of [[30,90,0.32],[120,150,0.15]] as [number,number,number][]){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,`rgba(255,255,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,y0,256,y1-y0);}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,1);strandTexF=t;return t;};
 export const Hair2:React.FC<{style:Hair2Style,H:number,color:string,fine?:boolean}>=({style,H,color,fine})=>{
-  const m=fine?<meshStandardMaterial color={color} roughness={0.95} side={THREE.DoubleSide}/>:<meshStandardMaterial color={color} map={strandTex()} roughness={0.6} side={THREE.DoubleSide}/>;
+  const NATS=['dad','crop','bobA','lowbun','pony2','gray'];
+  const m=fine?<meshStandardMaterial color={color} roughness={0.95} side={THREE.DoubleSide}/>:<meshStandardMaterial color={color} map={strandTex()} roughness={NATS.includes(style)?0.95:0.6} side={THREE.DoubleSide}/>;
   const md=<meshStandardMaterial color={shade(color,0.85)} roughness={0.9}/>;
   const FRONT=0.95;
   // 頭の上の部分（おでこの上まで）＋横と後ろ（えり足まで・顔の前は空ける）。傾けない
@@ -133,6 +134,25 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string,fine?:boolea
   // すその毛束：帽子のような水平の切れ目を、毛先の並びに変える（顔の前は空ける）
   const hem=(th:number,len=0.3,from=1.05,n=12,k=1.06)=>{const N=fine?n+2:n;return Array.from({length:N},(_,i)=>{const a=from+((Math.PI*2-from*2)*i)/(N-1);
     return <Lock key={'h'+i} H={H} R={k+(fine?(i%2)*0.015:0)} a={a} th={Math.PI*th-0.05} len={len*(fine?0.55+0.9*rnd(i+29):0.7+0.6*rnd(i+29))} w={fine?0.32:0.24} curl={fine?0.03+0.08*rnd(i+31):0.04} mat={m}/>;});};
+  // ---- 自然な髪（2026-12-20）：頭の形に沿う薄い殻（前を上げて生え際を出す）＋えり足＋毛束（前髪・分け目・ボリューム）。泡の塊・厚い殻・かつらの縁を作らない ----
+  type L5=[number,number,number,number,number,number,number,number,number,number]; // x,y,z（H単位）, rx,ry,rz, sx,sy,sz, r
+  const lk=(v:L5,i:number,mat=m)=><mesh key={'lk'+i} position={[v[0]*H,v[1]*H,v[2]*H]} rotation={[v[3],v[4],v[5]]} scale={[v[6],v[7],v[8]]} {...SK}><sphereGeometry args={[H*v[9],24,14]}/>{mat}</mesh>;
+  const nat=(o:{tilt:number,k?:number,nape?:number,locks:L5[],bob?:number,bun?:'low'|'pony',temple?:string})=>{const k=o.k??1.035;return <group>
+    <group rotation={[-o.tilt,0,0]}><mesh {...SK}><sphereGeometry args={[H*k,36,16,0,Math.PI*2,0,Math.PI*0.5]}/>{m}</mesh></group>
+    {/* えり足：後ろ半分だけ、首の上まで下ろす */}
+    <mesh {...SK}><sphereGeometry args={[H*(k-0.006),36,10,Math.PI/2+1.5,Math.PI*2-3.0,Math.PI*0.45,Math.PI*((o.nape??0.66)-0.45)]}/>{m}</mesh>
+    {/* 耳の上の横：前の端を耳の前で斜めに */}
+    {[-1,1].map(q=><mesh key={'sd'+q} position={[q*H*0.8,H*0.18,-H*0.05]} rotation={[0,0,q*0.15]} scale={[0.35,0.75,1.0]} {...SK}><sphereGeometry args={[H*0.48,20,12]}/>{m}</mesh>)}
+    {o.bob&&<group>
+      <mesh {...SK}><sphereGeometry args={[H*1.1,36,16,Math.PI/2+1.05,Math.PI*2-2.1,Math.PI*0.3,Math.PI*(o.bob-0.3)]}/>{m}</mesh>
+      <group position={[0,Math.cos(Math.PI*o.bob)*H*1.1,0]} rotation={[Math.PI/2,0,0]}><mesh rotation={[0,0,Math.PI/2+1.05]} {...SK}><torusGeometry args={[H*Math.sin(Math.PI*o.bob)*1.08,H*0.08,10,40,Math.PI*2-2.1]}/>{m}</mesh></group></group>}
+    {o.bun==='low'&&<group>{lk([0,-0.2,-1.08,0,0,0,1.15,1,0.95,0.36],90)}{lk([0,-0.2,-0.9,0,0,0,1.35,0.4,0.4,0.36],91,md)}</group>}
+    {o.bun==='pony'&&<group>{lk([0,0.05,-1.05,0,0,0,0.9,0.7,0.7,0.24],92,md)}<mesh position={[0,-H*0.55,-H*1.2]} rotation={[0.25,0,0]} {...SK}><capsuleGeometry args={[H*0.2,H*0.9,6,14]}/>{m}</mesh></group>}
+    {o.temple&&[-1,1].map(q=><mesh key={'tp'+q} position={[q*H*0.9,H*0.25,H*0.12]} scale={[0.3,0.7,0.6]} {...SK}><sphereGeometry args={[H*0.3,14,10]}/><meshStandardMaterial color={o.temple} map={strandTex()} roughness={0.7}/></mesh>)}
+    {o.locks.map((v,i)=>lk(v,i))}
+  </group>;};
+  // 分け目つきの短髪（大人の男性）。前髪は横へ流し、てっぺんに少しボリューム
+  const SIDE_PART:L5[]=[[0.12,0.8,0.42,0.55,0.15,-0.32,1.75,0.5,1.05,0.36],[-0.42,0.78,0.38,0.55,0,0.4,1.1,0.42,0.9,0.3],[0.05,0.95,-0.1,0,0,0,1.6,0.45,1.5,0.4]];
   switch(style){
     case 'bald':return <mesh position={[0,0,-0.002]} {...SK}><sphereGeometry args={[H*1.05,24,10,Math.PI/2+FRONT+0.35,Math.PI*2-FRONT*2-0.7,Math.PI*0.36,Math.PI*0.2]}/>{m}</mesh>;
     case 'receding':return <group><mesh position={[0,0,-0.002]} {...SK}><sphereGeometry args={[H*1.05,24,12,Math.PI/2+FRONT+0.1,Math.PI*2-FRONT*2-0.2,Math.PI*0.22,Math.PI*0.34]}/>{m}</mesh>
@@ -155,6 +175,12 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string,fine?:boolea
       <mesh position={[0,-H*1.6,-H*1.17]} {...SK}><sphereGeometry args={[H*0.09,8,6]}/><M c="#d9584a"/></mesh></group>;
     case 'manbun':return <group>{cap(1.06,0.36,0.68,1.1)}<mesh position={[0,H*0.55,-H*0.95]} {...SK}><sphereGeometry args={[H*0.3,14,10]}/>{m}</mesh></group>;
     case 'perm':return <group>{cap(1.08,0.36,0.6,1.05)}{blobs(34,0.3,H*1.12,23,0.05,1.35)}</group>;
+    case 'dad':return nat({tilt:0.4,locks:SIDE_PART,temple:shade(color,1.6)});
+    case 'gray':return nat({tilt:0.55,locks:[[0.1,0.88,0.2,0.4,0.1,-0.25,1.6,0.35,1.2,0.34]],nape:0.62});
+    case 'crop':return nat({tilt:0.3,locks:[[0.1,0.66,0.66,0.75,0.1,-0.25,1.7,0.45,0.75,0.33],[-0.32,0.62,0.66,0.75,-0.1,0.3,1.2,0.42,0.7,0.28],[0,0.92,0.15,0.2,0,0,1.6,0.5,1.5,0.4]]});
+    case 'bobA':return nat({tilt:0.36,bob:0.66,locks:[[-0.3,0.66,0.62,0.6,-0.2,0.5,1.4,0.45,0.6,0.33],[0.3,0.66,0.62,0.6,0.2,-0.5,1.4,0.45,0.6,0.33]]});
+    case 'lowbun':return nat({tilt:0.36,bun:'low',nape:0.6,locks:[[-0.34,0.68,0.6,0.6,-0.2,0.55,1.4,0.42,0.6,0.32],[0.34,0.68,0.6,0.6,0.2,-0.55,1.4,0.42,0.6,0.32]]});
+    case 'pony2':return nat({tilt:0.34,bun:'pony',nape:0.6,locks:[[-0.05,0.6,0.68,0.55,0,0.35,1.9,0.48,0.6,0.33]]});
     case 'layered':{ // 2026-12-20 薬の試作：殻に見えないよう、下地を小さく・毛束を3段に重ね、生え際を見せる流した前髪
       const ring=(n:number,th:number,len:number,w:number,curl:number,k:number,seed:number,face=0.95)=>Array.from({length:n},(_,i)=>{
         const a=face+((Math.PI*2-face*2)*i)/(n-1)+(rnd(seed+i)-0.5)*0.12;
