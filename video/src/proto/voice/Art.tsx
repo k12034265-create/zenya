@@ -297,6 +297,8 @@ export const Room: React.FC<RoomState> = ({ph, lamp, hour, season, month = 11}) 
           <meshBasicMaterial color="#ffd28a" transparent opacity={sunPatch} depthWrite={false} toneMapped={false} />
         </mesh>
       )}
+      {/* 壁に付けた物（額・時計・棚・灯り）は壁から浮かせない：まとめて取り付け扱い */}
+      <group userData={{float: true}}>
       {/* 天井と、壁の上の回り縁 */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, WALL_H, 0.8]} userData={{lintSkip: true}}>
         <planeGeometry args={[9, 7]} />
@@ -322,8 +324,8 @@ export const Room: React.FC<RoomState> = ({ph, lamp, hour, season, month = 11}) 
         </mesh>
       ))}
       {/* 腰板 */}
-      <RBox w={9} h={0.9} d={0.04} r={0.01} at={[0, 0, WIN.z + 0.02]} color="#b98a5e" shadow={false} />
-      <RBox w={9} h={0.05} d={0.07} r={0.01} at={[0, 0.9, WIN.z + 0.03]} color="#8f6440" shadow={false} />
+      <RBox w={9} h={0.7} d={0.04} r={0.01} at={[0, 0, WIN.z + 0.02]} color="#b98a5e" shadow={false} />
+      <RBox w={9} h={0.05} d={0.07} r={0.01} at={[0, 0.7, WIN.z + 0.03]} color="#8f6440" shadow={false} />
       {/* 窓の外の景色（時刻を重ねて移す）・季節・窓枠・窓台 */}
       <mesh position={[WIN.x, WIN.y + 0.1, WIN.z - 1.2]} userData={{lintSkip: true}}>
         <planeGeometry args={[WIN.w * 2.0, WIN.h * 1.9]} />
@@ -431,6 +433,7 @@ export const Room: React.FC<RoomState> = ({ph, lamp, hour, season, month = 11}) 
       </group>
       {/* 右：大きな鉢植え */}
       <Plant at={[3.3, 0, -1.9]} s={2.4} seed={7} />
+      </group>
       {/* ラグ */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0.25]} userData={{lintSkip: true}}>
         <planeGeometry args={[3.4, 2.4]} />
@@ -503,7 +506,7 @@ export const Table: React.FC<{tab: number; screen?: THREE.Texture | null}> = ({t
     {/* 父の前のタブレット（立てて置く） */}
     <group position={[-0.5, TOP, 0.58]} rotation={[0, Math.PI / 2 + 0.25, 0]}>
       <RBox w={0.06} h={0.03} d={0.12} r={0.01} at={[0, 0, -0.05]} color="#3a3f48" shadow={false} />
-      <group position={[0, 0.02, 0]} rotation={[-0.3, 0, 0]}>
+      <group position={[0, 0.04, 0]} rotation={[-0.3, 0, 0]}>
         <RBox w={0.36} h={0.25} d={0.015} r={0.015} at={[0, 0, 0]} color="#262a31" shadow={false} />
         <mesh position={[0, 0.125, 0.009]} userData={{lintSkip: true}}>
           <planeGeometry args={[0.33, 0.22]} />

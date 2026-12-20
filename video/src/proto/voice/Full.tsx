@@ -107,7 +107,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     {id: 'over', from: L(2).start - 0.15, to: L(4).start - 0.15, a: {pos: [2.35, 1.6, 2.0], look: [-1.0, 1.1, 0.15]}, b: {pos: [2.1, 1.55, 1.75], look: [-1.0, 1.1, 0.2]}, fov: 40},
     {id: 'profile', from: L(4).start - 0.15, to: L(5).start - 0.15, a: {pos: [-0.2, 1.4, 3.0], look: [-1.2, 1.1, 0.2]}, b: {pos: [-0.3, 1.38, 2.6], look: [-1.2, 1.1, 0.2]}, fov: 40},
     {id: 'tablet', from: L(5).start - 0.15, to: L(6).start - 0.15, a: {pos: [0.65, 1.55, 2.8], look: [-0.15, 1.15, 0.2]}, b: {pos: [0.5, 1.5, 2.45], look: [-0.15, 1.15, 0.2]}, fov: 48},
-    {id: 'close', from: L(6).start - 0.15, to: L(7).start - 0.15, a: {pos: [0.25, 1.5, 2.05], look: [-0.2, 1.3, 0.3]}, b: {pos: [0.2, 1.48, 1.8], look: [-0.2, 1.3, 0.3]}, fov: 46},
+    {id: 'close', from: L(6).start - 0.15, to: L(7).start - 0.15, a: {pos: [0.55, 1.55, 2.45], look: [-0.3, 1.25, 0.3]}, b: {pos: [0.5, 1.52, 2.2], look: [-0.3, 1.25, 0.3]}, fov: 46},
     {id: 'corner', from: L(7).start - 0.15, to: L(8).start - 0.15, a: {pos: [2.7, 1.75, 3.4], look: [-0.2, 1.15, -0.9]}, b: {pos: [2.45, 1.7, 3.05], look: [-0.2, 1.15, -0.9]}, fov: 50},
     {id: 'side', from: L(8).start - 0.15, to: L(9).start - 0.15, a: {pos: [1.7, 1.75, 2.5], look: [-0.8, 1.05, 0.1]}, b: {pos: [1.55, 1.7, 2.25], look: [-0.8, 1.05, 0.1]}, fov: 44},
     {id: 'wide', from: L(9).start - 0.15, to: L(10).start - 0.15, a: {pos: [0.5, 1.95, 4.5], look: [0.3, 1.2, -1]}, b: {pos: [0.55, 2.05, 4.9], look: [0.3, 1.2, -1]}, fov: 52},
@@ -125,10 +125,10 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const ph = ip(t, [L(4).start, L(4).start + L(4).dur, L(8).start, L(9).start + 1], [0, 1, 1, 2]);
   const lamp = eo(ip(t, [kModoru, kModoru + 0.8], [0, 1]));
   // 7行目：季節の早送り（窓の外・カレンダー）
-  const sOn = t > kHobo - 0.3 && t < L(8).start - 0.2;
+  const sOn = t > k2026 - 0.1 && t < L(8).start - 0.2;
   const sp = ip(t, [kHobo, kMail - 0.2], [0, 1]); // 0..1 で一巡り半
   const seg = (a: number, b: number) => (sOn ? Math.sin(Math.PI * ip(sp, [a, b], [0, 1])) : 0);
-  const season = {day: seg(0, 0.3) + seg(0.75, 1.05), rain: seg(0.15, 0.45), snow: seg(0.4, 0.7), sakura: seg(0.62, 0.92)};
+  const season = {day: Math.max(seg(0, 0.3) + seg(0.75, 1.05), t > k2026 && t < kHobo + 0.5 ? eo(ip(t, [k2026, k2026 + 0.4], [0, 1])) * (1 - ip(t, [kHobo, kHobo + 0.5], [0, 0.3])) : 0), rain: seg(0.15, 0.45), snow: seg(0.4, 0.7), sakura: seg(0.62, 0.92)};
   const month = sOn ? [6, 7, 9, 11, 1, 2, 4, 5][Math.min(7, Math.floor(sp * 8))] : t > L(8).start ? 5 : 11;
   const hour = ip(t, [0, L(4).start, L(8).start, total / FPS], [17.4, 17.8, 18.6, 19.6]);
   const tabOn = ip(t, [kDenkyoku, kDenkyoku + 0.6], [0.15, 1]) * (t < kModoru ? 1 : 1 - 0.5 * ip(t, [kHonnin, kHonnin + 1], [0, 1]));
@@ -169,6 +169,10 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     sentO = eo(ip(t, [kModoru, kModoru + 0.6], [0, 1]));
     sentAt = [0.05, 1.55, 0.3];
   }
+  const pop = (kk: number) => 0.35 * Math.sin(Math.PI * ip(t, [kk, kk + 0.6], [0, 1]));
+  const sentPop = 1 + pop(kBun) + pop(kKazoku) + 0.25 * pop(kModoru);
+  // 「口や舌」で口元から広がる青い輪（話そうとする動き）
+  const mouthK = ip(t, [kKuchi, kKuchi + 1.6], [0, 1]);
   const sentTx = sentO > 0.01 ? sentTex(sentText, sentShown, wrongK > 0 ? E.wrong : null, Math.round(wrongK * 10) / 10) : null;
   // 音のかけら（タブレットから上がる光の粒）
   const partO = t > kKakera && t < L(6).start ? 1 - ip(t, [kKakera + 3.5, kKakera + 4.5], [0, 1]) : 0;
@@ -177,7 +181,8 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const akaPow = akaOn * (1 - 0.65 * eo(ip(t, [kHonnin, kHonnin + 1.0], [0, 1])));
   const akaS = 0.03 + 0.07 * akaOn * (1 - 0.4 * eo(ip(t, [kHonnin, kHonnin + 1.0], [0, 1])));
   // 父の顔を照らす光（「本人です」）
-  const faceLit = eo(ip(t, [kHonnin, kHonnin + 0.8], [0, 1]));
+  const faceLit = eo(ip(t, [kHonnin, kHonnin + 0.6], [0, 1]));
+  const honPulse = Math.sin(Math.PI * ip(t, [kHonnin, kHonnin + 1.4], [0, 1]));
   // 語の直後に物を照らす光
   const cueLights: {k: number; p: V3; c: string; pow: number; d: number}[] = [
     {k: kMoji, p: [-0.35, 0.85, 0.75], c: '#cfe4ff', pow: 2, d: 1.0},
@@ -219,7 +224,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <pointLight position={[0.2, 1.9, 1.8]} intensity={0.9 * cl(ph)} distance={4.5} decay={1.5} color="#ffb48a" />
         {lamp > 0.01 && <pointLight position={[0, 2.15, 0.25]} intensity={4.2 * lamp} distance={5.5} decay={1.4} color="#ffc878" />}
         {tabLight > 0.01 && <pointLight position={[-0.2, 0.78, 0.7]} intensity={tabLight} distance={1.5} color="#9cc4ff" />}
-        {faceLit > 0.01 && <pointLight position={[-0.4, 1.5, 0.6]} intensity={2.2 * faceLit} distance={1.6} color="#ffe2b8" />}
+        {faceLit > 0.01 && <pointLight position={[-0.4, 1.5, 0.6]} intensity={2.2 * faceLit + 6 * honPulse} distance={2.2} color="#ffe2b8" />}
         {cueLights.map((c, i) => {
           const e = eo(ip(t, [c.k, c.k + 0.25], [0, 1])) * (1 - ip(t, [c.k + 0.7, c.k + 1.9], [0, 1]));
           return e > 0.001 ? <pointLight key={'cl' + i} position={c.p} intensity={1.7 * c.pow * e} distance={c.d} color={c.c} /> : null;
@@ -239,11 +244,21 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         )}
         {/* 宙の文（タブレットから立ち上がる） */}
         {sentTx && (
-          <mesh position={sentAt} rotation={[0, Math.atan2(pos[0] - sentAt[0], pos[2] - sentAt[2]), 0]} userData={{lintSkip: true}}>
+          <mesh position={sentAt} scale={sentPop} rotation={[0, Math.atan2(pos[0] - sentAt[0], pos[2] - sentAt[2]), 0]} userData={{lintSkip: true}}>
             <planeGeometry args={[1.9, 0.24]} />
             <meshBasicMaterial map={sentTx} transparent opacity={sentO} toneMapped={false} depthWrite={false} />
           </mesh>
         )}
+        {mouthK > 0 && mouthK < 1 &&
+          [0, 0.25, 0.5].map((d, i) => {
+            const k2 = cl((mouthK - d) / 0.5);
+            return k2 > 0 && k2 < 1 ? (
+              <mesh key={'mr' + i} position={[-0.86, 1.2, 0.25]} rotation={[0, Math.PI / 2, 0]} userData={{lintSkip: true}}>
+                <ringGeometry args={[0.04 + 0.3 * k2, 0.055 + 0.3 * k2, 48]} />
+                <meshBasicMaterial color="#6fa8ff" transparent opacity={0.9 * (1 - k2)} toneMapped={false} depthWrite={false} side={THREE.DoubleSide} />
+              </mesh>
+            ) : null;
+          })}
         {/* 音のかけら */}
         {partO > 0.01 &&
           Array.from({length: 14}, (_, i) => {
