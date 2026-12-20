@@ -43,6 +43,38 @@ const KIND: Kind[] = ['', '記録', '記録', '', '作り話', '作り話', '作
 // 字幕だけ読みを英語の名前に戻す
 const SUB = (s: string) => s.replace('エーアイエフエス・エンス', 'AIFS ENS').replace('グラフキャスト。', 'グラフキャスト（GraphCast）。');
 
+// ---- 字幕を句に分ける（1行22字まで。、で区切り、長い句は助詞のあとで割る） ----
+const MAXC = 22;
+const splitLong = (x: string): string[] => {
+  if (x.length <= MAXC + 2) return [x];
+  const mid = x.length / 2;
+  let best = -1;
+  for (let i = 4; i < x.length - 4; i++) if ('はがをにでとものへ'.includes(x[i]) && !/[ァ-ヴー・]/.test(x[i - 1]) && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
+  if (best < 0) best = Math.round(mid);
+  return [...splitLong(x.slice(0, best)), ...splitLong(x.slice(best))];
+};
+const phrases = (text: string): {x: string; i0: number}[] => {
+  const out: {x: string; i0: number}[] = [];
+  let pos = 0;
+  for (const sent of text.split(/(?<=。)/)) {
+    const segs = sent.split(/(?<=、)/).filter((z) => z.length);
+    let buf = '', b0 = pos;
+    for (const sg of segs) {
+      if (buf && SUB(buf + sg).replace(/[、。]$/, '').length > MAXC && sg.replace(/[、。]$/, '').length > 4) {
+        let q = b0;
+        for (const z of splitLong(buf)) { out.push({x: z, i0: q}); q += z.length; }
+        b0 += buf.length; buf = '';
+      }
+      buf += sg;
+    }
+    if (buf) { let q = b0; for (const z of splitLong(buf)) { out.push({x: z, i0: q}); q += z.length; } }
+    pos += sent.length;
+  }
+  return out;
+};
+const HI = /([0-9][0-9.,]*(?:万|千|百)?(?:分の1|本|日|倍|年|時間|コマ|枚|通り|キロ|パーセント|%|か月|人)?|あと[0-9]+日)/;
+const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: /^[0-9あ]/.test(z) && HI.test(z)}));
+
 type Kn = 'room' | 'town' | 'sky' | 'rec' | 'cal';
 type Shot = {id: string; at: number; kind: Kn; p0: V3; p1: V3; l0: V3; l1?: V3; fov?: number; rec?: string};
 
@@ -74,6 +106,20 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const {width, height} = useVideoConfig();
   const t = f / FPS;
   const cue = cueOf(chars);
+  const subs = useMemo(() => {
+    const L: {s: number; e: number; x: string}[] = [];
+    lines.forEach((ln, li) => {
+      const ch = chars[li];
+      const ph = phrases(ln.text);
+      const nextLine = li + 1 < lines.length ? lines[li + 1].start - 0.05 : ln.start + ln.dur + 0.6;
+      const at = (i0: number) => (ch && ch.t[i0] !== undefined ? ch.t[i0] - 0.12 : ln.start + (ln.dur * i0) / ln.text.length);
+      ph.forEach((q, k) => {
+        const e = k + 1 < ph.length ? at(ph[k + 1].i0) : Math.min(ln.start + ln.dur + 0.35, nextLine);
+        L.push({s: at(q.i0), e, x: SUB(q.x).replace(/[、。]+$/, '')});
+      });
+    });
+    return L;
+  }, [lines, chars]);
   const S = (n: number) => (lines[n - 1] ? lines[n - 1].start : 999);
   const E = (n: number) => (lines[n - 1] ? lines[n - 1].start + lines[n - 1].dur : 999);
   const lineIdx = lines.findIndex((l, i) => t >= l.start - 0.25 && (i === lines.length - 1 || t < lines[i + 1].start - 0.25));
@@ -201,7 +247,7 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     {id: 'board', at: S(52) - 0.2, kind: 'town', p0: [49.6, -4.3, -36.4], p1: [49.3, -4.3, -36.8], l0: [46.0, -4.7, -40.6], fov: 40},
     {id: 'street', at: k52b - 0.2, kind: 'town', p0: [50.2, -3.3, -30.6], p1: [49.0, -3.5, -31.4], l0: [40.5, -4.6, -41.5], l1: [39.5, -4.8, -40.5], fov: 46},
     {id: 'order', at: S(53) - 0.2, kind: 'room', p0: [-0.2, 1.6, -4.4], p1: [-0.5, 1.58, -5.0], l0: [-1.9, 1.2, -9.4], fov: 44},
-    {id: 'go', at: S(54) - 0.2, kind: 'town', p0: [42.5, -1.6, -41.2], p1: [41.8, -1.5, -41.0], l0: [17, -2.5, -25], fov: 44},
+    {id: 'go', at: S(54) - 0.2, kind: 'town', p0: [38.9, -4.4, -34.6], p1: [37.6, -4.45, -34.9], l0: [33.8, -5.1, -38.0], l1: [29.8, -5.1, -37.8], fov: 44},
     calShots[6],
     {id: 'wide', at: E(54) + 3.0, kind: 'town', p0: [66, 6, -2], p1: [57, 8, -10], l0: [14, -1, -24], l1: [8, 0, -18], fov: 40},
     {id: 'phone', at: S(57) - 0.2, kind: 'town', p0: [50.2, -3.3, -30.6], p1: [49.6, -3.4, -31.0], l0: [40.5, -4.6, -41.5], fov: 46},
@@ -522,25 +568,21 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
           {kindShown}
         </div>
       )}
-      {/* 字幕 */}
-      {lines.map((ln, li) =>
-        t >= ln.start - 0.2 && t < ln.start + ln.dur + 0.3 ? (
-          <div key={li} style={{position: 'absolute', left: 0, right: 0, bottom: 56, textAlign: 'center'}}>
-            <span style={{display: 'inline-block', maxWidth: 1760, fontFamily: ZSANS, fontWeight: 900, fontSize: 50, color: '#fff', WebkitTextStroke: '10px #15151c', paintOrder: 'stroke fill', lineHeight: 1.35, whiteSpace: 'pre-wrap'}}>
-              {(() => {
-                const sents = ln.text.split(/(?<=。)/).filter((x) => x.trim());
-                const ch = chars[li];
-                let p2 = 0, cur = sents[0];
-                for (const sn of sents) {
-                  if (ch && t >= ch.t[p2] - 0.1) cur = sn;
-                  p2 += sn.length;
-                }
-                return SUB(cur);
-              })()}
+      {/* 字幕：句ごとに1行（22字まで）、声の時刻で切り替え、半透明の帯、数字は橙 */}
+      {(() => {
+        const cur = subs.find((u) => t >= u.s && t < u.e);
+        if (!cur) return null;
+        const a = eo(ip(t, [cur.s, cur.s + 0.14], [0, 1])) * (1 - ip(t, [cur.e - 0.1, cur.e], [0, 1]));
+        return (
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 60, textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 10}px)`}}>
+            <span style={{display: 'inline-block', fontFamily: ZSANS, fontWeight: 900, fontSize: 54, color: '#fff', background: 'rgba(24,20,26,0.56)', borderRadius: 18, padding: '8px 30px 12px', WebkitTextStroke: '5px #18141a', paintOrder: 'stroke fill', lineHeight: 1.3, whiteSpace: 'nowrap', letterSpacing: 1}}>
+              {hiParts(cur.x).map((pp, k) => (
+                <span key={k} style={{color: pp.hi ? '#ffb85c' : '#fff'}}>{pp.x}</span>
+              ))}
             </span>
           </div>
-        ) : null,
-      )}
+        );
+      })()}
       {lines.map((ln, i) => (
         <Sequence key={i} from={Math.round(ln.start * FPS)} layout="none">
           <Audio src={staticFile(`wx10/${String(i + 1).padStart(3, '0')}.wav`)} />
@@ -570,6 +612,13 @@ const Mom: React.FC<{t: number; sh: string; k49m: number; k54: number; k52c: num
       )}
       {going && (
         <Person2 at={[MOM_AT[0] - 1.0 * goK, -6, MOM_AT[2] + 2.2]} rotY={-Math.PI / 2} {...cfg} walk={t * 6} pose="none" bag face="focus" t={t} />
+      )}
+      {/* 近所の家族（いっしょに高台へ） */}
+      {going && (
+        <>
+          <Person2 at={[MOM_AT[0] + 1.3 - 1.0 * goK, -6, MOM_AT[2] + 2.75]} rotY={-Math.PI / 2} s={2.0} outfit="hoodie" hairStyle="short" hairFine hair="#3a2a20" walk={t * 6 + 1.3} pose="none" bag face="focus" t={t} />
+          <Person2 at={[MOM_AT[0] + 0.9 - 1.0 * goK, -6, MOM_AT[2] + 1.75]} rotY={-Math.PI / 2} s={1.35} kid outfit="tee" hairStyle="bob" hairFine hair="#4a3426" walk={t * 7 + 0.6} pose="none" face="focus" t={t} />
+        </>
       )}
     </group>
   );
@@ -604,7 +653,11 @@ const Calendar: React.FC<{day: number; prev: number; flip: number}> = ({day, pre
       <group position={[0, 0.45, 0.012]} rotation={[-Math.PI * 0.95 * eo(flip), 0, 0]}>
         <mesh position={[0, -0.45, 0]} userData={{lintSkip: true}}>
           <planeGeometry args={[0.72, 0.9]} />
-          <meshStandardMaterial map={calTex(prev)} roughness={0.95} side={THREE.DoubleSide} transparent opacity={1 - ip(flip, [0.7, 1], [0, 1])} />
+          <meshStandardMaterial map={calTex(prev)} roughness={0.95} side={THREE.FrontSide} transparent opacity={1 - ip(flip, [0.45, 0.8], [0, 1])} />
+        </mesh>
+        <mesh position={[0, -0.45, 0]} userData={{lintSkip: true}}>
+          <planeGeometry args={[0.72, 0.9]} />
+          <meshStandardMaterial color="#efe8dc" roughness={0.95} side={THREE.BackSide} transparent opacity={1 - ip(flip, [0.45, 0.8], [0, 1])} />
         </mesh>
       </group>
     )}
@@ -637,7 +690,7 @@ const PedLamps: React.FC<{w: number; e: number; c: number; t: number}> = ({w, e,
   </group>
 );
 
-// 1000本：遠い線は薄く、端の線は「端の方」で光り、「同じ海岸の町」で町を通る線が橙に
+// 1000本：遠い線は薄く、端の線は「端の方」で光り、「同じ海岸の町」で町を通る線が明るい青緑に（金のAIと混ぜない）
 const TcLines: React.FC<{g: {near: THREE.BufferGeometry; far: THREE.BufferGeometry; edge: THREE.BufferGeometry}; grow: number; conv: number; edge: number; hot: number}> = ({g, grow, conv, edge, hot}) => {
   for (const geo of [g.near, g.far, g.edge]) {
     const n = geo.getAttribute('position').count;
@@ -652,7 +705,7 @@ const TcLines: React.FC<{g: {near: THREE.BufferGeometry; far: THREE.BufferGeomet
         <lineBasicMaterial color={edge > 0.05 ? '#ff6a4a' : C_TC} transparent opacity={0.3 + 0.6 * edge - 0.2 * conv} depthWrite={false} toneMapped={false} />
       </lineSegments>
       <lineSegments geometry={g.near} userData={{lintSkip: true}}>
-        <lineBasicMaterial color={conv > 0.3 ? '#ffcf7a' : C_TC} transparent opacity={Math.min(1, 0.45 + 0.5 * conv + 0.3 * hot)} depthWrite={false} toneMapped={false} />
+        <lineBasicMaterial color={conv > 0.3 ? '#b4fff4' : C_TC} transparent opacity={Math.min(1, 0.45 + 0.5 * conv + 0.3 * hot)} depthWrite={false} toneMapped={false} />
       </lineSegments>
     </group>
   );
@@ -821,10 +874,11 @@ const Panel: React.FC<{o: number; p: {title: string; sub?: string; note?: string
       {p.kind === 'dots' && (
         <div style={{display: 'grid', gridTemplateColumns: 'repeat(50, 12px)', gap: 3, marginTop: 16}}>
           {Array.from({length: 1000}, (_, i) => (
-            <div key={i} style={{width: 12, height: 12, borderRadius: 6, background: i === 0 ? '#c9761a' : i < 1000 * ip(t, [p.a + 1.6, p.a + 4.0], [0, 1]) ? '#ffcf8a' : '#e3e7ec'}} />
+            <div key={i} style={{width: 12, height: 12, borderRadius: 6, background: i === 0 ? '#9a520c' : i < 1000 * ip(t, [p.a + 1.6, p.a + 4.0], [0, 1]) ? '#f29a2e' : '#cfd6de'}} />
           ))}
         </div>
       )}
+      {p.kind === 'dots' && <div style={{fontWeight: 800, fontSize: 26, color: '#3a4656', marginTop: 10}}>● 1つ＝予報1回分（イメージ）</div>}
       {p.kind === 'bars' && <Bars t={t} a={p.a} />}
       {p.kind === 'lead' && (
         <div style={{marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12, fontWeight: 800, fontSize: 30, color: '#26364a'}}>
