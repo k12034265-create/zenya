@@ -13,11 +13,7 @@ const serveUrl=arg('serve')?path.resolve(arg('serve')):await bundle({entryPoint:
 const browser=await openBrowser('chrome',{browserExecutable:process.env.CHROME||undefined,chromiumOptions:{gl:process.env.GL||'angle'}});
 const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000)});
 const FPS=composition.fps,to=Math.min(Number(arg('to',1e9)),composition.durationInFrames/FPS-0.2);
-<<<<<<< HEAD
-const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
-=======
 const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still_'+process.pid+'.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
->>>>>>> origin/claude/tools-scene-lint-voice-cache
   onBrowserLog:(l)=>{if(l.text.startsWith('[MOT]'))logs.push(['M',JSON.parse(l.text.slice(5))]);else if(l.text.startsWith('[LINT]'))logs.push(['L',JSON.parse(l.text.slice(6))]);else if(l.text.startsWith('[SCN]'))logs.push(['S',JSON.parse(l.text.slice(5))]);else if(l.text.startsWith('[CARD]'))logs.push(['C',JSON.parse(l.text.slice(6))]);}});return logs;};
 const ev=[]; // {t,kind,key,detail,fail}
 const scn=[]; // {t,tag} 場面の名前の並び

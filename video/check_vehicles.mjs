@@ -13,11 +13,7 @@ const serveUrl=arg('serve')?path.resolve(arg('serve')):await bundle({entryPoint:
 const browser=await openBrowser('chrome',{browserExecutable:process.env.CHROME||undefined,chromiumOptions:{gl:process.env.GL||'angle'}});
 const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000)});
 const FPS=composition.fps,to=Math.min(Number(arg('to',1e9)),composition.durationInFrames/FPS-0.2);
-<<<<<<< HEAD
-const grab=async(f)=>{let r=null;await renderStill({serveUrl,composition,frame:f,output:'/tmp/veh_still.jpeg',imageFormat:'jpeg',scale:0.2,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
-=======
 const grab=async(f)=>{let r=null;await renderStill({serveUrl,composition,frame:f,output:'/tmp/veh_still_'+process.pid+'.jpeg',imageFormat:'jpeg',scale:0.2,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
->>>>>>> origin/claude/tools-scene-lint-voice-cache
   onBrowserLog:(l)=>{if(l.text.startsWith('[VEH]'))r=JSON.parse(l.text.slice(5));}});return r;};
 const tf=(t)=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 const ev=[];let seen=0;
