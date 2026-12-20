@@ -317,7 +317,7 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         <Plant at={[-1.05, 0, 2.7]} s={1.6} seed={11} />
         <Plant at={[2.2, 0, 2.6]} s={1.7} seed={12} />
         {/* 父と娘（架空の家族） */}
-        <Person2 at={[-0.92, 0, 0.25]} rotY={Math.PI / 2} s={PS} sit={0.505} pose={dadPose as any} outfit="cardigan" top="#5f7d9a" hairStyle="dad" hair="#6a4e3c" skin="#e2b48e" glasses face={dadFace as any} look={dadLook} t={t} />
+        <Person2 at={[-0.95, 0, 0.25]} rotY={Math.PI / 2} s={PS} sit={0.505} pose={dadPose as any} outfit="cardigan" top="#5f7d9a" hairStyle="dad" hair="#6a4e3c" skin="#e2b48e" glasses face={dadFace as any} look={dadLook} t={t} />
         <Person2 at={[0.93, 0, 0.25]} rotY={-Math.PI / 2} s={1.75} sit={0.505} kid pose={girlPose as any} outfit="tee" top="#e88a6a" hairStyle="girl" hair="#7a5236" face={girlFace as any} t={t} />
         {/* アカツキ（タブレットの上の小さな光） */}
         {akaOn > 0.01 && (
