@@ -119,7 +119,7 @@ export const Floor: React.FC = () => {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -40]} userData={{lintSkip: true}}>
         <planeGeometry args={[60, 120]} />
-        <meshStandardMaterial map={t} roughness={0.55} metalness={0.05} />
+        <meshStandardMaterial map={t} roughness={0.78} metalness={0.05} />
       </mesh>
       {/* 中央の通路の敷物 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -40]} userData={{lintSkip: true}}>
@@ -172,7 +172,7 @@ const StackUnit: React.FC<{x: number; z: number; label: string; plate: THREE.Tex
   <group position={[x, 0, z]}>
     {/* 側板と天板 */}
     {[-1, 1].map((s) => (
-      <RBox key={s} w={0.08} h={STACK.h} d={STACK.d} r={0.02} at={[s * (STACK.len / 2), 0, 0]} color={C.shelf} shadow={false} />
+      <RBox key={s} w={0.08} h={STACK.h} d={STACK.d} r={0.02} at={[s * (STACK.len / 2), 0, 0]} color={C.shelf} />
     ))}
     <RBox w={STACK.len + 0.12} h={0.08} d={STACK.d + 0.04} r={0.02} at={[0, STACK.h, 0]} color={C.shelf} shadow={false} />
     {/* 背板（中央） */}
@@ -190,7 +190,7 @@ const StackUnit: React.FC<{x: number; z: number; label: string; plate: THREE.Tex
         {[-1, 1].map((f) => (
           <mesh key={f} position={[0, y + 0.01, f * (STACK.d / 2 + 0.004)]} userData={{lintSkip: true}}>
             <boxGeometry args={[STACK.len, 0.02, 0.008]} />
-            <meshStandardMaterial color={C.shelfEdge} metalness={0.6} roughness={0.35} />
+            <meshStandardMaterial color={C.shelfEdge} metalness={0.08} roughness={0.78} />
           </mesh>
         ))}
       </group>
@@ -222,7 +222,7 @@ const platesTex = (n: number) =>
 export const Bottles: React.FC<{glow?: (b: Bottle) => number; dim?: number}> = ({glow, dim = 1}) => {
   const B = useBottles();
   const {body, cap, lit, nLit} = useMemo(() => {
-    const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.06, 0.2, 10), new THREE.MeshStandardMaterial({color: '#bfe2ea', roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85}), B.length);
+    const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.06, 0.2, 10), new THREE.MeshStandardMaterial({color: '#bfe2ea', roughness: 0.2, metalness: 0, transparent: true, opacity: 0.85}), B.length);
     const cap = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), new THREE.MeshStandardMaterial({roughness: 0.5}), B.length);
     const lit = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({color: '#ffffff', toneMapped: false, transparent: true, opacity: 0.95}), B.length);
     const m = new THREE.Matrix4();
@@ -350,7 +350,7 @@ export const HangSign: React.FC<{at: V3; w: number; tex: THREE.Texture; rotY?: n
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * w * 0.38, h / 2 + 0.9, 0]} userData={{lintSkip: true}}>
           <cylinderGeometry args={[0.012, 0.012, 1.8, 6]} />
-          <meshStandardMaterial color="#b08a44" metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color="#b08a44" metalness={0.08} roughness={0.78} />
         </mesh>
       ))}
     </group>
@@ -454,7 +454,7 @@ export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => {
           </mesh>
           <mesh position={[0, 4.65, 0]} userData={{lintSkip: true}}>
             <coneGeometry args={[0.22, 0.18, 20, 1, true]} />
-            <meshStandardMaterial color="#c9a25a" metalness={0.5} roughness={0.4} side={THREE.DoubleSide} />
+            <meshStandardMaterial color="#c9a25a" metalness={0.08} roughness={0.78} side={THREE.DoubleSide} />
           </mesh>
           <mesh position={[0, 4.56, 0]} userData={{lintSkip: true}}>
             <sphereGeometry args={[0.09, 14, 10]} />
@@ -473,9 +473,9 @@ export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => {
 export const Bench: React.FC<{at: V3; w: number; d: number; rotY?: number}> = ({at, w, d, rotY = 0}) => (
   <group position={at} rotation={[0, rotY, 0]}>
     <Shade w={w * 1.04} d={d * 1.08} at={[0, 0, 0]} h={BENCH_H} o={0.3} />
-    <RBox w={w} h={0.05} d={d} r={0.02} at={[0, BENCH_H - 0.05, 0]} color={C.bench} rough={0.45} shadow={false} />
+    <RBox w={w} h={0.05} d={d} r={0.02} at={[0, BENCH_H - 0.05, 0]} color={C.bench} rough={0.8} shadow={false} />
     {/* 下の収納（引き出し付きの箱） */}
-    <RBox w={w * 0.96} h={BENCH_H - 0.05} d={d * 0.9} r={0.03} at={[0, 0, 0]} color={C.benchSide} shadow={false} />
+    <RBox w={w * 0.96} h={BENCH_H - 0.05} d={d * 0.9} r={0.03} at={[0, 0, 0]} color={C.benchSide} />
     {Array.from({length: Math.round(w / 0.5)}, (_, i) => {
       const a = {length: Math.round(w / 0.5)};
       const x = -w * 0.48 + ((i + 0.5) / a.length) * w * 0.96;
@@ -613,7 +613,7 @@ export const Microscope: React.FC<{at: V3; rotY?: number}> = ({at, rotY = 0}) =>
     <group position={[0, 0.24, -0.02]} rotation={[0.45, 0, 0]}>
       <mesh>
         <cylinderGeometry args={[0.022, 0.026, 0.16, 16]} />
-        <meshStandardMaterial color="#2b3d48" roughness={0.4} />
+        <meshStandardMaterial color="#2b3d48" roughness={0.78} />
       </mesh>
       <mesh position={[0, 0.09, 0]}>
         <cylinderGeometry args={[0.015, 0.015, 0.05, 12]} />
@@ -622,7 +622,7 @@ export const Microscope: React.FC<{at: V3; rotY?: number}> = ({at, rotY = 0}) =>
     </group>
     <mesh position={[0, 0.15, 0.015]}>
       <cylinderGeometry args={[0.012, 0.016, 0.06, 12]} />
-      <meshStandardMaterial color="#9aa6ad" metalness={0.5} roughness={0.3} />
+      <meshStandardMaterial color="#9aa6ad" metalness={0.08} roughness={0.78} />
     </mesh>
   </group>
 );
@@ -661,7 +661,7 @@ export const MolModel: React.FC<{at: V3; s?: number; glow?: number; rotY?: numbe
       {atoms.map((a, i) => (
         <mesh key={i} position={a.p}>
           <sphereGeometry args={[a.r, 16, 12]} />
-          <meshStandardMaterial color={a.c} emissive={glow > 0 ? '#ffd36a' : '#000000'} emissiveIntensity={glow * 0.12} roughness={0.35} />
+          <meshStandardMaterial color={a.c} emissive={glow > 0 ? '#ffd36a' : '#000000'} emissiveIntensity={glow * 0.12} roughness={0.78} />
         </mesh>
       ))}
       {bonds.map(([a, b], i) => (
@@ -683,11 +683,11 @@ export const NextStand: React.FC<{at: V3; lit: number}> = ({at, lit}) => (
     <Shade w={0.7} d={0.7} at={[0, 0, 0]} h={0.8} round o={0.3} />
     <mesh position={[0, 0.36, 0]}>
       <cylinderGeometry args={[0.05, 0.12, 0.72, 20]} />
-      <meshStandardMaterial color="#2b4556" roughness={0.5} />
+      <meshStandardMaterial color="#2b4556" roughness={0.78} />
     </mesh>
     <mesh position={[0, 0.74, 0]}>
       <cylinderGeometry args={[0.3, 0.3, 0.04, 36]} />
-      <meshStandardMaterial color="#e9edf0" roughness={0.4} />
+      <meshStandardMaterial color="#e9edf0" roughness={0.78} />
     </mesh>
     <mesh position={[0, 0.762, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
       <ringGeometry args={[0.22, 0.26, 48]} />

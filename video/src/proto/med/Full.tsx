@@ -57,7 +57,7 @@ const Monitor: React.FC<{at: V3; rotY?: number; tex: THREE.Texture}> = ({at, rot
     </mesh>
     <mesh position={[0, 0.3, 0]}>
       <boxGeometry args={[0.52, 0.34, 0.025]} />
-      <meshStandardMaterial color="#2b3d48" roughness={0.5} />
+      <meshStandardMaterial color="#2b3d48" roughness={0.78} />
     </mesh>
     <mesh position={[0, 0.3, 0.0131]} userData={{lintSkip: true}}>
       <planeGeometry args={[0.48, 0.3]} />
@@ -213,9 +213,9 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
       <ThreeCanvas width={width} height={height} linear={false} gl={{antialias: true}} camera={{fov: 40, near: 0.05, far: 200, position: [0, 3, 8]}}>
         <Cam pos={pos} look={look} fov={S.fov} />
         <fog attach="fog" args={['#e3eef0', 14, 85]} />
-        <hemisphereLight args={['#ffffff', '#b9b29f', 1.25 - 0.15 * warm]} />
-        <directionalLight position={[-6, 12, 6]} intensity={1.5} color={sunCol} />
-        <ambientLight intensity={0.3} />
+        <hemisphereLight args={['#f3fbff', '#b9a98a', 0.95 - 0.12 * warm]} />
+        <directionalLight position={[-9, 13, 4]} intensity={2.1} color={sunCol} />
+        <ambientLight intensity={0.22} />
         <pointLight position={[-2.2, 2.6, 2.0]} intensity={2.5 + 2 * warm} distance={7} color="#ffe2b8" />
         {Array.from({length: 5}, (_, i) => (
           <pointLight key={'a' + i} position={[0, 4.3, -4 - i * 7]} intensity={1.2 + 1.8 * lampWarm * (i < 5 * lampWarm + 0.5 ? 1 : 0)} distance={9} color="#ffd98f" />
@@ -319,11 +319,11 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             <group position={[0.35, 0, 0.27]} userData={{float: true}}>
               <mesh position={[0, 0.008, 0]}>
                 <cylinderGeometry args={[0.07, 0.07, 0.016, 24]} />
-                <meshStandardMaterial color="#c9a25a" metalness={0.5} roughness={0.4} />
+                <meshStandardMaterial color="#c9a25a" metalness={0.08} roughness={0.78} />
               </mesh>
               <mesh position={[0, 0.1 * molO, 0]}>
                 <cylinderGeometry args={[0.006, 0.006, 0.18 * molO + 0.001, 8]} />
-                <meshStandardMaterial color="#9aa6ad" metalness={0.5} />
+                <meshStandardMaterial color="#9aa6ad" metalness={0.08} />
               </mesh>
               <MolModel at={[0, 0.24 * molO, 0]} s={0.36 * molO + 0.001} glow={molO} rotY={0.4 * Math.sin(t * 0.6)} />
             </group>
