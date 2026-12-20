@@ -35,7 +35,7 @@ export const ShortVoice: React.FC<{lines: Line[]; chars: CharLine[]; total: numb
     <AbsoluteFill style={{background: '#2a2230'}}>
       <VOICEF lines={lines} chars={chars} total={total} extra={extra} tMain={tm} sceneOnly />
       {/* 上の見出し：区間ごとに替える（最初のコマから出ている） */}
-      {sg.i < 2 && <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 640, background: 'linear-gradient(rgba(26,20,24,0.78), rgba(26,20,24,0.55) 70%, rgba(26,20,24,0))'}} />}
+      {sg.i < 1 && <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 640, background: 'linear-gradient(rgba(26,20,24,0.78), rgba(26,20,24,0.55) 70%, rgba(26,20,24,0))'}} />}
       {sg.i === 0 && (
         <div style={{position: 'absolute', left: 0, right: 0, top: 250, textAlign: 'center', fontFamily: zheavy(), fontWeight: 900, color: '#fff', lineHeight: 1.18, ...st}}>
           <div style={{fontSize: 62, whiteSpace: 'nowrap', color: '#ffe2b8'}}>声を失った人が</div>
@@ -43,12 +43,7 @@ export const ShortVoice: React.FC<{lines: Line[]; chars: CharLine[]; total: numb
           <div style={{fontSize: 104, whiteSpace: 'nowrap'}}>言葉が<span style={{color: '#ffb85c'}}>文字</span>に</div>
         </div>
       )}
-      {sg.i === 1 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 290, textAlign: 'center', fontFamily: zheavy(), fontWeight: 900, color: '#fff', lineHeight: 1.2, ...st, opacity: cl(sg.local / 0.15)}}>
-          <div style={{fontSize: 70, whiteSpace: 'nowrap', color: '#ffe2b8'}}>声が出ない父が</div>
-          <div style={{fontSize: 104, whiteSpace: 'nowrap'}}>娘に聞きたいこと</div>
-        </div>
-      )}
+      {/* 問いの区間は見出しを出さず、父の吹き出しを見せる */}
       {sg.i === 2 && (() => {
         const k = sg.local - (44.78 - SEGS[2][0]); // 「62」を読み始めた所で押す
         const pop = k < 0 ? 0 : k < 0.18 ? 1.25 * (k / 0.18) : 1.25 - 0.25 * cl((k - 0.18) / 0.2);

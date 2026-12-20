@@ -52,6 +52,22 @@ const sentTex = (text: string, shown: number, wrong: [string, string] | null, wk
       x += w;
     });
   });
+// 吹き出し（父の問い）。dashed=声にならない問い（点線）、実線=AIを通して届いた問い。しっぽは左下（父の方）
+const bubbleTex = (text: string, dashed: boolean) =>
+  canvasTex(`vf-bub-${text}-${dashed}`, 1600, 520, (g) => {
+    g.clearRect(0, 0, 1600, 520);
+    const r = 120, x0 = 30, y0 = 20, x1 = 1570, y1 = 380;
+    g.beginPath();
+    g.moveTo(x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1);
+    g.lineTo(420, y1); g.lineTo(170, 505); g.lineTo(290, y1);
+    g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.closePath();
+    g.fillStyle = dashed ? 'rgba(255,250,240,0.82)' : 'rgba(255,250,240,0.97)';
+    g.fill();
+    g.lineWidth = 12; g.strokeStyle = '#3a2e36'; g.setLineDash(dashed ? [34, 22] : []); g.stroke(); g.setLineDash([]);
+    g.font = `900 112px ${ZSANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = dashed ? '#6a5a64' : '#2a2230';
+    g.fillText(text, 800, 202);
+  });
 // タブレットの画面：0=話す文の欄 1=メール
 const screenTex = (kind: 0 | 1, text: string) =>
   canvasTex('vf-scr' + kind + text, 512, 340, (g) => {
@@ -261,6 +277,11 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     sentO = eo(ip(t, [kModoru, kModoru + 0.6], [0, 1]));
     sentAt = [0.05, 1.55, 0.3];
   }
+  // 父の問いは吹き出しで（KOH 12/20 22:16）：3行目は点線（声にならない）、10行目「戻ってくる」は実線（届いた）
+  const bubL3 = t >= L(3).start - 0.1 && t < L(4).start - 0.2;
+  const bubEnd = t >= kModoru - 0.1;
+  const bubble = bubL3 || bubEnd;
+  const bubAt: V3 = bubEnd ? [-0.3, 1.95, 0.25] : [-0.42, 1.82, 0.25];
   const pop = (kk: number) => 0.35 * Math.sin(Math.PI * ip(t, [kk, kk + 0.6], [0, 1]));
   const sentPop = 1 + pop(kBun) + pop(kKazoku) + 0.25 * pop(kModoru);
   // 「口や舌」で口元から広がる青い輪（話そうとする動き）
@@ -348,7 +369,13 @@ export const VOICEF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
           </group>
         )}
         {/* 宙の文（タブレットから立ち上がる） */}
-        {sentTx && (
+        {sentTx && bubble && (
+          <mesh position={bubAt} scale={(portrait ? 0.62 : bubEnd ? 1.25 : 0.8) * (bubEnd ? 1 + 0.25 * pop(kModoru) : 1)} rotation={[0, Math.atan2(pos[0] - bubAt[0], pos[2] - bubAt[2]), 0]} userData={{lintSkip: true}}>
+            <planeGeometry args={[1.5, 0.4875]} />
+            <meshBasicMaterial map={bubbleTex(E.sent, bubL3)} transparent opacity={sentO} toneMapped={false} depthWrite={false} />
+          </mesh>
+        )}
+        {sentTx && !bubble && (
           <mesh position={sentAt} scale={sentPop * (portrait ? 0.6 : 1)} rotation={[0, Math.atan2(pos[0] - sentAt[0], pos[2] - sentAt[2]), 0]} userData={{lintSkip: true}}>
             <planeGeometry args={[1.9, 0.24]} />
             <meshBasicMaterial map={sentTx} transparent opacity={sentO} toneMapped={false} depthWrite={false} />
