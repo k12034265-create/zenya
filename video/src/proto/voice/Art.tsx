@@ -533,7 +533,7 @@ export const Table: React.FC<{tab: number; screen?: THREE.Texture | null}> = ({t
     {/* 父の前のタブレット（立てて置く） */}
     <group position={[-0.5, TOP, 0.58]} rotation={[0, Math.PI / 2 + 0.25, 0]}>
       <RBox w={0.06} h={0.03} d={0.12} r={0.01} at={[0, 0, -0.05]} color="#3a3f48" shadow={false} />
-      <group position={[0, 0.04, 0]} rotation={[-0.3, 0, 0]}>
+      <group position={[0, 0.031, 0]} rotation={[-0.3, 0, 0]}>
         <RBox w={0.36} h={0.25} d={0.015} r={0.015} at={[0, 0, 0]} color="#262a31" shadow={false} />
         <mesh position={[0, 0.125, 0.009]} userData={{lintSkip: true}}>
           <planeGeometry args={[0.33, 0.22]} />
