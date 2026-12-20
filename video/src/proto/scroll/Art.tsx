@@ -717,8 +717,10 @@ const chalkTex = (w: number, l1: string, l2: string) =>
     g.fillStyle = '#f2eee0';
     g.textAlign = 'center';
     g.font = `800 56px ${ZSANS}`;
-    g.fillText(l1, 256, 230);
+    g.fillText(l1, 256, 230, 470);
     g.font = `900 132px ${ZSANS}`;
+    const wd = g.measureText(l2).width;
+    if (wd > 470) g.font = `900 ${Math.floor((132 * 470) / wd)}px ${ZSANS}`;
     g.fillStyle = '#ffd98a';
     g.fillText(l2, 256, 470);
     g.restore();
