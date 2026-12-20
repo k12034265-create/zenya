@@ -88,7 +88,7 @@ export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],br
 // 髪型（Hair2）：旧7種（short・bob・long・pony・bun・twin・bald）＋ side（七三）・bangs（ぱっつん）・spiky（つんつん）・curly（くせ毛）・afro・buzz（坊主）
 //   ・wavy（ゆるい長め）・braid（三つ編み）・receding（おでこが広い年配の男性）・manbun（後ろでまとめる）・perm（年配の女性のパーマ）
 // =====================================================================
-export type Hair2Style='short'|'bob'|'long'|'pony'|'bun'|'twin'|'bald'|'side'|'bangs'|'spiky'|'curly'|'afro'|'buzz'|'wavy'|'braid'|'receding'|'manbun'|'perm';
+export type Hair2Style='layered'|'short'|'bob'|'long'|'pony'|'bun'|'twin'|'bald'|'side'|'bangs'|'spiky'|'curly'|'afro'|'buzz'|'wavy'|'braid'|'receding'|'manbun'|'perm';
 export const HAIRS2:Hair2Style[]=['short','side','bangs','spiky','curly','afro','buzz','bob','long','wavy','pony','braid','bun','twin','manbun','perm','receding','bald'];
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 // 髪の筋の模様（つむじから下へ流れる筋と、つやの帯）。球の u=周り・v=上から下 に貼る
@@ -146,6 +146,19 @@ export const Hair2:React.FC<{style:Hair2Style,H:number,color:string}>=({style,H,
       <mesh position={[0,-H*1.6,-H*1.17]} {...SK}><sphereGeometry args={[H*0.09,8,6]}/><M c="#d9584a"/></mesh></group>;
     case 'manbun':return <group>{cap(1.06,0.36,0.68,1.1)}<mesh position={[0,H*0.55,-H*0.95]} {...SK}><sphereGeometry args={[H*0.3,14,10]}/>{m}</mesh></group>;
     case 'perm':return <group>{cap(1.08,0.36,0.6,1.05)}{blobs(34,0.3,H*1.12,23,0.05,1.35)}</group>;
+    case 'layered':{ // 2026-12-20 薬の試作：殻に見えないよう、下地を小さく・毛束を3段に重ね、生え際を見せる流した前髪
+      const ring=(n:number,th:number,len:number,w:number,curl:number,k:number,seed:number,face=0.95)=>Array.from({length:n},(_,i)=>{
+        const a=face+((Math.PI*2-face*2)*i)/(n-1)+(rnd(seed+i)-0.5)*0.12;
+        return <Lock key={seed+'_'+i} H={H} R={k} a={a} th={Math.PI*th+(rnd(seed*3+i)-0.5)*0.06} len={len*(0.8+0.4*rnd(seed*7+i))} w={w} curl={curl} mat={i%4===1?md:m}/>;});
+      return <group>
+        <mesh position={[0,0.002,-0.004]} {...SK}><sphereGeometry args={[H*1.02,28,12,0,Math.PI*2,0,Math.PI*0.3]}/>{md}</mesh>
+        <mesh position={[0,0.002,-0.004]} {...SK}><sphereGeometry args={[H*1.015,28,12,Math.PI/2+1.05,Math.PI*2-2.1,Math.PI*0.28,Math.PI*0.3]}/>{md}</mesh>
+        {Array.from({length:14},(_,i)=>{const a=(i/14)*Math.PI*2;return <Lock key={'c'+i} H={H} R={1.03} a={a} th={Math.PI*0.06} len={0.55} w={0.26} curl={0.12} mat={i%3?m:md}/>;})}
+        {ring(18,0.28,0.5,0.3,0.05,1.05,101,0.8)}
+        {ring(18,0.46,0.48,0.3,0.02,1.07,131,1.15)}
+        {ring(16,0.6,0.3,0.28,0,1.09,151,1.3)}
+        {Array.from({length:6},(_,i)=>{const a=-0.62+i*0.2;return <Lock key={'fr'+i} H={H} R={1.08} a={a} th={Math.PI*(0.15+0.01*i)} len={0.46-0.03*i} w={0.28} curl={0.1} mat={i%2?m:md}/>;})}
+      </group>;}
   }
   return <group>
     {style==='short'?cap(1.07,0.36,0.62,1.1):cap(1.06,0.37,0.6)}
@@ -322,7 +335,7 @@ export type Person2Props={at?:number[],rotY?:number,s?:number,
   cloth?:string,top?:string,pants?:string,skin?:string,hair?:string,accent?:string,
   walk?:number,run?:number,wave?:number,bend?:number,cheer?:number,jump?:number,sit?:number,
   kid?:boolean,old?:boolean,age?:Age,build?:Build,height?:number,
-  glasses?:boolean|'round'|'square',cane?:boolean,bag?:boolean,backpack?:string|boolean,
+  glasses?:boolean|'round'|'square'|'square3d',cane?:boolean,bag?:boolean,backpack?:string|boolean,
   face?:Face2Kind,look?:number[],hairStyle?:Hair2Style,beard?:'none'|'beard'|'mustache'|'stubble',
   skirt?:string,outfit?:Outfit,bottom?:Bottom,shoes?:Shoes,shoeColor?:string,
   hat?:Hat,hatColor?:string,mask?:boolean,headset?:boolean,stethoscope?:boolean,lanyard?:boolean,goggles?:boolean|'up',vest?:boolean,watch?:boolean,
@@ -549,7 +562,7 @@ export const Person2:React.FC<Person2Props>=(p)=>{
             {(p.beard==='beard'||p.beard==='stubble')&&<mesh position={[0,-H*0.18,0.0]} rotation={[0.3,0,0]} {...SK}><sphereGeometry args={[H*1.02,24,12,-1.25+Math.PI/2+Math.PI,2.5,Math.PI*0.55,Math.PI*0.3]}/><M c={p.beard==='stubble'?shade(skin,0.78):hc} r={0.95} side={THREE.DoubleSide}/></mesh>}
             {(p.beard==='mustache'||p.beard==='beard')&&[-1,1].map(q=><FM key={q} a={q*0.13} b={-0.27} H={H*1.01}><mesh rotation={[0,0,q*0.25]} scale={[1.7,0.7,0.5]} {...SK}><sphereGeometry args={[H*0.09,10,8]}/><M c={hc} r={0.9}/></mesh></FM>)}
           </group>}
-          {gl&&<Glasses2 H={H} kind={gl==='square'?'square':'round'}/>}
+          {gl&&<Glasses2 H={H} kind={gl==='square'||gl==='square3d'?gl:'round'}/>}
           {p.goggles&&<group position={[0,p.goggles==='up'?H*0.55:H*0.02,0]} rotation={[p.goggles==='up'?-0.45:0,0,0]}>
             <mesh rotation={[Math.PI/2,0,0]} {...SK}><torusGeometry args={[H*1.03,H*0.05,6,32]}/><M c="#3b4252"/></mesh>
             <mesh position={[0,0,H*0.97]} scale={[1.9,0.8,0.45]} {...SK}><sphereGeometry args={[H*0.26,16,10]}/><M c="#cfe3ee" r={0.15}/></mesh></group>}
@@ -565,7 +578,17 @@ export const Person2:React.FC<Person2Props>=(p)=>{
   </group>;};
 
 // めがね：丸／四角
-export const Glasses2:React.FC<{H:number,kind?:'round'|'square',color?:string}>=({H,kind='round',color='#3a3f48'})=><group>
+export const Glasses2:React.FC<{H:number,kind?:'round'|'square'|'square3d',color?:string}>=({H,kind='round',color='#3a3f48'})=>kind==='square3d'?<group>
+  {/* 2026-12-20 立体の眼鏡：丸みのある太い縁・薄い色のレンズ・耳へ伸びるつる */}
+  {[-1,1].map(q=><FM key={q} a={q*0.36} b={-0.03} H={H*1.05}>
+    <mesh rotation={[0,0,Math.PI/4]} scale={[1.12,0.82,1]} {...SK}><torusGeometry args={[H*0.29,H*0.032,8,4,Math.PI*2]}/><M c={color} r={0.35} m={0.3}/></mesh>
+    <mesh position={[0,0,-H*0.01]} rotation={[0,0,Math.PI/4]} scale={[1.12,0.82,1]} userData={{lintSkip: true}}><circleGeometry args={[H*0.28,4]}/><meshStandardMaterial color="#cfe6f2" transparent opacity={0.28} roughness={0.05} metalness={0.2}/></mesh>
+    <mesh position={[-q*H*0.06,H*0.09,H*0.012]} rotation={[0,0,0.6]} userData={{lintSkip: true}}><planeGeometry args={[H*0.05,H*0.16]}/><meshBasicMaterial color="#ffffff" transparent opacity={0.45} toneMapped={false}/></mesh>
+  </FM>)}
+  <FM a={0} b={-0.03} H={H*1.06}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.026,H*0.12,4,6]}/><M c={color} r={0.35} m={0.3}/></mesh></FM>
+  {[-1,1].map(q=>{const x0=q*H*0.62,z0=H*0.86,x1=q*H*1.0,z1=-H*0.05;const L=Math.hypot(x1-x0,z1-z0);
+    return <mesh key={'t'+q} position={[(x0+x1)/2,-H*0.03,(z0+z1)/2]} rotation={[0,Math.atan2(x1-x0,z1-z0),0]} {...SK}><boxGeometry args={[H*0.035,H*0.05,L]}/><M c={color} r={0.35}/></mesh>;})}
+</group>:<group>
   {[-1,1].map(q=><FM key={q} a={q*0.36} b={-0.03} H={H*1.02}>{kind==='round'?<mesh {...SK}><torusGeometry args={[H*0.21,H*0.03,8,24]}/><M c={color} r={0.4} m={0.4}/></mesh>
     :<group>{[[0,H*0.17,H*0.46,H*0.04],[0,-H*0.17,H*0.46,H*0.04],[H*0.22,0,H*0.04,H*0.34],[-H*0.22,0,H*0.04,H*0.34]].map(([x,y,w,h],i)=><mesh key={i} position={[x,y,0]} {...SK}><boxGeometry args={[w,h,H*0.04]}/><M c={color} r={0.4}/></mesh>)}</group>}</FM>)}
   <FM a={0} b={-0.03} H={H*1.03}><mesh rotation={[0,0,Math.PI/2]} {...SK}><capsuleGeometry args={[H*0.025,H*0.12,4,6]}/><M c={color} r={0.4} m={0.4}/></mesh></FM>

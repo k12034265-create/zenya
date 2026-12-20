@@ -30,25 +30,88 @@ export const h1 = (i: number) => {
 };
 
 // ---- 床：大きな石のタイル ----
+// 床の石：1枚ごとに色味・石目・すり減りが違う（2026-12-20 均一すぎる指摘）
 const tileTex = () =>
-  canvasTex('med-tile', 512, 512, (g) => {
-    g.fillStyle = C.floor;
-    g.fillRect(0, 0, 512, 512);
-    for (let y = 0; y < 4; y++)
-      for (let x = 0; x < 4; x++) {
-        const k = h1(x * 7 + y * 13);
-        g.fillStyle = k > 0.5 ? C.floor : C.floor2;
-        g.fillRect(x * 128 + 2, y * 128 + 2, 124, 124);
-        g.fillStyle = 'rgba(255,255,255,0.18)';
-        g.fillRect(x * 128 + 10, y * 128 + 10, 60, 30);
+  canvasTex('med-tile2', 1024, 1024, (g) => {
+    g.fillStyle = '#b9b6aa';
+    g.fillRect(0, 0, 1024, 1024);
+    const tones = ['#d9dccf', '#d3d6c8', '#cfd2c3', '#dcdccf', '#c9cbbd', '#d6d3c4'];
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const k = h1(x * 7.3 + y * 13.1);
+        const X = x * 128 + 2, Y = y * 128 + 2;
+        g.fillStyle = tones[Math.floor(k * tones.length)];
+        g.fillRect(X, Y, 124, 124);
+        // 石目（細い筋と斑点）
+        for (let i = 0; i < 26; i++) {
+          const a = h1(x * 31 + y * 17 + i * 3.7);
+          g.fillStyle = `rgba(${a > 0.5 ? '120,118,105' : '255,255,250'},${0.05 + 0.07 * h1(i + x + y * 9)})`;
+          g.beginPath();
+          g.ellipse(X + h1(i * 5.1 + x) * 124, Y + h1(i * 2.3 + y) * 124, 3 + 14 * h1(i * 9.7 + k), 1.5 + 4 * h1(i * 4.1), h1(i + k) * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        // つや（窓の光の映り）
+        g.fillStyle = `rgba(255,255,255,${0.06 + 0.1 * h1(k * 9)})`;
+        g.fillRect(X + 8, Y + 8, 50 + 40 * h1(k * 3), 22);
       }
+  });
+// 壁：漆喰のむら＋腰板＋幅木
+const wallTex = () =>
+  canvasTex('med-wall', 512, 512, (g) => {
+    g.fillStyle = '#ece6d8';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = `rgba(${h1(i) > 0.5 ? '200,190,170' : '255,252,244'},${0.05 + 0.06 * h1(i * 3.3)})`;
+      g.beginPath();
+      g.ellipse(h1(i * 1.7) * 512, h1(i * 2.9) * 512, 10 + 40 * h1(i * 5.3), 6 + 20 * h1(i * 7.1), 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // 腰板（下 15%）と幅木
+    g.fillStyle = '#5f8f8f';
+    g.fillRect(0, 435, 512, 77);
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    for (let x = 0; x < 512; x += 64) g.fillRect(x + 6, 445, 52, 50);
+    g.fillStyle = '#c9a25a';
+    g.fillRect(0, 430, 512, 6);
+    g.fillStyle = '#3e5f62';
+    g.fillRect(0, 500, 512, 12);
+  });
+// 窓：クリーム色の枠と桟、外の空（上が濃い青→下が白、雲）
+const windowTex = () =>
+  canvasTex('med-window', 256, 640, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 640);
+    gr.addColorStop(0, '#9fcdea');
+    gr.addColorStop(0.7, '#d9eef8');
+    gr.addColorStop(1, '#f3f6ee');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 640);
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i < 6; i++) {
+      g.beginPath();
+      g.ellipse(40 + h1(i * 3.1) * 180, 120 + h1(i * 7.7) * 300, 40 + 30 * h1(i), 14 + 8 * h1(i * 2), 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#f1ead8';
+    g.fillRect(0, 0, 256, 14);
+    g.fillRect(0, 626, 256, 14);
+    g.fillRect(0, 0, 14, 640);
+    g.fillRect(242, 0, 14, 640);
+    g.fillRect(121, 0, 14, 640);
+    for (const y of [160, 320, 480]) g.fillRect(0, y - 5, 256, 10);
+    g.fillStyle = 'rgba(255,255,255,0.25)';
+    g.beginPath();
+    g.moveTo(30, 600);
+    g.lineTo(90, 600);
+    g.lineTo(230, 40);
+    g.lineTo(170, 40);
+    g.fill();
   });
 
 export const Floor: React.FC = () => {
   const t = useMemo(() => {
     const tx = tileTex().clone();
     tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
-    tx.repeat.set(30, 60);
+    tx.repeat.set(7.5, 15);
     tx.needsUpdate = true;
     return tx;
   }, []);
@@ -333,7 +396,15 @@ export const Gate: React.FC<{z: number}> = ({z}) => (
 );
 
 // 天井と吊り灯（通路に沿って暖かい灯りが並ぶ）
-export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => (
+export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => {
+  const wallMap = useMemo(() => {
+    const tx = wallTex().clone();
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    tx.repeat.set(14, 1);
+    tx.needsUpdate = true;
+    return tx;
+  }, []);
+  return (
   <group>
     {/* ガラスの天井：白い格子＋明るい空。昼の自然光がそのまま落ちる */}
     <mesh position={[0, 7.2, -36]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
@@ -357,12 +428,12 @@ export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => (
       <group key={sx} position={[sx * 11.5, 0, 0]}>
         <mesh position={[0, 3.6, -36]} rotation={[0, -sx * Math.PI / 2, 0]} userData={{lintSkip: true}}>
           <planeGeometry args={[100, 7.2]} />
-          <meshStandardMaterial color="#e8e2d4" roughness={0.9} />
+          <meshStandardMaterial map={wallMap} roughness={0.9} />
         </mesh>
         {Array.from({length: 20}, (_, i) => (
           <mesh key={i} position={[-sx * 0.02, 3.5, 1 - i * 4.4]} rotation={[0, -sx * Math.PI / 2, 0]} userData={{lintSkip: true}}>
             <planeGeometry args={[2.0, 5.0]} />
-            <meshBasicMaterial color="#d8eef8" toneMapped={false} />
+            <meshBasicMaterial map={windowTex()} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -394,6 +465,7 @@ export const Ceiling: React.FC<{warm?: number}> = ({warm = 0}) => (
     )}
   </group>
 );
+};
 
 // =====================================================================
 // 研究者の実験の一角
@@ -442,14 +514,17 @@ const dishTex = (seed: number, clear: number, grow = 0) =>
     if (grow > 0.3) {
       // 効かなかった皿：菌が広がったまま、赤い×
       g.strokeStyle = `rgba(200,70,55,${Math.min(1, (grow - 0.3) / 0.5)})`;
-      g.lineWidth = 22;
       g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(62, 62);
-      g.lineTo(194, 194);
-      g.moveTo(194, 62);
-      g.lineTo(62, 194);
-      g.stroke();
+      for (const [lw, col] of [[48, 'rgba(255,255,255,0.9)'], [34, g.strokeStyle]] as [number, string | CanvasGradient | CanvasPattern][]) {
+        g.strokeStyle = col;
+        g.lineWidth = lw;
+        g.beginPath();
+        g.moveTo(40, 40);
+        g.lineTo(216, 216);
+        g.moveTo(216, 40);
+        g.lineTo(40, 216);
+        g.stroke();
+      }
     }
     if (clear > 0.5) {
       g.fillStyle = `rgba(160,225,215,${0.55 * (clear - 0.5) * 2})`;
@@ -464,7 +539,7 @@ const dishTex = (seed: number, clear: number, grow = 0) =>
     }
   });
 
-export const Dish: React.FC<{at: V3; seed: number; clear?: number; grow?: number; r?: number}> = ({at, seed, clear = 0, grow = 0, r = 0.075}) => (
+export const Dish: React.FC<{at: V3; seed: number; clear?: number; grow?: number; r?: number}> = ({at, seed, clear = 0, grow = 0, r = 0.085}) => (
   <group position={at}>
     <mesh position={[0, 0.006, 0]}>
       <cylinderGeometry args={[r, r, 0.012, 32]} />
@@ -586,7 +661,7 @@ export const MolModel: React.FC<{at: V3; s?: number; glow?: number; rotY?: numbe
       {atoms.map((a, i) => (
         <mesh key={i} position={a.p}>
           <sphereGeometry args={[a.r, 16, 12]} />
-          <meshStandardMaterial color={a.c} emissive={glow > 0 ? '#ffd36a' : '#000000'} emissiveIntensity={glow * 0.5} roughness={0.35} />
+          <meshStandardMaterial color={a.c} emissive={glow > 0 ? '#ffd36a' : '#000000'} emissiveIntensity={glow * 0.12} roughness={0.35} />
         </mesh>
       ))}
       {bonds.map(([a, b], i) => (
@@ -595,7 +670,7 @@ export const MolModel: React.FC<{at: V3; s?: number; glow?: number; rotY?: numbe
       {glow > 0 && (
         <mesh userData={{lintSkip: true}}>
           <sphereGeometry args={[0.7, 24, 16]} />
-          <meshBasicMaterial color="#ffd36a" transparent opacity={0.12 * glow} depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial color="#ffd36a" transparent opacity={0.035 * glow} depthWrite={false} toneMapped={false} />
         </mesh>
       )}
     </group>

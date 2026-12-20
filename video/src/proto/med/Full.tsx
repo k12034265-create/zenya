@@ -178,7 +178,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
   const learnY = 3.75 + signDrop(k39);
 
   // 研究者
-  const testedK = t < L(5).start ? (t > k283 ? 0.35 * eo(ip(t, [k283, k283 + 1.2], [0, 1])) : 0) : ip(t, [k283b, kOoku + 0.8], [0.35, 1]);
+  const testedK = t < L(5).start ? 0.35 * ip(t, [kSono + 1.2, k283 + 0.1], [0, 1]) : ip(t, [k283b, kOoku + 0.8], [0.35, 1]);
   const clearK = eo(ip(t, [kTome, kTome + 0.9], [0, 1]));
   const failK = ip(t, [kKikan, kKikan + 0.8], [0, 1]);
   const molO = eb(ip(t, [kHone, kHone + 0.7], [0, 1]));
@@ -198,7 +198,7 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     {k: kKiroku, p: [-3.6, 2.2, stackZ(0) + 1.5], c: '#8fb6ff', pow: 14, d: 5},
     {k: kTen, p: [0, 4.5, -10], c: '#8fb6ff', pow: 45, d: 30},
     {k: kHikari, p: [0, 4.5, -14], c: '#ffc860', pow: 45, d: 30},
-    {k: kHone, p: D(0.35, 1.0, 0.5), c: '#ffd98f', pow: 7, d: 2},
+    {k: kHone, p: D(0.35, 1.0, 0.5), c: '#ffd98f', pow: 3.5, d: 2},
     {k: kTome, p: D(0.45, 0.9, 0.3), c: '#9be8cf', pow: 7, d: 2},
     {k: kHeri, p: D(-0.95, 1.1, 0.7), c: '#c9f2e0', pow: 6, d: 2},
     {k: kMada, p: D(-0.95, 1.1, 0.7), c: '#ffc2a8', pow: 6, d: 2},
@@ -261,6 +261,29 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
                 <cylinderGeometry args={[0.45, 1.8, 7.2, 32, 1, true]} />
                 <meshBasicMaterial color="#ffc860" transparent opacity={0.45 * e} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
               </mesh>
+            );
+          })}
+        {/* 1行目：資料庫から選ばれた小瓶が実験台の試験管立てへ飛んで集まる */}
+        {t > kSono && t < k283 + 0.4 &&
+          Array.from({length: 18}, (_, i) => {
+            const st = kSono + 0.3 + i * 0.13;
+            const u = ip(t, [st, st + 0.9], [0, 1]);
+            if (u <= 0 || u >= 1) return null;
+            const e = sm(u);
+            const a: V3 = [-0.6 + (i % 4) * 0.5, 2.6 + (i % 3) * 0.25, -2.6 - (i % 5) * 0.6];
+            const b: V3 = [DESK[0] - 0.43 + (i % 16) * 0.028, BENCH_H + 0.16, DESK[2] + 0.11 + (i % 2) * 0.06];
+            const p: V3 = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + 0.9 * Math.sin(Math.PI * e), a[2] + (b[2] - a[2]) * e];
+            return (
+              <group key={'fly' + i} position={p} userData={{float: true}}>
+                <mesh userData={{lintSkip: true}}>
+                  <capsuleGeometry args={[0.03, 0.1, 4, 8]} />
+                  <meshBasicMaterial color={i % 4 === 0 ? '#ffc94a' : '#9fd3c7'} toneMapped={false} />
+                </mesh>
+                <mesh userData={{lintSkip: true}}>
+                  <sphereGeometry args={[0.13, 12, 8]} />
+                  <meshBasicMaterial color="#ffd98f" transparent opacity={0.45} depthWrite={false} toneMapped={false} />
+                </mesh>
+              </group>
             );
           })}
         {/* 研究者の実験の一角 */}
@@ -343,18 +366,18 @@ export const MEDF: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             at={RES_DESK}
             rotY={shot === 'gate' ? 0.1 : shot === 'learn' ? -0.9 : 0.1}
             s={PS}
-            pose={shot === 'learn' ? 'lookUp' : shot === 'dish' ? (t > kTome ? 'fistUp' : 'pipette') : shot === 'record' ? (t < kMouse + 0.3 ? 'present' : 'think') : shot === 'rack' ? 'pipette' : shot === 'desk' && t > kMrsa ? 'think' : 'microscope'}
+            pose={shot === 'learn' ? 'lookUp' : shot === 'dish' ? (t > kTome ? 'fistUp' : 'pipette') : shot === 'record' ? (t < kMouse + 0.3 ? 'present' : 'think') : shot === 'rack' ? (t < k283 + 0.15 ? 'present' : 'pipette') : shot === 'desk' && t > kMrsa ? 'think' : 'microscope'}
             outfit="labcoat"
-            hairStyle="bob"
+            hairStyle="layered"
             hair="#2e2622"
-            glasses="square"
+            glasses="square3d"
             face={resFace as any}
             t={t}
           />
         )}
-        {shot === 'wide' && <Person2 at={[-0.7, 0, -1.9]} rotY={Math.PI * 0.95} s={PS} pose="lookUp" outfit="labcoat" hairStyle="bob" hair="#2e2622" glasses="square" face="awe" t={t} />}
+        {shot === 'wide' && <Person2 at={[-0.7, 0, -1.9]} rotY={Math.PI * 0.95} s={PS} pose="lookUp" outfit="labcoat" hairStyle="layered" hair="#2e2622" glasses="square3d" face="awe" t={t} />}
         {(shot === 'next' || shot === 'final') && (
-          <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="bob" hair="#2e2622" glasses="square" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
+          <Person2 at={[-0.3, 0, 0.72]} rotY={-0.95} s={PS} pose="operate" outfit="labcoat" hairStyle="layered" hair="#2e2622" glasses="square3d" face={t > kMie ? 'smile' : 'determined'} t={t} gripR="hold" gripL="relax" />
         )}
         {/* 同僚（奥の机で記録を整理） */}
         {shot !== 'record' && shot !== 'wide' && <Person2 at={[-4.75, 0, -0.6]} rotY={-Math.PI / 2} s={PS} pose="clipboard" outfit="labcoat" hairStyle="short" hair="#4a3a30" face="focus" t={t} />}
