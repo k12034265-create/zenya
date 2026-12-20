@@ -312,7 +312,7 @@ export const Band: React.FC<{un: number; reveal: number; ghost: number; last: nu
   return (
     <group>
       <mesh geometry={geo} position={[cx, BAND.y, BAND.z]} userData={{lintSkip: true}}>
-        <meshStandardMaterial map={bandTex()} transparent alphaTest={0.4} roughness={1} side={THREE.DoubleSide} clippingPlanes={[clipU]} opacity={o} emissive="#3a2616" emissiveIntensity={0.35 * (1 - dark)} />
+        <meshStandardMaterial map={bandTex()} transparent alphaTest={0.4} roughness={1} side={THREE.DoubleSide} clippingPlanes={[clipU]} opacity={o} color={new THREE.Color('#ffffff').lerp(new THREE.Color('#3a3a3a'), dark)} emissive="#3a2616" emissiveIntensity={0.35 * (1 - dark)} />
       </mesh>
       {reveal > 0.001 && (
         <mesh geometry={geo} position={[cx, BAND.y, BAND.z + 0.004]} userData={{lintSkip: true}}>
@@ -487,6 +487,19 @@ export const Room: React.FC<{sun: number; lamp: number}> = ({sun, lamp}) => {
         <planeGeometry args={[RZF - RZB, RH]} />
         <meshStandardMaterial map={pl} roughness={0.95} />
       </mesh>
+      {/* 物の当たり検査が壁・床・天井を面として扱えるよう、見えない大きい面を重ねる（色も深度も書かない） */}
+      {([
+        [[0, 0, (RZB + RZF) / 2], [-Math.PI / 2, 0, 0]],
+        [[0, RH, (RZB + RZF) / 2], [Math.PI / 2, 0, 0]],
+        [[0, RH / 2, RZB], [0, 0, 0]],
+        [[-RX, RH / 2, (RZB + RZF) / 2], [0, Math.PI / 2, 0]],
+        [[RX, RH / 2, (RZB + RZF) / 2], [0, -Math.PI / 2, 0]],
+      ] as [number[], number[]][]).map(([p, r], i) => (
+        <mesh key={'ls' + i} position={p as any} rotation={r as any} userData={{lintSkip: true}}>
+          <planeGeometry args={[9.6, 9.6]} />
+          <meshBasicMaterial colorWrite={false} depthWrite={false} />
+        </mesh>
+      ))}
       {/* 天井と梁 */}
       <mesh position={[0, RH, (RZB + RZF) / 2]} rotation={[Math.PI / 2, 0, 0]} userData={{lintSkip: true}}>
         <planeGeometry args={[RX * 2, RZF - RZB]} />
@@ -502,7 +515,7 @@ export const Room: React.FC<{sun: number; lamp: number}> = ({sun, lamp}) => {
           <meshBasicMaterial color={new THREE.Color('#9db8cc').lerp(new THREE.Color('#fff4d8'), sun)} toneMapped={false} />
         </mesh>
         {[-1, 0, 1].map((k) => (
-          <RBox key={'mu' + k} w={0.04} h={WINDOW.h} d={0.05} r={0.008} at={[k * WINDOW.w * 0.5, -WINDOW.h / 2, 0.02]} color="#5a3a22" shadow={false} />
+          <RBox key={'mu' + k} w={0.04} h={WINDOW.h} d={0.05} r={0.008} at={[k * WINDOW.w * 0.5, -WINDOW.h / 2, 0.02]} color="#5a3a22" shadow={false} sink />
         ))}
         {[-1, 1].map((k) => (
           <RBox key={'tr' + k} w={WINDOW.w + 0.06} h={0.05} d={0.06} r={0.01} at={[0, k * WINDOW.h * 0.5 - 0.025, 0.02]} color="#5a3a22" shadow={false} />
@@ -719,9 +732,9 @@ export const Chalkboard: React.FC<{at: V3; rotY: number; w: number; l1: string; 
         <planeGeometry args={[0.58, 0.72]} />
         <meshStandardMaterial map={chalkTex(Math.round(w * 20) / 20, l1, l2)} roughness={1} />
       </mesh>
-      {[-1, 1].map((k) => <RBox key={k} w={0.04} h={0.64} d={0.04} r={0.01} at={[k * 0.28, 0, 0]} color="#6a4428" shadow={false} />)}
+      {[-1, 1].map((k) => <RBox key={k} w={0.04} h={0.62} d={0.04} r={0.01} at={[k * 0.28, 0, 0]} color="#6a4428" shadow={false} />)}
     </group>
-    <group rotation={[0.3, 0, 0]} position={[0, 0, -0.08]}>
+    <group rotation={[0.3, 0, 0]} position={[0, 0, -0.6]}>
       <RBox w={0.04} h={1.4} d={0.03} r={0.01} at={[0, 0, -0.02]} color="#6a4428" shadow={false} />
     </group>
   </group>

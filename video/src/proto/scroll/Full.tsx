@@ -60,16 +60,16 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   const bandC: V3 = [BAND.x0 + BAND.w / 2, BAND.y, BAND.z];
   const aiX = BAND.x0 + BAND.w * eo(ip(t, [kAI, end(5) + 0.2], [0, 1]) * 1.0);
   const shots: Shot[] = [
-    {id: 'scroll', from: 0, to: kHashi - 0.05, a: {pos: [0.05, 1.1, 0.95], look: [sc[0] + 0.05, sc[1], sc[2]]}, b: {pos: [-0.05, 1.06, 0.82], look: [sc[0] + 0.04, sc[1], sc[2]]}, fov: 36},
-    {id: 'preview', from: kHashi - 0.05, to: L(2).start - 0.15, a: {pos: [0.25, 1.65, 3.0], look: [0.1, 1.6, 0]}, b: {pos: [0.25, 1.62, 2.8], look: [0.1, 1.6, 0]}, fov: 54},
-    {id: 'wide', from: L(2).start - 0.15, to: L(3).start - 0.15, a: {pos: [2.3, 2.25, 2.75], look: [-0.9, 1.1, -0.9]}, b: {pos: [2.1, 2.1, 2.45], look: [-0.9, 1.1, -0.9]}, fov: 54},
-    {id: 'shelf', from: L(3).start - 0.15, to: kTede - 0.05, a: {pos: [-1.35, 1.5, 1.75], look: [-3.5, 1.35, -1.2]}, b: {pos: [-1.6, 1.45, 1.35], look: [-3.5, 1.35, -1.45]}, fov: 48},
-    {id: 'tray', from: kTede - 0.05, to: L(4).start - 0.15, a: {pos: [0.78, 1.25, 1.12], look: [0.5, 0.8, 0.5]}, b: {pos: [0.74, 1.2, 1.02], look: [0.5, 0.8, 0.5]}, fov: 40},
-    {id: 'xray', from: L(4).start - 0.15, to: kHiro - 0.05, a: {pos: [0.25, 1.15, 0.85], look: [sc[0] + 0.05, sc[1] - 0.01, sc[2]]}, b: {pos: [0.18, 1.12, 0.78], look: [sc[0] + 0.05, sc[1] - 0.01, sc[2]]}, fov: 38},
-    {id: 'unroll', from: kHiro - 0.05, to: L(5).start - 0.15, a: {pos: [0.15, 1.7, 3.05], look: [0.1, 1.68, 0]}, b: {pos: [0.15, 1.7, 2.85], look: [0.1, 1.7, 0]}, fov: 54},
+    {id: 'scroll', from: 0, to: kHashi + 0.03, a: {pos: [0.05, 1.1, 0.95], look: [sc[0] + 0.05, sc[1], sc[2]]}, b: {pos: [-0.05, 1.06, 0.82], look: [sc[0] + 0.04, sc[1], sc[2]]}, fov: 36},
+    {id: 'preview', from: kHashi + 0.03, to: L(2).start - 0.15, a: {pos: [0.25, 1.65, 3.0], look: [0.1, 1.6, 0]}, b: {pos: [0.25, 1.62, 2.8], look: [0.1, 1.6, 0]}, fov: 54},
+    {id: 'wide', from: L(2).start - 0.15, to: k79 + 0.03, a: {pos: [2.3, 2.25, 2.75], look: [-0.9, 1.1, -0.9]}, b: {pos: [2.1, 2.1, 2.45], look: [-0.9, 1.1, -0.9]}, fov: 54},
+    {id: 'shelf', from: k79 + 0.03, to: kTede + 0.03, a: {pos: [-1.35, 1.5, 1.75], look: [-3.5, 1.35, -1.2]}, b: {pos: [-1.6, 1.45, 1.35], look: [-3.5, 1.35, -1.45]}, fov: 48},
+    {id: 'tray', from: kTede + 0.03, to: L(4).start - 0.15, a: {pos: [0.78, 1.25, 1.12], look: [0.5, 0.8, 0.5]}, b: {pos: [0.74, 1.2, 1.02], look: [0.5, 0.8, 0.5]}, fov: 40},
+    {id: 'xray', from: L(4).start - 0.15, to: kHiro + 0.03, a: {pos: [0.25, 1.15, 0.85], look: [sc[0] + 0.05, sc[1] - 0.01, sc[2]]}, b: {pos: [0.18, 1.12, 0.78], look: [sc[0] + 0.05, sc[1] - 0.01, sc[2]]}, fov: 38},
+    {id: 'unroll', from: kHiro + 0.03, to: L(5).start - 0.15, a: {pos: [0.15, 1.7, 3.05], look: [0.1, 1.68, 0]}, b: {pos: [0.15, 1.7, 2.85], look: [0.1, 1.7, 0]}, fov: 54},
     {id: 'ink', from: L(5).start - 0.15, to: L(6).start - 0.15, a: {pos: [-0.45, 2.12, 1.35], look: [-0.4, 2.17, 0]}, b: {pos: [0.75, 2.12, 1.35], look: [0.8, 2.17, 0]}, fov: 42},
-    {id: 'ghost', from: L(6).start - 0.15, to: kSaigoDan - 0.05, a: {pos: [0.15, 2.0, 3.1], look: [0.15, 2.2, 0]}, b: {pos: [0.15, 2.0, 2.95], look: [0.15, 2.2, 0]}, fov: 52},
-    {id: 'last', from: kSaigoDan - 0.05, to: L(7).start - 0.15, a: {pos: [0.9, 2.0, 1.25], look: [1.3, 2.05, 0]}, b: {pos: [0.93, 2.0, 1.12], look: [1.3, 2.05, 0]}, fov: 44},
+    {id: 'ghost', from: L(6).start - 0.15, to: kSaigoDan + 0.03, a: {pos: [0.15, 2.0, 3.1], look: [0.15, 2.2, 0]}, b: {pos: [0.15, 2.0, 2.95], look: [0.15, 2.2, 0]}, fov: 52},
+    {id: 'last', from: kSaigoDan + 0.03, to: L(7).start - 0.15, a: {pos: [0.9, 2.0, 1.25], look: [1.3, 2.05, 0]}, b: {pos: [0.93, 2.0, 1.12], look: [1.3, 2.05, 0]}, fov: 44},
     {id: 'final', from: L(7).start - 0.15, to: 9999, a: {pos: [0.6, 1.7, 2.6], look: [-1.2, 1.4, -1.5]}, b: {pos: [0.9, 2.05, 2.95], look: [-1.2, 1.45, -1.5]}, fov: 56},
   ];
   const si = Math.max(0, shots.findIndex((s) => t >= s.from && t < s.to));
@@ -96,19 +96,20 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   const un = t < L(4).start ? preview : eo(ip(t, [kHiro, kHiro + 2.2], [0, 1]));
   const bandO = t < L(2).start ? 0.85 * preview : t > L(4).start ? 1 : 0;
   const reveal = t < kAI ? 0 : Math.max(0, eo(ip(t, [kAI, end(5) + 0.2], [0, 1])) - 0.012);
-  const dark = t > kKuroi && t < kAI ? eo(ip(t, [kKuroi, kKuroi + 0.5], [0, 1])) : 0;
+  const kInk = cue(5, '黒いインク');
+  const dark = t > kInk && t < kAI ? eo(ip(t, [kInk, kInk + 0.4], [0, 1])) : 0;
   const checks = t > kHitomoji - 0.2 ? ip(t, [kHitomoji - 0.2, L(6).start + 1.2], [0, BAND.cols]) * Math.min(1, reveal * 1.2 + 0.1) : 0;
   const ghost = eo(ip(t, [kNokotta, kNokotta + 0.8], [0, 1])) * (1 - ip(t, [kSaigoDan - 0.3, kSaigoDan], [0, 1]));
   const last = t > kSaigoDan ? eo(ip(t, [kSaigoDan, kSaigoDan + 0.4], [0, 1])) * (1 - ip(t, [L(7).start - 0.4, L(7).start], [0, 1])) : 0;
   const colN = t > k20 - 0.3 ? Math.round(ip(t, [k20 - 0.3, kSaigoMade + 0.6], [1, BAND.cols])) : 0;
   const rulerK = eo(ip(t, [kKobushi, k14 + 0.2], [0, 1]));
   const rulerO = t > kKobushi - 0.1 ? 1 - ip(t, [L(6).start - 0.3, L(6).start + 0.2], [0, 1]) : 0;
-  const tagsN = t > k20 - 0.3 ? ip(t, [k20 - 0.3, kSaigoMade + 0.6], [0, BAND.cols]) : 0;
+  const tagsN = t > k20 ? ip(t, [k20, kSaigoMade + 0.6], [0, BAND.cols]) : 0;
   const chalkW = ip(t, [kSuhyaku - 0.6, kSuhyaku + 0.5], [0, 1]);
   // 光：朝のほの暗さ(0) → 日が差す(1)
   const sun = eo(ip(t, [kAI, L(6).start + 1.5], [0, 1])) * 0.85 + 0.15 * eo(ip(t, [kUshina, kUshina + 1.5], [0, 1])) + 0.12;
   // 7行目：棚の灯りがひと仕切りずつ
-  const litT0 = kHitomaki - 0.2, litT1 = kModoru + 1.2;
+  const litT0 = kHitomaki + 0.02, litT1 = kModoru + 1.2;
   const litRank = new Map<number, number>();
   CUBBY_ORDER.forEach((ci, r) => litRank.set(ci, r));
   const lit = (i: number) => {
@@ -141,7 +142,7 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
   ];
 
   // 2Dの板の出入り
-  const inOut = (a: number, b: number) => eo(ip(t, [a, a + 0.4], [0, 1])) * (1 - ip(t, [b - 0.35, b], [0, 1]));
+  const inOut = (a: number, b: number) => eo(ip(t, [a + 0.05, a + 0.45], [0, 1])) * (1 - ip(t, [b - 0.35, b], [0, 1]));
   const tagO = eo(ip(t, [kTosh, kTosh + 0.5], [0, 1])) * (1 - ip(t, [total / FPS - 0.8, total / FPS], [0, 1]));
   const g1 = inOut(k2026 - 0.05, L(2).start - 0.15);
   const g3 = inOut(k79 - 0.05, L(4).start - 0.15);
@@ -183,7 +184,7 @@ export const SCROLLF: React.FC<{lines: Line[]; chars: CharLine[]; total: number;
         <Checks n={t < L(6).start + 0.4 ? checks : 0} />
         <Ruler k={rulerK} o={rulerO} />
         <ColTags n={tagsN} lastGold={last} />
-        <Chalkboard at={[-1.6, 0, 0.55]} rotY={0.81} w={chalkW} l1="まだ巻いたまま" l2="数百巻" />
+        <Chalkboard at={[-1.0, 0, 0.98]} rotY={0.76} w={chalkW} l1="まだ巻いたまま" l2="数百巻" />
         <Shade w={0.62} d={0.5} at={[0.15, 0, -0.55]} h={0.4} o={0.32} round />
         {/* 学者（架空）：作業台の奥に立つ */}
         <Person2 at={[0.15, 0, -0.55]} rotY={0} s={PS} pose={schPose as any} outfit="cardigan" top="#a8643a" hairStyle="lowbun" hair="#4a3428" skin="#e8bf98" glasses face={face as any} look={schLook} t={t} />
