@@ -75,6 +75,10 @@ const phrases = (text: string): {x: string; i0: number}[] => {
 const HI = /([0-9][0-9.,]*(?:万|千|百)?(?:分の1|本|日|倍|年|時間|コマ|枚|通り|キロ|パーセント|%|か月|人)?|あと[0-9]+日)/;
 const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: /^[0-9あ]/.test(z) && HI.test(z)}));
 
+// 画面の端で人が切れる画角では、その人を出さない（proj で測った）
+const CUT_RES = new Set(['grid2', 'ens', 'demo', 'tick']);
+const CUT_COL = new Set(['gcW', 'tick', 'demo', 'ens', 'obs', 'tc']);
+
 type Kn = 'room' | 'town' | 'sky' | 'rec' | 'cal';
 type Shot = {id: string; at: number; kind: Kn; p0: V3; p1: V3; l0: V3; l1?: V3; fov?: number; rec?: string};
 
@@ -247,7 +251,7 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
     {id: 'board', at: S(52) - 0.2, kind: 'town', p0: [49.6, -4.3, -36.4], p1: [49.3, -4.3, -36.8], l0: [46.0, -4.7, -40.6], fov: 40},
     {id: 'street', at: k52b - 0.2, kind: 'town', p0: [50.2, -3.3, -30.6], p1: [49.0, -3.5, -31.4], l0: [40.5, -4.6, -41.5], l1: [39.5, -4.8, -40.5], fov: 46},
     {id: 'order', at: S(53) - 0.2, kind: 'room', p0: [-0.2, 1.6, -4.4], p1: [-0.5, 1.58, -5.0], l0: [-1.9, 1.2, -9.4], fov: 44},
-    {id: 'go', at: S(54) - 0.2, kind: 'town', p0: [38.9, -4.4, -34.6], p1: [37.6, -4.45, -34.9], l0: [33.8, -5.1, -38.0], l1: [29.8, -5.1, -37.8], fov: 44},
+    {id: 'go', at: S(54) - 0.2, kind: 'town', p0: [24.8, -4.4, -37.4], p1: [25.4, -4.45, -37.5], l0: [34.5, -5.0, -37.9], l1: [31.5, -5.0, -37.9], fov: 38},
     calShots[6],
     {id: 'wide', at: E(54) + 3.0, kind: 'town', p0: [66, 6, -2], p1: [57, 8, -10], l0: [14, -1, -24], l1: [8, 0, -18], fov: 40},
     {id: 'phone', at: S(57) - 0.2, kind: 'town', p0: [50.2, -3.3, -30.6], p1: [49.6, -3.4, -31.0], l0: [40.5, -4.6, -41.5], fov: 46},
@@ -535,8 +539,8 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
             <Person2 at={resRoom} rotY={walkK < 1 ? 0.19 : 0.6} {...RES} walk={walkK > 0 && walkK < 1 ? t * 7 : 0} pose={t > k12q - 0.5 ? 'point' : 'tablet'} from="tablet" blend={ip(t, [k12q - 0.5, k12q - 0.1], [0, 1])} face={t > k12q ? 'thinking' : 'focus'} t={t} />
           )}
           {room && sh.id === 'plane' && <Person2 at={[3.2, 0, 2.7]} rotY={-Math.PI / 2 - 0.15} {...RES} pose="point" face="smile" t={t} />}
-          {room && atGlobe && <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} {...RES} pose={resPose} face={resFace as any} look={[0.6, 0.5]} t={t} />}
-          {room && atGlobe && <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose={t > k25 && t < S(30) ? 'typing' : 'clipboard'} outfit="labcoat" hairStyle="bun" hairFine hair="#5a4030" face="focus" t={t} />}
+          {room && atGlobe && !CUT_RES.has(sh.id) && <Person2 at={[-2.3, 0, 2.0]} rotY={0.6} {...RES} pose={resPose} face={resFace as any} look={[0.6, 0.5]} t={t} />}
+          {room && atGlobe && !CUT_COL.has(sh.id) && <Person2 at={[3.2, 0, 0.5]} rotY={-0.35} s={PS2} pose={t > k25 && t < S(30) ? 'typing' : 'clipboard'} outfit="labcoat" hairStyle="bun" hairFine hair="#5a4030" face="focus" t={t} />}
           {room && (sh.id === 'face' || sh.id === 'call') && (
             <Person2 at={[2.6, 0, -7.0]} rotY={Math.PI - 0.95} {...RES} pose={sh.id === 'call' ? 'phoneCall' : 'tablet'} holdR={sh.id === 'call' ? 'phone' : undefined} face={sh.id === 'call' ? 'talk' : 'thinking'} t={t} />
           )}
@@ -597,7 +601,9 @@ export const WX10: React.FC<{lines: Line[]; chars: CharLine[]; total: number; li
 // ---- 部品 ----
 const Mom: React.FC<{t: number; sh: string; k49m: number; k54: number; k52c: number; cfg: any}> = ({t, sh, k49m, k54, k52c, cfg}) => {
   const going = sh === 'go' || sh === 'wide' || sh === 'phone' || sh === 'end';
-  const goK = going ? Math.max(0, t - k54) : 0;
+  const goRaw = going ? Math.max(0, t - k54 + 2.5) : 0;
+  const goK = Math.min(goRaw, 9);
+  const wk = (ph: number) => (goRaw < 9 ? t * 6 + ph : 0);
   return (
     <group>
       <FHouse at={MOM_HOUSE} wall="#e9d6b8" roof="#7a5a4a" boards={t > k52c ? 1 : 0} w={1.3} h={0.95} d={1.05} upper />
@@ -611,13 +617,13 @@ const Mom: React.FC<{t: number; sh: string; k49m: number; k54: number; k52c: num
         <Person2 at={MOM_AT} rotY={sh === 'momCall' ? 0.5 : 0.35} {...cfg} pose={sh === 'momCall' ? 'phoneCall' : 'none'} holdR={sh === 'momCall' ? 'phone' : undefined} face={sh === 'momCall' ? (t > k49m + 1.5 ? 'relieved' : 'surprised') : 'smile'} t={t} />
       )}
       {going && (
-        <Person2 at={[MOM_AT[0] - 1.0 * goK, -6, MOM_AT[2] + 2.2]} rotY={-Math.PI / 2} {...cfg} walk={t * 6} pose="none" bag face="focus" t={t} />
+        <Person2 at={[MOM_AT[0] - 1.0 * goK, -6, MOM_AT[2] + 2.2]} rotY={-Math.PI / 2} {...cfg} walk={wk(0)} pose="none" bag face="focus" t={t} />
       )}
       {/* 近所の家族（いっしょに高台へ） */}
       {going && (
         <>
-          <Person2 at={[MOM_AT[0] + 1.3 - 1.0 * goK, -6, MOM_AT[2] + 2.75]} rotY={-Math.PI / 2} s={2.0} outfit="hoodie" hairStyle="short" hairFine hair="#3a2a20" walk={t * 6 + 1.3} pose="none" bag face="focus" t={t} />
-          <Person2 at={[MOM_AT[0] + 0.9 - 1.0 * goK, -6, MOM_AT[2] + 1.75]} rotY={-Math.PI / 2} s={1.35} kid outfit="tee" hairStyle="bob" hairFine hair="#4a3426" walk={t * 7 + 0.6} pose="none" face="focus" t={t} />
+          <Person2 at={[MOM_AT[0] + 1.3 - 1.0 * goK, -6, MOM_AT[2] + 2.75]} rotY={-Math.PI / 2} s={2.0} outfit="hoodie" hairStyle="short" hairFine hair="#3a2a20" walk={wk(1.3)} pose="none" bag face="focus" t={t} />
+          <Person2 at={[MOM_AT[0] + 0.9 - 1.0 * goK, -6, MOM_AT[2] + 1.75]} rotY={-Math.PI / 2} s={1.35} kid outfit="tee" hairStyle="bob" hairFine hair="#4a3426" walk={wk(0.6) * 7 / 6} pose="none" face="focus" t={t} />
         </>
       )}
     </group>
@@ -898,7 +904,18 @@ const Panel: React.FC<{o: number; p: {title: string; sub?: string; note?: string
           ))}
         </div>
       )}
-      {p.kind === 'phone' && <PhoneBand t={t} a={p.a} />}
+      {p.kind === 'phone' && (
+        <div style={{display: 'flex', alignItems: 'center', gap: 34}}>
+          <PhoneBand t={t} a={p.a} />
+          <div style={{display: 'flex', flexDirection: 'column', gap: 22, fontWeight: 900, fontSize: 34, color: '#26364a', marginTop: 16}}>
+            {[['細い帯', '確かめやすい'], ['広い帯', 'まだ分からない'], ['幅を見て', '早めに動く']].map(([a2, b2], i) => (
+              <div key={i} style={{opacity: ip(t, [p.a + 1.0 + i * 0.9, p.a + 1.4 + i * 0.9], [0, 1])}}>
+                <span style={{color: '#7a5ac2'}}>{a2}</span> → {b2}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {p.note && <div style={{fontWeight: 700, fontSize: 24, color: '#4d5b6b', marginTop: 12}}>{p.note}</div>}
     </div>
   );

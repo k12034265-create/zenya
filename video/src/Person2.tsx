@@ -265,6 +265,7 @@ const InHand:React.FC<{what:Hold,q:number}>=({what,q})=>{
   const g=(c:any)=><group position={[-q*0.004,-0.03,0.004]}>{c}</group>;
   switch(what){
     case 'marker':return g(<group rotation={[Math.PI/2,0,0]}><mesh {...SK}><cylinderGeometry args={[0.007,0.007,0.07,12]}/><M c="#f2efe8"/></mesh><mesh position={[0,0.04,0]} {...SK}><cylinderGeometry args={[0.0072,0.0072,0.012,12]}/><M c="#2f6fb0"/></mesh></group>);
+    case 'phone':return g(<group position={[0,-0.02,0]}><mesh {...SK}><boxGeometry args={[0.036,0.078,0.008]}/><M c="#2b2e34" r={0.4}/></mesh><mesh position={[0,0,0.0042]}><planeGeometry args={[0.03,0.068]}/><M c="#8fc3e8" r={0.3}/></mesh></group>);
     case 'pen':return g(<group rotation={[Math.PI/2,0,0]}><mesh {...SK}><cylinderGeometry args={[0.004,0.004,0.065,10]}/><M c="#2b2e34"/></mesh></group>);
     case 'pipette':return g(<group rotation={[Math.PI/2,0,0]}><mesh position={[0,0.0,0]} {...SK}><cylinderGeometry args={[0.009,0.009,0.05,12]}/><M c="#e9edf0"/></mesh>
       <mesh position={[0,0.035,0]} {...SK}><cylinderGeometry args={[0.005,0.005,0.02,10]}/><M c="#d9584a"/></mesh><mesh position={[0,-0.045,0]} {...SK}><coneGeometry args={[0.006,0.045,10]}/><M c="#f6f3ea"/></mesh></group>);
