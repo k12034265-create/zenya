@@ -49,7 +49,7 @@ const WallWithWindow: React.FC<{dim: number}> = ({dim}) => {
     <group position={[0, 0, RZ0 - T / 2]}>
       <mesh position={[(RX0 + wx0) / 2, RH / 2, 0]} material={m} name="wallN-a"><boxGeometry args={[wx0 - RX0, RH, T]} /></mesh>
       <mesh position={[(wx1 + RX1) / 2, RH / 2, 0]} material={m} name="wallN-b"><boxGeometry args={[RX1 - wx1, RH, T]} /></mesh>
-      <mesh position={[WIN.x, WIN.y0 / 2, 0]} material={m} name="wallN-c"><boxGeometry args={[WIN.w, WIN.y0, T]} /></mesh>
+      <mesh position={[WIN.x, (WIN.y0 - 0.006) / 2, 0]} material={m} name="wallN-c"><boxGeometry args={[WIN.w, WIN.y0 - 0.006, T]} /></mesh>
       <mesh position={[WIN.x, (WIN.y1 + RH) / 2, 0]} material={m} name="wallN-d"><boxGeometry args={[WIN.w, RH - WIN.y1, T]} /></mesh>
       {/* 腰の板（木） */}
       <mesh position={[0, 0.45, T / 2 + 0.012]} material={mat(C.woodLight, 0.85)} userData={{lintSkip: true}}><boxGeometry args={[L, 0.9, 0.02]} /></mesh>

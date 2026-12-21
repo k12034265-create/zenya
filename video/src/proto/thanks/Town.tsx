@@ -375,7 +375,7 @@ export const DataCenter: React.FC<{t: number; meter: number; spin: number}> = ({
     <RB w={20} h={7} d={12} r={0.4} c="#e9dcc4" shadow name="dc" />
     <mesh position={[0, 7.3, 0]} material={mat('#8a6a52', 0.9)} userData={{lintSkip: true}}><boxGeometry args={[20.6, 0.6, 12.6]} /></mesh>
     {/* 正面の大きな窓 */}
-    <mesh position={[-3, 3.2, 6.02]} material={mat('#3b4252', 0.6)} userData={{lintSkip: true}}><planeGeometry args={[10, 4]} /></mesh>
+    <mesh position={[-3, 3.2, 6.06]} material={mat('#3b4252', 0.6)} userData={{lintSkip: true}}><planeGeometry args={[10, 4]} /></mesh>
     {Array.from({length: 4}, (_, i) => (
       <group key={i} position={[-6.6 + i * 2.4, 1.3, 5.2]}>
         <mesh geometry={rgeo(1.6, 3.6, 1.2, 0.1)} position={[0, 1.8, 0]} material={mat('#c8b49a', 0.8)} userData={{lintSkip: true}} />
@@ -451,7 +451,7 @@ export const OfficeHouse: React.FC<{lit: number}> = ({lit}) => (
   <group position={OFFICE_AT}>
     <RB w={16} h={14} d={12} r={0.5} c="#e6dccb" shadow name="office" />
     {Array.from({length: 12}, (_, i) => (
-      <mesh key={i} position={[-5.4 + (i % 4) * 3.6, 3 + Math.floor(i / 4) * 3.8, 6.02]} material={lit > 0.5 && i % 3 !== 1 ? emat('#ffe2a0', 0.95) : mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[2.6, 2.2]} /></mesh>
+      <mesh key={i} position={[-5.4 + (i % 4) * 3.6, 3 + Math.floor(i / 4) * 3.8, 6.08]} material={lit > 0.5 && i % 3 !== 1 ? emat('#ffe2a0', 0.95) : mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[2.6, 2.2]} /></mesh>
     ))}
   </group>
 );
@@ -472,7 +472,7 @@ export const University: React.FC<{t: number}> = ({t}) => {
       </group>
       <mesh position={[0, 12.5, 8.53]}><planeGeometry args={[4, 2]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>
       {Array.from({length: 10}, (_, i) => (
-        <mesh key={i} position={[-15 + i * 3.3 + (i >= 5 ? 3.3 : 0) - (i >= 5 ? 0 : 0), 5.2, 8.02]} material={mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[1.8, 3]} /></mesh>
+        <mesh key={i} position={[-15 + i * 3.3 + (i >= 5 ? 3.3 : 0) - (i >= 5 ? 0 : 0), 5.2, 8.06]} material={mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[1.8, 3]} /></mesh>
       ))}
     </group>
   );
@@ -501,7 +501,7 @@ export const USStreet: React.FC<{flag: (i: number) => number; lantern: (i: numbe
             <mesh position={[0, 0.15, 3.6]} material={mat(C.woodLight)} userData={{lintSkip: true}}><boxGeometry args={[5.6, 0.3, 1.4]} /></mesh>
             {[-2.6, 2.6].map((q) => <mesh key={q} position={[q, 1.6, 4.1]} material={mat('#f6f0e6')} userData={{lintSkip: true}}><cylinderGeometry args={[0.1, 0.1, 2.9, 8]} /></mesh>)}
             <mesh position={[0, 3.1, 3.7]} material={mat(['#6f7f8f', '#8a5a4a', '#5f6f5a'][i % 3])} userData={{lintSkip: true}}><boxGeometry args={[5.8, 0.15, 1.6]} /></mesh>
-            {[-1.6, 1.6].map((q) => <mesh key={q} position={[q, 2.2, 3.02]} material={lt > 0.01 ? emat('#ffd58a', 0.6 + 0.5 * lt) : mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[1.3, 1.1]} /></mesh>)}
+            {[-1.6, 1.6].map((q) => <mesh key={q} position={[q, 2.2, 3.05]} material={lt > 0.01 ? emat('#ffd58a', 0.6 + 0.5 * lt) : mat('#7d93a6', 0.4)} userData={{lintSkip: true}}><planeGeometry args={[1.3, 1.1]} /></mesh>)}
             <Mailbox at={[2.6, 0, 6.2]} flag={flag(i)} />
             {/* 反乱に備える家：土のうと長い影 */}
             {bk > 0.01 && (

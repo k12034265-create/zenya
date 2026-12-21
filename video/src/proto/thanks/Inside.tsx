@@ -304,7 +304,7 @@ export const ArchiveInside: React.FC<{t: number; open: [number, number, number];
         {[0, 1, 2].map((i) => {
           const o = sm(open[i]);
           return (
-            <group key={i} position={[(i - 1) * 2.1, 0.75, 0.7 + o * 0.9]}>
+            <group key={i} position={[(i - 1) * 2.1, 0.75, 0.725 + o * 0.9]}>
               <mesh geometry={rgeo(1.9, 1.1, 1.2, 0.05)} position={[0, 0, -0.6]} material={mat(C.woodLight, 0.85)} userData={{lintSkip: true}} />
               <mesh position={[0, 0.556, -0.6]} rotation={[-Math.PI / 2, 0, 0]} material={mat('#8a5a3a', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[1.7, 1.0]} /></mesh>
               <mesh position={[0, 0.12, 0.012]} userData={{lintSkip: true}}><planeGeometry args={[1.2, 0.6]} /><meshStandardMaterial map={tex[i]} roughness={0.9} /></mesh>
