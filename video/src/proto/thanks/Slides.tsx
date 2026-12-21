@@ -20,9 +20,7 @@ export const makeSegs = (S: (n: number) => number, c: Cue, total: number): {segs
     ['演出', S(4) - 0.2, '町へ出る（章の頭）'],
     ['解説', c(4, '2025年') - 0.25, '言っている人の割合・電気代'],
     ['演出', S(7) - 0.2, '図書館へ（転換）'],
-    ['解説', c(7, 'ありがとうを') - 0.2, '直接の実験は無い→分ける'],
-    ['演出', S(8) - 0.1, '研究室へ（問い1の頭）'],
-    ['解説', c(8, '早稲田') - 0.25, '丁寧さと成績の研究3つ'],
+    ['解説', c(7, 'ありがとうを') - 0.2, '直接の実験は無い→問い1・丁寧さと成績の研究3つ'],
     ['演出', S(11) - 0.1, '丁寧さは魔法ではない（章の区切り）'],
     ['解説', c(11, '答えを') - 0.2, '効くのは指示のはっきりさ'],
     ['演出', S(12) - 0.1, '口調は返ってくる（章の頭）'],
@@ -47,7 +45,7 @@ export const makeSegs = (S: (n: number) => number, c: Cue, total: number): {segs
     ['conclusion', S(3) - 0.15],
     ['yougov', c(4, '2025年') - 0.25], ['us67', S(5) - 0.1], ['altman', S(6) - 0.1],
     ['noexp', c(7, 'ありがとうを') - 0.2],
-    ['waseda', c(8, '早稲田') - 0.25], ['exam', S(9) - 0.1], ['models3', S(10) - 0.1],
+    ['q1', S(8) - 0.1], ['waseda', c(8, '早稲田') - 0.25], ['exam', S(9) - 0.1], ['models3', S(10) - 0.1],
     ['clarity', c(11, '答えを') - 0.2],
     ['copilot', c(12, 'マイクロソフト') - 0.25], ['continue', S(13) - 0.1],
     ['drawers', c(14, 'ひとつ目') - 0.2], ['openai', S(15) - 0.1],
@@ -190,6 +188,13 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       <Head tag="ここで正直に" title="「ありがとう×何百回」を直接測った実験" />
       <div style={{position: 'absolute', left: 0, right: 0, top: 320, textAlign: 'center', ...F(900, 150, K.red), opacity: ap(t, c(7, 'ほとんど') - 0.3)}}>ほとんど無い</div>
       <Two t={t} top={540} L={{h: 'ここまでは', x: '言える', col: K.green, at: c(7, '言えて') - 0.3}} R={{h: 'ここからは', x: '言えない', col: K.red, at: c(7, '言えないのか') - 0.3}} />
+    </>;
+    case 'q1': return <>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 250, textAlign: 'center'}}>
+        <div style={{display: 'inline-block', ...F(900, 52, '#fff'), background: K.amber, borderRadius: 18, padding: '10px 40px', opacity: ap(t, S(8))}}>問い1</div>
+        <div style={{...F(900, 120), marginTop: 40, opacity: ap(t, c(8, '丁寧に') - 0.3), transform: `translateY(${(1 - ap(t, c(8, '丁寧に') - 0.3)) * 24}px)`}}>丁寧に頼むと、</div>
+        <div style={{...F(900, 120, K.blue), opacity: ap(t, c(8, '賢く') - 0.3), transform: `translateY(${(1 - ap(t, c(8, '賢く') - 0.3)) * 24}px)`}}>賢くなる？</div>
+      </div>
     </>;
     case 'waseda': {
       const k = ap(t, c(8, '8段階') - 0.4, 1.6);
