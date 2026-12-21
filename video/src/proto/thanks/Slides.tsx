@@ -4,7 +4,7 @@
 //  演出：3Dとカメラワーク。冒頭・章の頭・転換・山場・締めだけ。読ませる数字や条件の札は置かない。
 // 区間の札（SEGS）が無い時刻は検査（tools/check_segs.py）で止まる。
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {ZSANS} from '../../zfonts';
 import {cl, sm, ip} from './Kit';
 
@@ -373,6 +373,9 @@ export const SlideLayer: React.FC<{t: number; segs: Seg[]; slides: Sl[]; c: Cue;
     <AbsoluteFill style={{opacity: o, background: `radial-gradient(ellipse 90% 85% at 50% 40%, ${K.paper} 0%, ${K.paper2} 100%)`}}>
       <AbsoluteFill style={{inset: 34, border: `3px solid ${K.line}`, borderRadius: 26}} />
       {sl && <AbsoluteFill style={{opacity: io, transform: `scale(${push})`}}><Body id={sl.id} t={t} c={c} S={S} /></AbsoluteFill>}
+      {/* しおり（アカツキの端末）は解説の間、右下の隅に止めて置く。説明の邪魔をしない大きさ・動かさない。
+          絵は ShioriCard（pose rest, view 0.35）を透明PNGで書き出したもの：public/thanks/shiori_side.png */}
+      <Img src={staticFile('thanks/shiori_side.png')} style={{position: 'absolute', right: 58, bottom: 52, width: 190, height: 190}} />
     </AbsoluteFill>
   );
 };

@@ -11,11 +11,12 @@ import {SceneLint} from '../../SceneLint';
 import {ZSANS} from '../../zfonts';
 import {AiNet2} from '../../AiNet2';
 import {CharLine, Line, cueOf} from '../cue';
-import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Hand, Phone, chatTex, Bird, Silhouette, Cloud, Sign, paperTex, useNumTex, ctex, font, Blob, RB, Stand} from './Kit';
+import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Phone, chatTex, Bird, Silhouette, Cloud, Sign, paperTex, useNumTex, ctex, font, Blob, RB, Stand} from './Kit';
 import {Houses, HOUSES, SET43, SET18, SET17, Trees, Ground, Sky, Lights, Wires, wireCurve, Train, Laundry, Bike, Mailbox, Shop, Signal, Substation, DataCenter, ArchiveHouse, CafeHouse, OfficeHouse, University, USStreet, US_HOUSES, usHouseX, skyCols,
   COLS, ROWS, BLK_W, BLK_D, ARCH_AT, CAFE_AT, OFFICE_AT, SUB_AT, DC_AT, UNIV_AT, TRACK_Z, US_Z, STREET_Z, HOME_TAP, POLES, POLE_H} from './Town';
 import {Room, RoomState, WIN, DESK, DESK_TOP, PHONE_AT, AKA_AT, RZ0, RX0, RX1} from './Room';
 import {makeSegs, SlideLayer, slideCover} from './Slides';
+import {Shiori, POSE, mixPose, HumanArm} from './Shiori';
 import {LIB, LAB, ARCH_IN, CAFE_IN, OFFICE_IN, TRAIN_IN, Library, Lab, Stairs, Exam, EXAM_AT, Gauges, GAUGE_AT, Notebook, ArchiveInside, DRAWER_AT, Cafe, Office, TrainSeat, AnswerCard} from './Inside';
 
 export const FPS = 30;
@@ -30,7 +31,7 @@ const EXPRESS = new Set(['top', 'wire', 'toWin', 'outWin', 'townWide', 'trainRun
 // 動くものを追う画角（電車・自転車）は、画角の真ん中の時刻で止めた位置から撮る。
 const FIX: Record<string, number> = {fridge: 0.35, street: 0.5, usFlags: 0.55, japan: 0.6, shadows: 0.5, us82: 0.6, plates: 0.5, dotsTop: 0.5, examTop: 0.5, cards3: 0.5, libLine: 0.5, pull: 0.5};
 // 同じ物を説明し続ける画角は、同じ構図に固定する（カットで角度を変えず、物の変化だけで見せる）
-const SAME: Record<string, string> = {reflect: 'nightRoom', always: 'lit43', never: 'lit43', examL: 'examSmall', examR: 'examSmall', knob: 'gauges', needle: 'gauges', persuade: 'pull', stepLow: 'rebuild'};
+const SAME: Record<string, string> = {reflect: 'nightRoom', always: 'lit43', never: 'lit43', examL: 'examSmall', examR: 'examSmall', knob: 'gauges', needle: 'gauges', persuade: 'pull'};
 // 札・ラベルが字幕にかからないよう、見る点を下げる（物が画面の上へ上がる）
 const LOOK: Record<string, V3> = {libSlot: [0, -0.3, 0], drawer1: [0, -0.6, 0], drawer2: [0, -0.6, 0], drawer3: [0, -0.6, 0], gauges: [0, -0.35, 0]};
 const stillCam = (sh: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}, nextAt: number, k: number, all?: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}[]) => {
@@ -284,8 +285,9 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'nbShards', at: c(24, '罵倒だけ') - 0.4, z: 'town', cam: dolly(add(hp(NB2), [2.4, 1.9, 7.5]), add(hp(NB2), [1.4, 1.7, 5.2]), add(hp(NB2), [0, 1.45, 0]), add(hp(NB2), [0, 1.45, 0]), 40)},
       {id: 'both', at: c(24, 'どちらも') - 0.4, z: 'town', cam: dolly(add(hp(NB1), [7, 6, 11]), add(hp(NB1), [7, 10, 21]), add(hp(NB1), [7.6, 1.5, 0]), add(hp(NB1), [7.6, 1.5, 0]), 44)},
       // 25 組み替える（朝の部屋）
-      {id: 'rebuild', at: S(25) - 0.2, z: 'room', cam: orbit([1.9, 0.6, -2.0], 1.3, 0.6, 0.5, -0.1, 48)},
-      {id: 'stepLow', at: c(25, '踏み台') - 0.4, z: 'room', cam: dolly([2.6, 0.2, -0.8], [2.4, 0.25, -1.0], [2.0, 0.7, -2.2], [1.6, 1.3, -2.5], 50)},
+      {id: 'rebuild', at: S(25) - 0.2, z: 'room', cam: dolly([0.95, 1.2, 0.8], [0.97, 1.17, 0.75], [1.72, 0.42, -1.5], [1.72, 0.42, -1.5], 40)},
+      {id: 'shake', at: S(25) + 4.7, z: 'room', cam: dolly([2.55, 0.92, -0.72], [2.55, 0.9, -0.75], [1.97, 0.66, -1.95], [1.97, 0.66, -1.95], 40)},
+      {id: 'push', at: S(25) + 7.2, z: 'room', cam: dolly([2.35, 1.2, -0.85], [2.3, 1.15, -0.95], [1.3, 1.35, -2.6], [1.3, 1.4, -2.6], 48)},
       // 26 3つは同時でいい（窓が開く）
       {id: 'open', at: S(26) - 0.3, z: 'room', cam: dolly([0.9, 1.45, -0.2], [0.9, 1.5, -1.0], [WIN.x, 1.55, RZ0], [WIN.x, 1.6, RZ0 - 1], 48)},
       {id: 'cards', at: c(26, 'でも') - 0.4, z: 'room', cam: dolly([0.3, 1.25, -0.8], [0.6, 1.15, -0.95], [0.9, 0.78, -1.55], [1.0, 0.78, -1.6], 40)},
@@ -307,11 +309,12 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const toast = ip(t, [1.6, 2.6], [0, 1]);
   const fridge = ip(t, [c(1, '冷蔵庫'), c(1, '冷蔵庫') + 1.0, c(1, '答え') - 0.6, c(1, '答え')], [0, 1, 1, 0]);
   const block1 = ip(t, [k1ari + 0.1, k1ari + 0.7], [0, 1]);
-  const winOpen = ip(t, [c(26, 'ありがとう') - 0.2, c(26, 'ありがとう') + 1.4], [0, 1]);
+  // 山場：しおりが窓台に上がって窓を押し開ける（握手のあと、3つの言葉のスライドの前）
+  const winOpen = ip(t, [S(25) + 8.0, S(25) + 9.3], [0, 1]);
   const lamp = cl(ip(t, [S(16), S(16) + 3, E(21), S(22) + 1, E(23), S(24) + 2], [0, 0.5, 0.5, 1, 1, 0]));
   // 窓をふさぐブロック：S(16)から積み始めて S(18) でいちばん高く。S(25)で踏み台へ組み替え
   const pileK = ip(t, [S(16), c(17, 'ただ'), E(17)], [0.15, 0.4, 1]);
-  const rebuild = ip(t, [S(25) + 0.5, c(25, '踏み台') + 0.5], [0, 1]);
+  const rebuild = ip(t, [S(25) + 0.3, S(25) + 3.4], [0, 1]);
   const rs: RoomState = {t, tod, toast, fridge, winOpen, curtainOpen: 1, counter, counterFlip, lamp, rearrange: rebuild};
   // 町の明かり（割合）
   const k43 = ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 1.6], [0, 1]);
@@ -438,8 +441,6 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
             <NumStand at={add(EXAM_AT, [0, 0.1, -1.0])} tex={n2} k={ip(t, [c(9, 'およそ2問') + 0.2, c(9, 'およそ2問') + 0.8], [0, 1])} w={1.0} />
             {t > c(8, '早稲田') - 0.5 && <Gauges turn={ip(t, [c(10, '課題をまとめる') - 0.4, E(10)], [0, 1.5])} t={t} human={ip(t, [c(10, '人文系'), c(10, '人文系') + 0.6], [0, 1])} />}
             {/* 研究者の手（つまみを回す）と手前の資料 */}
-            {t > c(8, '早稲田') - 0.5 && <Hand at={add(GAUGE_AT, [0.0, 1.1, 2.15])} rot={[0.9, Math.PI, 0]} s={2.4} sleeve="#f3f0e6" pose="hold" />}
-            {t > c(8, '早稲田') - 0.5 && <Hand at={add(EXAM_AT, [-2.4, 0.85, 1.0])} rot={[0.2, Math.PI + 0.6, 0]} s={1.6} sleeve="#f3f0e6" pose="flat" />}
           </Lab>
         )}
         {z === 'arch' && <ArchiveInside t={t} open={[ip(t, [c(14, 'ひとつ目') - 0.1, c(14, 'ひとつ目') + 0.9], [0, 1]), ip(t, [c(14, 'ふたつ目') - 0.1, c(14, 'ふたつ目') + 0.9], [0, 1]), ip(t, [c(14, 'みっつ目') - 0.1, c(14, 'みっつ目') + 0.9], [0, 1])]} fill={[ip(t, [c(14, 'ひとつ目') + 0.6, c(14, 'ひとつ目') + 1.6], [0, 1]), ip(t, [c(14, 'ふたつ目') + 0.6, c(14, 'ふたつ目') + 1.6], [0, 1]), ip(t, [c(14, 'みっつ目') + 0.6, c(14, 'みっつ目') + 2.0], [0, 1])]} lock={ip(t, [c(15, '設定により') - 0.2, c(15, '設定により') + 0.6], [0, 1])} carry={ip(t, [c(15, '育つとしたら') + 0.2, c(15, '一部が') + 0.8], [0, 1])} />}
@@ -517,9 +518,8 @@ const Courier: React.FC<{t: number; a: number; b: number}> = ({t, a, b}) => {
   return (
     <group>
       <Bike at={p} rotY={0} spin={t * 9} c="#c8714f" basket={<Block at={[0, 0, 0]} s={1.6} float />} />
-      <Hand at={[p[0] + 0.5, 1.02, p[2] - 0.25]} rot={[0, Math.PI / 2, 0]} s={1.4} sleeve="#3f6a8a" pose="hold" />
-      <Hand at={[p[0] + 0.5, 1.02, p[2] + 0.25]} rot={[0, Math.PI / 2, 0]} s={1.4} sleeve="#3f6a8a" pose="hold" left />
-      <Silhouette at={[p[0] - 0.4, 0.02, p[2] + 0.9]} rotY={-Math.PI / 2 + 0.3} h={1.8} ph={t * 1.2} o={0.22} />
+      {/* 乗り手はしおり（アカツキの端末）。サドルに座り、前の籠のブロックを運ぶ */}
+      <Shiori at={[p[0] - 0.22, 0.93, p[2]]} rotY={Math.PI / 2} h={0.85} pose={POSE.carry} bob={t * 1.6} shadow={0} />
     </group>
   );
 };
@@ -706,12 +706,77 @@ const PIL = (() => {
 const HOLE: V3 = [WIN.x + 0.5 * (BW + 0.005) - 0.04, WIN.y0 + 4 * BH, RZ0 + 0.22];
 export const CMP: V3 = [2.35, 0.62, 1.3];
 // 踏み台（窓の右下の床に4段の階段）
+const STEP_X = 2.05;
+const STEP_Z = (ci: number) => -1.30 - ci * 0.25; // 段の中心
 const STEPS = (() => {
   const out: V3[] = [];
-  const cols = [4, 3, 2, 1];
-  cols.forEach((n, ci) => { for (let r = 0; r < n * 2; r++) out.push([2.05 + (r % 2) * (BW + 0.01) - 0.13, Math.floor(r / 2) * BH, -1.25 - ci * 0.26]); });
+  const cols = [1, 2, 3, 4]; // 手前が低く、窓の側がいちばん高い
+  cols.forEach((n, ci) => { for (let r = 0; r < n * 2; r++) out.push([STEP_X, Math.floor(r / 2) * BH, -1.30 - ci * 0.25 + (r % 2 ? -0.0625 : 0.0625)]); });
   return out;
 })();
+// 山場（25行目）：しおりがブロックを運んで踏み台を作り、上って人と握手し、窓台へ上がって窓を開ける。
+// 人は袖と前腕ごと画面の外から入る（浮いた手だけにしない）。床に人の影。
+const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
+  const u = t - T0;
+  const H = 0.45;
+  const top = (ci: number): V3 => [STEP_X, (ci + 1) * BH, STEP_Z(ci)];
+  let at: V3, rotY: number, pose = POSE.rest, walk = 0, held = false;
+  if (u < 3.4) {
+    // 運ぶ：踏み台の手前を行き来して、抱えたブロックを段へ置く
+    const k = (u + 0.5) / 1.3;
+    const ph = k - Math.floor(k);
+    const x = 1.62 + 0.4 * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2));
+    at = [x, 0, -0.98];
+    rotY = Math.sin(ph * Math.PI * 2) > 0 ? Math.PI / 2 : -Math.PI / 2 + 0.6;
+    held = ph < 0.5;
+    pose = held ? POSE.carry : POSE.rest;
+    walk = u * 1.8;
+  } else if (u < 4.8) {
+    // 上る：段を1つずつ跳ねて上がる（窓の側がいちばん高い）
+    const k = (u - 3.4) / 0.35;
+    const i = Math.min(3, Math.floor(k));
+    const f = sm(Math.min(1, (k - i) * 1.4));
+    const from: V3 = i === 0 ? [STEP_X, 0, -1.02] : top(i - 1);
+    const to = top(i);
+    at = [STEP_X, lerp(from[1], to[1], f) + Math.sin(Math.PI * f) * 0.09, lerp(from[2], to[2], f)];
+    rotY = Math.PI;
+  } else if (u < 7.1) {
+    // 握手：振り向いて、右手を差し出す
+    at = top(3);
+    rotY = lerp(Math.PI, -0.4, sm((u - 4.8) / 0.35));
+    pose = mixPose(POSE.rest, POSE.reachL, ip(u, [4.95, 5.25, 6.85, 7.1], [0, 1, 1, 0]));
+    if (u > 5.25 && u < 6.85) pose = {l: [pose.l[0] + 0.12 * Math.sin((u - 5.25) * Math.PI * 2 * 1.5), pose.l[1]], r: pose.r};
+  } else if (u < 7.9) {
+    // 窓台へ跳び移る
+    const f = sm((u - 7.4) / 0.5);
+    const a = top(3), b: V3 = [1.5, WIN.y0, RZ0 + 0.2];
+    at = u < 7.4 ? a : [lerp(a[0], b[0], f), lerp(a[1], b[1], f) + Math.sin(Math.PI * f) * 0.14, lerp(a[2], b[2], f)];
+    rotY = lerp(-0.4, -2.0, sm((u - 7.1) / 0.3));
+  } else {
+    // 窓を押し開ける
+    at = [1.5, WIN.y0, RZ0 + 0.2];
+    rotY = lerp(-2.0, -Math.PI, sm((u - 7.9) / 0.25));
+    pose = mixPose(POSE.rest, POSE.push, ip(u, [7.95, 8.2], [0, 1]));
+  }
+  // 人の腕：右手前から入り、握って小さく上下に振り、離れていく
+  const armIn = ip(u, [4.6, 5.15, 6.85, 7.15], [0, 1, 1, 0]);
+  const shakeY = u > 5.25 && u < 6.85 ? 0.012 * Math.sin((u - 5.25) * Math.PI * 2 * 1.5) : 0;
+  const dir: V3 = [-0.5, 0.22, 0.84];
+  const back = 0.9 * (1 - sm(armIn));
+  const hand: V3 = [1.9 + dir[0] * back, 0.672 + shakeY + dir[1] * back, -1.97 + dir[2] * back];
+  return (
+    <group>
+      <Shiori at={at} rotY={rotY} h={H} pose={pose} walk={walk} bob={t * 0.8} held={held ? <Block at={[0, -0.02, 0]} rot={[0, 0, 0]} s={0.75} float /> : undefined} />
+      {armIn > 0.001 && (
+        <group>
+          <HumanArm hand={[hand[0] - 0.025, hand[1], hand[2] + 0.02]} dir={dir} s={1.35} grip={ip(u, [5.0, 5.3], [0.15, 1])} />
+          {/* 床に落ちる人の影（腕の持ち主がそこにいる） */}
+          <Silhouette at={[1.55, 0.004, -0.3]} rotY={-0.4} h={1.7} o={0.2 * sm(armIn)} />
+        </group>
+      )}
+    </group>
+  );
+};
 const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; pileK: number; rebuild: number; c: (n: number, w: string, nth?: number) => number; S: (n: number) => number; E: (n: number) => number; night: number; winOpen: number}> = ({t, f, k1ari, block1, pileK, rebuild, c, S, E, night, winOpen}) => {
   // スマホの画面
   const ans = t > c(1, '答え') - 0.2;
@@ -751,7 +816,11 @@ const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; 
     <group>
       {/* スマホと手 */}
       <Phone at={PHONE_AT} rot={[-Math.PI / 2, 0, 0.15]} tex={tex} s={1.15} glow={night > 0.5 ? 0.9 : 1} />
-      <Hand at={[0.8, DESK_TOP + 0.03, -1.05]} rot={[0.05, Math.PI + 0.15, 0]} s={1.05} sleeve={C.sleeve} pose={typing ? 'type' : 'flat'} k={t} />
+      {/* 人の側：手は出さず、スマホの入力文字と、机の手前に落ちる人の影で示す */}
+      {t < S(4) && <Blob at={[0.78, DESK_TOP + 0.002, -1.18]} w={0.75} d={0.3} o={0.16} />}
+      {/* しおり（アカツキの端末）：机の上で、落ちてきたありがとうのブロックを受け止める */}
+      {t < S(4) && <Shiori at={[1.3, DESK_TOP, -1.7]} rotY={-1.15} h={0.2} pose={mixPose(POSE.rest, POSE.carry, ip(t, [k1ari - 0.3, k1ari + 0.1, k1ari + 1.1, k1ari + 1.6], [0, 1, 1, 0]))} bob={t * 0.7} hop={0.012 * Math.sin(Math.PI * ip(t, [k1ari + 0.65, k1ari + 0.95], [0, 1]))} />}
+      {rebuildOn && <RobotStage t={t} T0={S(25)} />}
       {/* アカツキ */}
       <Stand at={AKA_AT} />
       <group position={[AKA_AT[0], AKA_AT[1] + 0.27, AKA_AT[2]]}>
@@ -768,9 +837,8 @@ const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; 
         const from = PIL[i % PIL.length];
         const a = sm(rebuild * 1.6 - (i / STEPS.length) * 0.6);
         const p: V3 = [lerp(from[0], q[0], a), lerp(from[1], q[1], a) + Math.sin(Math.PI * a) * 0.35, lerp(from[2], q[2], a)];
-        return <Block key={'r' + i} at={p} rot={[0, Math.PI / 2 * a, 0]} float={a < 0.999} />;
+        return <Block key={'r' + i} at={p} rot={[0, Math.PI * a, 0]} float={a < 0.999} />;
       })}
-      {rebuildOn && rebuild < 0.98 && <Hand at={[2.0, 0.55 + 0.25 * Math.abs(Math.sin(t * 2.2)), -1.5]} rot={[0.5, Math.PI + 0.5, 0]} s={1.0} sleeve={C.sleeve} pose="hold" />}
       {/* 付箋（窓ガラスの内側） */}
       {noteK.map((a, i) => a > 0.01 && t < S(16) ? <mesh key={i} position={[WIN.x - 0.45 + i * 0.45, 1.75 - (i % 2) * 0.12, RZ0 + 0.01 + (1 - a) * 0.3]} rotation={[0, 0, (i - 1) * 0.07]} scale={sm(a)} userData={{lintSkip: true}}><planeGeometry args={[0.24, 0.24]} /><meshStandardMaterial map={noteTex[i]} roughness={0.95} /></mesh> : null)}
       {/* ノート（口調の続き） */}
@@ -841,7 +909,6 @@ const Compasses: React.FC<{t: number; pull: number; persuade: number; show: bool
               <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} material={mat('#c8503a', 0.6)} userData={{lintSkip: true}}><torusGeometry args={[0.05, 0.018, 8, 16, Math.PI]} /></mesh>
               {[-1, 1].map((q) => <mesh key={q} position={[-0.03, 0.03, q * 0.05]} rotation={[0, 0, Math.PI / 2]} material={mat('#e8e0d4', 0.6)} userData={{lintSkip: true}}><cylinderGeometry args={[0.018, 0.018, 0.05, 10]} /></mesh>)}
               <mesh position={[0.1, 0.002, 0.13]} rotation={[-Math.PI / 2, 0, 0]} userData={{lintSkip: true}}><planeGeometry args={[0.32, 0.09]} /><meshStandardMaterial map={mag} roughness={0.9} /></mesh>
-              {pull < 0.95 && <Hand at={[0.22, 0.06, 0.05]} rot={[0.2, -Math.PI / 2, 0]} s={0.8} sleeve={C.sleeve} pose="hold" />}
             </group>
           )}
         </group>

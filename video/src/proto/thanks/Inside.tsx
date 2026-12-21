@@ -2,7 +2,7 @@
 // それぞれ世界の遠い場所に置き、扉や窓を抜けて入る。素材は部屋と同じ木・紙・粘土。
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
-import {C, V3, mat, emat, rgeo, rnd, RB, Blob, Block, BW, BH, Hand, Phone, chatTex, Mug, Plant, Steam, ctex, font, cl, sm, ip, paperTex, Sign, Silhouette, useNumTex, roundRect} from './Kit';
+import {C, V3, mat, emat, rgeo, rnd, RB, Blob, Block, BW, BH, Phone, chatTex, Mug, Plant, Steam, ctex, font, cl, sm, ip, paperTex, Sign, Silhouette, useNumTex, roundRect} from './Kit';
 
 export const LIB: V3 = [0, 0, 400];
 export const LAB: V3 = [0, 0, 500];
@@ -88,7 +88,6 @@ export const Library: React.FC<{t: number; ghost: number; pile: number; line: nu
         <Mug at={[-0.8, 0.79, -0.2]} t={t} c="#6f8f6c" />
       </group>
       {/* 研究者の手（本を置く） */}
-      <Hand at={[0.9 + 0.2 * Math.sin(Math.PI * cl(handK)), 0.9 + 0.08 * Math.sin(Math.PI * cl(handK)), 4.4]} rot={[0.25, Math.PI + 0.3, 0]} s={1.1} sleeve="#f3f0e6" pose="hold" />
       {/* 本棚の向こうを歩く人の影（壁） */}
       <Silhouette at={[-7.98, 1.4, -2 + ((t * 0.6) % 8)]} rotY={Math.PI / 2} h={2.4} wall ph={t * 0.8} o={0.16} />
       {/* 天井の照明 */}
@@ -236,7 +235,6 @@ export const Lab: React.FC<{t: number; noSigns?: boolean; children?: React.React
         {[[-1.1, -0.42], [1.1, -0.42], [-1.1, 0.42], [1.1, 0.42]].map(([x, z], i) => <mesh key={i} position={[x, 0.37, z]} material={mat(C.woodDark)} name="leg"><boxGeometry args={[0.06, 0.74, 0.06]} /></mesh>)}
         {[0, 1, 2].map((i) => <mesh key={i} position={[-0.6 + i * 0.32, 0.795 + i * 0.004, 0.05 - i * 0.03]} rotation={[-Math.PI / 2, 0, 0.1 * i - 0.1]} material={mat(C.paper, 0.95)} userData={{lintSkip: true}}><planeGeometry args={[0.3, 0.4]} /></mesh>)}
         <Mug at={[0.7, 0.79, -0.15]} t={t} c="#6a8a6a" />
-        <Hand at={[-0.25, 0.8, 0.3 + Math.sin(t * 2.2) * 0.03]} rot={[0, Math.PI, 0]} s={1.3} sleeve="#e8e4dc" pose="hold" />
       </group>
       <Plant at={[-9.5, 0, -6.5]} s={2.2} t={t} />
       <Plant at={[9.6, 0, -6.6]} s={2.0} t={t + 3} />
@@ -330,7 +328,6 @@ export const ArchiveInside: React.FC<{t: number; open: [number, number, number];
         {carry > 0.01 && carry < 0.999 && <mesh geometry={rgeo(0.5, 0.02, 0.34, 0.01)} position={[-2.5 * (1 - sm(carry)), 1.05 + Math.sin(Math.PI * carry) * 0.6, 0.3 * (1 - sm(carry))]} material={mat('#f6ecd6', 0.9)} userData={{lintSkip: true}} />}
       </group>
       {/* 職員の手（引き出しを開ける） */}
-      <Hand at={[DRAWER_AT[0] - 2.1 + 2.1 * Math.min(2, Math.max(0, Math.floor(open.findIndex((o) => o < 0.95) === -1 ? 2 : open.findIndex((o) => o < 0.95)))), 0.95, DRAWER_AT[2] + 1.9]} rot={[0.2, Math.PI, 0]} s={2.2} sleeve="#7a5a8a" pose="hold" />
     </group>
   );
 };
@@ -370,8 +367,6 @@ export const Cafe: React.FC<{t: number; type: number; star: number; cup: number}
           <mesh position={[0, 0.045, 0]} material={mat('#f3f0e6')} userData={{lintSkip: true}}><cylinderGeometry args={[0.05, 0.042, 0.09, 16]} /></mesh>
           <mesh position={[0, 0.003, 0]} material={mat('#f3f0e6')} userData={{lintSkip: true}}><cylinderGeometry args={[0.09, 0.09, 0.006, 20]} /></mesh>
         </group>
-        {cup < 0.99 && <Hand at={[-0.35, 0.86 + 0.2 * (1 - sm(cup)), -0.35 - 0.4 * (1 - sm(cup))]} rot={[0.1, 0.0, 0]} s={1.4} sleeve="#2f3a34" cuff="#f3f0e6" pose="hold" />}
-        <Hand at={[0.14, 0.81, 0.36]} rot={[0.15, Math.PI + 0.2, 0]} s={1.1} sleeve={C.sleeve2} pose={type > 0 ? 'type' : 'flat'} k={t} />
         <AnswerCard at={[0.42, 0.79 + 0.19 * 0.9, -0.3]} rot={[0, -0.3, 0]} star={star} s={0.9} stand />
         <Mug at={[-0.45, 0.785, 0.3]} t={t} c="#c98a4a" steam={0.8} />
       </group>
@@ -401,8 +396,6 @@ export const Office: React.FC<{t: number; type: number; star: number}> = ({t, ty
           <mesh position={[0, 0.2, 0.009]} userData={{lintSkip: true}}><planeGeometry args={[0.55, 0.35]} /><meshBasicMaterial map={chatTex('office', [{me: false, text: '資料の要約です。'}, {me: true, text: 'ありがとう、助かる'}, ...(star > 0.5 ? [{me: false, text: 'お役に立てて何より', tone: 'star' as const}] : [])])} toneMapped={false} /></mesh>
         </group>
       </group>
-      <Hand at={[-0.15, 0.8, 0.35]} rot={[0.25, Math.PI, 0]} s={1.3} sleeve={C.sleeve3} pose={type > 0 ? 'type' : 'flat'} k={t} />
-      <Hand at={[0.2, 0.8, 0.36]} rot={[0.25, Math.PI, 0]} s={1.3} sleeve={C.sleeve3} pose={type > 0 ? 'type' : 'flat'} k={t + 0.4} left />
       <AnswerCard at={[0.72, 0.765 + 0.19 * 0.9, -0.2]} rot={[0, -0.4, 0]} star={star} s={0.9} stand />
       <Plant at={[-0.8, 0.765, -0.3]} s={0.6} t={t} />
     </group>
@@ -444,7 +437,6 @@ export const TrainSeat: React.FC<{t: number; type: number; star: number; tod: nu
       {/* 乗客の手元 */}
       <group position={[0, 0.45, -0.7]}>
         <Phone at={[0, 0.25, 0.1]} rot={[-1.0, 0, 0]} tex={tx} s={1.5} held />
-        <Hand at={[0.02, 0.15, 0.25]} rot={[-0.4, Math.PI, 0]} s={1.3} sleeve={C.sleeve4} pose={type > 0 ? 'type' : 'hold'} k={t} />
       </group>
       <pointLight position={[0, 2.2, 0]} intensity={4} distance={8} decay={1.5} color="#fff0d0" />
     </group>
