@@ -106,8 +106,9 @@ export const Room: React.FC<{night: number}> = ({night}) => {
         <mesh position={[4.2, 1.5, 0]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[T, 3.0, 6.2]} /></mesh>
         <mesh position={[0, 1.5, 3.1]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8.4, 3.0, T]} /></mesh>
         {/* 建物の外側（窓の下の階と屋上） */}
-        <mesh position={[0, (GROUND_Y - 0.0) / 2, 0]} material={mat('#5d6684', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8.6, -GROUND_Y, 6.4]} /></mesh>
-        <mesh position={[0, 3.12, 0]} material={mat('#525b78', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8.6, 0.24, 6.4]} /></mesh>
+        {/* 上の面は床より3cm下（床と同じ面だと縞のちらつきが出る） */}
+        <mesh position={[0, (GROUND_Y - 0.03) / 2, 0]} material={mat('#5d6684', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8.6, -GROUND_Y - 0.03, 6.4]} /></mesh>
+        <mesh position={[0, 3.15, 0]} material={mat('#525b78', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8.6, 0.24, 6.4]} /></mesh>
       </group>
       {/* 壁の小物：額（絵だけ）と棚 */}
       <RB w={0.7} h={0.5} d={0.03} at={[-2.9, 1.5, Z + 0.115]} c="#c9b48f" skip />
