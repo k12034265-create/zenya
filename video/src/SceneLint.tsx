@@ -52,7 +52,8 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
       if(b.flat<0&&(isSurf(a)||(b.m.geometry as any).type!=='BoxGeometry'))continue; // 丸い物（ペン・円柱）の接点はちらつかない // 床・壁と、そこに置いた箱の底・背中は見えないので問題にしない
       const ax=['x','y','z'][a.flat] as 'x'|'y'|'z';const bmin=b.b.min[ax],bmax=b.b.max[ax],av=a.b.min[ax];
       if(b.flat>=0&&b.flat!==a.flat)continue; // 直角に交わる板どうしはちらつかない
-      {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&ca.equals(cb)&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
+      if(a.flat===1&&b.flat<0&&Math.abs(b.b.min.y-av)<0.0015)continue; // 床の模様（横断歩道・砂など）の上に置いた箱の底は上から見えないのでちらつかない
+      {const ca=(a.m.material as any)?.color,cb=(b.m.material as any)?.color,ta=(a.m.material as any)?.transparent,tb=(b.m.material as any)?.transparent;if(ca&&cb&&!ta&&!tb&&Math.abs(ca.r-cb.r)+Math.abs(ca.g-cb.g)+Math.abs(ca.b-cb.b)<0.06&&!(a.m.material as any).map&&!(b.m.material as any).map)continue;} // 同じ色の不透明な板どうしは入れ替わっても見た目が変わらない
       const near=b.flat===a.flat?Math.abs(b.b.min[ax]-av)<0.003:(Math.abs(bmin-av)<0.0015||Math.abs(bmax-av)<0.0015);if(!near)continue;
       const o2=['x','y','z'].filter(k=>k!==ax) as ('x'|'y'|'z')[];if(o2.every(k=>a.b.min[k]<b.b.max[k]-0.005&&a.b.max[k]>b.b.min[k]+0.005))out.push({k:'ちらつき',d:`${a.desc} と ${b.desc} が同じ面で重なる`});}}
     // 3b) 壁・床と同じ面の板（窓ガラスが壁と同じ深さでモザイクになる、2026-12-16 見本集 #2）
@@ -132,7 +133,7 @@ export const HtmlLint:React.FC<{s:number,tag:string}>=({s,tag})=>{useLayoutEffec
     const fit=parseFloat(e.closest('[data-fit]')?.getAttribute('data-fit')||'1');if(fit<0.85)out.push({k:'自動で大きく縮めた（文を短くする）',d:t.slice(0,20)+' ×'+fit});
     for(const r of rs){if(r.right>W*0.985||r.left<W*0.015||r.bottom>H*0.995){out.push({k:'文字が画面端',d:t.slice(0,20)});break;}}
     // 字と札の地の明るさの差（暗い札に暗い字・淡い札に白い字、2026-12-15 見本集 #5）。地の色が無い字（字幕のフチ字）は見ない
-    {const fg=rgba(getComputedStyle(e).color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
+    {const cs=getComputedStyle(e);const stroked=parseFloat((cs as any).webkitTextStrokeWidth||'0')>0;const fg=stroked?null:rgba(cs.color);let bg:number[]|null=null,card:HTMLElement|null=null;for(let q:HTMLElement|null=e;q&&q!==document.body;q=q.parentElement){const c=rgba(getComputedStyle(q).backgroundColor);if(c&&c[3]>0.5){bg=c;card=q;break;}}
       if(fg&&bg){const cr=contrast(fg,bg);if(cr<3)out.push({k:'字が地に溶ける',d:`${t.slice(0,16)} 明るさの差${cr.toFixed(1)}（3以上に。暗い地は白い字）`});}
       if(card&&!cards.has(card)){const r=card.getBoundingClientRect();if(r.top<H*0.8&&r.width<W*0.9){cards.add(card);rects.push({t:t.slice(0,12),r:[r.left/W,r.top/H,r.right/W,r.bottom/H].map(v=>+v.toFixed(3))});}}}});
   if(rects.length)console.log('[CARD]'+JSON.stringify({tag,s:+s.toFixed(2),cards:rects}));

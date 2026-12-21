@@ -12,6 +12,7 @@
 //  Minivan      … 軽のワゴン車（背の高い箱の車）
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
+import {roofGeo} from '../ClayBase';
 import {RBox,Shade} from '../SoftKit';
 import {TOWN,Person,Car} from '../TownKit';
 import {Strut} from '../InfraKit';
@@ -46,15 +47,16 @@ const Win:React.FC<{at:number[],w?:number,h?:number,rotY?:number,glow?:number}>=
 export const JHouse:React.FC<{at?:number[],rotY?:number,w?:number,d?:number,roof?:string,wall?:string,glow?:number,balcony?:boolean,solar?:boolean}>=({at=[0,0,0],rotY=0,w=1.5,d=1.15,roof='#c8644a',wall='#f3e7d6',glow=0,balcony=true,solar})=>{
   const era=React.useContext(EraCtx);const dn=React.useContext(DensityCtx);const sol=solar??(era==='near'&&rnd(Math.floor(at[0]/4.5)*7+Math.floor(at[2]/4.5)*13+3)<dn.solar&&rnd(Math.round(at[0]*13+at[2]*7))<0.85);
   const F=0.48,B=0.06;const H=B+F*2;
-  const rg=useMemo(()=>hipGeo(w,d,0.42,0.12),[w,d]);const eg=useMemo(()=>hipGeo(w*0.62,0.3,0.12,0.03),[w]);
+  const eg=useMemo(()=>hipGeo(w*0.62,0.3,0.12,0.03),[w]);
   const tt=tileTex(roof);
   return <group position={at as any} rotation={[0,rotY,0]}>
     <Shade w={w*1.15} d={d*1.18} at={[0,0,0]} h={1.2} o={0.3}/>
     <RBox w={w+0.05} h={B} d={d+0.05} r={0.015} at={[0,0,0]} color="#c9c1b4" shadow={false}/>
-    <RBox w={w} h={F*2} d={d} r={0.025} at={[0,B,0]} color={wall} shadow={false} sink/>
+    <RBox w={w} h={F*2} d={d} r={0.06} at={[0,B,0]} color={wall} shadow={false} sink/>
     {/* 2階との境の帯 */}
     <RBox w={w+0.02} h={0.025} d={d+0.02} r={0.008} at={[0,B+F,0]} color="#d8cdbd" shadow={false} sink/>
-    <mesh geometry={rg} position={[0,H-0.005,0]} userData={{allowSink:true}}><meshStandardMaterial map={tt} roughness={0.7} side={THREE.DoubleSide}/></mesh>
+    {/* 屋根：角を丸めた切妻（2026-12-16 とがった寄棟から。粘土の家に見せる） */}
+    <mesh geometry={roofGeo(d+0.26,0.46,w+0.22,0.05)} position={[0,H-0.03,0]} userData={{allowSink:true}}><meshStandardMaterial color={roof} roughness={0.88}/></mesh>
     {sol&&(()=>{const D=d/2+0.12,a=Math.atan2(0.42,D),n=Math.hypot(D,0.42);const L=n*0.52;return <group position={[0,H-0.005+0.21+0.007*D/n,D/2+0.007*0.42/n]} rotation={[a,0,0]}>
       <mesh userData={{allowSink:true}}><boxGeometry args={[w*0.5,0.016,L]}/><meshStandardMaterial color="#d9dde2" roughness={0.4} metalness={0.3}/></mesh>
       <mesh position={[0,0.0085+0.006,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[w*0.5-0.03,L-0.03]}/><meshStandardMaterial map={solarT()} roughness={0.25} metalness={0.2}/></mesh></group>;})()}

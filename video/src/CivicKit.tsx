@@ -57,7 +57,7 @@ type P={at?:number[],rotY?:number,glow?:number};
 // Library：図書館：白い壁に大きなアーチ窓3つ、開いた本の形の印、低い階段
 export const Library:React.FC<P>=({at=[0,0,0],rotY=0,glow=0})=>{const W=2.6,D=1.3,H=1.0;return <G at={at} rotY={rotY}>
   <Shade w={W*1.1} d={D*1.15} at={[0,0,0]} h={H} o={0.3}/>
-  <RBox w={W} h={H} d={D} r={0.03} at={[0,0,0]} color="#f2efe6" shadow={false}/>
+  <RBox w={W} h={H} d={D} r={0.07} at={[0,0,0]} color="#f2efe6" shadow={false}/>
   <RBox w={W+0.08} h={0.07} d={D+0.08} r={0.02} at={[0,H,0]} color="#5f7f9e" shadow={false} sink/>
   <Facade w={W-0.3} h={0.6} at={[0,0.45,D/2+0.004]} cols={3} rows={1} wall="#f2efe6" lit={1} seed={3} glow={glow} arch/>
   {/* 開いた本の印（屋根の上） */}
@@ -242,7 +242,7 @@ export const Museum:React.FC<P>=({at=[0,0,0],rotY=0,glow=0})=><G at={at} rotY={r
 // Gym：体育館：丸い屋根・高い窓の帯
 export const Gym:React.FC<P>=({at=[0,0,0],rotY=0,glow=0})=>{const W=2.6,D=1.6,H=0.8;return <G at={at} rotY={rotY}>
   <Shade w={W*1.1} d={D*1.1} at={[0,0,0]} h={1.2} o={0.3}/>
-  <RBox w={W} h={H} d={D} r={0.03} at={[0,0,0]} color="#e9e4da" shadow={false}/>
+  <RBox w={W} h={H} d={D} r={0.07} at={[0,0,0]} color="#e9e4da" shadow={false}/>
   <mesh position={[0,H,0]} rotation={[0,0,Math.PI/2]} scale={[0.45,1,1]} userData={{allowSink:true}}><cylinderGeometry args={[D/2,D/2,W+0.06,32,1,false,0,Math.PI]}/><meshStandardMaterial color="#4f86c6" roughness={0.5} side={THREE.DoubleSide}/></mesh>
   <Facade w={W-0.3} h={0.16} at={[0,0.62,D/2+0.004]} cols={8} rows={1} wall="#e9e4da" lit={0.8} seed={51} glow={glow}/>
   <Door at={[0,0,D/2+0.004]} w={0.5} h={0.36} color="#7f95ab" glow={glow}/>
@@ -253,25 +253,32 @@ export const Gym:React.FC<P>=({at=[0,0,0],rotY=0,glow=0})=>{const W=2.6,D=1.6,H=
 const gridTex=(cols:number,rows:number,glass:string,frame:string,lit:number,seed:number,mask=false)=>ctex(`gt${cols}_${rows}_${glass}_${frame}_${lit}_${seed}_${mask}`,cols*32,rows*40,g=>{
   g.fillStyle=mask?'#000':frame;g.fillRect(0,0,cols*32,rows*40);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=rnd(seed*17+r*11+c*5)<lit;if(mask){if(on){g.fillStyle='#ffd88a';g.fillRect(c*32+3,r*40+3,26,34);}continue;}
-    const gr=g.createLinearGradient(c*32,r*40,c*32+32,r*40+40);gr.addColorStop(0,on?'#f7e3a8':glass);gr.addColorStop(1,on?'#efd18a':'#ffffff');g.fillStyle=gr;g.globalAlpha=1;g.fillRect(c*32+3,r*40+3,26,34);
-    if(!on){g.globalAlpha=0.25;g.fillStyle='#ffffff';g.fillRect(c*32+5,r*40+5,5,30);g.globalAlpha=1;}}});
+    const gr=g.createLinearGradient(c*32,r*40,c*32+32,r*40+40);gr.addColorStop(0,on?'#f7e3a8':glass);gr.addColorStop(1,on?'#efd18a':'#f4f8fb');g.fillStyle=gr;g.globalAlpha=1;g.beginPath();g.roundRect(c*32+5,r*40+6,22,28,7);g.fill(); // 角の丸い窓（2026-12-16）
+    if(!on){g.globalAlpha=0.3;g.fillStyle='#ffffff';g.beginPath();g.roundRect(c*32+8,r*40+9,4,20,2);g.fill();g.globalAlpha=1;}}});
 // 箱の4面にガラスの格子を貼る（面から4mm）
-const GlassSkin:React.FC<{w:number,d:number,h:number,y0?:number,glass:string,frame:string,lit?:number,seed?:number,glow?:number,fl?:number}>=({w,d,h,y0=0,glass,frame,lit=0.4,seed=1,glow=0,fl=0.38})=>{
-  const rows=Math.max(1,Math.round(h/fl));return <>{[0,1,2,3].map(k=>{const a=k*Math.PI/2;const side=k%2===0;const L=side?w:d;const off=(side?d:w)/2+0.004;const cols=Math.max(2,Math.round(L/0.2));
+const GlassSkin:React.FC<{w:number,d:number,h:number,y0?:number,glass:string,frame:string,lit?:number,seed?:number,glow?:number,fl?:number}>=({w,d,h,y0=0,glass,frame,lit=0.4,seed=1,glow=0,fl=0.46})=>{
+  const rows=Math.max(1,Math.round(h/fl));return <>{[0,1,2,3].map(k=>{const a=k*Math.PI/2;const side=k%2===0;const L=side?w:d;const off=(side?d:w)/2+0.004;const cols=Math.max(2,Math.round(L/0.3));
     return <mesh key={k} position={[Math.sin(a)*off,y0+h/2,Math.cos(a)*off]} rotation={[0,a,0]}><planeGeometry args={[L-0.04,h-0.04]}/>
       <meshStandardMaterial map={gridTex(cols,rows,glass,frame,lit,seed+k)} roughness={0.25} metalness={0.15} emissiveMap={glow>0?gridTex(cols,rows,glass,frame,lit,seed+k,true):null} emissive={glow>0?'#ffffff':'#000000'} emissiveIntensity={1.2*glow}/></mesh>;})}</>;};
 
 // GlassOffice：ガラス張りのオフィス（青い窓の格子・屋上の冠）。h で高さ
-export const GlassOffice:React.FC<P&{w?:number,d?:number,h?:number,glass?:string}>=({at=[0,0,0],rotY=0,glow=0,w=1.5,d=1.2,h=3.4,glass='#7fb2d9'})=><G at={at} rotY={rotY}>
+// ビルごとに色の組みを変える（2026-12-16 クリームばかりにしない）：[本体, 窓の枠, 屋上]
+// 位置から選ぶパステルの壁（壁を指定しない時）
+const PASTEL_BLD=['#cfe0ec','#d9e9d2','#f4d3c6','#e2d8ef','#f6e2b8','#cfe6e2','#f0dbe4'];
+const pastelAt=(at:number[])=>PASTEL_BLD[Math.abs(Math.round(at[0]*2.3+at[2]*3.7))%PASTEL_BLD.length];
+const TOWER_SETS=[['#9fc4d8','#b4d3e4','#7fa9c0'],['#b9d6b4','#c9e0c4','#8fb889'],['#f0b9a4','#f5cbbb','#d9927a'],['#c7b8e0','#d6cae9','#a594c8'],['#f2cf8f','#f6dca9','#d9aa5f'],['#a8c9c6','#bcd8d5','#7fa8a4']];
+export const GlassOffice:React.FC<P&{w?:number,d?:number,h?:number,glass?:string,tone?:number}>=({at=[0,0,0],rotY=0,glow=0,w=1.5,d=1.2,h=3.4,glass='#a9cde4',tone})=>{
+  const T=TOWER_SETS[(tone??Math.abs(Math.round(at[0]*3.1+at[2]*1.7)))%TOWER_SETS.length];
+  return <G at={at} rotY={rotY}>
   <Shade w={w*1.1} d={d*1.1} at={[0,0,0]} h={h*0.6} o={0.3}/>
-  <RBox w={w} h={h} d={d} r={0.02} at={[0,0,0]} color="#5c6f84" shadow={false}/>
-  <GlassSkin w={w} d={d} h={h-0.35} y0={0.3} glass={glass} frame="#dfe6ee" lit={0.4} seed={61} glow={glow}/>
-  <RBox w={w*0.7} h={0.22} d={d*0.7} r={0.02} at={[0,h,0]} color="#c9d3dd" shadow={false} sink/>
+  <RBox w={w} h={h} d={d} r={0.07} at={[0,0,0]} color={T[0]} shadow={false}/>
+  <GlassSkin w={w} d={d} h={h-0.35} y0={0.3} glass={glass} frame={T[1]} lit={0.12+glow*0.3} seed={61} glow={glow}/>
+  <RBox w={w*0.7} h={0.22} d={d*0.7} r={0.08} at={[0,h,0]} color={T[2]} shadow={false} sink/>
   <mesh position={[0,0.15,d/2+0.004]}><planeGeometry args={[w*0.5,0.26]}/><meshStandardMaterial color={glow>0?'#fff2d0':'#a9cbe0'} emissive={glow>0?'#ffe0a0':'#000'} emissiveIntensity={glow}/></mesh>
-</G>;
+</G>;};
 
 // SteppedTower：段々に細くなる高層ビル（3段）
-export const SteppedTower:React.FC<P&{h?:number,wall?:string}>=({at=[0,0,0],rotY=0,glow=0,h=4.5,wall='#d8cfc2'})=>{const S=[{w:1.8,d:1.4,h:h*0.45},{w:1.4,d:1.1,h:h*0.33},{w:1.0,d:0.8,h:h*0.22}];let y=0;
+export const SteppedTower:React.FC<P&{h?:number,wall?:string}>=({at=[0,0,0],rotY=0,glow=0,h=4.5,wall:wall0})=>{const wall=wall0??pastelAt(at);const S=[{w:1.8,d:1.4,h:h*0.45},{w:1.4,d:1.1,h:h*0.33},{w:1.0,d:0.8,h:h*0.22}];let y=0;
   return <G at={at} rotY={rotY}><Shade w={2.0} d={1.6} at={[0,0,0]} h={h*0.6} o={0.3}/>
     {S.map((t,i)=>{const y0=y;y+=t.h;return <group key={i}><RBox w={t.w} h={t.h} d={t.d} r={0.02} at={[0,y0,0]} color={wall} shadow={false} sink={i>0}/>
       <GlassSkin w={t.w} d={t.d} h={t.h-0.12} y0={y0+0.06} glass="#8fb0c8" frame={wall} lit={0.45} seed={70+i} glow={glow} fl={0.34}/></group>;})}
@@ -282,7 +289,7 @@ export const SteppedTower:React.FC<P&{h?:number,wall?:string}>=({at=[0,0,0],rotY
 // LowOffice：横長の窓の帯が続く低い会社（3階）＋ひさし＋無地の社名板
 export const LowOffice:React.FC<P&{wall?:string,accent?:string}>=({at=[0,0,0],rotY=0,glow=0,wall='#eeeae3',accent='#3f7fd0'})=>{const W=2.4,D=1.2,H=1.15;return <G at={at} rotY={rotY}>
   <Shade w={W*1.1} d={D*1.15} at={[0,0,0]} h={H} o={0.3}/>
-  <RBox w={W} h={H} d={D} r={0.03} at={[0,0,0]} color={wall} shadow={false}/>
+  <RBox w={W} h={H} d={D} r={0.07} at={[0,0,0]} color={wall} shadow={false}/>
   {[0.42,0.78].map((y,i)=><mesh key={i} position={[0,y,D/2+0.004]}><planeGeometry args={[W-0.16,0.2]}/><meshStandardMaterial map={gridTex(12,1,'#7fa6c8','#dfe6ee',0.5,80+i)} emissiveMap={glow>0?gridTex(12,1,'#7fa6c8','#dfe6ee',0.5,80+i,true):null} emissive={glow>0?'#fff':'#000'} emissiveIntensity={1.2*glow} roughness={0.3}/></mesh>)}
   <mesh position={[0,1.02,D/2+0.004]}><planeGeometry args={[W,0.06]}/><meshStandardMaterial color={accent}/></mesh>
   <RBox w={0.9} h={0.03} d={0.32} r={0.01} at={[-0.5,0.3,D/2+0.16]} color={accent} shadow={false} sink/>
@@ -293,7 +300,7 @@ export const LowOffice:React.FC<P&{wall?:string,accent?:string}>=({at=[0,0,0],ro
 // MixedBlock：細長い雑居ビル（れんが色・縦の袖看板の無地の板）
 export const MixedBlock:React.FC<P&{h?:number,wall?:string,signs?:string[]}>=({at=[0,0,0],rotY=0,glow=0,h=2.6,wall='#b8644a',signs=['#f2c14e','#e86a6a','#6fb3d2','#7cc47f']})=>{const W=0.95,D=1.0;return <G at={at} rotY={rotY}>
   <Shade w={W*1.15} d={D*1.15} at={[0,0,0]} h={h*0.6} o={0.3}/>
-  <RBox w={W} h={h} d={D} r={0.02} at={[0,0,0]} color={wall} shadow={false}/>
+  <RBox w={W} h={h} d={D} r={0.07} at={[0,0,0]} color={wall} shadow={false}/>
   <Facade w={W-0.16} h={h-0.5} at={[0,0.32+(h-0.5)/2,D/2+0.004]} cols={2} rows={Math.round((h-0.5)/0.34)} wall={wall} lit={0.6} seed={91} glow={glow}/>
   <mesh position={[0,0.15,D/2+0.004]}><planeGeometry args={[W-0.1,0.26]}/><meshStandardMaterial color={glow>0?'#fff0c8':'#c9dbe6'} emissive={glow>0?'#ffd890':'#000'} emissiveIntensity={glow}/></mesh>
   {/* 縦の袖看板（無地の色の板） */}
@@ -320,9 +327,9 @@ export const TwinBridge:React.FC<P&{h?:number}>=({at=[0,0,0],rotY=0,glow=0,h=3.6
 </G>;
 
 // Apartment：マンション（ベランダの手すりの帯と仕切り）
-export const Apartment:React.FC<P&{floors?:number,wall?:string}>=({at=[0,0,0],rotY=0,glow=0,floors=6,wall='#efe6d8'})=>{const W=2.2,D=1.0,FH=0.36,H=floors*FH+0.15;return <G at={at} rotY={rotY}>
+export const Apartment:React.FC<P&{floors?:number,wall?:string}>=({at=[0,0,0],rotY=0,glow=0,floors=6,wall:wall0})=>{const wall=wall0??pastelAt(at);const W=2.2,D=1.0,FH=0.36,H=floors*FH+0.15;return <G at={at} rotY={rotY}>
   <Shade w={W*1.1} d={D*1.2} at={[0,0,0]} h={H*0.6} o={0.3}/>
-  <RBox w={W} h={H} d={D} r={0.02} at={[0,0,0]} color={wall} shadow={false}/>
+  <RBox w={W} h={H} d={D} r={0.07} at={[0,0,0]} color={wall} shadow={false}/>
   <Facade w={W-0.1} h={H-0.2} at={[0,0.1+(H-0.2)/2,D/2+0.004]} cols={5} rows={floors} wall={wall} lit={0.55} seed={121} glow={glow}/>
   {Array.from({length:floors-1},(_,i)=><RBox key={i} w={W-0.06} h={0.1} d={0.16} r={0.01} at={[0,0.1+(i+1)*FH-0.02,D/2+0.08]} color="#f7f5f0" shadow={false} sink/>)}
   {Array.from({length:floors-1},(_,i)=>[-0.44,0,0.44].map(x=><RBox key={i+'_'+x} w={0.02} h={0.1} d={0.16} r={0.004} at={[x,0.1+(i+1)*FH-0.02,D/2+0.08]} color="#d8d2c6" shadow={false} sink/>))}
