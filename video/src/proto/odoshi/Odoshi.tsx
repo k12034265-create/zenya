@@ -96,7 +96,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     return out;
   }, [lines, chars]);
 
-  const {segs, slides} = useMemo(() => makeSegs(S, c, T), [lines, chars, total]);
+  const {segs, slides} = useMemo(() => makeSegs(S, c, T, E), [lines, chars, total]);
   if (f === 0 && typeof window !== 'undefined') console.log('SEGS ' + JSON.stringify(segs));
   const seg: Seg = segs.find((s) => t >= s.a && t < s.b) ?? segs[segs.length - 1];
   const si = segs.indexOf(seg);
@@ -122,7 +122,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   }
   if (t >= S(7)) screen = {mode: 'draft', n: 3, hi: 0};
   if (t >= S(33) - 0.4 && t < S(42)) screen = {mode: 'off'};
-  if (t >= S(49)) screen = {mode: 'inbox'};
+  if (t >= S(50) - 0.3) screen = {mode: 'inbox'};
   if (t >= S(55) - 0.4) screen = {mode: 'drafts', n: 3, hi: 0};
 
   // ---- しおり（アカツキの端末）の動き ----
@@ -144,7 +144,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     rRot = go < 1 ? face(pA, pB) : ip(t, [seg.a + 1.4, seg.a + 1.9], [face(pA, pB), 0]);
     const pick = ip(t, [S(4) - 0.4, S(4) + 0.4], [0, 1]), put = ip(t, [c(5, '業務') - 0.4, c(5, '業務') + 0.4], [0, 1]);
     pose = mixPose(POSE.rest, POSE.carry, pick * (1 - put));
-    if (pick > 0.5 && put < 0.5) { env2 = 'held'; held = <group rotation={[Math.PI / 2 - 0.3, 0, 0]}><Envelope at={[0, -0.004, 0]} /></group>; }
+    if (pick > 0.5 && put < 0.5) { env2 = 'held'; held = <group rotation={[Math.PI / 2 - 0.3, 0, 0]}><Envelope at={[0, -0.004, 0]} held /></group>; }
     lean = nod(E(5) - 0.2) * 0.6;
   }
   if (n === 4) { // 送信ボタンへ手を伸ばし、押さずに引く
@@ -172,7 +172,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     rRot = go < 1 ? face(pA, pT) : ip(t, [a0 + 2.2, a0 + 2.8], [face(pA, pT), -1.4]);
     const put = ip(t, [a0 + 2.8, a0 + 3.4], [0, 1]);
     pose = mixPose(POSE.carry, POSE.rest, put);
-    if (put < 0.6) { env2 = 'held'; held = <group rotation={[Math.PI / 2 - 0.3, 0, 0]}><Envelope at={[0, -0.004, 0]} /></group>; } else env2 = 'tray';
+    if (put < 0.6) { env2 = 'held'; held = <group rotation={[Math.PI / 2 - 0.3, 0, 0]}><Envelope at={[0, -0.004, 0]} held /></group>; } else env2 = 'tray';
     if (t > a0 + 3.6) rRot = ip(t, [a0 + 3.6, a0 + 4.4], [-1.4, 0.2]);
   }
   if (t >= S(55) - 0.3 && n !== 22) env2 = 'tray';
@@ -181,7 +181,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const keyK = n === 20 ? (t > c(52, '鍵') + 0.9 ? 0 : ip(t, [c(52, '鍵') - 0.8, c(52, '鍵') + 0.3], [0, 1])) : 0;
 
   // ---- 窓の外 ----
-  const labK = n === 12 ? ip(t, [S(26) - 0.6, E(26) + 0.4], [0, 1]) : n === 17 ? 1 : n >= 14 && n < 20 ? 1 : 0;
+  const labK = n === 12 ? ip(t, [seg.a + 1.2, seg.b - 0.6], [0, 1]) : n === 17 ? 1 : n >= 14 && n < 20 ? 1 : 0;
   const screensK = n === 20 ? ip(t, [seg.a + 0.5, c(52, 'メール') + 0.3], [0, 1]) : 0;
   const camOn = n === 14 ? ip(t, [c(33, 'ここ') - 0.2, c(33, 'ここ') + 0.4], [0, 1]) : n === 15 ? 1 : 0;
 

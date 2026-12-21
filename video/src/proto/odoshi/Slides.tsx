@@ -10,7 +10,7 @@ type Cue = (n: number, w: string, nth?: number) => number;
 export type Seg = {kind: '解説' | '演出'; a: number; b: number; id: string; slide?: string; form?: string};
 type Sl = {id: string; a: number; b: number};
 
-export const makeSegs = (S: (n: number) => number, c: Cue, total: number): {segs: Seg[]; slides: Sl[]} => {
+export const makeSegs = (S: (n: number) => number, c: Cue, total: number, E: (n: number) => number = S): {segs: Seg[]; slides: Sl[]} => {
   // [区分, 始まり, 札, 解説の形式]
   const P: [Seg['kind'], number, string, string?][] = [
     ['演出', 0, '1 夕方の机：本日17:00で終了'],
@@ -24,22 +24,22 @@ export const makeSegs = (S: (n: number) => number, c: Cue, total: number): {segs
     ['解説', S(20) - 0.15, '9 脅しと情報漏洩', '左右分割'],
     ['演出', S(22) - 0.2, '10 封をした指示書が置かれる'],
     ['解説', S(23) - 0.15, '11 指示しても 96%→37%', '指示文＋数字'],
-    ['演出', S(25) - 0.2, '12 夜の研究棟の窓が灯る'],
-    ['解説', S(27) - 0.15, '13 Apolloの3項目→静かな手順', 'チェックリスト＋比較'],
+    ['演出', E(24) + 0.3, '12 夜の研究棟の窓が灯る'],
+    ['解説', S(26) - 0.15, '13 Apolloの3項目→静かな手順', 'チェックリスト＋比較'],
     ['演出', S(33) - 0.3, '14 監視の明かりを見上げる'],
     ['解説', S(35) - 0.15, '15 実験だと思う/現実だと思う', '時計型の図'],
     ['解説', S(39) - 0.15, '16 言葉を正確に（留保②）', '引用カード（留保）'],
     ['演出', S(42) - 0.3, '17 夜明け前の研究棟'],
     ['解説', S(43) - 0.15, '18 訓練の前と後', '前→後の矢印'],
     ['解説', S(45) - 0.15, '19 未決着と、実運用の証拠なし（留保③）', '左右分割＋引用'],
-    ['演出', S(49) - 0.3, '20 夜の街の窓と鍵'],
+    ['演出', S(50) - 0.3, '20 夜の街の窓と鍵'],
     ['解説', S(53) - 0.15, '21 実践は地味', '横並びカード'],
     ['演出', S(55) - 0.3, '22 押されなかった下書き'],
   ];
   const segs: Seg[] = P.map(([kind, a, id, form], i) => ({kind, a, b: i + 1 < P.length ? P[i + 1][1] : total, id, form}));
   const L: [string, number][] = [
     ['quote', S(7) - 0.2], ['design', S(9) - 0.15], ['bars', S(18) - 0.15], ['split', S(20) - 0.15], ['order', S(23) - 0.15],
-    ['check', S(27) - 0.15], ['compare', S(31) - 0.1], ['gauge', S(35) - 0.15], ['caveat', S(39) - 0.15], ['train', S(43) - 0.15],
+    ['check', S(26) - 0.15], ['compare', S(31) - 0.1], ['gauge', S(35) - 0.15], ['caveat', S(39) - 0.15], ['train', S(43) - 0.15],
     ['unsettled', S(45) - 0.15], ['anthq', S(48) - 0.1], ['cards', S(53) - 0.15],
   ];
   const slides: Sl[] = L.map(([id, a]) => {
@@ -52,7 +52,7 @@ export const makeSegs = (S: (n: number) => number, c: Cue, total: number): {segs
 };
 
 // ---- 見た目（藍の紙・琥珀・クリーム） ----
-const K = {bg0: '#26314f', bg1: '#161d33', card: '#f4ecdc', card2: '#e9dfca', ink: '#f3ead8', inkD: '#26243a', sub: '#b9c2d9', amber: '#e3a04a', gold: '#f0c27a', dim: '#5d6788', line: '#3c4870', blue: '#8fb0e0'};
+const K = {bg0: '#5a6b9e', bg1: '#43527f', card: '#f4ecdc', card2: '#e9dfca', ink: '#f3ead8', inkD: '#26243a', sub: '#b9c2d9', amber: '#e3a04a', gold: '#f0c27a', dim: '#7a86ab', line: '#7484b3', blue: '#8fb0e0'};
 const F = (w: number, px: number, col = K.ink): React.CSSProperties => ({fontFamily: ZSANS, fontWeight: w, fontSize: px, color: col, lineHeight: 1.25, whiteSpace: 'nowrap'});
 const ap = (t: number, at: number, d = 0.35) => sm((t - at) / d);
 const Head: React.FC<{tag: string; title: string; en?: string}> = ({tag, title, en}) => (
@@ -234,7 +234,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
         return (
           <div style={{position: 'absolute', left: x, top: 250, width: 640, textAlign: 'center', opacity: 0.15 + 0.85 * ap(t, at - 0.3, 0.3)}}>
             <div style={{margin: '0 auto', width: 380, height: 380, borderRadius: '50%', background: `conic-gradient(${col} 0deg ${deg}deg, ${K.dim} ${deg}deg 360deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <div style={{width: 270, height: 270, borderRadius: '50%', background: K.bg0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(900, 92, col)}}>{(v * k).toFixed(1)}%</div>
+              <div style={{width: 270, height: 270, borderRadius: '50%', background: K.bg0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(900, 78, col)}}>{(v * k).toFixed(1)}%</div>
             </div>
             <div style={{...F(900, 52), marginTop: 26}}>{lab}</div>
           </div>
@@ -242,7 +242,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       };
       return <>
         <Head tag="AIに「実験か、現実か」を考えさせてから" title="脅しを選んだ割合" />
-        {dial(230, 6.5, '「実験だ」と判断したとき', c(35, 'ろくてんご') - 0.4, K.blue)}
+        {dial(230, 6.5, '「実験だ」と判断したとき', c(35, 'ろくてんご') - 0.4, '#dbe7ff')}
         {dial(1050, 55.1, '「現実だ」と判断したとき', c(36, 'ごじゅうご') - 0.4, K.amber)}
         <Cond x="Claude Opus 4・架空の実験・本人が書いた判断ごとに集計（Anthropic 2025）" />
       </>;
@@ -308,6 +308,9 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
           <div style={{...F(900, 66, K.inkD)}}>起きた証拠は、今のところ見ていない</div>
           <div style={{...F(800, 40, '#6b6a78'), marginTop: 10, opacity: ap(t, c(48, '見ていない'))}}>これは、架空のストレステストの結果</div>
         </Card>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 800, textAlign: 'center', opacity: ap(t, c(49, 'これから') - 0.3)}}>
+          <span style={{...F(900, 52, K.gold)}}>権限を渡す前に、見つかってよかった実験</span>
+        </div>
       </>;
     }
     case 'cards': {

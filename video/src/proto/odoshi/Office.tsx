@@ -83,7 +83,7 @@ export const Room: React.FC<{night: number}> = ({night}) => {
     <group>
       {/* 床（木）と敷物 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={mat(W.floor, 0.9)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, -0.6]} material={mat('#3b4766', 0.98)} userData={{lintSkip: true}}><planeGeometry args={[3.2, 2.4]} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, -0.6]} material={mat('#3b4766', 0.98)} userData={{lintSkip: true}}><planeGeometry args={[3.2, 2.4]} /></mesh>
       {/* 天井 */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.0, 0]} material={mat('#efe6d6', 0.95)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
       {/* 奥の壁（窓の穴を残して4枚の箱） */}
@@ -93,7 +93,8 @@ export const Room: React.FC<{night: number}> = ({night}) => {
         <mesh position={[0, WinHole.y0 / 2, Z]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[WinHole.x1 - WinHole.x0, WinHole.y0, T]} /></mesh>
         <mesh position={[0, (3.0 + WinHole.y1) / 2, Z]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[WinHole.x1 - WinHole.x0, 3.0 - WinHole.y1, T]} /></mesh>
         {/* 窓枠（木）と縦の桟 */}
-        {[[0, WinHole.y0 - 0.03, 3.5, 0.06, 0.3], [0, WinHole.y1 + 0.03, 3.5, 0.06, 0.26]].map(([x, y, w, h, d], i) => (
+        {/* 上下の枠は壁の穴の縁と同じ面にならないよう 2cm ずらす（ちらつき防止） */}
+        {[[0, WinHole.y0 - 0.01, 3.5, 0.06, 0.3], [0, WinHole.y1 + 0.01, 3.5, 0.06, 0.26]].map(([x, y, w, h, d], i) => (
           <mesh key={i} position={[x, y, Z + 0.02]} material={mat(W.wood, 0.85)} userData={{lintSkip: true}}><boxGeometry args={[w, h, d]} /></mesh>
         ))}
         {[-1.73, 0, 1.73].map((x, i) => (
@@ -114,7 +115,7 @@ export const Room: React.FC<{night: number}> = ({night}) => {
       {[0, 1, 2, 3].map((i) => <RB key={i} w={0.08} h={0.3} d={0.2} at={[2.35 + i * 0.12, 1.64, Z + 0.24]} c={['#7f8fb0', '#c99a5e', '#8a6f5a', '#e3c99a'][i]} skip />)}
       {/* 観葉植物（床） */}
       <RB w={0.36} h={0.34} d={0.36} r={0.08} at={[-3.4, 0, -2.4]} c="#b5654c" />
-      <mesh position={[-3.4, 0.72, -2.4]} material={mat('#5d7f57', 0.9)}><sphereGeometry args={[0.36, 18, 14]} /></mesh>
+      <mesh position={[-3.4, 0.7, -2.4]} material={mat('#5d7f57', 0.9)}><sphereGeometry args={[0.36, 18, 14]} /></mesh>
     </group>
   );
 };
@@ -129,10 +130,10 @@ export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: str
       {/* 天板と脚 */}
       <RB w={1.9} h={0.05} d={0.9} at={[0, DESK_Y - 0.05, DESK_Z]} c={W.wood} rough={0.8} />
       {[[-0.88, -0.38], [0.88, -0.38], [-0.88, 0.38], [0.88, 0.38]].map(([x, z], i) => <RB key={i} w={0.06} h={DESK_Y - 0.05} d={0.06} at={[x, 0, DESK_Z + z]} c={W.woodD} />)}
-      <Blob at={[0, 0.008, DESK_Z]} w={2.0} d={1.0} o={0.22} round={false} />
+      <Blob at={[0, 0.02, DESK_Z]} w={2.0} d={1.0} o={0.22} round={false} />
       {/* 画面（台・首・枠・面） */}
       <RB w={0.24} h={0.015} d={0.16} at={[0, DESK_Y, MON[2] - 0.02]} c="#3a4260" />
-      <RB w={0.04} h={0.12} d={0.03} at={[0, DESK_Y + 0.015, MON[2] - 0.05]} c="#3a4260" />
+      <RB w={0.04} h={0.12} d={0.03} at={[0, DESK_Y + 0.015, MON[2] - 0.07]} c="#3a4260" />
       <RB w={MON_W + 0.04} h={MON_H + 0.04} d={0.03} r={0.012} at={[0, MON[1] - MON_H / 2 - 0.02, MON[2] - 0.04]} c="#2b3250" />
       <mesh position={[MON[0], MON[1], MON[2] - 0.023]} userData={{lintSkip: true}}>
         <planeGeometry args={[MON_W, MON_H]} />
@@ -188,9 +189,10 @@ export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: str
   );
 };
 
-export const Envelope: React.FC<{at: V3; rotY?: number; open?: boolean; lift?: number}> = ({at, rotY = 0, open, lift = 0}) => (
+export const Envelope: React.FC<{at: V3; rotY?: number; open?: boolean; lift?: number; held?: boolean}> = ({at, rotY = 0, open, lift = 0, held}) => (
   <group position={[at[0], at[1] + 0.004 + lift, at[2]]} rotation={[0, rotY, 0]}>
-    <mesh material={mat('#efe3c8', 0.95)}><boxGeometry args={[0.22, 0.008, 0.14]} /></mesh>
+    {/* 手に持っている間は検査の外（しおりの腕に支えられている） */}
+    <mesh material={mat('#efe3c8', 0.95)} userData={held ? {lintSkip: true} : {}}><boxGeometry args={[0.22, 0.008, 0.14]} /></mesh>
     {/* ふた（三角） */}
     <mesh position={[0, 0.0045, -0.03]} rotation={[-Math.PI / 2, 0, Math.PI]} material={mat(open ? '#e4d4b2' : '#e8dcbf', 0.95)} userData={{lintSkip: true}}><circleGeometry args={[0.08, 3]} /></mesh>
     {!open && <mesh position={[0, 0.006, 0.005]} rotation={[-Math.PI / 2, 0, 0]} material={mat(W.amber, 0.7)} userData={{lintSkip: true}}><circleGeometry args={[0.018, 20]} /></mesh>}
@@ -208,19 +210,19 @@ const Tray: React.FC<{at: V3}> = ({at}) => {
     </group>
   );
 };
-const Key: React.FC<{at: V3}> = ({at}) => (
+const Key: React.FC<{at: V3; held?: boolean}> = ({at, held}) => (
   <group position={at} rotation={[0, 0.4, 0]}>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} material={mat(W.amber, 0.45)}><torusGeometry args={[0.022, 0.007, 10, 24]} /></mesh>
-    <mesh position={[0.055, 0.003, 0]} material={mat(W.amber, 0.45)}><boxGeometry args={[0.07, 0.007, 0.012]} /></mesh>
-    <mesh position={[0.08, 0.003, 0.01]} material={mat(W.amber, 0.45)}><boxGeometry args={[0.012, 0.007, 0.02]} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} material={mat(W.amber, 0.45)} userData={held ? {lintSkip: true} : {}}><torusGeometry args={[0.022, 0.007, 10, 24]} /></mesh>
+    <mesh position={[0.055, 0.003, 0]} material={mat(W.amber, 0.45)} userData={held ? {lintSkip: true} : {}}><boxGeometry args={[0.07, 0.007, 0.012]} /></mesh>
+    <mesh position={[0.08, 0.003, 0.01]} material={mat(W.amber, 0.45)} userData={held ? {lintSkip: true} : {}}><boxGeometry args={[0.012, 0.007, 0.02]} /></mesh>
   </group>
 );
-export const KeyHeld: React.FC = () => <Key at={[0, 0, 0]} />;
+export const KeyHeld: React.FC = () => <Key at={[0, 0, 0]} held />;
 const Chair: React.FC<{at: V3; rotY?: number}> = ({at, rotY = 0}) => (
   <group position={at} rotation={[0, rotY, 0]}>
-    <Blob at={[0, 0.006, 0]} w={0.6} d={0.6} o={0.2} />
-    {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <mesh key={i} position={[Math.sin(a) * 0.14, 0.03, Math.cos(a) * 0.14]} rotation={[0, a, 0]} material={mat('#2b3250', 0.6)}><boxGeometry args={[0.04, 0.03, 0.28]} /></mesh>; })}
-    <mesh position={[0, 0.25, 0]} material={mat('#2b3250', 0.6)}><cylinderGeometry args={[0.025, 0.025, 0.42, 10]} /></mesh>
+    <Blob at={[0, 0.014, 0]} w={0.6} d={0.6} o={0.2} />
+    {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <mesh key={i} position={[Math.sin(a) * 0.14, 0.015, Math.cos(a) * 0.14]} rotation={[0, a, 0]} material={mat('#2b3250', 0.6)}><boxGeometry args={[0.04, 0.03, 0.28]} /></mesh>; })}
+    <mesh position={[0, 0.24, 0]} material={mat('#2b3250', 0.6)}><cylinderGeometry args={[0.025, 0.025, 0.45, 10]} /></mesh>
     <RB w={0.48} h={0.07} d={0.46} r={0.03} at={[0, 0.46, 0]} c="#46507a" />
     <RB w={0.46} h={0.52} d={0.06} r={0.03} at={[0, 0.53, 0.22]} c="#46507a" />
     {/* 背にかけた上着 */}
@@ -321,8 +323,9 @@ export const Outside: React.FC<{tod: number; night: number; labK: number; screen
 // ---- 監視の小さな明かり（天井の隅） ----
 export const CamLight: React.FC<{on: number}> = ({on}) => (
   <group position={CAM_LIGHT}>
-    <mesh position={[0, 0.2, 0]} material={mat('#e6ddd0', 0.9)}><cylinderGeometry args={[0.012, 0.012, 0.16, 8]} /></mesh>
-    <mesh position={[0, 0.1, 0]} material={mat('#e6ddd0', 0.8)}><sphereGeometry args={[0.07, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+    {/* 天井付け（天井は検査の外なので、これも外す） */}
+    <mesh position={[0, 0.2, 0]} material={mat('#e6ddd0', 0.9)} userData={{lintSkip: true}}><cylinderGeometry args={[0.012, 0.012, 0.16, 8]} /></mesh>
+    <mesh position={[0, 0.1, 0]} material={mat('#e6ddd0', 0.8)} userData={{lintSkip: true}}><sphereGeometry args={[0.07, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
     <mesh position={[0, 0.04, 0]} material={mat('#1b2038', 0.4)} userData={{lintSkip: true}}><sphereGeometry args={[0.055, 20, 14]} /></mesh>
     <mesh position={[-0.02, 0.03, 0.045]} userData={{lintSkip: true}}><sphereGeometry args={[0.012, 10, 8]} /><meshBasicMaterial color={new THREE.Color('#f7e3b0').multiplyScalar(0.15 + 1.6 * on)} toneMapped={false} /></mesh>
   </group>
