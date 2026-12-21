@@ -23,6 +23,8 @@ export const POSE: Record<string, {l: Arm; r: Arm}> = {
   reachL: {l: [-1.45, -0.05], r: [0.05, 0.5]}, // -x側の手を前へ（握手）
   push: {l: [-1.6, 0.1], r: [-1.6, -0.1]}, // 両手で前を押す
   wave: {l: [0.05, -0.5], r: [-0.2, 2.3]},
+  pointL: {l: [-0.45, -1.3], r: [0.05, 0.5]}, // 画面の左を指す（正面向きのとき）
+  pointR: {l: [0.05, -0.5], r: [-0.45, 1.3]}, // 画面の右を指す
 };
 export const mixPose = (a: {l: Arm; r: Arm}, b: {l: Arm; r: Arm}, k: number) => ({
   l: [a.l[0] + (b.l[0] - a.l[0]) * k, a.l[1] + (b.l[1] - a.l[1]) * k] as Arm,

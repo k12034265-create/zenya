@@ -235,6 +235,25 @@ export const Lab: React.FC<{t: number; noSigns?: boolean; children?: React.React
         {[[-1.1, -0.42], [1.1, -0.42], [-1.1, 0.42], [1.1, 0.42]].map(([x, z], i) => <mesh key={i} position={[x, 0.37, z]} material={mat(C.woodDark)} name="leg"><boxGeometry args={[0.06, 0.74, 0.06]} /></mesh>)}
         {[0, 1, 2].map((i) => <mesh key={i} position={[-0.6 + i * 0.32, 0.795 + i * 0.004, 0.05 - i * 0.03]} rotation={[-Math.PI / 2, 0, 0.1 * i - 0.1]} material={mat(C.paper, 0.95)} userData={{lintSkip: true}}><planeGeometry args={[0.3, 0.4]} /></mesh>)}
         <Mug at={[0.7, 0.79, -0.15]} t={t} c="#6a8a6a" />
+        {/* 3つのモデルを試す3台の画面 */}
+        <group position={[-0.25, 0.79, -0.38]}>
+          <mesh position={[0, 0.006, 0]} material={mat(C.woodDark)} name="monBase"><boxGeometry args={[0.14, 0.012, 0.1]} /></mesh>
+          <mesh position={[0, 0.08, 0]} material={mat(C.woodDark)} name="monStand"><boxGeometry args={[0.03, 0.15, 0.03]} /></mesh>
+          <mesh geometry={rgeo(0.23, 0.18, 0.03, 0.01)} position={[0, 0.24, 0]} material={mat('#5a5048', 0.8)} name="monitor" />
+          <mesh position={[0, 0.24, 0.0165]} material={emat('#d7e8f2', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[0.2, 0.15]} /></mesh>
+        </group>
+        <group position={[0, 0.79, -0.38]}>
+          <mesh position={[0, 0.006, 0]} material={mat(C.woodDark)} name="monBase"><boxGeometry args={[0.14, 0.012, 0.1]} /></mesh>
+          <mesh position={[0, 0.08, 0]} material={mat(C.woodDark)} name="monStand"><boxGeometry args={[0.03, 0.15, 0.03]} /></mesh>
+          <mesh geometry={rgeo(0.23, 0.18, 0.03, 0.01)} position={[0, 0.24, 0]} material={mat('#5a5048', 0.8)} name="monitor" />
+          <mesh position={[0, 0.24, 0.0165]} material={emat('#f2e6c8', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[0.2, 0.15]} /></mesh>
+        </group>
+        <group position={[0.25, 0.79, -0.38]}>
+          <mesh position={[0, 0.006, 0]} material={mat(C.woodDark)} name="monBase"><boxGeometry args={[0.14, 0.012, 0.1]} /></mesh>
+          <mesh position={[0, 0.08, 0]} material={mat(C.woodDark)} name="monStand"><boxGeometry args={[0.03, 0.15, 0.03]} /></mesh>
+          <mesh geometry={rgeo(0.23, 0.18, 0.03, 0.01)} position={[0, 0.24, 0]} material={mat('#5a5048', 0.8)} name="monitor" />
+          <mesh position={[0, 0.24, 0.0165]} material={emat('#dcefd8', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[0.2, 0.15]} /></mesh>
+        </group>
       </group>
       <Plant at={[-9.5, 0, -6.5]} s={2.2} t={t} />
       <Plant at={[9.6, 0, -6.6]} s={2.0} t={t + 3} />
@@ -281,7 +300,7 @@ export const Notebook: React.FC<{at: V3; soft: number; rough: number; turn: numb
 
 // ---- 記録庫の中：3つの引き出し ----
 export const DRAWER_AT: V3 = [ARCH_IN[0], 0, ARCH_IN[2] - 3];
-export const ArchiveInside: React.FC<{t: number; open: [number, number, number]; fill: [number, number, number]; lock: number; carry: number}> = ({t, open, fill, lock, carry}) => {
+export const ArchiveInside: React.FC<{noFut?: boolean; t: number; open: [number, number, number]; fill: [number, number, number]; lock: number; carry: number}> = ({noFut, t, open, fill, lock, carry}) => {
   const labs = ['今の会話', '記憶', '将来の\n学習候補'];
   const tex = useMemo(() => labs.map((l, i) => paperTex('dr' + i, l, {w: 400, h: 200, bg: '#fbf6ea', px: l.includes('\n') ? 58 : 70, border: '#c9a77a'})), []);
   return (
@@ -324,7 +343,7 @@ export const ArchiveInside: React.FC<{t: number; open: [number, number, number];
       {/* ずっと後で：封筒の写しの一部だけが奥の「将来の改善」の箱へ運ばれる */}
       <group position={[DRAWER_AT[0] + 4.6, 0, DRAWER_AT[2] - 1.2]}>
         <RB w={1.6} h={1.0} d={1.2} c="#d9c09a" shadow name="futureBox" />
-        <mesh position={[0, 1.2, 0]}><planeGeometry args={[1.8, 0.4]} /><meshBasicMaterial map={paperTex('fut', 'ずっと後の改善', {w: 480, h: 104, bg: '#fbf6ea', px: 54})} /></mesh>
+        <mesh visible={!noFut} position={[0, 1.2, 0]}><planeGeometry args={[1.8, 0.4]} /><meshBasicMaterial map={paperTex('fut', 'ずっと後の改善', {w: 480, h: 104, bg: '#fbf6ea', px: 54})} /></mesh>
         {carry > 0.01 && carry < 0.999 && <mesh geometry={rgeo(0.5, 0.02, 0.34, 0.01)} position={[-2.5 * (1 - sm(carry)), 1.05 + Math.sin(Math.PI * carry) * 0.6, 0.3 * (1 - sm(carry))]} material={mat('#f6ecd6', 0.9)} userData={{lintSkip: true}} />}
       </group>
       {/* 職員の手（引き出しを開ける） */}
