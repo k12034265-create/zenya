@@ -22,6 +22,25 @@ type Z = 'room' | 'town' | 'lib' | 'lab' | 'arch' | 'cafe' | 'office' | 'train';
 type CamF = (k: number, t: number) => {p: V3; l: V3; fov?: number};
 type Shot = {id: string; at: number; z: Z; cam: CamF};
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+// ---- 説明パートと演出パート（KOH 2026-12-21「3Dを見せびらかす動画ではなく、情報を届ける解説動画」）----
+// 演出パート：章の頭・場所の転換・感情の山場だけ。カメラの寄り・引き・回り込み・窓や扉を抜ける移動はここに集める。
+const EXPRESS = new Set(['top', 'wire', 'toWin', 'outWin', 'townWide', 'trainRun', 'slide', 'univ', 'libGap', 'labIn', 'winGlass', 'bikeGo', 'archDoor', 'pileLow', 'lookUp', 'eveStreet', 'nightAka', 'nightOut', 'dawn', 'open', 'exit']);
+// 説明パート：カメラは固定。構図はその画角の動きの終わり（寄った所）か、FIX の位置。画の変化は物と情報の変化で作る。
+// 動くものを追う画角（電車・自転車）は、画角の真ん中の時刻で止めた位置から撮る。
+const FIX: Record<string, number> = {fridge: 0.35, street: 0.5, usFlags: 0.55, japan: 0.6, shadows: 0.5, us82: 0.6, plates: 0.5, dotsTop: 0.5, examTop: 0.5, cards3: 0.5, libLine: 0.5, pull: 0.5};
+// 同じ物を説明し続ける画角は、同じ構図に固定する（カットで角度を変えず、物の変化だけで見せる）
+const SAME: Record<string, string> = {always: 'lit43', never: 'lit43', examL: 'examSmall', examR: 'examSmall', knob: 'gauges', needle: 'gauges', persuade: 'pull', stepLow: 'rebuild'};
+// 札・ラベルが字幕にかからないよう、見る点を下げる（物が画面の上へ上がる）
+const LOOK: Record<string, V3> = {libSlot: [0, -0.3, 0], drawer1: [0, -0.6, 0], drawer2: [0, -0.6, 0], drawer3: [0, -0.6, 0], gauges: [0, -0.35, 0]};
+const stillCam = (sh: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}, nextAt: number, k: number, all?: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}[]) => {
+  const src = (SAME[sh.id] && all?.find((q) => q.id === SAME[sh.id])) || sh;
+  const b0 = src.cam(FIX[src.id] ?? 1, (sh.at + nextAt) / 2);
+  const o = LOOK[src.id] ?? [0, 0, 0];
+  const b = {p: b0.p, l: [b0.l[0] + o[0], b0.l[1] + o[1], b0.l[2] + o[2]] as V3, fov: b0.fov};
+  const push = 1.04 - 0.04 * sm(k); // 距離の4%だけ、ごく緩く寄る
+  const p: V3 = [b.l[0] + (b.p[0] - b.l[0]) * push, b.l[1] + (b.p[1] - b.l[1]) * push, b.l[2] + (b.p[2] - b.l[2]) * push];
+  return {p, l: b.l, fov: b.fov};
+};
 // 長いショット（5.5秒超）は約4秒ごとに画角を変える：同じ対象を、回り込んだ角度・寄った距離で撮り直す
 const KEEP_LONG = new Set(['winGlass', 'carry']);
 const splitCam = (sh: {id: string; at: number; z: string; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}, nextAt: number, t: number, k: number) => {
@@ -163,7 +182,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'townWide', at: S(4) - 0.2, z: 'town', cam: dolly([10, 38, 2], [-6, 42, -6], [2, 0, -44], [0, 0, -52], 50)},
       {id: 'plates', at: c(4, '17か国') - 0.4, z: 'town', cam: top([0, 0, -56], 120, 112, 0.0, 0.35, 58)},
       {id: 'street', at: c(4, '1万2000人') - 0.4, z: 'town', cam: dolly([-40, 2.0, -9], [-18, 2.2, -9], [-30, 1.4, -20], [-8, 1.6, -21], 46)},
-      {id: 'lit43', at: c(4, '43パーセント') - 0.6, z: 'town', cam: dolly([-30, 30, 0], [-12, 34, -2], [-6, 2, -46], [6, 2, -50], 48)},
+      {id: 'lit43', at: c(4, '43パーセント') - 0.6, z: 'town', cam: dolly([0, 13, 8], [0, 13, 8], [0, 2.5, -42], [0, 2.5, -42], 52)},
       {id: 'always', at: c(4, 'いつも') - 0.3, z: 'town', cam: orbit([0, 3, -46], 34, 12, -0.5, 0.0, 44)},
       {id: 'never', at: c(4, '言わない') - 0.3, z: 'town', cam: dolly([42, 9, -30], [52, 8, -36], [30, 3, -60], [36, 3, -70], 44)},
       {id: 'japan', at: c(4, '日本は') - 0.3, z: 'town', cam: (k, tt) => ({p: [lerp(-40, -16, ek(k)), 5.5, TRACK_Z - 11], l: [lerp(-40, -16, ek(k)) + 8, 2.5, TRACK_Z + 2], fov: 48})},
@@ -171,7 +190,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'trainRun', at: S(5) - 0.2, z: 'town', cam: (k, tt) => ({p: [trainX(tt) - 20, 6.5, TRACK_Z - 15], l: [trainX(tt) - 16, 2.4, TRACK_Z], fov: 46})},
       {id: 'usFlags', at: c(5, '67パーセント') - 0.4, z: 'town', cam: dolly([-30, 4.6, US_Z + 15], [8, 5.2, US_Z + 15], [-14, 1.6, US_Z - 1], [24, 2.0, US_Z - 2], 46)},
       {id: 'us82', at: c(5, '82パーセント') - 0.4, z: 'town', cam: dolly([70, 12, US_Z + 24], [50, 14, US_Z + 28], [40, 2, US_Z - 4], [30, 2, US_Z - 4], 46)},
-      {id: 'us12', at: c(5, '12パーセント') - 0.4, z: 'town', cam: dolly([usHouseX(6) + 4.5, 0.8, US_Z + 3.5], [usHouseX(6) + 2.5, 1.0, US_Z + 3.2], [usHouseX(6) - 1, 1.2, US_Z - 2], [usHouseX(6) - 1, 1.6, US_Z - 3], 46)},
+      {id: 'us12', at: c(5, '12パーセント') - 0.4, z: 'town', cam: dolly([usHouseX(6) + 1, 2.4, US_Z + 9.5], [usHouseX(6) + 1, 2.4, US_Z + 9.5], [usHouseX(6) - 1.3, 1.6, US_Z], [usHouseX(6) - 1.3, 1.6, US_Z], 46)},
       // 6 電気代（ブロックが電線を滑る）
       {id: 'tap', at: S(6) - 0.3, z: 'town', cam: dolly([4.5, 2.6, -5], [4.0, 3.8, -7], [2.2, 3.0, -2.8], [5, 6.4, -10], 46)},
       {id: 'slide', at: c(6, 'プリーズ') - 0.2, z: 'town', cam: (k, tt) => { const b = blockOnWire(tt, WA, WB); return {p: [b[0] + 3, b[1] + 1.6, b[2] + 6], l: [b[0] - 1.5, b[1] - 0.2, b[2] - 1], fov: 44}; }},
@@ -195,7 +214,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'examL', at: c(9, 'とても丁寧') - 0.4, z: 'lab', cam: dolly(add(exam, [-2.4, 1.3, 2.6]), add(exam, [-1.8, 1.15, 2.1]), add(exam, [-1.35, 0.25, -0.3]), add(exam, [-1.35, 0.3, -0.4]), 44)},
       {id: 'examR', at: c(9, 'とても失礼') - 0.4, z: 'lab', cam: dolly(add(exam, [2.4, 1.3, 2.6]), add(exam, [1.8, 1.15, 2.1]), add(exam, [1.35, 0.25, -0.3]), add(exam, [1.35, 0.3, -0.4]), 44)},
       {id: 'exam2', at: c(9, 'ただし') - 0.4, z: 'lab', cam: dolly(add(exam, [1.4, 1.6, 1.9]), add(exam, [1.4, 1.35, 1.5]), add(exam, [1.35, 0.2, -0.1]), add(exam, [1.35, 0.2, -0.1]), 42)},
-      {id: 'examSmall', at: c(9, '小さな研究') - 0.3, z: 'lab', cam: dolly(add(exam, [0.5, 2.2, 3.4]), add(exam, [0.5, 3.6, 6.4]), add(exam, [0, 0.2, 0]), add(exam, [0, 0.2, 0]), 46)},
+      {id: 'examSmall', at: c(9, '小さな研究') - 0.3, z: 'lab', cam: dolly(add(exam, [0, 2.1, 2.9]), add(exam, [0, 2.1, 2.9]), add(exam, [0, 0.1, -0.55]), add(exam, [0, 0.1, -0.55]), 50)},
       // 10 3つのモデルの計器
       {id: 'gauges', at: S(10) - 0.2, z: 'lab', cam: dolly(add(GAUGE_AT, [-3.5, 2.6, 6.5]), add(GAUGE_AT, [0, 2.4, 5.2]), add(GAUGE_AT, [0, 2.2, 0]), add(GAUGE_AT, [0, 2.2, 0]), 46)},
       {id: 'knob', at: c(10, '課題をまとめる') - 0.4, z: 'lab', cam: dolly(add(GAUGE_AT, [1.8, 2.2, 4.4]), add(GAUGE_AT, [1.0, 2.0, 3.8]), add(GAUGE_AT, [0, 0.9, 1.4]), add(GAUGE_AT, [0, 2.2, 0]), 46)},
@@ -281,7 +300,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const sh = shots[si];
   const nextAt = si + 1 < shots.length ? shots[si + 1].at : total / FPS;
   const k = cl((t - sh.at) / Math.max(0.5, nextAt - sh.at));
-  const cam = splitCam(sh, nextAt, t, k);
+  const cam = EXPRESS.has(sh.id) ? sh.cam(k, t) : stillCam(sh, nextAt, k, shots);
 
   // ---- 物の状態 ----
   const toast = ip(t, [1.6, 2.6], [0, 1]);
@@ -342,7 +361,9 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const kind: string = t < S(4) ? 'たとえ' : t < S(11) ? '記録' : t < S(12) ? 'まとめ' : t < S(18) ? '記録' : t < S(19) ? 'たとえ' : t < S(23) ? '記録' : 'たとえ';
 
   // 数字の木の札（世界の中）
-  const n43 = useNumTex('43', '43%', '#8a4a1e');
+  const n43 = useNumTex('43b', '言う 43%', '#b07a10', 'rgba(0,0,0,0)', 170);
+  const n18 = useNumTex('18b', 'いつも 18%', '#c8641a', 'rgba(0,0,0,0)', 170);
+  const n17 = useNumTex('17b', '言わない 17%', '#4f5e7a', 'rgba(0,0,0,0)', 150);
   const n67 = useNumTex('67', '67%', '#8a4a1e');
   const n82 = useNumTex('82', 'そのうち82%', '#6d4426', 'rgba(0,0,0,0)', 170);
   const n12 = useNumTex('12', '12%', '#6d4426');
@@ -381,7 +402,9 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
             {!inRoom && sh.id !== 'shadows' && <Fireflies k={dots} t={t} />}
             {!inRoom && <Neighbors t={t} kB={ip(t, [c(24, '感謝だけ') - 0.3, c(24, '感謝だけ') + 2.4], [0, 1])} kS={ip(t, [c(24, '罵倒だけ') - 0.3, c(24, '罵倒だけ') + 2.4], [0, 1])} />}
             {/* 世界の中の数字の札（町の広場に立つ木の看板） */}
-            {!inRoom && <BigSign at={[-2, 0, -30]} tex={n43} k={ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={20} />}
+            {!inRoom && <BigSign at={[-10, 0, -12]} tex={n43} k={ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
+            {!inRoom && <BigSign at={[0, 0, -12]} tex={n18} k={ip(t, [c(4, 'いつも') - 0.2, c(4, 'いつも') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
+            {!inRoom && <BigSign at={[10, 0, -12]} tex={n17} k={ip(t, [c(4, '言わない') - 0.2, c(4, '言わない') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
             {!inRoom && <BigSign at={[2, 0, US_Z + 4]} tex={n67} k={ip(t, [c(5, '67パーセント') + 0.6, c(5, '67パーセント') + 1.4], [0, 1]) * ip(t, [c(5, '82パーセント') - 0.4, c(5, '82パーセント')], [1, 0])} w={8} />}
             {!inRoom && <BigSign at={[30, 0, US_Z + 6]} tex={n82} k={ip(t, [c(5, '82パーセント'), c(5, '82パーセント') + 0.8], [0, 1]) * ip(t, [c(5, '12パーセント') - 0.4, c(5, '12パーセント')], [1, 0])} w={11} />}
             {!inRoom && <BigSign at={[usHouseX(6) - 3.4, 0, US_Z + 0.6]} tex={n12} k={ip(t, [c(5, '12パーセント') + 0.4, c(5, '12パーセント') + 1.2], [0, 1])} w={3.2} rotY={0.6} />}
