@@ -29,19 +29,26 @@ export const mixPose = (a: {l: Arm; r: Arm}, b: {l: Arm; r: Arm}, k: number) => 
   r: [a.r[0] + (b.r[0] - a.r[0]) * k, a.r[1] + (b.r[1] - a.r[1]) * k] as Arm,
 });
 
+// 色の組（藍寄り＝前夜編の回、2026-12-21 脅しの回）
+type Tone = {body: string; face: string; foot: string; arm: string; hand: string};
+export const TONE: Record<string, Tone> = {
+  paper: {body: '#f3e2c7', face: '#fffaf0', foot: '#8a5a3b', arm: '#d9b98c', hand: '#cfae80'},
+  indigo: {body: '#c9d2e8', face: '#f7f5ef', foot: '#3e4b6e', arm: '#aeb8d2', hand: '#9ea9c6'},
+};
 const FOOT = 1.62; // 見本の地面の高さ（-1.62）を y=0 にそろえる
-const ArmMesh: React.FC<{side: 1 | -1; a: Arm}> = ({side, a}) => (
+const ArmMesh: React.FC<{side: 1 | -1; a: Arm; tn?: Tone}> = ({side, a, tn = TONE.paper}) => (
   // 肩を支点に回す。腕は肩から下へ伸びる
   <group position={[side * 0.78, -0.18 + FOOT, 0.02]} rotation={[a[0], 0, a[1]]}>
-    <mesh position={[0, -0.3, 0]} material={m('#d9b98c', 0.85)} userData={SKIP}><capsuleGeometry args={[0.13, 0.34, 6, 16]} /></mesh>
-    <mesh position={[0, -0.56, 0]} material={m('#cfae80', 0.85)} userData={SKIP}><sphereGeometry args={[0.135, 14, 12]} /></mesh>
+    <mesh position={[0, -0.3, 0]} material={m(tn.arm, 0.85)} userData={SKIP}><capsuleGeometry args={[0.13, 0.34, 6, 16]} /></mesh>
+    <mesh position={[0, -0.56, 0]} material={m(tn.hand, 0.85)} userData={SKIP}><sphereGeometry args={[0.135, 14, 12]} /></mesh>
   </group>
 );
 
 export const Shiori: React.FC<{
-  at: V3; rotY?: number; h?: number; pose?: {l: Arm; r: Arm}; walk?: number; bob?: number; lean?: number; hop?: number; shadow?: number; held?: React.ReactNode;
-}> = ({at, rotY = 0, h = 0.45, pose = POSE.rest, walk = 0, bob = 0, lean = 0, hop = 0, shadow = 0.28, held}) => {
+  at: V3; rotY?: number; h?: number; pose?: {l: Arm; r: Arm}; walk?: number; bob?: number; lean?: number; hop?: number; shadow?: number; held?: React.ReactNode; tone?: string;
+}> = ({at, rotY = 0, h = 0.45, pose = POSE.rest, walk = 0, bob = 0, lean = 0, hop = 0, shadow = 0.28, held, tone = 'paper'}) => {
   const s = h / 3.25;
+  const tn = TONE[tone] ?? TONE.paper;
   const step = Math.sin(walk * Math.PI * 2);
   const lift = Math.abs(step) * 0.06 + Math.sin(bob * Math.PI * 2) * 0.025 + hop;
   return (
@@ -50,12 +57,12 @@ export const Shiori: React.FC<{
       <group scale={s} position={[0, lift * s, 0]} rotation={[lean, 0, step * 0.05]}>
         {/* 足（左右が前後に出る） */}
         {[-1, 1].map((q) => (
-          <mesh key={q} position={[q * 0.4, -1.3 + FOOT + Math.max(0, q * step) * 0.12, 0.08 + q * step * 0.22]} scale={[1, 0.68, 1.3]} material={m('#8a5a3b', 0.85)} userData={SKIP}><sphereGeometry args={[0.24, 18, 14]} /></mesh>
+          <mesh key={q} position={[q * 0.4, -1.3 + FOOT + Math.max(0, q * step) * 0.12, 0.08 + q * step * 0.22]} scale={[1, 0.68, 1.3]} material={m(tn.foot, 0.85)} userData={SKIP}><sphereGeometry args={[0.24, 18, 14]} /></mesh>
         ))}
         {/* 体（紙・粘土） */}
-        <mesh position={[0, -0.12 + FOOT, 0]} scale={[1, 1, 0.92]} material={m('#f3e2c7', 0.8)} userData={SKIP}><capsuleGeometry args={[0.92, 1.0, 16, 44]} /></mesh>
+        <mesh position={[0, -0.12 + FOOT, 0]} scale={[1, 1, 0.92]} material={m(tn.body, 0.8)} userData={SKIP}><capsuleGeometry args={[0.92, 1.0, 16, 44]} /></mesh>
         {/* 顔の面 */}
-        <mesh position={[0, 0.12 + FOOT, 0.6]} scale={[1, 0.62 / 0.7, 0.45]} material={m('#fffaf0', 0.75)} userData={SKIP}><sphereGeometry args={[0.7, 32, 24]} /></mesh>
+        <mesh position={[0, 0.12 + FOOT, 0.6]} scale={[1, 0.62 / 0.7, 0.45]} material={m(tn.face, 0.75)} userData={SKIP}><sphereGeometry args={[0.7, 32, 24]} /></mesh>
         {/* 目・頬・口 */}
         {[-1, 1].map((q) => (
           <group key={q}>
@@ -73,8 +80,8 @@ export const Shiori: React.FC<{
           <mesh key={q} position={[q * 0.2, 1.5 + FOOT, 0]} rotation={[0, 0, q * 0.55 + Math.sin(bob * Math.PI * 2 + q) * 0.06]} scale={[1.25, 0.55, 0.5]} material={m('#84b96e', 0.8)} userData={SKIP}><sphereGeometry args={[0.24, 16, 12]} /></mesh>
         ))}
         {/* 腕 */}
-        <ArmMesh side={-1} a={pose.l} />
-        <ArmMesh side={1} a={pose.r} />
+        <ArmMesh side={-1} a={pose.l} tn={tn} />
+        <ArmMesh side={1} a={pose.r} tn={tn} />
         {/* 抱えている物（胸の前）。中身は呼び出し側の縮尺で置く */}
         {held && <group position={[0, -0.3 + FOOT, 1.15]} scale={1 / s}>{held}</group>}
       </group>

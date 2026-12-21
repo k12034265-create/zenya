@@ -4,7 +4,7 @@ import {ThreeCanvas} from '@remotion/three';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shiori, POSE, mixPose} from './Shiori';
 
-export const ShioriCard: React.FC<{pose?: string; view?: number}> = ({pose = 'rest', view = 0}) => {
+export const ShioriCard: React.FC<{pose?: string; view?: number; tone?: string}> = ({pose = 'rest', view = 0, tone = 'paper'}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const p = pose === 'mix' ? mixPose(POSE.rest, POSE.carry, (f % 30) / 30) : POSE[pose] ?? POSE.rest;
@@ -13,7 +13,7 @@ export const ShioriCard: React.FC<{pose?: string; view?: number}> = ({pose = 're
       <ambientLight intensity={0.85} color="#fff4e6" />
       <directionalLight position={[1.5, 2.5, 2]} intensity={1.6} color="#ffe9cc" />
       <directionalLight position={[-2, 1, -1]} intensity={0.35} color="#cfe0ff" />
-      <Shiori at={[0, 0, 0]} h={0.45} pose={p} shadow={0.22} />
+      <Shiori at={[0, 0, 0]} h={0.45} pose={p} shadow={0.22} tone={tone} />
     </ThreeCanvas>
   );
 };
