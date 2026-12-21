@@ -11,7 +11,7 @@ import {SceneLint} from '../../SceneLint';
 import {ZSANS} from '../../zfonts';
 import {AiNet2} from '../../AiNet2';
 import {CharLine, Line, cueOf} from '../cue';
-import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Phone, chatTex, Bird, Silhouette, Cloud, Sign, paperTex, useNumTex, ctex, font, Blob, RB, Stand} from './Kit';
+import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Phone, chatTex, Bird, Silhouette, Cloud, Sign, paperTex, useNumTex, ctex, font, Blob, RB, Stand, roundRect} from './Kit';
 import {Houses, HOUSES, SET43, SET18, SET17, Trees, Ground, Sky, Lights, Wires, wireCurve, Train, Laundry, Bike, Mailbox, Shop, Signal, Substation, DataCenter, ArchiveHouse, CafeHouse, OfficeHouse, University, USStreet, US_HOUSES, usHouseX, skyCols,
   COLS, ROWS, BLK_W, BLK_D, ARCH_AT, CAFE_AT, OFFICE_AT, SUB_AT, DC_AT, UNIV_AT, TRACK_Z, US_Z, STREET_Z, HOME_TAP, POLES, POLE_H} from './Town';
 import {Room, RoomState, WIN, DESK, DESK_TOP, PHONE_AT, AKA_AT, RZ0, RX0, RX1} from './Room';
@@ -777,6 +777,33 @@ const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
     </group>
   );
 };
+// 最初の「ありがとう」：スマホの画面の吹き出しが、紙の吹き出しになって浮き上がり、机の上のしおりの腕へ渡る
+const bubbleTex = () => ctex('thanks-bubble', 512, 300, (g) => {
+  g.fillStyle = '#f2b45a'; roundRect(g, 16, 16, 480, 210, 60); g.fill();
+  g.beginPath(); g.moveTo(370, 220); g.lineTo(440, 290); g.lineTo(420, 210); g.fill();
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.04 + rnd(i) * 0.05})`; g.fillRect(rnd(i * 3) * 512, rnd(i * 7) * 230, 3, 3); }
+  g.fillStyle = '#4a2f18'; g.font = font(900, 92); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ありがとう', 256, 124);
+});
+const ThanksBubble: React.FC<{t: number; k: number}> = ({t, k}) => {
+  const tex = useMemo(bubbleTex, []);
+  const a = ip(t, [k - 0.05, k + 1.15], [0, 1]);
+  if (a <= 0) return null;
+  const e = sm(a);
+  const from: V3 = [PHONE_AT[0], PHONE_AT[1] + 0.02, PHONE_AT[2]];
+  const to: V3 = [1.235, DESK_TOP + 0.085, -1.668]; // しおりの胸の前
+  const p: V3 = [lerp(from[0], to[0], e), lerp(from[1], to[1], e) + Math.sin(Math.PI * e) * 0.12, lerp(from[2], to[2], e)];
+  const sc = lerp(0.35, 1, sm(a * 1.6));
+  const flutter = (1 - e) * Math.sin(t * 7) * 0.25;
+  // はじめはスマホの画面と同じく上向き、渡るあいだに起き上がって、しおりの向きにそろう
+  const rx = lerp(-Math.PI / 2, -0.15, sm(a * 1.8));
+  const ry = lerp(0.15, -1.15, e);
+  const glow = 0.25 * Math.sin(Math.PI * cl(a * 1.2));
+  return (
+    <group position={p} rotation={[rx, ry + flutter * 0.5, flutter * 0.3]} scale={sc} userData={{lintSkip: true}}>
+      <mesh position={[0, 0, 0.0002]} userData={{lintSkip: true}}><planeGeometry args={[0.17 * 1.0, 0.17 * 300 / 512]} /><meshStandardMaterial map={tex} transparent alphaTest={0.05} side={THREE.DoubleSide} roughness={0.9} emissive="#ffcf8a" emissiveIntensity={glow} emissiveMap={tex} /></mesh>
+    </group>
+  );
+};
 const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; pileK: number; rebuild: number; c: (n: number, w: string, nth?: number) => number; S: (n: number) => number; E: (n: number) => number; night: number; winOpen: number}> = ({t, f, k1ari, block1, pileK, rebuild, c, S, E, night, winOpen}) => {
   // スマホの画面
   const ans = t > c(1, '答え') - 0.2;
@@ -819,7 +846,7 @@ const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; 
       {/* 人の側：手は出さず、スマホの入力文字と、机の手前に落ちる人の影で示す */}
       {t < S(4) && <Blob at={[0.78, DESK_TOP + 0.002, -1.18]} w={0.75} d={0.3} o={0.16} />}
       {/* しおり（アカツキの端末）：机の上で、落ちてきたありがとうのブロックを受け止める */}
-      {t < S(4) && <Shiori at={[1.3, DESK_TOP, -1.7]} rotY={-1.15} h={0.2} pose={mixPose(POSE.rest, POSE.carry, ip(t, [k1ari - 0.3, k1ari + 0.1, k1ari + 1.1, k1ari + 1.6], [0, 1, 1, 0]))} bob={t * 0.7} hop={0.012 * Math.sin(Math.PI * ip(t, [k1ari + 0.65, k1ari + 0.95], [0, 1]))} />}
+      {t < S(4) && <Shiori at={[1.3, DESK_TOP, -1.7]} rotY={-1.15} h={0.2} pose={mixPose(POSE.rest, POSE.carry, ip(t, [k1ari + 0.5, k1ari + 1.0], [0, 1]))} bob={t * 0.7} hop={0.012 * Math.sin(Math.PI * ip(t, [k1ari + 1.15, k1ari + 1.45], [0, 1]))} />}
       {rebuildOn && <RobotStage t={t} T0={S(25)} />}
       {/* アカツキ */}
       <Stand at={AKA_AT} />
@@ -827,7 +854,8 @@ const RoomProps: React.FC<{t: number; f: number; k1ari: number; block1: number; 
         <AiNet2 f={f} s={0.15} col="#7fb2ff" power={night > 0.5 ? 0.85 : 0.6} />
       </group>
       {/* 1個目のブロック（ありがとうの瞬間に机へ落ちる） */}
-      {deskN > 0 && block1 > 0 && <Block at={[1.08, DESK_TOP + 0.4 * (1 - sm(block1)) * (1 - sm(block1)), -1.78]} rot={[0, 0.2, 0]} s={0.9} float={block1 < 1} />}
+      {/* 最初のありがとう：スマホの吹き出しが紙の吹き出しになって浮き上がり、しおりが受け止めて抱える */}
+      {deskN > 0 && <ThanksBubble t={t} k={k1ari} />}
       {/* 10個：本棚の上に並ぶ */}
       {Array.from({length: shelfN}, (_, i) => <Block key={'s' + i} at={[RX1 - 0.2, 1.92 + Math.floor(i / 5) * BH * 0.8, 0.7 - (i % 5) * 0.2]} rot={[0, Math.PI / 2, 0]} s={0.8} />)}
       {/* 窓の前に積む */}
