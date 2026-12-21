@@ -218,14 +218,14 @@ export const Gauges: React.FC<{turn: number; t: number; human: number}> = ({turn
     </group>
   );
 };
-export const Lab: React.FC<{t: number; children?: React.ReactNode}> = ({t, children}) => (
+export const Lab: React.FC<{t: number; noSigns?: boolean; children?: React.ReactNode}> = ({t, noSigns, children}) => (
   <group>
     <group position={LAB}>
       <Box w={22} d={16} h={5.5} wall="#ead8bd" floor="#c99a6b" />
       {[-7, -2, 3, 8].map((x) => <mesh key={x} position={[x, 3.4, -7.98]} material={emat('#fff4dc', 1.0)} userData={{lintSkip: true}}><planeGeometry args={[2.4, 2.0]} /></mesh>)}
       {/* 言語の札（英・中・日） */}
       {/* 壁に掛けた札（壁は検査の対象外の面なので、札も壁付けとして外す） */}
-      <group userData={{lintSkip: true}}>{['英語', '中国語', '日本語'].map((l, i) => <Sign key={i} at={[-5.6 + i * 1.3, 3.4, -7.984]} w={1.1} h={0.45} tex={paperTex('lang' + i, l, {w: 256, h: 104, px: 54})} />)}</group>
+      <group userData={{lintSkip: true}} visible={!noSigns}>{['英語', '中国語', '日本語'].map((l, i) => <Sign key={i} at={[-5.6 + i * 1.3, 3.4, -7.984]} w={1.1} h={0.45} tex={paperTex('lang' + i, l, {w: 256, h: 104, px: 54})} />)}</group>
       {/* 研究室の生活感：壁の本棚・ラグ・作業机（ノートとマグ、書き込む研究者の手） */}
       <group position={[-10.6, 0, 3.2]} rotation={[0, Math.PI / 2, 0]}><ShelfRow at={[0, 0, 0]} len={5.5} seed={701} /></group>
       <group position={[10.6, 0, 3.8]} rotation={[0, -Math.PI / 2, 0]}><ShelfRow at={[0, 0, 0]} len={5.0} seed={733} /></group>

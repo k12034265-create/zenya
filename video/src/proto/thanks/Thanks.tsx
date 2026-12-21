@@ -15,6 +15,7 @@ import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Hand, Phone,
 import {Houses, HOUSES, SET43, SET18, SET17, Trees, Ground, Sky, Lights, Wires, wireCurve, Train, Laundry, Bike, Mailbox, Shop, Signal, Substation, DataCenter, ArchiveHouse, CafeHouse, OfficeHouse, University, USStreet, US_HOUSES, usHouseX, skyCols,
   COLS, ROWS, BLK_W, BLK_D, ARCH_AT, CAFE_AT, OFFICE_AT, SUB_AT, DC_AT, UNIV_AT, TRACK_Z, US_Z, STREET_Z, HOME_TAP, POLES, POLE_H} from './Town';
 import {Room, RoomState, WIN, DESK, DESK_TOP, PHONE_AT, AKA_AT, RZ0, RX0, RX1} from './Room';
+import {makeSegs, SlideLayer, slideCover} from './Slides';
 import {LIB, LAB, ARCH_IN, CAFE_IN, OFFICE_IN, TRAIN_IN, Library, Lab, Stairs, Exam, EXAM_AT, Gauges, GAUGE_AT, Notebook, ArchiveInside, DRAWER_AT, Cafe, Office, TrainSeat, AnswerCard} from './Inside';
 
 export const FPS = 30;
@@ -233,7 +234,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'noteSoft2', at: c(13, '優しい会話') - 0.4, z: 'room', cam: orbit([-0.48, 0.76, -1.55], 0.42, 0.18, -0.6, 0.0, 40)},
       {id: 'noteRough', at: c(13, '怒鳴り合い') - 0.4, z: 'room', cam: dolly([0.05, 0.95, -1.15], [-0.1, 0.88, -1.2], [-0.25, 0.76, -1.55], [-0.2, 0.76, -1.55], 38)},
       // 14 引き出し3つ（自転車便で記録庫へ）
-      {id: 'bikeGo', at: S(14) - 0.2, z: 'town', cam: (k, tt) => { const b = bikeAt(tt, BA, BB); return {p: [b[0] - 4.5, 2.4, b[2] - 5.0], l: [b[0] + 2.5, 0.9, b[2] + 0.5], fov: 46}; }},
+      {id: 'bikeGo', at: S(14) - 0.2, z: 'town', cam: dolly(add(ARCH_AT, [-8, 3.4, 30]), add(ARCH_AT, [-2, 2.2, 15]), add(ARCH_AT, [0, 2.4, 0]), add(ARCH_AT, [0, 2.0, 0]), 46)},
       {id: 'archDoor', at: c(14, 'ひとつ目') - 1.6, z: 'town', cam: dolly(add(ARCH_AT, [-2, 2.2, 15]), add(ARCH_AT, [0, 2.0, 7.4]), add(ARCH_AT, [0, 2.0, 5]), add(ARCH_AT, [0, 1.8, 0]), 46, 56)},
       {id: 'drawer1', at: c(14, 'ひとつ目') - 0.2, z: 'arch', cam: dolly(add(DRAWER_AT, [-2.6, 2.4, 4.2]), add(DRAWER_AT, [-2.2, 2.2, 3.4]), add(DRAWER_AT, [-2.1, 1.0, 0.6]), add(DRAWER_AT, [-2.1, 1.2, 0.8]), 42)},
       {id: 'drawer2', at: c(14, 'ふたつ目') - 0.3, z: 'arch', cam: dolly(add(DRAWER_AT, [-0.8, 2.6, 3.4]), add(DRAWER_AT, [0.2, 2.6, 3.2]), add(DRAWER_AT, [0, 1.1, 0.8]), add(DRAWER_AT, [0.1, 1.2, 0.9]), 42)},
@@ -273,7 +274,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'nightRoom', at: c(22, 'アンソロピック自身') - 0.4, z: 'room', cam: dolly([2.6, 1.9, 1.8], [2.0, 1.7, 1.2], [0.6, 0.9, -1.6], [0.4, 0.9, -1.8], 50)},
       {id: 'nightPhone', at: c(22, '私たちに') - 0.4, z: 'room', cam: dolly([0.85, 1.05, -1.0], [0.8, 0.98, -1.15], [0.75, 0.75, -1.38], [0.72, 0.75, -1.4], 34)},
       // 23 超知能の前夜（夜の町）
-      {id: 'nightOut', at: S(23) - 0.2, z: 'town', cam: path([[WIN.x, 1.55, -2.0], [WIN.x, 2.2, -4.2], [2, 9, -10], [4, 20, -4]], [[WIN.x, 1.6, -8], [1, 2.5, -14], [2, 2, -30], [2, 0, -50]], 48, 50)},
+      {id: 'nightOut', at: S(23) - 0.2, z: 'town', cam: path([[WIN.x, 1.55, -2.0], [WIN.x, 2.6, -4.0], [2, 14, -6], [4, 22, -2]], [[WIN.x, 1.8, -8], [1, 1.5, -24], [2, 2, -30], [2, 0, -50]], 48, 50)},
       {id: 'nightWide', at: c(23, '超知能') - 0.3, z: 'town', cam: dolly([30, 34, 6], [10, 40, 0], [0, 0, -50], [-4, 0, -54], 50)},
       {id: 'ledger', at: c(23, '報いや罰') - 0.6, z: 'room', cam: dolly([1.8, 1.25, -1.0], [1.6, 1.12, -1.15], [1.55, 0.86, -1.85], [1.55, 0.84, -1.85], 36)},
       {id: 'dawnHint', at: c(23, 'そんな約束') - 0.3, z: 'town', cam: dolly([-10, 14, -8], [-6, 16, -14], [10, 6, -80], [10, 10, -100], 46)},
@@ -358,6 +359,10 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     {a: c(22, 'アンソロピック自身'), b: E(22) + 0.2, x: 'Anthropicの公式の姿勢'},
     {a: S(23) + 0.2, b: E(23) + 0.2, x: 'ここからは たとえ'},
   ];
+  const {segs, slides} = useMemo(() => makeSegs(S, c, total / FPS), [lines, chars, total]);
+  if (f === 0 && typeof window !== 'undefined') console.log('SEGS ' + JSON.stringify(segs));
+  const cover = slideCover(t, segs);
+  const hide3D = cover >= 0.999 && !lint;
   const kind: string = t < S(4) ? 'たとえ' : t < S(11) ? '記録' : t < S(12) ? 'まとめ' : t < S(18) ? '記録' : t < S(19) ? 'たとえ' : t < S(23) ? '記録' : 'たとえ';
 
   // 数字の木の札（世界の中）
@@ -376,6 +381,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.02, far: 900, position: [0, 2, 5]}} gl={{antialias: true}}>
+        {hide3D ? null : <>
         <CamSet p={cam.p} l={cam.l} fov={cam.fov ?? 40} />
         {inTown ? <fog attach="fog" args={[fogCol, 90, 420]} /> : null}
         <Lights tod={tod >= 5 ? 0 : tod} />
@@ -424,16 +430,16 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         )}
         {z === 'lib' && <Library t={t} ghost={ip(t, [c(7, 'それを直接') - 0.3, c(7, 'それを直接') + 0.8], [0, 1])} pile={ip(t, [c(7, 'だから今日は') - 0.3, c(7, 'どこまで') - 0.3], [0, 1])} line={ip(t, [c(7, 'どこまで'), c(7, 'どこから') + 0.5], [0, 1])} handK={ip(t, [c(7, 'だから今日は') - 0.3, c(7, 'どこまで')], [0, 1]) * 5 % 1} />}
         {z === 'lab' && (
-          <Lab t={t}>
-            <Stairs grow={ip(t, [c(8, '8段階') - 0.4, c(8, '8段階') + 2.2], [0, 1]) + (t > S(9) ? 1 : 0)} crumble={ip(t, [c(8, '失礼な') + 0.3, c(8, '落ちやすい')], [0, 1])} ball={ip(t, [c(8, '過度に') - 0.2, E(8)], [0, 1])} t={t} />
-            <Exam flip={ip(t, [S(9) + 0.4, c(9, 'とても丁寧')], [0, 1])} diff={ip(t, [c(9, 'およそ2問') - 0.3, c(9, 'およそ2問') + 0.8], [0, 1])} />
+          <Lab t={t} noSigns={t < c(8, '早稲田')}>
+            {t > c(8, '早稲田') - 0.5 && <Stairs grow={ip(t, [c(8, '8段階') - 0.4, c(8, '8段階') + 2.2], [0, 1]) + (t > S(9) ? 1 : 0)} crumble={ip(t, [c(8, '失礼な') + 0.3, c(8, '落ちやすい')], [0, 1])} ball={ip(t, [c(8, '過度に') - 0.2, E(8)], [0, 1])} t={t} />}
+            {t > c(8, '早稲田') - 0.5 && <Exam flip={ip(t, [S(9) + 0.4, c(9, 'とても丁寧')], [0, 1])} diff={ip(t, [c(9, 'およそ2問') - 0.3, c(9, 'およそ2問') + 0.8], [0, 1])} />}
             <NumStand at={add(EXAM_AT, [-1.35, 0.1, -1.0])} tex={n808} k={ip(t, [c(9, '80.8') - 0.2, c(9, '80.8') + 0.5], [0, 1])} w={1.15} />
             <NumStand at={add(EXAM_AT, [1.35, 0.1, -1.0])} tex={n848} k={ip(t, [c(9, '84.8') - 0.2, c(9, '84.8') + 0.5], [0, 1])} w={1.15} />
             <NumStand at={add(EXAM_AT, [0, 0.1, -1.0])} tex={n2} k={ip(t, [c(9, 'およそ2問') + 0.2, c(9, 'およそ2問') + 0.8], [0, 1])} w={1.0} />
-            <Gauges turn={ip(t, [c(10, '課題をまとめる') - 0.4, E(10)], [0, 1.5])} t={t} human={ip(t, [c(10, '人文系'), c(10, '人文系') + 0.6], [0, 1])} />
+            {t > c(8, '早稲田') - 0.5 && <Gauges turn={ip(t, [c(10, '課題をまとめる') - 0.4, E(10)], [0, 1.5])} t={t} human={ip(t, [c(10, '人文系'), c(10, '人文系') + 0.6], [0, 1])} />}
             {/* 研究者の手（つまみを回す）と手前の資料 */}
-            <Hand at={add(GAUGE_AT, [0.0, 1.1, 2.15])} rot={[0.9, Math.PI, 0]} s={2.4} sleeve="#f3f0e6" pose="hold" />
-            <Hand at={add(EXAM_AT, [-2.4, 0.85, 1.0])} rot={[0.2, Math.PI + 0.6, 0]} s={1.6} sleeve="#f3f0e6" pose="flat" />
+            {t > c(8, '早稲田') - 0.5 && <Hand at={add(GAUGE_AT, [0.0, 1.1, 2.15])} rot={[0.9, Math.PI, 0]} s={2.4} sleeve="#f3f0e6" pose="hold" />}
+            {t > c(8, '早稲田') - 0.5 && <Hand at={add(EXAM_AT, [-2.4, 0.85, 1.0])} rot={[0.2, Math.PI + 0.6, 0]} s={1.6} sleeve="#f3f0e6" pose="flat" />}
           </Lab>
         )}
         {z === 'arch' && <ArchiveInside t={t} open={[ip(t, [c(14, 'ひとつ目') - 0.1, c(14, 'ひとつ目') + 0.9], [0, 1]), ip(t, [c(14, 'ふたつ目') - 0.1, c(14, 'ふたつ目') + 0.9], [0, 1]), ip(t, [c(14, 'みっつ目') - 0.1, c(14, 'みっつ目') + 0.9], [0, 1])]} fill={[ip(t, [c(14, 'ひとつ目') + 0.6, c(14, 'ひとつ目') + 1.6], [0, 1]), ip(t, [c(14, 'ふたつ目') + 0.6, c(14, 'ふたつ目') + 1.6], [0, 1]), ip(t, [c(14, 'みっつ目') + 0.6, c(14, 'みっつ目') + 2.0], [0, 1])]} lock={ip(t, [c(15, '設定により') - 0.2, c(15, '設定により') + 0.6], [0, 1])} carry={ip(t, [c(15, '育つとしたら') + 0.2, c(15, '一部が') + 0.8], [0, 1])} />}
@@ -442,17 +448,12 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         {z === 'train' && <TrainSeat t={t} type={t < c(20, '言ったあと') ? 1 : 0} star={1} tod={tod} />}
         {z === 'train' && <AnswerFlip t={t} a={c(20, '答えの見え方') - 0.2} />}
         {lint ? <SceneLint s={f} tag={'3D ' + sh.id} /> : null}
+        </>}
       </ThreeCanvas>
       {/* 周りを少し落とす（光の向き） */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(30,20,10,0.22) 100%)'}} />
-      {/* 条件の札（左上・小さく） */}
-      {tags.map((g, i) => {
-        const o = cl(ip(t, [g.a, g.a + 0.3], [0, 1])) * cl(ip(t, [g.b - 0.3, g.b], [1, 0]));
-        return o > 0.01 ? (
-          <div key={i} style={{position: 'absolute', left: 60, top: 54, opacity: o, transform: `translateY(${(1 - o) * 8}px)`, fontFamily: ZSANS, fontWeight: 800, fontSize: 28, color: '#3a2c22',
-            background: 'rgba(251,246,234,0.86)', borderRadius: 12, padding: '8px 20px', borderLeft: '8px solid #c98a4a', boxShadow: '0 6px 18px rgba(40,25,10,0.16)'}}>{g.x}</div>
-        ) : null;
-      })}
+      {/* 解説の画面（2Dのスライド）。条件はスライドの中に書く。演出の区間には条件の札を置かない */}
+      <SlideLayer t={t} segs={segs} slides={slides} c={c} S={S} />
       {/* 区分の印（右上・小さく） */}
       <div style={{position: 'absolute', right: 54, top: 54, fontFamily: ZSANS, fontWeight: 900, fontSize: 26, padding: '6px 18px', borderRadius: 12, color: '#fff',
         background: kind === '記録' ? 'rgba(60,110,160,0.78)' : kind === 'まとめ' ? 'rgba(90,110,80,0.8)' : 'rgba(170,112,50,0.8)'}}>{kind}</div>
