@@ -1,15 +1,31 @@
 #!/bin/bash
 # 見せる前の自動チェック一括（全編・ショートの書き出し前後に必ず回す。1つでも ×（問題）があれば見せない）
 # 使い方: cd video && GL=swangle ./precheck.sh --entry src/index16f.ts --id Cine16F [--mp4 書き出し済み.mp4] [--step 0.5] [--out precheck_out]
+# 全編の後（標準 2026-12-20）: ./precheck.sh --geom-from <lint_scenes の出力> --geom-from <--cuts の出力> --mp4 本編.mp4 --script 台本 --out precheck_out
+#   （当たり検査は tools/lint_scenes.mjs で場面ができた時に済ませておく。ここでは全編を回し直さない）
 #   1) check_geom.mjs : 3Dの浮き・めり込み・ちらつき／人が物や人に食い込む(貫通)／人の向きと進行方向のずれ(後ろ向き歩き)  … 書き出し前でも回せる
 #   1b) check_vehicles.mjs : 車・トラック・バスの前の向きと進む向きのずれ（横滑り・後ろ向き）
 #   2) --mp4 を渡したとき: jitter_check.py（揺れ・ちらつき）、解像度(1080p必須)、明るさ（暗すぎたら×）・16コマシート
 #   3) --script 台本（timeline.json か lines.ts）: 冒頭30秒の否定の言い回し（2回以上で×）
 # 何を止めるかの見本は zenya-notes の rules/資料/失敗の見本集.md
 set -u
-OUT=precheck_out;MP4="";SCRIPT="";ARGS=()
-while [ $# -gt 0 ]; do case "$1" in --mp4) MP4="$2";shift 2;; --script) SCRIPT="$2";shift 2;; --out) OUT="$2";shift 2;; *) ARGS+=("$1");shift;; esac; done
+OUT=precheck_out;MP4="";SCRIPT="";ARGS=();GEOMFROM=()
+while [ $# -gt 0 ]; do case "$1" in --mp4) MP4="$2";shift 2;; --script) SCRIPT="$2";shift 2;; --out) OUT="$2";shift 2;; --geom-from) GEOMFROM+=("$2");shift 2;; *) ARGS+=("$1");shift;; esac; done
 mkdir -p "$OUT";RC=0
+if [ ${#GEOMFROM[@]} -gt 0 ]; then
+  # 当たり検査はクラウドで先に回した結果を使う（tools/lint_scenes.mjs の出力フォルダ。場面ごと＋切り替わりの前後 --cuts を並べて渡せる）
+  # 2026-12-20 KOH「場面ができたらクラウドで先行検査、全編完成後は最終確認だけ、Macは書き出し専用」
+  OUT="$OUT" node -e '
+    const fs=require("fs");let bad=0,warn=0,step=[],body=[],id="";
+    for(const d of process.argv.slice(1)){const t=fs.readFileSync(d+"/geom.txt","utf8").split("\n");const m=t[0].match(/幾何検査 (\S+)\s+サンプル間隔(\S+)秒\s+問題\(見せない\) (\d+)件／注意 (\d+)件/);
+      if(!m){console.error("geom.txt の形が違う: "+d);process.exit(2);} id=m[1];step.push(m[2]);bad+=+m[3];warn+=+m[4];body.push("--- "+d+"："+t[0],...t.slice(1).filter(Boolean));}
+    fs.writeFileSync(process.env.OUT+"/geom.txt","幾何検査 "+id+"  サンプル間隔"+step.join("と")+"秒  問題(見せない) "+bad+"件／注意 "+warn+"件\n"+body.join("\n")+"\n");process.exit(bad?1:0);' "${GEOMFROM[@]}"; G=$?
+  [ $G -ne 0 ] && RC=1
+  SUM="幾何検査: $(head -1 "$OUT/geom.txt" 2>/dev/null || echo '実行失敗')"
+  if grep -q '車の向きも' "${GEOMFROM[0]}/geom.txt"; then SUM="$SUM
+車の向き: lint_scenes --vehicles の結果に含む"; else SUM="$SUM
+車の向き: 未実施（動く車がある回は lint_scenes に --vehicles を付ける）"; fi
+else
 node check_geom.mjs "${ARGS[@]}" --out "$OUT/geom" > "$OUT/geom.log" 2>&1; G=$?
 [ $G -ne 0 ] && RC=1
 SUM="幾何検査: $(head -1 "$OUT/geom.txt" 2>/dev/null || echo '実行失敗(geom.log を見る)')"
@@ -18,6 +34,7 @@ node check_vehicles.mjs "${ARGS[@]}" --out "$OUT/vehicle" > "$OUT/vehicle.log" 2
 [ $V -ne 0 ] && RC=1
 SUM="$SUM
 車の向き: $(head -1 "$OUT/vehicle.txt" 2>/dev/null || echo '実行失敗(vehicle.log を見る)')"
+fi
 if [ -n "$MP4" ]; then
   python3 jitter_check.py "$MP4" "$OUT/jitter" > "$OUT/jitter.log" 2>&1; J=$?
   JN=$(grep -o '揺れの疑い [0-9]*' "$OUT/jitter/report.txt" 2>/dev/null | grep -o '[0-9]*$' || echo '?')
