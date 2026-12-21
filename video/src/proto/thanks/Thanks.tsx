@@ -30,7 +30,7 @@ const EXPRESS = new Set(['top', 'wire', 'toWin', 'outWin', 'townWide', 'trainRun
 // 動くものを追う画角（電車・自転車）は、画角の真ん中の時刻で止めた位置から撮る。
 const FIX: Record<string, number> = {fridge: 0.35, street: 0.5, usFlags: 0.55, japan: 0.6, shadows: 0.5, us82: 0.6, plates: 0.5, dotsTop: 0.5, examTop: 0.5, cards3: 0.5, libLine: 0.5, pull: 0.5};
 // 同じ物を説明し続ける画角は、同じ構図に固定する（カットで角度を変えず、物の変化だけで見せる）
-const SAME: Record<string, string> = {always: 'lit43', never: 'lit43', examL: 'examSmall', examR: 'examSmall', knob: 'gauges', needle: 'gauges', persuade: 'pull', stepLow: 'rebuild'};
+const SAME: Record<string, string> = {reflect: 'nightRoom', always: 'lit43', never: 'lit43', examL: 'examSmall', examR: 'examSmall', knob: 'gauges', needle: 'gauges', persuade: 'pull', stepLow: 'rebuild'};
 // 札・ラベルが字幕にかからないよう、見る点を下げる（物が画面の上へ上がる）
 const LOOK: Record<string, V3> = {libSlot: [0, -0.3, 0], drawer1: [0, -0.6, 0], drawer2: [0, -0.6, 0], drawer3: [0, -0.6, 0], gauges: [0, -0.35, 0]};
 const stillCam = (sh: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}, nextAt: number, k: number, all?: {id: string; at: number; cam: (k: number, t: number) => {p: V3; l: V3; fov?: number}}[]) => {
