@@ -77,7 +77,7 @@ export const M: React.FC<{c: string; r?: number; e?: string; ei?: number; map?: 
 );
 
 // ---- ロボットの店主（髪なし・丸い粘土の体・顔は画面）。性格は色と姿勢で分ける ----
-export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: number; mood?: 'sell' | 'promise' | 'idle' | 'proud'; ghost?: boolean; arm?: number; aL?: number; aR?: number; tilt?: number; eyeK?: 'round' | 'tall' | 'line' | 'x'; bob?: number; ant?: number; yaw?: number; o?: number}> = ({at, color, rotY = 0, s = 1, mood = 'sell', ghost = false, arm = 0, aL, aR, tilt, eyeK, bob = 0, ant, yaw = 0, o: oo}) => {
+export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: number; mood?: 'sell' | 'promise' | 'idle' | 'proud'; ghost?: boolean; arm?: number; aL?: number; aR?: number; tilt?: number; eyeK?: 'round' | 'tall' | 'line' | 'x'; bob?: number; ant?: number; yaw?: number; o?: number; holdL?: React.ReactNode; holdR?: React.ReactNode}> = ({at, color, rotY = 0, s = 1, mood = 'sell', ghost = false, arm = 0, aL, aR, tilt, eyeK, bob = 0, ant, yaw = 0, o: oo, holdL, holdR}) => {
   const o = oo !== undefined ? oo : ghost ? 0.62 : undefined;
   const face = '#2b2f3a';
   const eye = mood === 'idle' ? '#9fd8c8' : '#fff4c8';
@@ -122,6 +122,8 @@ export const Robot: React.FC<{at: number[]; color: string; rotY?: number; s?: nu
               <sphereGeometry args={[0.08, 16, 12]} />
               <M c="#efe3cf" o={o} />
             </mesh>
+            {/* 手に持つ物（手の中心に置く） */}
+            {(sd < 0 ? holdL : holdR) ? <group position={[0, -0.36, 0]}>{sd < 0 ? holdL : holdR}</group> : null}
           </group>
         </group>
       ))}

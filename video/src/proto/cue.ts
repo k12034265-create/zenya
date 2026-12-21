@@ -7,8 +7,9 @@ export const loadVoice = async (dir: string, fps: number, tail = 1.2) => {
   const tl = await (await fetch(staticFile(dir + '/timeline.json'))).json();
   const ch: CharLine[] = await (await fetch(staticFile(dir + '/chars.json'))).json();
   const lines: Line[] = tl.lines.map((x: any) => ({start: x.start, dur: x.dur, text: x.text}));
-  const last = lines[lines.length - 1];
-  return {lines, chars: ch, total: Math.ceil((last.start + last.dur + tail) * fps)};
+  // 行の順番を入れ替えた回もあるので、いちばん遅く終わる行で長さを決める
+  const endAt = Math.max(...lines.map((x) => x.start + x.dur));
+  return {lines, chars: ch, total: Math.ceil((endAt + tail) * fps)};
 };
 // n 行目（1始まり）の word を読み始めた時刻。見つからないときは行の頭（書き間違いに気づけるよう console に出す）
 export const cueOf = (chars: CharLine[]) => (n: number, word: string, nth = 0) => {
