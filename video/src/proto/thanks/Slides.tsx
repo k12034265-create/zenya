@@ -266,7 +266,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const g = ap(t, c(9, '50問では') - 0.3);
       return <>
         <Head tag="2025年の別の研究では、逆の結果" title="口調を変えて、選択式50問を解かせた" />
-        <div style={{opacity: 1 - 0.75 * g}}>
+        <div style={{opacity: 1 - g}}>
           <Bars t={t} top={340} rows={[
             {label: 'とても丁寧', v: 80.8, at: c(9, '丁寧な聞き方') - 0.3, col: K.green},
             {label: 'とても失礼', v: 84.8, at: c(9, '失礼な聞き方') - 0.3, col: K.amber},
@@ -274,8 +274,8 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
         </div>
         {g > 0.01 && <div style={{position: 'absolute', left: 300, top: 300, width: 1320, padding: '30px 40px', borderRadius: 26, background: '#fffaf0', border: `6px solid ${K.gold}`, opacity: g}}>
           <div style={{...F(900, 54), marginBottom: 20}}>50問のうち、差は およそ <span style={{color: K.amber}}>2問分</span></div>
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(25, 44px)', gap: 8}}>
-            {Array.from({length: 50}, (_, i) => <div key={i} style={{width: 44, height: 44, borderRadius: 8, background: i >= 48 ? K.amber : '#d9e6d4', boxShadow: i >= 48 ? `0 0 ${10 + 6 * Math.sin(t * 5)}px ${K.amber}` : 'none'}} />)}
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(25, 42px)', gap: 6}}>
+            {Array.from({length: 50}, (_, i) => <div key={i} style={{width: 42, height: 42, borderRadius: 8, background: i >= 48 ? K.amber : '#d9e6d4', boxShadow: i >= 48 ? `0 0 12px ${K.amber}` : 'none'}} />)}
           </div>
           <div style={{...F(800, 44, K.sub), marginTop: 22, opacity: ap(t, c(9, '小さな研究') - 0.3)}}>小さな研究の、小さな差</div>
         </div>}

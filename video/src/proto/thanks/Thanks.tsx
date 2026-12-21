@@ -441,7 +441,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
             <Courier t={t} a={BA} b={BB} />
             {/* 部屋（わが家の中） */}
             <Room s={rs}>
-              <RoomProps t={t} f={f} k1ari={k1ari} block1={block1} pileK={pileK} rebuild={rebuild} c={c} S={S} E={E} night={night} winOpen={winOpen} />
+              <RoomProps t={t} f={ctxSh ? Math.round(bgT * FPS) : f} k1ari={k1ari} block1={block1} pileK={pileK} rebuild={rebuild} c={c} S={S} E={E} night={night} winOpen={winOpen} />
             </Room>
           </group>
         )}
@@ -460,7 +460,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
         {z === 'arch' && <ArchiveInside noFut={!!ctxSh} t={t} open={[ip(t, [c(14, 'ひとつ目') - 0.1, c(14, 'ひとつ目') + 0.9], [0, 1]), ip(t, [c(14, 'ふたつ目') - 0.1, c(14, 'ふたつ目') + 0.9], [0, 1]), ip(t, [c(14, 'みっつ目') - 0.1, c(14, 'みっつ目') + 0.9], [0, 1])]} fill={[ip(t, [c(14, 'ひとつ目') + 0.6, c(14, 'ひとつ目') + 1.6], [0, 1]), ip(t, [c(14, 'ふたつ目') + 0.6, c(14, 'ふたつ目') + 1.6], [0, 1]), ip(t, [c(14, 'みっつ目') + 0.6, c(14, 'みっつ目') + 2.0], [0, 1])]} lock={ip(t, [c(15, '設定により') - 0.2, c(15, '設定により') + 0.6], [0, 1])} carry={ip(t, [c(15, '育つとしたら') + 0.2, c(15, '一部が') + 0.8], [0, 1])} />}
         {z === 'cafe' && <Cafe t={t} type={t > c(19, '感謝の言葉') - 0.6 ? 1 : 0} star={t > c(19, '努力した') ? 1 : 0} cup={ip(t, [S(19) + 1.5, c(19, 'チャット')], [0, 1])} />}
         {z === 'office' && <Office t={t} type={1} star={t > c(19, 'また使いたい') + 0.6 ? 1 : 0} />}
-        {z === 'train' && <TrainSeat t={t} type={t < c(20, '言ったあと') ? 1 : 0} star={1} tod={tod} />}
+        {z === 'train' && <TrainSeat t={bgT} type={t < c(20, '言ったあと') ? 1 : 0} star={1} tod={tod} />}
         {z === 'train' && <AnswerFlip t={t} a={c(20, '答えの見え方') - 0.2} />}
         {lint ? <SceneLint s={f} tag={'3D ' + sh.id} /> : null}
         </>}
