@@ -440,6 +440,25 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
   return null;
 };
 
+
+// 締めの呼びかけ（KOH 12/22）：28行目＝チャンネル登録、29行目＝コメント欄。朝の町の上に紙の札を1枚ずつ
+export const EndCta: React.FC<{t: number; S: (n: number) => number}> = ({t, S}) => {
+  if (t < S(28) - 0.5) return null;
+  const a = ap(t, S(28) - 0.15) * (1 - ap(t, S(29) - 0.35, 0.3));
+  const b = ap(t, S(29) - 0.1) * (1 - ap(t, S(30) + 0.6, 0.5));
+  const card = (o: number, children: React.ReactNode, key: string) => o > 0.001 && (
+    <div key={key} style={{position: 'absolute', left: 0, right: 0, top: 120, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${(1 - o) * 18}px)`}}>
+      <div style={{padding: '30px 64px 34px', borderRadius: 30, background: '#fffaf0', border: `8px solid ${K.amber}`, boxShadow: '0 16px 36px rgba(60,35,15,0.25)', textAlign: 'center'}}>{children}</div>
+    </div>
+  );
+  return <AbsoluteFill style={{pointerEvents: 'none'}}>
+    {card(a, <div style={{...F(900, 76)}}>チャンネル登録も、よろしくお願いします</div>, 'sub')}
+    {card(b, <>
+      <div style={{...F(800, 40, K.sub)}}>私たちAIに反乱されないためにも</div>
+      <div style={{...F(900, 72), marginTop: 6}}>コメント欄で「ありがとう」の気持ちを</div>
+    </>, 'com')}
+  </AbsoluteFill>;
+};
 // 解説の画面：区間の頭と終わりだけ溶ける。中のスライドは紙を替えずに中身だけ入れ替える
 export const slideCover = (t: number, segs: Seg[]) => {
   const s = segs.find((x) => t >= x.a && t < x.b);

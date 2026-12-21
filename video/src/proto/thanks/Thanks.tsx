@@ -15,7 +15,7 @@ import {C, V3, cl, sm, ip, rnd, mat, emat, rgeo, Block, BW, BH, BD, Phone, chatT
 import {Houses, HOUSES, SET43, SET18, SET17, Trees, Ground, Sky, Lights, Wires, wireCurve, Train, Laundry, Bike, Mailbox, Shop, Signal, Substation, DataCenter, ArchiveHouse, CafeHouse, OfficeHouse, University, USStreet, US_HOUSES, usHouseX, skyCols,
   COLS, ROWS, BLK_W, BLK_D, ARCH_AT, CAFE_AT, OFFICE_AT, SUB_AT, DC_AT, UNIV_AT, TRACK_Z, US_Z, STREET_Z, HOME_TAP, POLES, POLE_H} from './Town';
 import {Room, RoomState, WIN, DESK, DESK_TOP, PHONE_AT, AKA_AT, RZ0, RX0, RX1} from './Room';
-import {makeSegs, SlideLayer, slideCover, slideAt} from './Slides';
+import {makeSegs, SlideLayer, slideCover, slideAt, EndCta} from './Slides';
 import {Shiori, POSE, mixPose, HumanArm} from './Shiori';
 import {LIB, LAB, ARCH_IN, CAFE_IN, OFFICE_IN, TRAIN_IN, Library, Lab, Stairs, Exam, EXAM_AT, Gauges, GAUGE_AT, Notebook, ArchiveInside, DRAWER_AT, Cafe, Office, TrainSeat, AnswerCard} from './Inside';
 
@@ -469,6 +469,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(30,20,10,0.22) 100%)'}} />
       {/* 解説の画面（2Dのスライド）。条件はスライドの中に書く。演出の区間には条件の札を置かない */}
       <SlideLayer t={t} segs={segs} slides={slides} c={c} S={S} />
+      {!lint && <EndCta t={t} S={S} />}
       {/* 区分の印（右上・小さく） */}
       <div style={{position: 'absolute', right: 54, top: 54, fontFamily: ZSANS, fontWeight: 900, fontSize: 26, padding: '6px 18px', borderRadius: 12, color: '#fff',
         background: kind === '記録' ? 'rgba(60,110,160,0.78)' : kind === 'まとめ' ? 'rgba(90,110,80,0.8)' : 'rgba(170,112,50,0.8)'}}>{kind}</div>
