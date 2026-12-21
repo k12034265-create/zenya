@@ -331,9 +331,12 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
 };
 
 export const slideCover = (t: number, segs: Seg[]) => {
-  const s = segs.find((x) => t >= x.a && t < x.b);
+  const i = segs.findIndex((x) => t >= x.a && t < x.b);
+  const s = segs[i];
   if (!s || s.kind !== '解説') return 0;
-  return cl(Math.min((t - s.a) / 0.35, (s.b - t) / 0.35));
+  // 解説が続く境目では紙を溶かさない（間に3Dが一瞬見えないように）。中身の入れ替えは SlideLayer の io で行う
+  const prevK = i > 0 && segs[i - 1].kind === '解説', nextK = i + 1 < segs.length && segs[i + 1].kind === '解説';
+  return cl(Math.min(prevK ? 1 : (t - s.a) / 0.35, nextK ? 1 : (s.b - t) / 0.35));
 };
 export const SlideLayer: React.FC<{t: number; segs: Seg[]; slides: Sl[]; c: Cue; S: (n: number) => number}> = ({t, segs, slides, c, S}) => {
   const o = slideCover(t, segs);
