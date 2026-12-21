@@ -286,7 +286,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {id: 'both', at: c(24, 'どちらも') - 0.4, z: 'town', cam: dolly(add(hp(NB1), [7, 6, 11]), add(hp(NB1), [7, 10, 21]), add(hp(NB1), [7.6, 1.5, 0]), add(hp(NB1), [7.6, 1.5, 0]), 44)},
       // 25 組み替える（朝の部屋）
       {id: 'rebuild', at: S(25) - 0.2, z: 'room', cam: dolly([0.95, 1.2, 0.8], [0.97, 1.17, 0.75], [1.72, 0.42, -1.5], [1.72, 0.42, -1.5], 40)},
-      {id: 'shake', at: S(25) + 4.7, z: 'room', cam: dolly([2.55, 0.92, -0.72], [2.55, 0.9, -0.75], [1.97, 0.66, -1.95], [1.97, 0.66, -1.95], 40)},
+      {id: 'shake', at: S(25) + 3.7, z: 'room', cam: dolly([2.42, 0.82, -1.08], [2.38, 0.8, -1.14], [1.93, 0.68, -2.02], [1.93, 0.68, -2.02], 44)},
       {id: 'push', at: S(25) + 7.2, z: 'room', cam: dolly([2.35, 1.2, -0.85], [2.3, 1.15, -0.95], [1.3, 1.35, -2.6], [1.3, 1.4, -2.6], 48)},
       // 26 3つは同時でいい（窓が開く）
       {id: 'open', at: S(26) - 0.3, z: 'room', cam: dolly([0.9, 1.45, -0.2], [0.9, 1.5, -1.0], [WIN.x, 1.55, RZ0], [WIN.x, 1.6, RZ0 - 1], 48)},
@@ -329,7 +329,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const lamp = cl(ip(t, [S(16), S(16) + 3, E(21), S(22) + 1, E(23), S(24) + 2], [0, 0.5, 0.5, 1, 1, 0]));
   // 窓をふさぐブロック：S(16)から積み始めて S(18) でいちばん高く。S(25)で踏み台へ組み替え
   const pileK = ip(t, [S(16), c(17, 'ただ'), E(17)], [0.15, 0.4, 1]);
-  const rebuild = ip(t, [S(25) + 0.3, S(25) + 3.4], [0, 1]);
+  const rebuild = ip(t, [S(25) + 0.3, S(25) + 2.6], [0, 1]);
   const rs: RoomState = {t, tod, toast, fridge, winOpen, curtainOpen: 1, counter, counterFlip, lamp, rearrange: rebuild};
   // 町の明かり（割合）
   const k43 = ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 1.6], [0, 1]);
@@ -738,7 +738,7 @@ const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
   const H = 0.45;
   const top = (ci: number): V3 => [STEP_X, (ci + 1) * BH, STEP_Z(ci)];
   let at: V3, rotY: number, pose = POSE.rest, walk = 0, held = false;
-  if (u < 3.4) {
+  if (u < 2.6) {
     // 運ぶ：踏み台の手前を行き来して、抱えたブロックを段へ置く
     const k = (u + 0.5) / 1.3;
     const ph = k - Math.floor(k);
@@ -748,9 +748,9 @@ const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
     held = ph < 0.5;
     pose = held ? POSE.carry : POSE.rest;
     walk = u * 1.8;
-  } else if (u < 4.8) {
+  } else if (u < 3.8) {
     // 上る：段を1つずつ跳ねて上がる（窓の側がいちばん高い）
-    const k = (u - 3.4) / 0.35;
+    const k = (u - 2.6) / 0.3;
     const i = Math.min(3, Math.floor(k));
     const f = sm(Math.min(1, (k - i) * 1.4));
     const from: V3 = i === 0 ? [STEP_X, 0, -1.02] : top(i - 1);
@@ -760,15 +760,16 @@ const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
   } else if (u < 7.1) {
     // 握手：振り向いて、右手を差し出す
     at = top(3);
-    rotY = lerp(Math.PI, -0.4, sm((u - 4.8) / 0.35));
-    pose = mixPose(POSE.rest, POSE.reachL, ip(u, [4.95, 5.25, 6.85, 7.1], [0, 1, 1, 0]));
-    if (u > 5.25 && u < 6.85) pose = {l: [pose.l[0] + 0.12 * Math.sin((u - 5.25) * Math.PI * 2 * 1.5), pose.l[1]], r: pose.r};
+    rotY = lerp(Math.PI, -0.12, sm((u - 3.8) / 0.35));
+    // カメラの方を向いたまま、人の側（画面の左）の腕を横へ伸ばす
+    pose = mixPose(POSE.rest, {l: [-0.25, -1.25], r: POSE.rest.r}, ip(u, [3.95, 4.25, 6.85, 7.1], [0, 1, 1, 0]));
+    if (u > 4.4 && u < 6.6) pose = {l: [pose.l[0], pose.l[1] + 0.1 * Math.sin((u - 4.4) * Math.PI * 2 * 1.0)], r: pose.r};
   } else if (u < 7.9) {
     // 窓台へ跳び移る
     const f = sm((u - 7.4) / 0.5);
     const a = top(3), b: V3 = [1.5, WIN.y0, RZ0 + 0.2];
     at = u < 7.4 ? a : [lerp(a[0], b[0], f), lerp(a[1], b[1], f) + Math.sin(Math.PI * f) * 0.14, lerp(a[2], b[2], f)];
-    rotY = lerp(-0.4, -2.0, sm((u - 7.1) / 0.3));
+    rotY = lerp(-0.12, -2.0, sm((u - 7.1) / 0.3));
   } else {
     // 窓を押し開ける
     at = [1.5, WIN.y0, RZ0 + 0.2];
@@ -776,17 +777,17 @@ const RobotStage: React.FC<{t: number; T0: number}> = ({t, T0}) => {
     pose = mixPose(POSE.rest, POSE.push, ip(u, [7.95, 8.2], [0, 1]));
   }
   // 人の腕：右手前から入り、握って小さく上下に振り、離れていく
-  const armIn = ip(u, [4.6, 5.15, 6.85, 7.15], [0, 1, 1, 0]);
-  const shakeY = u > 5.25 && u < 6.85 ? 0.012 * Math.sin((u - 5.25) * Math.PI * 2 * 1.5) : 0;
-  const dir: V3 = [-0.5, 0.22, 0.84];
+  const armIn = ip(u, [3.6, 4.15, 6.85, 7.15], [0, 1, 1, 0]);
+  const shakeY = u > 4.4 && u < 6.6 ? 0.012 * Math.sin((u - 4.4) * Math.PI * 2 * 1.0) : 0;
+  const dir: V3 = [-0.42, 0.42, 0.8]; // 画面の左の外から、人が横へ手を出す
   const back = 0.9 * (1 - sm(armIn));
-  const hand: V3 = [1.9 + dir[0] * back, 0.672 + shakeY + dir[1] * back, -1.97 + dir[2] * back];
+  const hand: V3 = [1.865 + dir[0] * back, 0.66 + shakeY + dir[1] * back, -2.065 + dir[2] * back];
   return (
     <group>
       <Shiori at={at} rotY={rotY} h={H} pose={pose} walk={walk} bob={t * 0.8} held={held ? <Block at={[0, -0.02, 0]} rot={[0, 0, 0]} s={0.75} float /> : undefined} />
       {armIn > 0.001 && (
         <group>
-          <HumanArm hand={[hand[0] - 0.025, hand[1], hand[2] + 0.02]} dir={dir} s={1.35} grip={ip(u, [5.0, 5.3], [0.15, 1])} />
+          <HumanArm hand={[hand[0] - 0.025, hand[1], hand[2] + 0.02]} dir={dir} s={1.0} grip={ip(u, [4.0, 4.3], [0.15, 1])} />
           {/* 床に落ちる人の影（腕の持ち主がそこにいる） */}
           <Silhouette at={[1.55, 0.004, -0.3]} rotY={-0.4} h={1.7} o={0.2 * sm(armIn)} />
         </group>
