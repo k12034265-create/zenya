@@ -83,7 +83,7 @@ export const Room: React.FC<{night: number}> = ({night}) => {
     <group>
       {/* 床（木）と敷物 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={mat(W.floor, 0.9)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, -0.6]} material={mat('#3b4766', 0.98)} userData={{lintSkip: true}}><planeGeometry args={[3.2, 2.4]} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.016, -0.6]} material={mat('#3b4766', 0.98)} userData={{lintSkip: true}}><planeGeometry args={[3.2, 2.4]} /></mesh>
       {/* 天井 */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.0, 0]} material={mat('#efe6d6', 0.95)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
       {/* 奥の壁（窓の穴を残して4枚の箱） */}
@@ -97,8 +97,9 @@ export const Room: React.FC<{night: number}> = ({night}) => {
         {[[0, WinHole.y0 - 0.01, 3.5, 0.06, 0.3], [0, WinHole.y1 + 0.01, 3.5, 0.06, 0.26]].map(([x, y, w, h, d], i) => (
           <mesh key={i} position={[x, y, Z + 0.02]} material={mat(W.wood, 0.85)} userData={{lintSkip: true}}><boxGeometry args={[w, h, d]} /></mesh>
         ))}
-        {[-1.73, 0, 1.73].map((x, i) => (
-          <mesh key={i} position={[x, (WinHole.y0 + WinHole.y1) / 2, Z + 0.02]} material={mat(W.wood, 0.85)} userData={{lintSkip: true}}><boxGeometry args={[0.06, WinHole.y1 - WinHole.y0, 0.24]} /></mesh>
+        {/* 縦の桟：外側の2本は壁の穴の縁と同じ面にならない幅（ちらつき防止） */}
+        {[-1.71, 0, 1.71].map((x, i) => (
+          <mesh key={i} position={[x, (WinHole.y0 + WinHole.y1) / 2, Z + 0.02]} material={mat(W.wood, 0.85)} userData={{lintSkip: true}}><boxGeometry args={[i === 1 ? 0.06 : 0.08, WinHole.y1 - WinHole.y0 - 0.002, 0.24]} /></mesh>
         ))}
         {/* 横と手前の壁（外からも見えるよう箱） */}
         <mesh position={[-4.2, 1.5, 0]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[T, 3.0, 6.2]} /></mesh>
@@ -130,7 +131,7 @@ export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: str
       {/* 天板と脚 */}
       <RB w={1.9} h={0.05} d={0.9} at={[0, DESK_Y - 0.05, DESK_Z]} c={W.wood} rough={0.8} />
       {[[-0.88, -0.38], [0.88, -0.38], [-0.88, 0.38], [0.88, 0.38]].map(([x, z], i) => <RB key={i} w={0.06} h={DESK_Y - 0.05} d={0.06} at={[x, 0, DESK_Z + z]} c={W.woodD} />)}
-      <Blob at={[0, 0.02, DESK_Z]} w={2.0} d={1.0} o={0.22} round={false} />
+      <Blob at={[0, 0.04, DESK_Z]} w={2.0} d={1.0} o={0.22} round={false} />
       {/* 画面（台・首・枠・面） */}
       <RB w={0.24} h={0.015} d={0.16} at={[0, DESK_Y, MON[2] - 0.02]} c="#3a4260" />
       <RB w={0.04} h={0.12} d={0.03} at={[0, DESK_Y + 0.015, MON[2] - 0.07]} c="#3a4260" />
@@ -220,7 +221,7 @@ const Key: React.FC<{at: V3; held?: boolean}> = ({at, held}) => (
 export const KeyHeld: React.FC = () => <Key at={[0, 0, 0]} held />;
 const Chair: React.FC<{at: V3; rotY?: number}> = ({at, rotY = 0}) => (
   <group position={at} rotation={[0, rotY, 0]}>
-    <Blob at={[0, 0.014, 0]} w={0.6} d={0.6} o={0.2} />
+    <Blob at={[0, 0.032, 0]} w={0.6} d={0.6} o={0.2} />
     {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return <mesh key={i} position={[Math.sin(a) * 0.14, 0.015, Math.cos(a) * 0.14]} rotation={[0, a, 0]} material={mat('#2b3250', 0.6)}><boxGeometry args={[0.04, 0.03, 0.28]} /></mesh>; })}
     <mesh position={[0, 0.24, 0]} material={mat('#2b3250', 0.6)}><cylinderGeometry args={[0.025, 0.025, 0.45, 10]} /></mesh>
     <RB w={0.48} h={0.07} d={0.46} r={0.03} at={[0, 0.46, 0]} c="#46507a" />

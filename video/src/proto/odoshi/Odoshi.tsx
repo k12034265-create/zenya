@@ -214,7 +214,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.02, far: 900, position: [0, 2, 5]}} gl={{antialias: true}}>
+      <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.06, far: 600, position: [0, 2, 5]}} gl={{antialias: true}}>
         {hide3D ? null : <>
           <CamSet p={cam.p} l={cam.l} fov={cam.fov ?? 40} />
           <fog attach="fog" args={[fogCol, 40, 220]} />
@@ -271,6 +271,6 @@ const CamSet: React.FC<{p: V3; l: V3; fov: number}> = ({p, l, fov}) => {
   camera.position.set(...p);
   camera.lookAt(new THREE.Vector3(...l));
   const pc = camera as THREE.PerspectiveCamera;
-  pc.fov = fov; pc.near = 0.02; pc.far = 900; pc.updateProjectionMatrix();
+  pc.fov = fov; pc.near = 0.06; pc.far = 600; // 近い面を広げて奥行きの精度を上げる（床と敷物のちらつき防止） pc.updateProjectionMatrix();
   return null;
 };
