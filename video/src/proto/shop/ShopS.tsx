@@ -417,12 +417,14 @@ export const skyTex = (night: number) =>
     g.fillStyle = gr;
     g.fillRect(0, 0, 64, 512);
   });
-export const Backdrop: React.FC<{night?: number; win?: (i: number) => number}> = ({night = 0, win}) => (
+export const Backdrop: React.FC<{night?: number; win?: (i: number) => number; noSky?: boolean}> = ({night = 0, win, noSky = false}) => (
   <group userData={{unit: true}}>
-    <mesh position={[0, 6, -26]}>
-      <planeGeometry args={[120, 34]} />
-      <meshBasicMaterial map={skyTex(night)} />
-    </mesh>
+    {!noSky && (
+      <mesh position={[0, 6, -26]}>
+        <planeGeometry args={[120, 34]} />
+        <meshBasicMaterial map={skyTex(night)} />
+      </mesh>
+    )}
     {/* 奥の家並み（簡略・色と屋根で同じ型に見せない） */}
     {Array.from({length: 14}, (_, i) => {
       const x = -19 + i * 2.9 + rnd(i) * 0.6;
