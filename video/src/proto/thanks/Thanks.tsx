@@ -121,7 +121,7 @@ const phrases = (text: string): {x: string; i0: number}[] => {
 const HI = /([0-9][0-9.,]*(?:万|千)?[0-9]*(?:パーセント|%|か国|人|問|段階|回|つ)?)/;
 const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: /^[0-9]/.test(z)}));
 
-export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint?: boolean}> = ({lines, chars, total, lint}) => {
+export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint?: boolean; clean?: boolean; vert?: number; dx?: number}> = ({lines, chars, total, lint, clean, vert, dx}) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const cue = cueOf(chars);
@@ -308,7 +308,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const {segs, slides} = useMemo(() => makeSegs(S, c, total / FPS), [lines, chars, total]);
   const cover0 = slideCover(t, segs);
   const curSl = cover0 > 0 ? slideAt(t, slides) : undefined;
-  const ctxSh = curSl?.ctx ? shots.find((q) => q.id === curSl.ctx) : undefined;
+  const ctxSh = curSl?.ctx && !clean ? shots.find((q) => q.id === curSl.ctx) : undefined;
   const ctxNext = ctxSh ? shots[shots.indexOf(ctxSh) + 1]?.at ?? total / FPS : 0;
   // 解説の3D窓で、元の画角だと主役が窓に入らないものは、ここで固定の画角を決める
   const CTXCAM: Record<string, {p: V3; l: V3; fov: number}> = {
@@ -316,8 +316,12 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
     continue: {p: [-0.4, 1.42, -0.72], l: [-0.4, 0.76, -1.52], fov: 40},
     models3: {p: add(LAB, [-1.2, 1.9, 7.9]), l: add(LAB, [-1.2, 0.95, 5.0]), fov: 44},
   };
-  const camF = ctxSh ? (CTXCAM[curSl!.id] ?? stillCam(ctxSh, ctxNext, 1, shots)) : cam;
-  const offX = curSl?.layout === 'split' && ctxSh ? 480 : curSl?.id === 'drawers' && ctxSh ? 300 : 0;
+  // 縦（ショート用）：主役が真ん中に入るよう横へずらす量（px）。最後の「根拠は？」は窓辺のしおりのまま見せる
+  const VX: Record<string, number> = {type: 620, low: 800};
+  const pushSh = shots.find((q) => q.id === 'push');
+  const vHold = !!vert && !!pushSh && t >= S(26) - 0.3 && t < S(27) - 0.3;
+  const camF = vHold ? pushSh!.cam(1, t) : ctxSh ? (CTXCAM[curSl!.id] ?? stillCam(ctxSh, ctxNext, 1, shots)) : cam;
+  const offX = dx ?? (vert ? VX[sh.id] ?? 0 : curSl?.layout === 'split' && ctxSh ? 480 : curSl?.id === 'drawers' && ctxSh ? 300 : 0);
   const bgT = ctxSh ? curSl!.a : t;
 
   // ---- 物の状態 ----
@@ -379,7 +383,7 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   ];
   if (f === 0 && typeof window !== 'undefined') { console.log('SEGS ' + JSON.stringify(segs)); console.log('SLIDES ' + JSON.stringify(slides.map((x) => [x.id, +x.a.toFixed(2), +x.b.toFixed(2), x.fmt]))); }
   const cover = slideCover(t, segs);
-  const hide3D = cover >= 0.999 && !ctxSh && !lint;
+  const hide3D = cover >= 0.999 && !ctxSh && !lint && !clean;
   const kind: string = t < S(4) ? 'たとえ' : t < S(11) ? '記録' : t < S(12) ? 'まとめ' : t < S(18) ? '記録' : t < S(19) ? 'たとえ' : t < S(23) ? '記録' : 'たとえ';
 
   // 数字の木の札（世界の中）
@@ -397,9 +401,9 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.02, far: 900, position: [0, 2, 5]}} gl={{antialias: true}}>
+      <ThreeCanvas linear={false} width={vert ? 1080 : 1920} height={vert ? 1920 : 1080} camera={{fov: 40, near: 0.02, far: 900, position: [0, 2, 5]}} gl={{antialias: true}}>
         {hide3D ? null : <>
-        <CamSet p={camF.p} l={camF.l} fov={camF.fov ?? 40} offX={offX} />
+        <CamSet p={camF.p} l={camF.l} fov={camF.fov ?? 40} offX={offX} vert={vert} />
         {inTown ? <fog attach="fog" args={[fogCol, 90, 420]} /> : null}
         <Lights tod={tod >= 5 ? 0 : tod} />
         {/* ---- 町（部屋の窓の外もこれ） ---- */}
@@ -425,13 +429,13 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
             {!ctxSh && !inRoom && sh.id !== 'shadows' && <Fireflies k={dots} t={t} />}
             {!inRoom && <Neighbors t={t} kB={ip(t, [c(24, '感謝だけ') - 0.3, c(24, '感謝だけ') + 2.4], [0, 1])} kS={ip(t, [c(24, '罵倒だけ') - 0.3, c(24, '罵倒だけ') + 2.4], [0, 1])} />}
             {/* 世界の中の数字の札（町の広場に立つ木の看板） */}
-            {!ctxSh && !inRoom && <BigSign at={[-10, 0, -12]} tex={n43} k={ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
-            {!ctxSh && !inRoom && <BigSign at={[0, 0, -12]} tex={n18} k={ip(t, [c(4, 'いつも') - 0.2, c(4, 'いつも') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
-            {!ctxSh && !inRoom && <BigSign at={[10, 0, -12]} tex={n17} k={ip(t, [c(4, '言わない') - 0.2, c(4, '言わない') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
-            {!ctxSh && !inRoom && <BigSign at={[2, 0, US_Z + 4]} tex={n67} k={ip(t, [c(5, '67パーセント') + 0.6, c(5, '67パーセント') + 1.4], [0, 1]) * ip(t, [c(5, '82パーセント') - 0.4, c(5, '82パーセント')], [1, 0])} w={8} />}
-            {!ctxSh && !inRoom && <BigSign at={[30, 0, US_Z + 6]} tex={n82} k={ip(t, [c(5, '82パーセント'), c(5, '82パーセント') + 0.8], [0, 1]) * ip(t, [c(5, '12パーセント') - 0.4, c(5, '12パーセント')], [1, 0])} w={11} />}
-            {!ctxSh && !inRoom && <BigSign at={[usHouseX(6) - 3.4, 0, US_Z + 0.6]} tex={n12} k={ip(t, [c(5, '12パーセント') + 0.4, c(5, '12パーセント') + 1.2], [0, 1])} w={3.2} rotY={0.6} />}
-            {!ctxSh && !inRoom && <BigSign at={[0, 0, -40]} tex={n2019} k={ip(t, [c(21, '2019人') - 0.4, c(21, '2019人') + 0.6], [0, 1]) * ip(t, [c(21, 'これは') - 0.2, c(21, 'これは') + 0.4], [1, 0])} w={12} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[-10, 0, -12]} tex={n43} k={ip(t, [c(4, '43パーセント') - 0.2, c(4, '43パーセント') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[0, 0, -12]} tex={n18} k={ip(t, [c(4, 'いつも') - 0.2, c(4, 'いつも') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[10, 0, -12]} tex={n17} k={ip(t, [c(4, '言わない') - 0.2, c(4, '言わない') + 0.8], [0, 1]) * ip(t, [c(4, '日本は'), c(4, '日本は') + 0.6], [1, 0])} w={8.5} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[2, 0, US_Z + 4]} tex={n67} k={ip(t, [c(5, '67パーセント') + 0.6, c(5, '67パーセント') + 1.4], [0, 1]) * ip(t, [c(5, '82パーセント') - 0.4, c(5, '82パーセント')], [1, 0])} w={8} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[30, 0, US_Z + 6]} tex={n82} k={ip(t, [c(5, '82パーセント'), c(5, '82パーセント') + 0.8], [0, 1]) * ip(t, [c(5, '12パーセント') - 0.4, c(5, '12パーセント')], [1, 0])} w={11} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[usHouseX(6) - 3.4, 0, US_Z + 0.6]} tex={n12} k={ip(t, [c(5, '12パーセント') + 0.4, c(5, '12パーセント') + 1.2], [0, 1])} w={3.2} rotY={0.6} />}
+            {!clean && !ctxSh && !inRoom && <BigSign at={[0, 0, -40]} tex={n2019} k={ip(t, [c(21, '2019人') - 0.4, c(21, '2019人') + 0.6], [0, 1]) * ip(t, [c(21, 'これは') - 0.2, c(21, 'これは') + 0.4], [1, 0])} w={12} />}
             {!ctxSh && !inRoom && <Coins t={t} k={ip(t, [c(6, '数千万ドル') - 0.3, c(6, '数千万ドル') + 2], [0, 1])} fade={ip(t, [c(6, '金額を事実'), c(6, '金額を事実') + 1.4], [0, 1])} tex={nMoney} ledger={ip(t, [c(6, '内訳'), c(6, '内訳') + 1], [0, 1])} />}
             {/* わが家の庭と家の外 */}
             <Garden t={t} night={night} />
@@ -468,15 +472,15 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       {/* 周りを少し落とす（光の向き） */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(30,20,10,0.22) 100%)'}} />
       {/* 解説の画面（2Dのスライド）。条件はスライドの中に書く。演出の区間には条件の札を置かない */}
-      <SlideLayer t={t} segs={segs} slides={slides} c={c} S={S} />
-      {!lint && <EndCta t={t} S={S} />}
-      {/* 区分の印（右上・小さく） */}
-      <div style={{position: 'absolute', right: 54, top: 54, fontFamily: ZSANS, fontWeight: 900, fontSize: 26, padding: '6px 18px', borderRadius: 12, color: '#fff',
-        background: kind === '記録' ? 'rgba(60,110,160,0.78)' : kind === 'まとめ' ? 'rgba(90,110,80,0.8)' : 'rgba(170,112,50,0.8)'}}>{kind}</div>
+      {!clean && <SlideLayer t={t} segs={segs} slides={slides} c={c} S={S} />}
+      {!lint && !clean && <EndCta t={t} S={S} />}
+      {/* 区分の印（右上・小さく）。clean＝サムネ用に札と字幕を出さない */}
+      {!clean && <div style={{position: 'absolute', right: 54, top: 54, fontFamily: ZSANS, fontWeight: 900, fontSize: 26, padding: '6px 18px', borderRadius: 12, color: '#fff',
+        background: kind === '記録' ? 'rgba(60,110,160,0.78)' : kind === 'まとめ' ? 'rgba(90,110,80,0.8)' : 'rgba(170,112,50,0.8)'}}>{kind}</div>}
       {/* 字幕：句ごとに1行、声の時刻で切り替え、数字は橙 */}
       {(() => {
         const cur = subs.find((u) => t >= u.s && t < u.e);
-        if (!cur) return null;
+        if (!cur || clean) return null;
         const a = sm(ip(t, [cur.s, cur.s + 0.14], [0, 1])) * (1 - ip(t, [cur.e - 0.1, cur.e], [0, 1]));
         return (
           <div style={{position: 'absolute', left: 0, right: 0, bottom: 58, textAlign: 'center', opacity: a}}>
@@ -493,14 +497,16 @@ export const Thanks: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
 };
 
 // ---- カメラ ----
-const CamSet: React.FC<{p: V3; l: V3; fov: number; offX?: number}> = ({p, l, fov, offX = 0}) => {
+const CamSet: React.FC<{p: V3; l: V3; fov: number; offX?: number; vert?: number}> = ({p, l, fov, offX = 0, vert}) => {
   const {camera} = useThree();
   camera.position.set(...p);
   camera.lookAt(new THREE.Vector3(...l));
   const pc = camera as THREE.PerspectiveCamera;
-  pc.fov = fov; pc.near = 0.02; pc.far = 900;
+  // 縦（ショート用）：上下の画角を広げて、横に入る幅をかせぐ
+  pc.fov = vert ? (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * vert) * 180) / Math.PI : fov; pc.near = 0.02; pc.far = 900;
   // 左右分割のときは、見る点が左の窓の真ん中（x=480）に来るように画面をずらす
-  if (offX) pc.setViewOffset(1920, 1080, offX, 0, 1920, 1080); else pc.clearViewOffset();
+  if (offX) { const [w, h] = vert ? [1080, 1920] : [1920, 1080]; pc.setViewOffset(w, h, offX, 0, w, h); }
+  else pc.clearViewOffset();
   pc.updateProjectionMatrix();
   return null;
 };

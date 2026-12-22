@@ -15,7 +15,7 @@ const Root: React.FC = () =>
     defaultProps: {lines: [], chars: [], total: 14000, lint: false},
     calculateMetadata: async ({props}: any) => {
       const v = await loadVoice('thanks', FPS, 2.5);
-      return {durationInFrames: v.total, props: {...props, ...v}};
+      return {durationInFrames: v.total, ...(props.vert ? {width: 1080, height: 1920} : {}), props: {...props, ...v}};
     },
   }));
 registerRoot(Root);
