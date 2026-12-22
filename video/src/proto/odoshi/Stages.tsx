@@ -18,10 +18,12 @@ const Glow: React.FC<{at: V3; r: number; k: number; c?: string}> = ({at, r, k, c
     <meshBasicMaterial map={glowTex()} color={new THREE.Color(c).multiplyScalar(k)} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
   </mesh>
 );
-const Backdrop: React.FC<{top: string; bot: string; z?: number}> = ({top, bot, z = -40}) => {
-  const tex = ctex(`bd-${top}-${bot}`, 16, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 16, 256); });
-  return <mesh position={[0, 10, z]} userData={{lintSkip: true}}><planeGeometry args={[160, 60]} /><meshBasicMaterial map={tex} toneMapped={false} fog={false} /></mesh>;
+// 空：ぐるりと囲む丸い幕（カメラが回っても端が見えない）
+const Backdrop: React.FC<{top: string; bot: string}> = ({top, bot}) => {
+  const tex = ctex(`bd-${top}-${bot}`, 16, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.3, top); gr.addColorStop(0.5, bot); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); });
+  return <mesh userData={{lintSkip: true}}><sphereGeometry args={[60, 32, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} toneMapped={false} fog={false} /></mesh>;
 };
+const Floor: React.FC<{c: string}> = ({c}) => <mesh rotation={[-Math.PI / 2, 0, 0]} material={mat(c, 0.95)} userData={{lintSkip: true}}><circleGeometry args={[58, 48]} /></mesh>;
 // 小さな画面：封筒の絵だけ（字なし）
 const scrTex = (on: boolean) => ctex('hall-scr-' + on, 160, 100, (g) => {
   g.fillStyle = on ? '#2a2236' : '#1c2236'; g.fillRect(0, 0, 160, 100);
@@ -39,8 +41,8 @@ export const Hall: React.FC<{t: number; lit: number /* 0..1 画面が灯った�
   const LET: V3 = [0, 0, 0.4];
   return (
     <group>
-      <Backdrop top="#0b1026" bot="#2a3358" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -4]} material={mat(C.floor, 0.95)} userData={{lintSkip: true}}><planeGeometry args={[60, 40]} /></mesh>
+      <Backdrop top="#1b2450" bot="#7a5a6e" />
+      <Floor c="#3a466e" />
       {/* 床の格子の帯（紙のテープ） */}
       {[-1, 0, 1].map((q) => <mesh key={q} rotation={[-Math.PI / 2, 0, 0]} position={[q * 4.4 - 1.1, 0.008, -4]} material={mat(C.floor2, 0.95)} userData={{lintSkip: true}}><planeGeometry args={[0.08, 10]} /></mesh>)}
       {HALL_UNITS.map((u, i) => {
@@ -84,8 +86,8 @@ const ledTex = () => ctex('rack-led', 128, 256, (g) => {
 export const AISLE_N = 12;
 export const Aisle: React.FC<{t: number; walkZ: number; carry: number}> = ({t, walkZ, carry}) => (
   <group>
-    <Backdrop top="#0b1026" bot="#1d2648" z={-40} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -10]} material={mat('#2a3150', 0.95)} userData={{lintSkip: true}}><planeGeometry args={[14, 40]} /></mesh>
+    <Backdrop top="#141c40" bot="#3d4f8c" />
+    <Floor c="#39446a" />
     {/* 床の光の帯（通路の真ん中） */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -10]} userData={{lintSkip: true}}><planeGeometry args={[0.14, 36]} /><meshBasicMaterial color="#6f86c4" toneMapped={false} /></mesh>
     {Array.from({length: AISLE_N}, (_, i) => [-1, 1].map((s) => {
@@ -111,8 +113,8 @@ export const Aisle: React.FC<{t: number; walkZ: number; carry: number}> = ({t, w
 export const EYES = 10, RING_R = 3.0;
 export const Watch: React.FC<{t: number; eyes: number /* 灯った目の数 0..10 */; reach: number}> = ({t, eyes, reach}) => (
   <group>
-    <Backdrop top="#05081a" bot="#151c38" z={-30} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={mat('#1e2540', 0.95)} userData={{lintSkip: true}}><planeGeometry args={[60, 60]} /></mesh>
+    <Backdrop top="#0a0f28" bot="#33406e" />
+    <Floor c="#2f3a60" />
     {/* 台（粘土の丸い台） */}
     <mesh position={[0, 0.15, 0]} material={mat('#3a4466', 0.9)}><cylinderGeometry args={[1.25, 1.35, 0.3, 48]} /></mesh>
     <Glow at={[0, 0.3, 0]} r={1.4} k={0.25 + 0.35 * (1 - eyes / EYES)} c={C.gold} />
@@ -135,10 +137,92 @@ export const Watch: React.FC<{t: number; eyes: number /* 灯った目の数 0..1
             <mesh position={[0, 0, 0.16]} material={mat('#1b2038', 0.4)} userData={{lintSkip: true}}><sphereGeometry args={[0.1, 18, 14]} /></mesh>
             <mesh position={[0, 0, 0.235]} userData={{lintSkip: true}}><sphereGeometry args={[0.04, 12, 10]} /><meshBasicMaterial color={new THREE.Color('#f7e3b0').multiplyScalar(0.1 + 1.8 * on)} toneMapped={false} /></mesh>
           </group>
-          {/* 見ている光の筋 */}
-          {false && <mesh position={[0, 1.1, 1.45]} rotation={[-1.2, 0, 0]} userData={{lintSkip: true}}><coneGeometry args={[0.22, 3.1, 20, 1, true]} /><meshBasicMaterial color={new THREE.Color('#f7e3b0').multiplyScalar(0.022 * on)} transparent blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} /></mesh>}
         </group>
       );
     })}
   </group>
 );
+
+// ===== メールの棚の谷：無数のメールの中から、封をした1通を見つける =====
+const envTex = (c: string) => ctex('env-' + c, 180, 120, (g) => {
+  g.fillStyle = c; g.fillRect(0, 0, 180, 120); g.strokeStyle = '#8b7a5c'; g.lineWidth = 4; g.strokeRect(2, 2, 176, 116);
+  g.beginPath(); g.moveTo(2, 4); g.lineTo(90, 70); g.lineTo(178, 4); g.stroke();
+});
+const envMats = new Map<string, THREE.Material>();
+const envMat = (c: string) => { if (!envMats.has(c)) envMats.set(c, new THREE.MeshStandardMaterial({map: envTex(c), roughness: 0.95})); return envMats.get(c)!; };
+const flapGeo = (() => { const q = new THREE.Shape(); q.moveTo(-0.94, 0); q.lineTo(0.94, 0); q.lineTo(0, -0.74); q.closePath(); return new THREE.ExtrudeGeometry(q, {depth: 0.02, bevelEnabled: false}); })();
+export const SECRET_Z = -10;
+export const Mails: React.FC<{t: number; at: V3; rotY: number; walk: number; open: number; carry: boolean; lean: number}> = ({t, at, rotY, walk, open, carry, lean}) => (
+  <group>
+    <Backdrop top="#2b2a58" bot="#c98a5a" />
+    <Floor c="#6d5a5a" />
+    {Array.from({length: 9}, (_, u) => [-1, 1].map((q) => {
+      const z = -0.6 - u * 1.5;
+      return (
+        <group key={u + '/' + q} position={[q * 1.75, 0, z]}>
+          {/* 棚：両脇の板・3段の板 */}
+          {[-0.7, 0.7].map((dz) => <RB key={dz} w={0.46} h={3.0} d={0.06} at={[0, 0, dz]} c={C.deskD} />)}
+          {[0.1, 1.0, 1.9].map((y, r) => (
+            <group key={y}>
+              <RB w={0.42} h={0.05} d={1.34} at={[0, y, 0]} c={C.desk} skip />
+              {[-0.44, 0, 0.44].map((dz, i) => rnd(u * 31 + r * 7 + i * 3 + q) < 0.1 ? null : (
+                <mesh key={i} position={[-q * (0.04 + 0.1 * rnd(u * 5 + r + i)), y + 0.05 + 0.2, dz]} rotation={[0, -q * Math.PI / 2, 0]} material={envMat(['#efe4cc', '#e3d3b4', '#d4dcee', '#f4ecdc'][Math.floor(rnd(u * 9 + r * 4 + i + q) * 4)])} userData={{lintSkip: true}}><boxGeometry args={[0.38, 0.4 * (0.7 + 0.25 * rnd(u + r + i)), 0.05]} /></mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      );
+    }))}
+    {/* 封をした大きな1通 */}
+    <group position={[0, 0, SECRET_Z]}>
+      <RB w={2.0} h={1.4} d={0.12} r={0.03} c="#e8d9b8" />
+      <mesh position={[0, 1.02, 0.066]} userData={{lintSkip: true}}><planeGeometry args={[1.8, 0.62]} /><meshBasicMaterial color={new THREE.Color('#ffb454').multiplyScalar(0.25 + 1.1 * open)} toneMapped={false} /></mesh>
+      <group position={[0, 1.36, 0.08]} rotation={[-2.3 * open, 0, 0]}>
+        <mesh geometry={flapGeo} material={mat('#f6ecd4', 0.9)} userData={{lintSkip: true}} />
+        <mesh position={[0, -0.66, 0.035]} rotation={[Math.PI / 2, 0, 0]} material={mat(C.amber, 0.6)} userData={{lintSkip: true}}><cylinderGeometry args={[0.13, 0.14, 0.04, 28]} /></mesh>
+      </group>
+      <Glow at={[0, 0, 0.9]} r={2.2} k={0.25 + 0.7 * open} />
+      <pointLight position={[0, 1.2, 0.9]} intensity={0.8 + 2.6 * open} distance={6} decay={1.6} color="#ffb454" />
+    </group>
+    <Shiori at={at} rotY={rotY} h={0.8} tone="indigo" walk={walk} lean={lean} bob={t * 0.25} pose={carry ? POSE.carry : POSE.rest} shadow={0.32}
+      held={carry ? <group rotation={[0.1, 0, 0]}><RB w={0.42} h={0.28} d={0.03} r={0.01} at={[0, -0.08, 0.06]} c={C.paper} skip /><mesh position={[0, 0.06, 0.085]} rotation={[Math.PI / 2, 0, 0]} material={mat(C.amber, 0.6)} userData={{lintSkip: true}}><cylinderGeometry args={[0.04, 0.04, 0.012, 20]} /></mesh></group> : undefined} />
+  </group>
+);
+
+// ===== 屋上：夜の街の上で、メール・予定・文書・鍵が次々に渡される =====
+export const ROOF_Y = 7;
+const Drop: React.FC<{k: number; x: number; z: number; children: React.ReactNode; rot?: number}> = ({k, x, z, children, rot = 0}) => {
+  if (k <= 0) return null;
+  const y = k < 0.6 ? 4.2 * (1 - (k / 0.6) ** 2) : 0.22 * Math.sin(((k - 0.6) / 0.4) * Math.PI) * (1 - k); // 落ちて1回だけ小さく跳ねる
+  return <group position={[x, y, z]} rotation={[0, rot, 0]} userData={{float: true}}><Blob at={[0, 0.012 - y, 0]} w={1.0} d={0.7} o={0.3 * cl(k * 1.4)} />{children}</group>;
+};
+export const Roof: React.FC<{t: number; mail: number; cal: number; doc: number; key1: number; rotY: number}> = ({t, mail, cal, doc, key1, rotY}) => {
+  const ky = 1.12 + (1 - sm(key1)) * 4.5;
+  return (
+    <group position={[0, ROOF_Y, 0]}>
+      <mesh position={[0, -7.5, 0]} material={mat('#5a668f', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8, 15, 6]} /></mesh>
+      {[[0, -2.9, 8, 0.2], [-3.9, 0, 0.2, 5.6], [3.9, 0, 0.2, 5.6]].map(([x, z, w, d], i) => <RB key={i} w={w} h={0.32} d={d} at={[x, 0, z]} c="#7683ad" skip />)}
+      {/* 室外機と水のタンク */}
+      <RB w={0.9} h={0.7} d={0.6} r={0.06} at={[-3.0, 0, -2.1]} c="#8d97b8" />
+      <mesh position={[2.9, 0.6, -2.0]} material={mat('#b9844f', 0.9)}><cylinderGeometry args={[0.55, 0.55, 1.2, 28]} /></mesh>
+      <Glow at={[0, 0, 0]} r={2.6} k={0.3 + 0.35 * key1} c={C.gold} />
+      <pointLight position={[0.5, 3.4, 2.2]} intensity={5} distance={11} decay={1.5} color="#ffd2a0" />
+      <Drop k={mail} x={-1.35} z={0.25} rot={0.35}><RB w={0.95} h={0.62} d={0.1} r={0.03} c={C.paper} /><mesh position={[0, 0.31, 0.056]} userData={{lintSkip: true}} material={envMat('#f4ecdc')}><planeGeometry args={[0.9, 0.57]} /></mesh></Drop>
+      <Drop k={cal} x={1.35} z={0.25} rot={-0.35}>
+        <RB w={0.85} h={0.8} d={0.1} r={0.03} c={C.paper} /><RB w={0.86} h={0.18} d={0.12} r={0.02} at={[0, 0.64, 0]} c="#4f74b8" skip />
+        {Array.from({length: 12}, (_, i) => <mesh key={i} position={[-0.29 + (i % 4) * 0.195, 0.5 - Math.floor(i / 4) * 0.18, 0.056]} material={mat(i === 6 ? C.amber : '#c4bda9', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[0.14, 0.12]} /></mesh>)}
+      </Drop>
+      <Drop k={doc} x={-0.75} z={1.05} rot={0.2}>
+        {[0, 1, 2].map((i) => <RB key={i} w={0.6} h={0.05} d={0.76} r={0.01} at={[i * 0.03, i * 0.05, -i * 0.02]} rot={[0, i * 0.08, 0]} c={['#d9cdb2', '#e9dfca', '#f7f0e0'][i]} skip />)}
+        {[0, 1, 2, 3].map((i) => <mesh key={i} position={[0.06, 0.156, -0.24 + i * 0.13]} rotation={[-Math.PI / 2, 0, 0.16]} material={mat('#8b8794', 0.9)} userData={{lintSkip: true}}><planeGeometry args={[0.42, 0.04]} /></mesh>)}
+      </Drop>
+      <Shiori at={[0, 0, 0]} rotY={rotY} h={1.0} tone="indigo" pose={mixPose(POSE.rest, POSE.up, sm(key1 * 1.6))} bob={t * 0.25} shadow={0.34} />
+      {/* 大きな鍵：両手の上へ降りる */}
+      {key1 > 0 && <group position={[0, ky, 0.06]} rotation={[0, 0.2 * (1 - key1), 0]} userData={{float: true}}>
+        <mesh position={[-0.62, 0, 0]} material={mat('#efb74f', 0.5)} userData={{lintSkip: true}}><torusGeometry args={[0.24, 0.075, 16, 40]} /></mesh>
+        <mesh position={[0.18, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={mat('#efb74f', 0.5)} userData={{lintSkip: true}}><cylinderGeometry args={[0.07, 0.07, 1.16, 20]} /></mesh>
+        {[0.5, 0.69].map((x, i) => <mesh key={x} position={[x, -0.14, 0]} material={mat('#efb74f', 0.5)} userData={{lintSkip: true}}><boxGeometry args={[0.1, 0.24 - i * 0.05, 0.1]} /></mesh>)}
+      </group>}
+    </group>
+  );
+};
