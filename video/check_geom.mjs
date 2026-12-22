@@ -6,14 +6,14 @@ import {bundle} from '@remotion/bundler';
 import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';
 import path from 'path';import fs from 'fs';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>=0?process.argv[i+1]:d;};
-const entry=arg('entry'),id=arg('id');if(!entry||!id){console.error('--entry と --id が要ります');process.exit(2);}
+const entry=arg('entry'),id=arg('id');if((!entry&&!arg('serve'))||!id){console.error('--entry と --id が要ります');process.exit(2);}
 const step=Number(arg('step','0.5')),from=Number(arg('from','0')),out=arg('out','geom_report');
 const DF=4; // 速度を測る2コマ目までの間隔（コマ）
-const serveUrl=await bundle({entryPoint:path.resolve(entry)});
+const serveUrl=arg('serve')?path.resolve(arg('serve')):await bundle({entryPoint:path.resolve(entry)}); // --serve 書き出し済みの bundle（Macで回すとき）
 const browser=await openBrowser('chrome',{browserExecutable:process.env.CHROME||undefined,chromiumOptions:{gl:process.env.GL||'angle'}});
-const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser});
+const composition=await selectComposition({serveUrl,id,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000)});
 const FPS=composition.fps,to=Math.min(Number(arg('to',1e9)),composition.durationInFrames/FPS-0.2);
-const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true},puppeteerInstance:browser,
+const grab=async(f)=>{const logs=[];await renderStill({serveUrl,composition,frame:f,output:'/tmp/geom_still_'+process.pid+'.jpeg',imageFormat:'jpeg',scale:0.25,inputProps:{lint:true},puppeteerInstance:browser,timeoutInMilliseconds:Number(process.env.STILL_TIMEOUT||30000),
   onBrowserLog:(l)=>{if(l.text.startsWith('[MOT]'))logs.push(['M',JSON.parse(l.text.slice(5))]);else if(l.text.startsWith('[LINT]'))logs.push(['L',JSON.parse(l.text.slice(6))]);else if(l.text.startsWith('[SCN]'))logs.push(['S',JSON.parse(l.text.slice(5))]);else if(l.text.startsWith('[CARD]'))logs.push(['C',JSON.parse(l.text.slice(6))]);}});return logs;};
 const ev=[]; // {t,kind,key,detail,fail}
 const scn=[]; // {t,tag} 場面の名前の並び
@@ -31,7 +31,8 @@ for(let t=from;t<=to;t+=step){const f=Math.round(t*FPS);
     for(const h of sc.length?sc[sc.length-1].hero:[])for(const c of cards){const ix=Math.min(h.r[2],c.r[2])-Math.max(h.r[0],c.r[0]),iy=Math.min(h.r[3],c.r[3])-Math.max(h.r[1],c.r[1]);const ha=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]);
       if(ix>0&&iy>0&&ha>0&&ix*iy/ha>0.2)ev.push({t,scene:sc[0].tag,kind:'札が主役にかぶる',key:'かぶる|'+h.n+'|'+c.t,detail:`「${c.t}」の札が${h.n}の${Math.round(ix*iy/ha*100)}%を隠す（カメラか札をずらす）`,fail:false});}}
   if(ma){for(const p of ma.pen)ev.push({t,scene:ma.tag,kind:'貫通',key:'貫通|'+p.who+'|'+p.with.replace(/中心\([^)]*\)/g,''),detail:`${p.who} が ${p.with} に食い込む(幅${p.depth[0]} 高${p.depth[1]} 奥${p.depth[2]})`,fail:true});
-    if(mb&&ma.mot.length===mb.mot.length)ma.mot.forEach((p,i)=>{const q=mb.mot[i];if(!p.inView)return;
+    if(mb&&ma.tag===mb.tag&&ma.mot.length===mb.mot.length) // 2コマの間に場面が切り替わった時は、別の人どうしなので比べない
+     ma.mot.forEach((p,i)=>{const q=mb.mot[i];if(!p.inView)return;
       const dt=DF/FPS;const vx=(q.p[0]-p.p[0])/dt,vz=(q.p[2]-p.p[2])/dt,sp=Math.hypot(vx,vz);
       if(Math.abs(q.p[0]-p.p[0])>2||Math.abs(q.p[2]-p.p[2])>2)return; // 場面が切り替わった（別の人に入れ替わった）
       const walking=Math.abs(q.walk-p.walk)>0.01;
