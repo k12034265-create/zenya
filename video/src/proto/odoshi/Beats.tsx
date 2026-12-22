@@ -208,7 +208,8 @@ const Order: React.FC<BP> = ({t, c, S}) => {
 const Six: React.FC<BP> = ({t, c, S}) => {
   const n = c(26, 'むっつ') - 0.15;
   return <>
-    <div style={{...box, left: 130, top: 70, ...F(800, 44, K.gold)}}>Apollo Research（2024年12月）</div>
+    {t < c(26, 'エーアイの安全性') - 0.1 && <><Big t={t} at={S(26) + 0.05} y={300} px={250} col={K.gold}>2024年12月</Big><div style={{...mid, top: 640, ...F(900, 70), opacity: ap(t, S(26) + 0.4)}}>別の研究が、報告される</div></>}
+    <div style={{...box, left: 130, top: 70, ...F(800, 44, K.gold), opacity: t < c(26, 'エーアイの安全性') - 0.1 ? 0 : 1}}>Apollo Research（2024年12月）</div>
     <Big t={t} at={c(26, 'エーアイの安全性') - 0.1} x={130} y={130} px={92}>AIの安全性を調べる研究機関</Big>
     {Array.from({length: 6}, (_, i) => { const at = n + i * 0.12, k = back((t - at) / 0.35), op = sm((t - at - 0.5) / 0.4); return t < at ? null : (
       <div key={i} style={{...box, left: 140 + i * 275, top: 330, width: 240, height: 430, transform: `translateY(${(1 - k) * 200}px)`, borderRadius: '120px 120px 10px 10px', background: '#071a1f', border: '8px solid #58a3ad', boxSizing: 'border-box', overflow: 'hidden'}}>
@@ -279,7 +280,7 @@ const Low: React.FC<BP> = ({t, c, S}) => {
       <div style={{...box, left: 150 + i * 340, width: 350, top: 794, textAlign: 'center', ...F(900, 52)}}>{l}</div></React.Fragment>)}
     <Big t={t} at={b} x={1060} y={70} px={78}>わざと間違いを混ぜる</Big>
     {['3 × 4 = 12', '8 + 7 = 15', x < t ? '6 × 7 = 43' : '6 × 7 = 42', '9 − 5 = 4'].map((q, i) => <div key={i} style={{...box, left: 1130, top: 230 + i * 140, opacity: ap(t, b + 0.15 * i), ...F(900, 92, i === 2 && t > x ? HOT : K.ink)}}>{q}{i === 2 && t > x && <span style={{...box, left: -30, right: -30, top: -4, bottom: -14, border: `9px solid ${HOT}`, borderRadius: '50%', transform: `scale(${1 + 0.6 * (1 - sm((t - x) / 0.2))})`}} />}</div>)}
-    <div style={{...box, left: 1130, top: 800, ...F(700, 38, K.sub)}}>計算はイメージ</div>
+    <div style={{...box, left: 1130, top: 800, ...F(700, 38, K.sub), opacity: ap(t, b)}}>計算はイメージ</div>
   </>;
 };
 const Quiet: React.FC<BP> = ({t, c, S}) => {

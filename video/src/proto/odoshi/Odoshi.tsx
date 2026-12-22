@@ -32,7 +32,7 @@ const face = (from: V3, to: V3) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 
 // 字幕：読みの文字を表示の文字に戻す
 const SUB = (s: string) => s
-  .replace(/アンソロピック/g, 'Anthropic').replace(/クロード・オーパス・フォー/g, 'Claude Opus 4').replace(/グーグル/g, 'Google')
+  .replace(/アンソロピック/g, 'Anthropic').replace(/クロード・オーパス・フォー/g, 'Claude Opus 4').replace(/クロード/g, 'Claude').replace(/^・?オーパス・フォー/g, 'Opus 4').replace(/グーグル/g, 'Google')
   .replace(/ジェミニ、ツーポイントファイブ・フラッシュ/g, 'Gemini 2.5 Flash').replace(/ジェミニ、ツーポイントファイブ・プロ/g, 'Gemini 2.5 Pro')
   .replace(/ツーポイントファイブ・フラッシュ/g, '2.5 Flash').replace(/ツーポイントファイブ・プロ/g, '2.5 Pro').replace(/ジェミニ/g, 'Gemini')
   .replace(/オープンエーアイのジーピーティー、フォーポイントワン/g, 'OpenAIのGPT-4.1').replace(/エックスエーアイのグロック・スリー・ベータ/g, 'xAIのGrok 3 Beta')
@@ -50,6 +50,7 @@ const splitLong = (x: string): string[] => {
   let best = -1;
   for (let i = 4; i < x.length - 4; i++) if ('はがをにでとものへ'.includes(x[i]) && !/[ァ-ヴー・]/.test(x[i - 1]) && !/[っッー]/.test(x[i + 1]) && x.slice(i, i + 2) !== 'がり' && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
   if (best < 0 || Math.abs(best - mid) > mid * 0.6) for (let i = 4; i < x.length - 3; i++) if (x.slice(i - 2, i) === 'から' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  if (best < 0) for (let i = 4; i < x.length - 3; i++) if ('はがをにでとへ'.includes(x[i]) && !/[っッー]/.test(x[i + 1]) && x.slice(i, i + 2) !== 'がり' && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1; // 片仮名の名前のすぐ後でも、助詞の後なら切ってよい（名前の途中では切らない）
   if (best < 0) best = Math.round(mid);
   return [...splitLong(x.slice(0, best)), ...splitLong(x.slice(best))];
 };
