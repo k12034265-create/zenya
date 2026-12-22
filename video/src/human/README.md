@@ -5,6 +5,7 @@
 - `footplan.ts` 足運びの計画。どの足がいつどの段に乗るかを決め、乗っている間は足裏の支点を固定し、腰は足から逆算する（A・B共通）
 - `HumanA.tsx` A案：Three.js だけで組んだ人。読み込むファイルなし
 - `looks.tsx` 髪型（short bob long pony curly は専用の形、ほかは Person2 の髪型）・服と肌の色・表情（Person2 の全部）・手・本・スマホ
+- `skirt.ts` スカート。足の位置を決めたあとで布をかけるので、足は突き抜けない
 - `acts.ts` 決まった姿勢9種（think headHold celebrate lookUp hips readBook phone point cane）
 - `Gallery.tsx` 見本帳。`Human-looks` `Human-acts` `Human-faces` `Human-sit` `Human-slide` `Human-lite` `Human-stones` `Human-flat`
 - `HumanB.tsx` B案：リグ済みモデル `public/human/b.glb` ＋歩行アニメ。脚だけ footplan に合わせる
@@ -34,6 +35,7 @@ const plan = makePlan(st, BODY_A, {from: 2, to: 4, step: 0.7});    // 部品の�
 - 平地は `{walk: 距離, stride: 歩幅, step: 1歩の秒数}`（k で割った寸法）。歩幅は 0.35〜0.5 が自然。0.55 を越えると脚が届かなくなる。
 - 立つ `standAt(BODY_A, y, z)(t)`、座る `sitAt(BODY_A, 座面から床まで)(t)`（床を書かなければ足をぶら下げる）、ずり落ちる `slideDown(下りの段, BODY_A, from, to, 秒)(t)`。
 - 姿勢は `act`、前の姿勢からは `actFrom` と `k`（0→1）でつなぐ。`actFrom` を書かなければ歩き・立ちの腕から移る。表情も `face` `faceFrom` `faceK`。
+- スカートは `look={{wear: 'skirt', bottom: '#3f4a63', socks: '#f4f1ea'}}`（`bottom` がスカートの色、`socks` がくつ下の色）。見本の色は `SKIRTS`、見本帳は `Human-skirt` `Human-skirtSit` `Human-skirtStairs` `Human-skirtFlat` `Human-skirtSlide`。
 - 大勢の時は `lite`。`seed` を変えるとまばたきがずれる。
 
 ## 限界

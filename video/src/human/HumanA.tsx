@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {Body, Pose, Vec, knee} from './footplan';
 import {Book, FaceName, HEAD_R, Hand, Head, LOOK_A, Look, Phone, cl, matOf, ramp} from './looks';
 import {ActName, ACTS} from './acts';
+import {Leg, skirtGeo} from './skirt';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const v = (a: Vec) => V(a[0], a[1], a[2]);
@@ -15,6 +16,9 @@ export const HEIGHT_A = 1.62; // 頭のてっぺんまでの高さ
 // 3頭身ほどのデフォルメ。今までの人（Person2）の比率に合わせ、脚は短く、頭は大きい
 export const BODY_A: Body = {heel: 0.13, toe: 0.085, ankleBack: 0.082, ankleH: 0.075, side: 0.088, hipSide: 0.09, hipDrop: 0.02, thigh: 0.28, shin: 0.265};
 const TY = 0.9; // 胴の高さ
+const SEAT_A = 0.112; // 腰の中心から座面まで
+// スカートの時の素足の太さ
+export const bareLeg = (u: number) => ramp(u, [[0, 0.082], [0.25, 0.076], [0.5, 0.064], [0.68, 0.061], [1, 0.047]]);
 
 // ---- 断面をつないだ管 ----
 type Ring = {c: THREE.Vector3; a: THREE.Vector3; b: THREE.Vector3; pow?: number}; // 中心・横の半径ベクトル・前の半径ベクトル
@@ -104,7 +108,7 @@ const DOWN = V(0, -1, 0), UP = 0.205, LO = 0.185; // 上腕・前腕
 
 export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, seed = 0, act, actFrom, k: ak = 1, face, faceFrom, faceK, eyes, turn = 0}) => {
   const L = {...LOOK_A, ...lk}, B = BODY_A, {feet, hip, go, slope} = pose;
-  const MT = {skin: matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
+  const MT = {skin: matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), sock: matOf(L.socks, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
   const parts = React.useMemo(() => {
     SEG = lite ? 12 : 28; FINE = lite ? 0.35 : 1;
     const A1 = act ? ACTS[act] : undefined, A0 = actFrom ? ACTS[actFrom] : undefined, k1 = sm(ak), wT = (q: 'trunk' | 'head' | 'bounce' | 'roll') => (A0?.[q] ?? 0) * (1 - k1) + (A1?.[q] ?? 0) * k1;
@@ -129,13 +133,20 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
     const look = 0.06 + 0.02 * go + 0.1 * up + 0.28 * dn - 0.07 * s2.vy * (up + dn) + wT('head'), qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(look, turn + 0.05 * s3.d + 0.03 * Math.sin(t * 0.9) * go, 0.03 * s2.load + 0.6 * wT('roll'), 'YXZ'));
     const head = neck.clone().add(V(0, 0.012, 0.004)).add(V(0, HEAD_R * 0.93, 0.012).applyQuaternion(qH));
     const nk = tube([ring(chest, qC, 0.13, 0.062, 0.06, -0.005), ring(neck, qC, 0, 0.06, 0.058, -0.003), {c: head.clone().add(V(0, -HEAD_R * 0.8, -0.012).applyQuaternion(qH)), a: V(0.06, 0, 0), b: V(0, 0, 0.058).applyQuaternion(qH)}]);
+    const skirt = L.wear === 'skirt', bones: Leg[] = [];
     const legs = feet.map((f, i) => {
       const s = i ? -1 : 1, ank = ankle(f, s), h = pel.clone().add(V(s * B.hipSide, -B.hipDrop, 0).applyQuaternion(qP)), a = v(ank);
       const k = v(knee([h.x, h.y, h.z], ank, B.thigh, B.shin, s * 0.14, pose.kneeUp ?? 0));
       const plane = k.clone().sub(h).cross(a.clone().sub(k)), side = plane.lengthSq() > 1e-6 ? plane.normalize() : X.clone();
       if (side.x < 0) side.negate();
+      bones.push([h, k, a]);
+      if (skirt) return limb([h, k, a], side, (u) => [bareLeg(u), bareLeg(u) * 1.03], {to: 1.035, n: 40, dome: [true, false]});
       return limb([h, k, a], side, (u) => [ramp(u, [[0, 0.088], [0.25, 0.086], [0.55, 0.074], [1, 0.07]]), ramp(u, [[0, 0.1], [0.25, 0.096], [0.55, 0.078], [1, 0.074]])], {to: 1.035, n: 40, dome: [true, false]});
     });
+    const socks = skirt ? bones.map(([h, k, a]) => limb([h, k, a], X, (u) => {const r = bareLeg(u) + 0.005 + 0.004 * sm(1 - Math.abs(u - 0.745) / 0.02); return [r, r * 1.03];}, {from: 0.725, to: 1.035, n: 22})) : [];
+    // 中は同じ色の短いズボン。低い角度から見ても素足のつけ根は見えない
+    const shorts = skirt ? bones.map(([h, k, a]) => limb([h, k, a], X, (u) => [bareLeg(u) + 0.004, bareLeg(u) * 1.03 + 0.004], {to: 0.3, n: 14, dome: [true, false]})) : [];
+    const skirtG = skirt ? skirtGeo({pel, legs: bones, rad: bareLeg, sway: [-0.02 * s2.load, -0.03 * s2.d * Math.sin(pose.phase * Math.PI) + 0.012 * go * Math.sin(t * 5.6)], seat: SEAT_A, lite}) : null;
     const arms = [0, 1].map((i) => {
       const s = i ? -1 : 1, sh = chest.clone().add(V(s * 0.186 * W1, 0.112 * TY, -0.004).applyQuaternion(qC));
       // 反対の足と一緒に前へ。肩→ひじ→手首の順に遅れ、手首は力を抜いて残る
@@ -173,13 +184,14 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
     });
     const hood = L.hood ? tube([ring(chest, qC, 0.135, 0.14, 0.115, -0.02), ring(chest, qC, 0.165, 0.15, 0.13, -0.03), ring(chest, qC, 0.2, 0.135, 0.125, -0.03), ring(chest, qC, 0.215, 0.105, 0.1, -0.02), ring(chest, qC, 0.19, 0.075, 0.07, -0.01)], [false, false]) : null;
     const book = new THREE.Vector3().addVectors(arms[0].w, arms[1].w).multiplyScalar(0.5).add(V(0, 0.035, 0.085).applyQuaternion(qC));
-    return {tee, pants, nk, legs, arms, shoes, head, qH, qC, hood, book, sway: cl(s3.d * 0.5 + s3.load * 0.3, -1, 1), floor: Math.min(...feet.map((f) => f.ball[1]))};
+    return {tee, pants, nk, legs, socks, shorts, skirtG, arms, shoes, head, qH, qC, hood, book, sway: cl(s3.d * 0.5 + s3.load * 0.3, -1, 1), floor: Math.min(...feet.map((f) => f.ball[1]))};
   }, [pose, t, act, actFrom, ak, turn, lite, JSON.stringify(L)]); // eslint-disable-line
-  React.useEffect(() => () => {[parts.tee, parts.pants, parts.nk, ...parts.legs, ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so]), ...(parts.hood ? [parts.hood] : [])].forEach((g) => g.dispose());}, [parts]);
+  React.useEffect(() => () => {[parts.tee, parts.pants, parts.nk, ...parts.legs, ...parts.socks, ...parts.shorts, ...(parts.skirtG ? [parts.skirtG] : []), ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so]), ...(parts.hood ? [parts.hood] : [])].forEach((g) => g.dispose());}, [parts]);
   return (
     <group>
       <Mesh g={parts.tee} m={MT.tee} /><Mesh g={parts.pants} m={MT.jean} /><Mesh g={parts.nk} m={MT.skin} />{parts.hood && <Mesh g={parts.hood} m={MT.tee} />}
-      {parts.legs.map((g, i) => <Mesh key={i} g={g} m={MT.jean} />)}
+      {parts.legs.map((g, i) => <Mesh key={i} g={g} m={L.wear === 'skirt' ? MT.skin : MT.jean} />)}
+      {parts.socks.map((g, i) => <Mesh key={i} g={g} m={MT.sock} />)}{parts.shorts.map((g, i) => <Mesh key={i} g={g} m={MT.jean} />)}{parts.skirtG && <Mesh g={parts.skirtG} m={MT.jean} />}
       {parts.arms.map((a, i) => (
         <group key={i}>
           <Mesh g={a.skin} m={MT.skin} /><Mesh g={a.slv} m={MT.tee} />

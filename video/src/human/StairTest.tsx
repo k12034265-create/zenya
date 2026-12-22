@@ -8,9 +8,10 @@ import {Stair, makePlan} from './footplan';
 import {BODY_A, HumanA} from './HumanA';
 import {BODY_B, HumanB} from './HumanB';
 import {probe} from './probe';
+import {SKIRTS} from './looks';
 
 export const ST = {rise: 0.17, run: 0.3, n: 8};
-export type P = {who: 'A' | 'B'; dir: 'up' | 'down'; wide?: boolean; probe?: boolean};
+export type P = {who: 'A' | 'B'; dir: 'up' | 'down'; wide?: boolean; probe?: boolean; skirt?: boolean};
 // wide＝高く奥行きの広い石段（1段に2歩いる）
 export const stOf = (p: P) => (p.wide ? {rise: 0.23, run: 0.52, n: 6} : ST);
 const plans = new Map<string, ReturnType<typeof makePlan>>();
@@ -56,7 +57,7 @@ export const StairTest: React.FC<P> = (p) => {
         <directionalLight position={[-3.2, 6.5, 5]} intensity={2.3} color="#fff3e0" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.012} shadow-camera-left={-3.6} shadow-camera-right={3.6} shadow-camera-top={3.6} shadow-camera-bottom={-2.6} shadow-camera-near={1} shadow-camera-far={18} />
         <Stairs ST={st} />
         <group position={[up ? 0 : (st.n - 1) * st.run, 0, 0.3]} rotation={[0, up ? Math.PI / 2 : -Math.PI / 2, 0]}>
-          {p.who === 'A' ? <HumanA pose={pose} t={t} /> : <HumanB pose={pose} t={t} onReady={() => ready(1)} />}
+          {p.who === 'A' ? <HumanA pose={pose} t={t} look={p.skirt ? SKIRTS[0] : undefined} /> : <HumanB pose={pose} t={t} onReady={() => ready(1)} />}
         </group>
         {p.probe && <Probe p={p} f={f} />}
       </ThreeCanvas>

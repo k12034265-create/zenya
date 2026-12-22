@@ -7,8 +7,16 @@ import {Face2, Face2Kind, Hair2, Hair2Style} from '../Person2';
 // short bob long pony curly はこの人の専用の形。ほかの名前は Person2 の髪型をそのまま使う
 export type HairStyle = Hair2Style;
 export type FaceName = Face2Kind | 'worry' | 'surprise';
-export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean};
-export const LOOK_A: Look = {hairStyle: 'short', hair: '#2b2320', skin: '#f2d3b8', top: '#eceae4', bottom: '#4d6f9c', shoe: '#8a5333', sleeve: 'short', hood: false, teen: false};
+export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean; wear: 'pants' | 'skirt'; socks: string}; // skirt＝ひざ丈のスカート（色は bottom）とくつ下
+export const LOOK_A: Look = {hairStyle: 'short', hair: '#2b2320', skin: '#f2d3b8', top: '#eceae4', bottom: '#4d6f9c', shoe: '#8a5333', sleeve: 'short', hood: false, teen: false, wear: 'pants', socks: '#f4f1ea'};
+
+// スカートの見本4種
+export const SKIRTS: Partial<Look>[] = [
+  {hairStyle: 'bob', hair: '#5a3a28', top: '#7fae8e', bottom: '#d8c7a4', shoe: '#6b4a3a', sleeve: 'long', wear: 'skirt'},
+  {hairStyle: 'long', hair: '#1f1a1c', top: '#eceae4', bottom: '#3f4a63', shoe: '#4a3a34', sleeve: 'long', wear: 'skirt', socks: '#3f4a63'},
+  {hairStyle: 'pony', hair: '#7a4f2f', top: '#e2b85a', bottom: '#5b6f86', wear: 'skirt'},
+  {hairStyle: 'curly', hair: '#33241c', skin: '#b97f5c', top: '#e9dfcd', bottom: '#c46f5a', wear: 'skirt'},
+];
 
 export const cl = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 export const sm = (n: number) => {const u = cl(n); return u * u * (3 - 2 * u);};
