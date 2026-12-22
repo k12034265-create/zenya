@@ -9,9 +9,9 @@ type P = React.ComponentProps<typeof BaseRobot> & {sit?: boolean};
 const KIND: Record<string, Kind> = {'#e98a5a': 'shiori', '#8fc7b8': 'hoshimi', '#c18bd6': 'yoake'};
 // k＝見本の大きさ→店の大きさ、foot＝見本の足の裏の高さ
 const DIM: Record<Kind, {k: number; foot: number; sh: [number, number]; arm: string; hand: string; eye: string; eyeY: number; gap: number; eyeZ: number}> = {
-  shiori: {k: 0.45, foot: 1.46, sh: [0.9, -0.22], arm: '#e0b98a', hand: '#d2a878', eye: '#33302e', eyeY: 0.3, gap: 0.32, eyeZ: 0.985},
+  shiori: {k: 0.45, foot: 1.46, sh: [0.9, -0.22], arm: '#e0b98a', hand: '#d2a878', eye: '#33302e', eyeY: 0.3, gap: 0.32, eyeZ: 0.885},
   hoshimi: {k: 0.42, foot: 1.63, sh: [1.1, -0.3], arm: '#7fa88a', hand: '#6f9a7b', eye: '#aef0d8', eyeY: 0.02, gap: 0.28, eyeZ: 1.0},
-  yoake: {k: 0.5, foot: 1.22, sh: [0.96, -0.2], arm: '#b07cc6', hand: '#9c68b4', eye: '#ffc46b', eyeY: 0.16, gap: 0.27, eyeZ: 1.03},
+  yoake: {k: 0.5, foot: 1.22, sh: [0.96, -0.2], arm: '#b07cc6', hand: '#9c68b4', eye: '#ffc46b', eyeY: 0.16, gap: 0.27, eyeZ: 1.0},
 };
 
 const Eyes: React.FC<{kind: Kind; ek: string; o?: number}> = ({kind, ek, o}) => {
@@ -76,8 +76,8 @@ export const Robot: React.FC<P> = (p) => {
               <>
                 <mesh position={[0, -0.12, 0]} scale={[1, 1, 0.92]}><capsuleGeometry args={[0.92, 1.0, 16, 44]} /><M c="#f3e2c7" o={o} /></mesh>
                 <mesh position={[0, 0.12, 0.58]} scale={[1, 0.88, 0.5]}><sphereGeometry args={[0.7, 36, 26]} /><M c="#fffaf0" r={0.75} o={o} /></mesh>
-                {[-1, 1].map((q) => <mesh key={q} position={[q * 0.52, 0.02, 0.88]} scale={[1, 0.7, 0.35]}><sphereGeometry args={[0.13, 18, 14]} /><M c="#f2a49a" r={0.9} o={o} /></mesh>)}
-                <Smile y={0.1} z={0.955} r={0.15} c="#33302e" lit={false} o={o} />
+                {[-1, 1].map((q) => <mesh key={q} position={[q * 0.52, 0.02, 0.825]} scale={[1, 0.7, 0.35]}><sphereGeometry args={[0.13, 18, 14]} /><M c="#f2a49a" r={0.9} o={o} /></mesh>)}
+                <Smile y={0.1} z={0.925} r={0.15} c="#33302e" lit={false} o={o} />
                 <mesh position={[0, -0.58, 0.05]} rotation={[Math.PI / 2.15, 0, 0]} scale={[1, 1, 0.9]}><torusGeometry args={[0.76, 0.2, 18, 48]} /><M c="#e07b45" r={0.92} o={o} /></mesh>
                 <mesh position={[0.48, -1.0, 0.74]} rotation={[-0.12, 0, 0.14]}><boxGeometry args={[0.3, 0.6, 0.09]} /><M c="#e07b45" r={0.92} o={o} /></mesh>
                 <mesh position={[0, 1.28, 0]}><cylinderGeometry args={[0.03, 0.04, 0.3, 10]} /><M c="#6d9a5f" o={o} /></mesh>
