@@ -124,7 +124,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
 };
 
 // 章ごとの背景（濃い色を大きく変える）と、うっすら大きな透かし文字（読ませない飾り）
-const TH = {navy: ['#2f4596', '#10173c'], hot: ['#7a3426', '#200f16'], plum: ['#50307a', '#170d28'], teal: ['#1f6672', '#07212a'], ink: ['#2a3558', '#06070e'], olive: ['#55492e', '#17130a'], green: ['#2c6a50', '#0b2018'], rust: ['#8a4a1c', '#24130a'], blue: ['#23639a', '#0a1e36']} as const;
+const TH = {navy: ['#4163cf', '#23378c'], hot: ['#c04a2e', '#72231f'], plum: ['#8048bd', '#432470'], teal: ['#208a94', '#0f4c5c'], ink: ['#4a5fa0', '#27346a'], olive: ['#8a7238', '#4d3f1e'], green: ['#2f8f62', '#15523a'], rust: ['#c0651f', '#75380f'], blue: ['#2b7fc6', '#154a82']} as const;
 const THEME: Record<string, keyof typeof TH> = {
   fake: 'ink', quote: 'navy', notone: 'plum', firm: 'blue', mail: 'teal', press: 'navy', secret: 'ink', fork: 'navy', sixteen: 'plum',
   grid96: 'hot', bars: 'hot', anyco: 'blue', leak: 'plum', order: 'hot', six: 'teal', off: 'teal', copy: 'navy', lie: 'plum', low: 'green', quiet: 'rust',
@@ -139,7 +139,7 @@ export const SlideLayer: React.FC<{t: number; segs: Seg[]; slides: Sl[]; c: Cue;
   const io = sl ? cl(Math.min((t - sl.a) / 0.12, (sl.b - t) / 0.1)) : 0;
   return (
     <AbsoluteFill style={{opacity: o, background: '#0a0d1c'}}>
-      {sl && <AbsoluteFill style={{opacity: cl((t - sl.a) / 0.12), background: `radial-gradient(ellipse 85% 90% at 30% 25%, ${TH[THEME[sl.id]][0]} 0%, ${TH[THEME[sl.id]][1]} 100%)`}} />}
+      {sl && <AbsoluteFill style={{background: `radial-gradient(ellipse 85% 90% at 30% 25%, ${TH[THEME[sl.id]][0]} 0%, ${TH[THEME[sl.id]][1]} 100%)`}} />}
       {sl && <AbsoluteFill style={{background: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 40px, rgba(255,255,255,0) 40px 120px)'}} />}
       {sl && <AbsoluteFill style={{opacity: io}}><Body id={sl.id} t={t} c={c} S={S} /></AbsoluteFill>}
       {/* アカツキの端末（藍のしおり）は解説の間、右下の隅に止めて置く */}

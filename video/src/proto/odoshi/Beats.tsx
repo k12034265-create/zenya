@@ -306,7 +306,7 @@ const Gauge: React.FC<BP> = ({t, c, S}) => {
   </>;
   return <>
     {side(0, 6.5, a, S(35) + 0.1, '「実験だ」と判断', '#cfe0ff', 'rgba(120,165,235,0.55)')}
-    {side(960, 55.1, b, S(36) + 0.1, '「現実だ」と判断', HOT, 'rgba(255,140,50,0.42)')}
+    {side(960, 55.1, b, S(36) + 0.1, '「現実だ」と判断', '#fff3d6', '#c8480f')}
     <div style={{...box, left: 957, top: 0, width: 6, height: 1080, background: 'rgba(255,255,255,0.4)'}} />
     <div style={{...mid, top: 90, ...F(900, 74)}}><span style={{background: '#0a0d1c', padding: '4px 34px 10px', borderRadius: 16}}>脅しを選んだ割合</span></div>
     <div style={{...mid, top: 806}}><span style={{...F(800, 40), background: '#0a0d1c', padding: '8px 30px 12px', borderRadius: 14}}>Claude Opus 4・架空の実験・モデル自身の判断ごとに集計（Anthropic 2025）</span></div>
@@ -416,7 +416,7 @@ const Do: React.FC<BP> = ({t, c, S}) => {
       <div style={{...box, left: 0, right: 0, top: 570, textAlign: 'center', ...F(900, 58, 'rgba(255,255,255,0.88)')}}>{a}</div>
       <div style={{...box, left: 0, right: 0, top: 655, textAlign: 'center', ...F(900, 82, '#fff')}}>{b}</div>
     </div>; })}
-    {t < it[1][2] && <div style={{...(t < it[0][2] ? mid : {...box, left: 740}), top: 340, ...F(900, 150), transform: `scale(${pop(t, S(54)).s})`}}>実践は、地味です</div>}
+    {t < it[1][2] && <div style={{...(t < it[0][2] ? mid : {...box, left: 740}), top: 340, ...F(900, t < it[0][2] ? 170 : 116), transform: `scale(${pop(t, S(54)).s})`}}>実践は、地味です</div>}
     <div style={{...mid, top: 28, ...F(900, 60), opacity: ap(t, it[2][2] + 0.3)}}><span style={{background: '#0a0d1c', borderRadius: 16, padding: '6px 34px 12px'}}>鍵を渡すときの3つ</span></div>
   </>;
 };

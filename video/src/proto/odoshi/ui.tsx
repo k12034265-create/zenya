@@ -4,7 +4,7 @@ import {ZSANS} from '../../zfonts';
 import {cl, sm} from '../thanks/Kit';
 
 // ---- 見た目（藍の紙・琥珀・クリーム） ----
-export const K = {bg0: '#5a6b9e', bg1: '#43527f', card: '#f4ecdc', card2: '#e9dfca', ink: '#f3ead8', inkD: '#26243a', sub: '#b9c2d9', amber: '#e3a04a', gold: '#f0c27a', dim: '#7a86ab', line: '#7484b3', blue: '#8fb0e0'};
+export const K = {bg0: '#5a6b9e', bg1: '#43527f', card: '#f4ecdc', card2: '#e9dfca', ink: '#f3ead8', inkD: '#26243a', sub: '#e6ebf7', amber: '#e3a04a', gold: '#f0c27a', dim: '#7a86ab', line: '#7484b3', blue: '#8fb0e0'};
 export const F = (w: number, px: number, col = K.ink): React.CSSProperties => ({fontFamily: ZSANS, fontWeight: w, fontSize: px, color: col, lineHeight: 1.25, whiteSpace: 'nowrap'});
 export const ap = (t: number, at: number, d = 0.35) => sm((t - at) / d);
 export const Head: React.FC<{tag: string; title: string; en?: string}> = ({tag, title, en}) => (

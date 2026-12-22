@@ -222,7 +222,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   if (n === 17) cam = dolly([-6, 26, 34], [2, 22, 26], [0, -2, -40], [2, -1, -40], k, 46);
   if (n === 20) {
     const q = ip(t, [S(51) - 0.15, seg.b], [0, 1]), an = lerp(0.7, -0.45, ek(q)), r = lerp(6.4, 4.1, ek(q));
-    cam = world !== 'roof' ? dolly([-8, 9, -8], [6, 7.5, -9], [0, -4, -40], [2, -4, -40], ip(t, [seg.a, S(51)], [0, 1]), 44)
+    cam = world !== 'roof' ? dolly([30, 30, 30], [12, 17, 16], [-2, -4, -34], [0, 0, -34], ip(t, [seg.a, S(51)], [0, 1]), 46)
       : {p: [Math.sin(an) * r, ROOF_Y + lerp(2.6, 1.35, ek(q)), Math.cos(an) * r], l: [0, ROOF_Y + lerp(0.5, 0.85, ek(q)), 0], fov: 46};
   }
   if (n === 22) cam = dolly([0.05, 1.12, -0.25], [0.1, 1.6, 2.5], [-0.2, 0.95, -1.2], [0, 1.35, -2.4], ip(t, [seg.a, seg.a + 4.5, seg.b], [0, 0.15, 1]), 40, 44);
@@ -246,10 +246,10 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
           <CamSet p={cam.p} l={cam.l} fov={cam.fov ?? 40} />
           <color attach="background" args={[world === 'mails' ? '#c98a5a' : night > 0.5 ? '#1d2850' : '#6d7fae']} />
           <fog attach="fog" args={world === 'room' || world === 'roof' ? [fogCol, 40, 220] : [world === 'mails' ? '#a0705a' : '#2a3560', 14, 60]} />
-          <ambientLight intensity={world === 'room' ? ambI : world === 'mails' ? 0.75 : 0.95} color={world === 'room' ? amb : new THREE.Color(world === 'mails' ? '#ffdcb4' : '#93a3da')} />
+          <ambientLight intensity={(n === 17 || n === 20) && world === 'room' ? 2.0 : world === 'room' ? ambI : world === 'mails' ? 0.75 : 0.95} color={world === 'room' ? amb : new THREE.Color(world === 'mails' ? '#ffdcb4' : '#93a3da')} />
           <hemisphereLight args={[amb, new THREE.Color('#3a3040'), 0.35 * (1 - 0.5 * night)]} />
           <directionalLight position={[2.5, 5, -9]} intensity={lerp(1.5, 0.35, night)} color={sun} />
-          <directionalLight position={[-3, 4, 4]} intensity={lerp(0.35, 0.15, night)} color="#cfd8ff" />
+          <directionalLight position={[-3, 4, 4]} intensity={(n === 17 || n === 20) && world === 'room' ? 0.9 : lerp(0.35, 0.15, night)} color="#cfd8ff" />
           <pointLight position={[0.71, DESK_Y + 0.36, -1.5]} intensity={lampI} distance={3.2} decay={1.6} color="#ffc27a" />
           <pointLight position={[0, 1.1, -1.1]} intensity={screen.mode === 'off' ? 0 : 0.25 + 0.3 * night} distance={1.6} decay={2} color="#dfe8ff" />
           {world === 'room' ? <>
