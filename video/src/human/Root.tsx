@@ -9,6 +9,6 @@ export const Root: React.FC = () => (
       <Composition key={who + dir} id={`Stair-${who}-${dir}`} component={StairTest as React.FC<any>} width={1920} height={1080} fps={30} durationInFrames={Math.ceil(planOf({who, dir}).total * 30)} defaultProps={{who, dir} as P} />
     )))}
     {(['up', 'down'] as const).map((dir) => <Composition key={dir} id={`Stair-A-wide-${dir}`} component={StairTest as React.FC<any>} width={1920} height={1080} fps={30} durationInFrames={Math.ceil(planOf({who: 'A', dir, wide: true}).total * 30)} defaultProps={{who: 'A', dir, wide: true} as P} />)}
-    {(['looks', 'acts', 'faces', 'sit', 'slide', 'lite', 'stones', 'flat'] as Page[]).map((page) => <Composition key={page} id={`Human-${page}`} component={Gallery as React.FC<any>} width={1600} height={900} fps={30} durationInFrames={page === 'stones' ? 340 : page === 'flat' ? 210 : 90} defaultProps={{page}} />)}
+    {(['looks', 'acts', 'faces', 'sit', 'slide', 'lite', 'stones', 'flat', 'compare'] as Page[]).map((page) => <Composition key={page} id={`Human-${page}`} component={Gallery as React.FC<any>} width={1600} height={900} fps={30} durationInFrames={page === 'stones' ? 340 : page === 'flat' ? 210 : 90} defaultProps={{page}} />)}
   </>
 );

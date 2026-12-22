@@ -12,11 +12,11 @@ import {probe} from './probe';
 export const ST = {rise: 0.17, run: 0.3, n: 8};
 export type P = {who: 'A' | 'B'; dir: 'up' | 'down'; wide?: boolean; probe?: boolean};
 // wide＝高く奥行きの広い石段（1段に2歩いる）
-export const stOf = (p: P) => (p.wide ? {rise: 0.42, run: 0.95, n: 4} : ST);
+export const stOf = (p: P) => (p.wide ? {rise: 0.23, run: 0.52, n: 6} : ST);
 const plans = new Map<string, ReturnType<typeof makePlan>>();
 export const planOf = (p: P) => {
   const k = p.who + p.dir + !!p.wide;
-  if (!plans.has(k)) plans.set(k, makePlan({...stOf(p), dir: p.dir === 'up' ? 1 : -1} as Stair, p.who === 'A' ? BODY_A : BODY_B, {step: p.wide ? 0.72 : 0.56}));
+  if (!plans.has(k)) plans.set(k, makePlan({...stOf(p), dir: p.dir === 'up' ? 1 : -1} as Stair, p.who === 'A' ? BODY_A : BODY_B, {step: p.wide ? 0.62 : 0.56}));
   return plans.get(k)!;
 };
 

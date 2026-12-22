@@ -21,7 +21,12 @@ const ease = (v: number) => {const u = cl(v); return u * u * (3 - 2 * u);};
 const rad = Math.PI / 180;
 
 // 歩く順に並べた段。at＝段の始まり（角）, run＝奥行き, y＝高さ, per＝何歩で渡るか。0番は手前の床
-export const treadsOf = (st: Stair) => {
+// 足運びの寸法は脚の長さ 0.74 の人で決めた。脚の短い人では同じ割合で縮める
+const lamOf = (b?: Body) => (b ? (b.thigh + b.shin) / 0.74 : 1);
+// 「高い段」＝脚の長さのわりに高いか、低くても1歩が大きい段。腰と後ろ足の動かし方を変える
+const isBig = (dy: number, run: number, lam: number) => Math.abs(dy) > 0.22 * lam || (Math.abs(dy) > 0.1 * lam && run > 0.6 * lam);
+export const treadsOf = (st: Stair, b?: Body) => {
+  const lam = lamOf(b);
   const s = st.steps ?? Array.from({length: st.n}, () => ({rise: st.rise, run: st.run})), n = s.length, top = s.reduce((p, q) => p + q.rise, 0);
   const out = [{at: -Infinity, run: s[st.dir > 0 ? 0 : Math.max(0, n - 2)].run, y: st.dir > 0 ? 0 : top}];
   let at = 0, y = out[0].y;
@@ -30,10 +35,10 @@ export const treadsOf = (st: Stair) => {
     y += st.dir > 0 ? s[i - 1].rise : -s[n - i].rise;
     out.push({at, run, y}); at += run;
   }
-  // 高い段では、片足ずつ2段またぐ形にせず、必ず両足を乗せてから次へ上がる
+  // とくに高い段では、必ず両足を乗せてから次へ上がる
   return out.map((q, i) => {
-    const hi = [i - 1, i + 1].some((k) => out[k] && Math.abs(out[k].y - q.y) > 0.32);
-    return {...q, hi, per: Math.max(hi ? 2 : 1, Math.round(q.run / 0.52))};
+    const dy = Math.max(...[i - 1, i + 1].map((k) => (out[k] ? Math.abs(out[k].y - q.y) : 0))), one = Math.max(1, Math.round(q.run / (0.52 * lam)));
+    return {...q, hi: isBig(dy, one > 1 ? 0 : q.run, lam), per: Math.max(dy > 0.44 * lam ? 2 : 1, one)};
   });
 };
 export const terrain = (st: Stair) => {
@@ -48,11 +53,12 @@ export const scaleStair = (st: Stair, k: number): Stair => ({...st, rise: st.ris
 // wait・back＝浮いた足が前へ出るまでの待ちと引き, push＝後ろ足のけり（度）, toe＝下りでつま先から着く角度（度）
 const HI = {p0: 0.28, p1: 0.26, w: 0.25, delay: 0, wait: 0.12, back: 0.03, push: 34, edge: -0.12, rise: 0.2, toe: 0};
 const HD = {p0: 0.2, p1: 0.13, w: -0.1, delay: -0.05, wait: 0.12, back: 0.035, push: 38, edge: 0, rise: 0, toe: 44};
-const hp = (st: Stair) => (st.dir > 0 ? HI : HD);
+const hp = (st: Stair, b: Body) => {const h = st.dir > 0 ? HI : HD, m = lamOf(b); return {...h, p0: Math.max(b.heel + 0.012, h.p0 * m), p1: h.p1 * m, back: h.back * m, edge: h.edge * m};};
 const spot = (st: Stair, b: Body, i: number, j?: number) => {
-  const tr = treadsOf(st)[i], per = tr.per, a = i ? tr.at : -tr.run;
+  const tr = treadsOf(st, b)[i], per = tr.per, a = i ? tr.at : -tr.run;
   const q = j ?? per - 1;
-  if (tr.hi && per > 1) return a + hp(st).p0 + ((tr.run - hp(st).p0 - hp(st).p1) * q) / (per - 1);
+  if (tr.hi && per === 1) return (i ? a : -tr.run) + Math.min(hp(st, b).p0, tr.run - b.toe - 0.03);
+  if (tr.hi) return a + hp(st, b).p0 + ((tr.run - hp(st, b).p0 - hp(st, b).p1) * q) / (per - 1);
   return a + ((q + 0.5) / per) * tr.run + (b.heel - b.toe) / 2;
 };
 // i 段目で立ち止まる時の足の位置（拇指球）。makePlan の from/to と同じ場所
@@ -73,20 +79,20 @@ const gauss = (a: number[], sigma: number) => {
 export type Opt = {step?: number; stand?: number; end?: number; from?: number; to?: number; fromZ?: number; toZ?: number; walk?: number; stride?: number};
 export const makePlan = (st: Stair, b: Body, o: Opt = {}) => {
   const T = o.step ?? 0.56, stand = o.stand ?? 0.4, SW = 0.74 * T, ground = o.walk !== undefined ? () => 0 : terrain(st);
-  const flat = 0.36, tr = treadsOf(st), n = tr.length - 1;
+  const lam = lamOf(b), flat = 0.36 * lam, tr = treadsOf(st, b), n = tr.length - 1;
   // 毎歩まったく同じだと機械に見えるので、置く場所・時刻・傾きを少しだけばらす（毎回同じ値になる）
   const vary = (k: number, n: number) => {const q = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return (q - Math.floor(q)) * 2 - 1;};
   let z0: number, path: number[];
   // a から e まで、歩幅 d くらいで割る
-  const fill = (a: number, e: number, d = 0.5) => {const m = Math.round((e - a) / d); return Array.from({length: Math.max(0, m)}, (_, i) => a + ((e - a) * (i + 1)) / m);};
+  const fill = (a: number, e: number, d = 0.5 * lam) => {const m = Math.round((e - a) / d); return Array.from({length: Math.max(0, m)}, (_, i) => a + ((e - a) * (i + 1)) / m);};
   if (o.walk !== undefined) {
-    z0 = o.fromZ ?? 0; path = fill(z0, z0 + o.walk, o.stride ?? 0.55);
+    z0 = o.fromZ ?? 0; path = fill(z0, z0 + o.walk, o.stride ?? 0.55 * lam);
     path.push(z0 + o.walk);
   } else if (o.from !== undefined || o.to !== undefined) {
     const f = o.from ?? 0, e = o.to ?? n;
     z0 = o.fromZ ?? restZ(st, b, f);
     path = f < e ? fill(z0, restZ(st, b, f)) : fill(z0, o.toZ ?? z0);
-    for (let i = f + 1; i <= e; i++) {const a = spot(st, b, i, 0); const z = i === e && o.toZ !== undefined ? o.toZ : restZ(st, b, i); path.push(a, ...fill(a, z, tr[i].per > 1 ? Math.max(0.3, (restZ(st, b, i) - a) / (tr[i].per - 1)) : 0.5));}
+    for (let i = f + 1; i <= e; i++) {const a = spot(st, b, i, 0); const z = i === e && o.toZ !== undefined ? o.toZ : restZ(st, b, i); path.push(a, ...fill(a, z, tr[i].per > 1 ? Math.max(0.3 * lam, (restZ(st, b, i) - a) / (tr[i].per - 1)) : 0.5 * lam));}
     path.push(path[path.length - 1] ?? z0); // 最後に足をそろえる
   } else {
     const treads = Array.from({length: n + 1}, (_, i) => (i === 0 ? [restZ(st, b, 0)] : i === n ? [spot(st, b, n, 0)] : Array.from({length: tr[i].per}, (_, j) => spot(st, b, i, j)))).flat();
@@ -98,13 +104,13 @@ export const makePlan = (st: Stair, b: Body, o: Opt = {}) => {
   const onStairs = climb.length ? [climb[0], climb[climb.length - 1] + 1] : [-9, -9];
   const holds: Hold[] = [0, 1].map((side) => ({side: side as 0 | 1, z: z0, y: ground(z0), land: -1, lift: 1e9, landP: 0, liftP: 0, id: side}));
   // 高い段へ上がった足のあとは、体が持ち上がるまで後ろ足を長めに残す（全体の時間は変えない）
-  const big = zs.map((_, k) => Math.abs(ys[k] - (k ? ys[k - 1] : ground(z0))) > 0.32), when = zs.map((_, k) => stand + SW + k * T + (big[k] ? -hp(st).w * T : 0));
+  const big = zs.map((z, k) => isBig(ys[k] - (k ? ys[k - 1] : ground(z0)), z - (k ? zs[k - 1] : z0), lam)), when = zs.map((_, k) => stand + SW + k * T + (big[k] ? -hp(st, b).w * T : 0));
   zs.forEach((z, k) => {
     const side = (k % 2) as 0 | 1, last = k === zs.length - 1, land = when[k] + (last || !k ? 0 : 0.014 * vary(k, 2)), y = ground(z);
     const prev = [...holds].reverse().find((h) => h.side === side)!, rise = y - holds[holds.length - 1].y;
     prev.lift = land - SW;
-    prev.liftP = (last ? 20 : k && big[k - 1] ? hp(st).push : y - prev.y < -0.01 ? 38 : 33) * rad * (1 + 0.1 * vary(k, 3));
-    holds.push({side, z, y, land, lift: 1e9, landP: (last ? 0 : rise < -0.32 ? hp(st).toe : rise < -0.01 ? 19 : rise > 0.01 ? -3 : -13) * rad * (1 + 0.15 * vary(k, 4)), liftP: 0, id: k + 2});
+    prev.liftP = (last ? 20 : k && big[k - 1] ? hp(st, b).push : y - prev.y < -0.01 ? 38 : 33) * rad * (1 + 0.1 * vary(k, 3));
+    holds.push({side, z, y, land, lift: 1e9, landP: (last ? 0 : rise < -0.01 && big[k] ? hp(st, b).toe : rise < -0.01 ? 19 : rise > 0.01 ? -3 : -13) * rad * (1 + 0.15 * vary(k, 4)), liftP: 0, id: k + 2});
   });
   const total = stand + SW + (zs.length - 1) * T + (o.end ?? 0.6);
 
@@ -126,8 +132,8 @@ export const makePlan = (st: Stair, b: Body, o: Opt = {}) => {
     const z: number[] = [], p: number[] = [], tp: number[] = [], req: number[] = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      const wt = dy > 0.32 ? hp(st).wait : 0.12, lead = dy > 0.01 ? ease((u - wt) / (1 - wt)) : dy < -0.01 ? ease(u / 0.96) : ease(u);
-      const back = dy > 0.01 ? -(dy > 0.32 ? hp(st).back : 0.035) * Math.sin(Math.PI * cl(u / 0.45)) : 0;
+      const wt = dy > 0.32 * lam ? hp(st, b).wait : 0.12, lead = dy > 0.01 ? ease((u - wt) / (1 - wt)) : dy < -0.01 ? ease(u / 0.96) : ease(u);
+      const back = dy > 0.01 ? -(dy > 0.32 * lam ? hp(st, b).back : 0.035 * lam) * Math.sin(Math.PI * cl(u / 0.45)) : 0;
       z.push(A.ball[2] + (B.ball[2] - A.ball[2]) * lead + back);
       const pit = A.pitch * (1 - sm(u / 0.6)) + B.pitch * sm((u - 0.45) / 0.55) - (dy > 0.01 ? 7 : 3) * rad * Math.sin(Math.PI * u) ** 2;
       p.push(pit); tp.push(pit < 0 ? pit : pit * 0.6 * Math.sin(Math.PI * u) ** 2 + (1 - Math.sin(Math.PI * u) ** 2) * 0);
@@ -181,8 +187,8 @@ export const makePlan = (st: Stair, b: Body, o: Opt = {}) => {
   steps.forEach((h, k) => {
     if (k === steps.length - 1) return;
     // 高い段へ上がる時は、後ろ足が離れるまで腰を段の角より手前に残す（早く前へ出すと、すねが角に当たる）
-    if (big[k] && k + 1 < steps.length && h.y > (k ? steps[k - 1].y : ground(z0))) keys.push([steps[k + 1].land - SW + hp(st).rise, h.z - hp(st).p0 + hp(st).edge, (h.side ? -1 : 1) * 0.015]);
-    keys.push([h.land + T / 2 + 0.02 + (big[k] ? hp(st).w * T + hp(st).delay : 0), h.z + mid, (h.side ? -1 : 1) * 0.03]);
+    if (big[k] && k + 1 < steps.length && h.y > (k ? steps[k - 1].y : ground(z0))) keys.push([steps[k + 1].land - SW + hp(st, b).rise, h.z - hp(st, b).p0 + hp(st, b).edge, (h.side ? -1 : 1) * 0.015]);
+    keys.push([h.land + T / 2 + 0.02 + (big[k] ? hp(st, b).w * T + hp(st, b).delay : 0), h.z + mid, (h.side ? -1 : 1) * 0.03]);
   });
   keys[keys.length - 1][2] = 0;
   keys.push([total + 1, zs[zs.length - 1] + mid, 0]);
@@ -193,7 +199,7 @@ export const makePlan = (st: Stair, b: Body, o: Opt = {}) => {
   };
   const ts = Array.from({length: M}, (_, i) => i / HZ);
   // 体は一定の速さでは進まない：両足がついた時に前へ乗り出し、片足で立つ間に少しゆるむ
-  const surge = (t: number) => 0.016 * Math.sin((2 * Math.PI * (t - stand - SW - (T - SW) / 2)) / T);
+  const surge = (t: number) => 0.016 * lam * Math.sin((2 * Math.PI * (t - stand - SW - (T - SW) / 2)) / T);
   const lean = st.dir > 0 ? 0.015 : -0.03;
   const go = gauss(ts.map((t) => (t > stand && t < total - (o.end ?? 0.6) - 0.1 ? 1 : 0)), 0.13 * HZ);
   const hz = gauss(ts.map((t) => lerpKeys(t, 1)), 0.1 * HZ).map((v, i) => v + (lean + surge(ts[i])) * go[i]);
@@ -259,18 +265,18 @@ export const sitAt = (b: Body, floor?: number) => still((t) => {
 });
 // 下り向きの階段（dir: -1）を、尻もちをついて from 段目から to 段目までずり落ち、to の段に座って止まる。dur＝滑る秒数
 export const slideDown = (st: Stair, b: Body, from: number, to: number, dur = 2.6) => {
-  const g = terrain(st), tr = treadsOf(st);
+  const g = terrain(st), tr = treadsOf(st, b), lam = lamOf(b);
   // 体が通る高さ：角を越えたあと、WD の長さをかけて次の段へ落ちる（段ごとに、どすんと落ちる）
-  const WD = 0.62, drop = (z: number, back: number) => {let y = tr[0].y; for (let i = 1; i < tr.length; i++) y += (tr[i].y - tr[i - 1].y) * ease((z - back - tr[i].at) / WD); return y;};
+  const WD = 0.62 * lam, drop = (z: number, back: number) => {let y = tr[0].y; for (let i = 1; i < tr.length; i++) y += (tr[i].y - tr[i - 1].y) * ease((z - back - tr[i].at) / WD); return y;};
   const seat = (i: number) => (i < tr.length - 1 ? tr[i + 1].at : tr[i].at + tr[i].run) - 0.13; // 段の先に浅く腰かける
-  const za = seat(from), zb = seat(to), FWD = 0.5, len = (b.thigh + b.shin) * 0.97;
+  const za = seat(from), zb = seat(to), FWD = 0.5 * lam, len = (b.thigh + b.shin) * 0.97;
   return still((t) => {
     // 始めはじわっと動き出し、終わりはゆるんで止まる。a＝始めの段に座っている割合、e＝終わりの段に座った割合
     const u = cl(t / dur), k = 1 - (1 - ease(u / 0.8) * u ** 0.4) ** 1.3, z = za + (zb - za) * k, a = 1 - sm(u / 0.3), e = sm((u - 0.7) / 0.3), fly = (1 - a) * (1 - e);
     const hy = drop(z, 0.1) + SEAT;
     const feet = [0, 1].map((i) => {
-      const s = i ? -1 : 1, d = FWD + 0.05 * i * fly, p = -0.4 * fly;
-      const by = drop(z + d, b.heel * 0.6) * fly + (g(za + d) * a + g(zb + d) * e) / Math.max(1e-6, a + e) * (1 - fly) + (0.04 + 0.02 * Math.sin(t * 11 + i * 2)) * fly;
+      const s = i ? -1 : 1, d = FWD + 0.05 * lam * i * fly, p = -0.4 * fly;
+      const by = drop(z + d, b.heel * 0.6) * fly + (g(za + d) * a + g(zb + d) * e) / Math.max(1e-6, a + e) * (1 - fly) + (0.07 + 0.02 * Math.sin(t * 11 + i * 2)) * fly;
       const dz = d - b.ankleBack, low = hy - b.hipDrop - Math.sqrt(len * len - dz * dz);
       return footOf(b, [s * 0.1, Math.max(low, by + b.ankleH), z + dz], p, fly < 0.01, i);
     }) as [Foot, Foot], on = 1 - fly;
