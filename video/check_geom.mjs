@@ -31,7 +31,8 @@ for(let t=from;t<=to;t+=step){const f=Math.round(t*FPS);
     for(const h of sc.length?sc[sc.length-1].hero:[])for(const c of cards){const ix=Math.min(h.r[2],c.r[2])-Math.max(h.r[0],c.r[0]),iy=Math.min(h.r[3],c.r[3])-Math.max(h.r[1],c.r[1]);const ha=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]);
       if(ix>0&&iy>0&&ha>0&&ix*iy/ha>0.2)ev.push({t,scene:sc[0].tag,kind:'札が主役にかぶる',key:'かぶる|'+h.n+'|'+c.t,detail:`「${c.t}」の札が${h.n}の${Math.round(ix*iy/ha*100)}%を隠す（カメラか札をずらす）`,fail:false});}}
   if(ma){for(const p of ma.pen)ev.push({t,scene:ma.tag,kind:'貫通',key:'貫通|'+p.who+'|'+p.with.replace(/中心\([^)]*\)/g,''),detail:`${p.who} が ${p.with} に食い込む(幅${p.depth[0]} 高${p.depth[1]} 奥${p.depth[2]})`,fail:true});
-    if(mb&&ma.mot.length===mb.mot.length)ma.mot.forEach((p,i)=>{const q=mb.mot[i];if(!p.inView)return;
+    if(mb&&ma.tag===mb.tag&&ma.mot.length===mb.mot.length) // 2コマの間に場面が切り替わった時は、別の人どうしなので比べない
+     ma.mot.forEach((p,i)=>{const q=mb.mot[i];if(!p.inView)return;
       const dt=DF/FPS;const vx=(q.p[0]-p.p[0])/dt,vz=(q.p[2]-p.p[2])/dt,sp=Math.hypot(vx,vz);
       if(Math.abs(q.p[0]-p.p[0])>2||Math.abs(q.p[2]-p.p[2])>2)return; // 場面が切り替わった（別の人に入れ替わった）
       const walking=Math.abs(q.walk-p.walk)>0.01;

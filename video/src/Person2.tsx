@@ -28,13 +28,13 @@ export type Face2Kind='none'|'smile'|'happy'|'open'|'flat'|'wink'|'angry'|'sad'|
   |'worried'|'scared'|'determined'|'thinking'|'talk'|'proud'|'confused'|'shout'|'focus'|'relieved'|'tired'|'awe'|'jito'|'coldSweat'|'idea'|'blank';
 export const FACES2:Face2Kind[]=['smile','happy','open','flat','wink','angry','sad','cry','surprised','laugh','smirk','sleepy','blush','worried','scared','determined','thinking','talk','proud','confused','shout','focus','relieved','tired','awe','jito','coldSweat','idea','blank'];
 const FM:React.FC<{a:number,b:number,H:number,children:any}>=({a,b,H,children})=><group rotation={new THREE.Euler(-b,a,0,'YXZ')}><group position={[0,0,H]}>{children}</group></group>;
-export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],brow?:string,skin?:string}>=({kind,H,t=0,look=[0,0],brow='#3a2a22',skin='#f2d3b8'})=>{
+export const Face2:React.FC<{kind:Face2Kind,H:number,t?:number,look?:number[],brow?:string,skin?:string,blink?:boolean}>=({kind,H,t=0,look=[0,0],brow='#3a2a22',skin='#f2d3b8',blink=false})=>{
   if(kind==='none')return null;
   const ink='#2a2420';const ex=0.37,ey=0.01;const lx=look[0]*0.12,ly=look[1]*0.1;
   const mat=<meshStandardMaterial color={ink} roughness={0.5}/>;const bm=<meshStandardMaterial color={brow} roughness={0.7}/>;
   const out:any[]=[];
   // 目：黒目＋光の点（右上）。sz で大きさ、sy で縦長
-  const eye=(q:number,sz=1,sy=1.12)=><FM key={'e'+q} a={q*ex+lx} b={ey+ly} H={H}><mesh scale={[1,sy,0.45]} {...SK}><sphereGeometry args={[H*0.15*sz,16,12]}/><meshStandardMaterial color={ink} roughness={0.3}/></mesh>
+  const eye=(q:number,sz=1,sy=1.12)=>blink?lineEye(q):<FM key={'e'+q} a={q*ex+lx} b={ey+ly} H={H}><mesh scale={[1,sy,0.45]} {...SK}><sphereGeometry args={[H*0.15*sz,16,12]}/><meshStandardMaterial color={ink} roughness={0.3}/></mesh>
     <mesh position={[H*0.05*sz,H*0.06*sz,H*0.06]} {...SK}><sphereGeometry args={[H*0.042*sz,10,8]}/><meshStandardMaterial color="#ffffff" roughness={0.3}/></mesh></FM>;
   const arc=(q:number,up:boolean,y:number,w:number,thick=0.035)=><FM key={'a'+q+y+(up?1:0)} a={q*ex} b={y} H={H}><mesh rotation={[0,0,up?Math.PI*0.2:Math.PI*1.2]} {...SK}><torusGeometry args={[H*w,H*thick,6,16,Math.PI*0.6]}/>{mat}</mesh></FM>;
   const browM=(q:number,tilt:number,y:number,a=0,len=0.2)=><FM key={'b'+q+y+tilt} a={q*(ex+0.02)+a} b={y} H={H*1.005}><mesh rotation={[0,0,Math.PI/2+q*tilt]} {...SK}><capsuleGeometry args={[H*0.032,H*len,4,8]}/>{bm}</mesh></FM>;

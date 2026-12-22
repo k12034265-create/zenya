@@ -39,7 +39,10 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
     for(const it of left){if(done.has(it))continue;const grp=[it];done.add(it);for(let i=0;i<grp.length;i++)for(const o of left)if(!done.has(o)&&gap(grp[i].b,o.b)<=lim(grp[i],o)){done.add(o);grp.push(o);}
       const low=grp.reduce((p,c)=>c.b.min.y<p.b.min.y?c:p);out.push({k:'浮き',d:low.desc+(grp.length>1?` ほか${grp.length-1}個のかたまり`:'')});}
     // 2) めり込み：上に置かれた物の底が、下の物の上面より下に沈んでいる（中身が下の物の外側に大きく出ている時だけ）
+    // 同じ人の体・服・靴どうしの重なりは作りのうち（人と、ほかの物・ほかの人との重なりは調べる）
+    const who=new Map<THREE.Object3D,THREE.Object3D|null>();for(const it of items){let p:THREE.Object3D|null=it.m;while(p&&!p.userData.person)p=p.parent;who.set(it.m,p);}
     for(const a of items){if(a.flat>=0||a.m.userData.allowSink||isGhost(a.m))continue;for(const b of items){if(a===b||b.flat>=0||b.m.userData.allowSink||isGhost(b.m))continue;
+      if(who.get(a.m)&&who.get(a.m)===who.get(b.m))continue;
       // 細い柱が下から物に刺さっている（ポールの上のカメラなど）は取り付け
       if(b.b.max.x-b.b.min.x<0.12&&b.b.max.z-b.b.min.z<0.12&&b.b.min.x>=a.b.min.x&&b.b.max.x<=a.b.max.x&&b.b.min.z>=a.b.min.z&&b.b.max.z<=a.b.max.z)continue;
       const sink=b.b.max.y-a.b.min.y;const ah=a.b.max.y-a.b.min.y;
@@ -99,7 +102,7 @@ export const SceneLint:React.FC<{s:number,tag:string}>=({s,tag})=>{const {scene,
         const ps0=o.parent?o.parent.getWorldScale(new THREE.Vector3()).y:1;const seat=wp.y+o.userData.sit*ps0;const sc=ws.y;
         const c=new THREE.Vector3(wp.x,seat,wp.z).project(camera);if(!(c.z<1&&Math.abs(c.x)<1.05&&Math.abs(c.y)<1.05))return;
         const mine=new Set<THREE.Object3D>();o.traverse(q=>mine.add(q));let top=-1e9,what='';
-        scene.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||mine.has(m)||m.userData.shadow||isGhost(m))return;let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
+        scene.traverse(q=>{const m=q as THREE.Mesh;if(!(m as any).isMesh||mine.has(m)||m.userData.shadow||m.userData.sitSkip||isGhost(m))return;let v=true,p:THREE.Object3D|null=m;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;
           if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld);if(b.isEmpty())return;
           const r=0.06*sc;if(b.max.x<wp.x-r||b.min.x>wp.x+r||b.max.z<wp.z-r||b.min.z>wp.z+r)return;if(b.max.y>seat+0.15*sc)return; // 腰より上（背もたれ・机）は見ない
           if(b.max.y>top){top=b.max.y;what=descOf(m,b);}});
