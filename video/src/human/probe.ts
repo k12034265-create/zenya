@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {BODY_A} from './HumanA';
 import {BODY_B} from './HumanB';
-import {ST, planOf, type P} from './StairTest';
+import {ST as BASE, planOf, stOf, type P} from './StairTest';
 
 const world = (o: THREE.Object3D) => {
   const out: THREE.Vector3[] = [];
@@ -14,10 +14,12 @@ const world = (o: THREE.Object3D) => {
   });
   return out;
 };
+let ST: typeof BASE; // 段の寸法。probe のたびに入れる
 const top = (x: number) => (x < 0 ? 0 : Math.min(ST.n, Math.floor(x / ST.run + 1e-6) + 1) * ST.rise);
 
 export const probe = (scene: THREE.Scene, p: P, f: number) => {
   if (!scene.getObjectByName(p.who === 'A' ? 'shoe0' : 'shoeB')) return; // モデルの読み込み待ち
+  ST = stOf(p);
   scene.updateMatrixWorld(true);
   const pose = planOf(p).at(f / 30), sides: THREE.Vector3[][] = [[], []];
   if (p.who === 'A') [0, 1].forEach((i) => {sides[i] = world(scene.getObjectByName(`shoe${i}`)!);});

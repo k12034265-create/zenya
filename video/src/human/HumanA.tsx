@@ -3,26 +3,20 @@
 import React from 'react';
 import * as THREE from 'three';
 import {Body, Pose, Vec, knee} from './footplan';
+import {Book, FaceName, Hand, Head, LOOK_A, Look, Phone, cl, matOf, ramp} from './looks';
+import {ActName, ACTS} from './acts';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const v = (a: Vec) => V(a[0], a[1], a[2]);
 const X = V(1, 0, 0);
-const cl = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const sm = (n: number) => {const u = cl(n); return u * u * (3 - 2 * u);};
 
-export const BODY_A: Body = {heel: 0.18, toe: 0.075, ankleBack: 0.122, ankleH: 0.085, side: 0.085, hipSide: 0.085, hipDrop: 0.03, thigh: 0.375, shin: 0.365};
-
-const M = (color: string, roughness = 0.85) => new THREE.MeshStandardMaterial({color, roughness, side: THREE.DoubleSide});
-const MT = {skin: M('#e9b594', 0.7), tee: M('#eceae4', 0.9), jean: M('#4d6f9c', 0.95), jeanD: M('#43618a', 0.95), shoe: M('#8a5333', 0.6), sole: M('#e9dfcd', 0.8), hair: M('#2b2320', 0.7), dark: M('#2a1d1a', 0.4), lip: M('#b9695a', 0.8), white: M('#ffffff', 0.3)};
-
-const ramp = (u: number, pts: [number, number][]) => {
-  for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) {const k = sm((u - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k;}
-  return pts[pts.length - 1][1];
-};
+export const HEIGHT_A = 1.66; // 頭のてっぺんまでの高さ
+export const BODY_A: Body = {heel: 0.18, toe: 0.075, ankleBack: 0.122, ankleH: 0.085, side: 0.072, hipSide: 0.085, hipDrop: 0.03, thigh: 0.375, shin: 0.365};
 
 // ---- 断面をつないだ管 ----
 type Ring = {c: THREE.Vector3; a: THREE.Vector3; b: THREE.Vector3; pow?: number}; // 中心・横の半径ベクトル・前の半径ベクトル
-const SEG = 28;
+let SEG = 28, FINE = 1; // 軽い版では減らす（組み立ての直前に決める）
 const tube = (rings: Ring[], cap: [boolean, boolean] = [true, true]) => {
   const pos: number[] = [], idx: number[] = [], S = SEG;
   rings.forEach((r) => {
@@ -57,7 +51,7 @@ const limb = (p: [THREE.Vector3, THREE.Vector3, THREE.Vector3], side: THREE.Vect
     const u = (s - l1 + r) / (2 * r);
     return k1.clone().multiplyScalar((1 - u) ** 2).addScaledVector(k, 2 * u * (1 - u)).addScaledVector(k2, u * u);
   };
-  const n = o.n ?? 30, f = (o.from ?? 0) * (l1 + l2), t = (o.to ?? 1) * (l1 + l2);
+  const n = Math.max(5, Math.round((o.n ?? 30) * FINE)), f = (o.from ?? 0) * (l1 + l2), t = (o.to ?? 1) * (l1 + l2);
   const ring = (s: number, k = 1, off = 0): Ring => {
     const c = at(s), tan = at(s + 0.004).sub(at(s - 0.004)).normalize();
     const sd = side.clone().addScaledVector(tan, -side.dot(tan)).normalize(), fr = sd.clone().cross(tan).normalize();
@@ -66,7 +60,7 @@ const limb = (p: [THREE.Vector3, THREE.Vector3, THREE.Vector3], side: THREE.Vect
   };
   const rings = Array.from({length: n + 1}, (_, i) => ring(f + ((t - f) * i) / n));
   // 端を丸く閉じる（肩・股・手首）
-  const round = (s: number, d: number) => [0.98, 0.9, 0.75, 0.55, 0.3].map((e) => ring(s, Math.sqrt(1 - e * e), d * e));
+  const round = (s: number, d: number) => (FINE < 1 ? [0.9, 0.5] : [0.98, 0.9, 0.75, 0.55, 0.3]).map((e) => ring(s, Math.sqrt(1 - e * e), d * e));
   if (o.dome?.[0]) rings.unshift(...round(f, -1));
   if (o.dome?.[1]) rings.push(...round(t, 1).reverse());
   return tube(rings);
@@ -74,7 +68,7 @@ const limb = (p: [THREE.Vector3, THREE.Vector3, THREE.Vector3], side: THREE.Vect
 
 // ---- 靴：拇指球を原点に、つま先側だけ別に曲がる ----
 const shoeRings = (pitch: number, toe: number, f: number, lo: (u: number) => number, hi: (u: number) => number, w: (u: number) => number) => {
-  const B = BODY_A, N = 26;
+  const B = BODY_A, N = FINE < 1 ? 12 : 26;
   return tube(Array.from({length: N + 1}, (_, i) => {
     const u = i / N, e = 0.5 - 0.5 * Math.cos(Math.PI * u), z = -B.heel + (B.heel + B.toe) * e; // 端を細かく
     const end = Math.sqrt(Math.max(0.0004, 1 - Math.abs(2 * e - 1) ** 7));
@@ -89,121 +83,114 @@ const TOP = (e: number) => ramp(e, [[0, 0.088], [0.36, 0.094], [0.72, 0.062], [1
 
 const Mesh: React.FC<{g: THREE.BufferGeometry; m: THREE.Material}> = ({g, m}) => <mesh geometry={g} material={m} castShadow receiveShadow />;
 
-// ---- 頭（あごを少し細く） ----
-const headGeo = (() => {
-  const g = new THREE.SphereGeometry(1, 48, 40), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const j = sm((-y - 0.05) / 0.95);
-    x *= 1 - 0.3 * j; z = z * (1 - 0.16 * j) + 0.1 * j;
-    p.setXYZ(i, x * 0.118, y * 0.146, z * 0.13);
-  }
-  g.computeVertexNormals(); return g;
-})();
-const hairGeo = (() => {
-  const g = new THREE.SphereGeometry(1, 72, 56), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), az = Math.atan2(x, z), front = sm((Math.cos(az) - 0.1) / 0.7);
-    // 生え際：前は額の上、横は耳の上、後ろは首の上まで
-const line = ramp(Math.abs(az), [[0, 0.4], [0.8, 0.46], [1.15, 0.2], [1.35, 0.08], [1.75, 0.1], [2.0, -0.38], [3.2, -0.5]]) + 0.05 * Math.sin(az * 6 + 0.8) * front;
-    const k = sm((y - line) / 0.16), tuft = 0.02 * Math.sin(az * 9 + y * 5) * k, r = 0.95 + (0.14 + tuft) * k + 0.05 * sm((y - 0.3) / 0.7);
-    const j = sm((-y - 0.05) / 0.95), under = 1 - 0.06 * (1 - k); // あごの形は頭と同じに細くする
-    p.setXYZ(i, x * (1 - 0.3 * j) * 0.118 * r * under, y * 0.146 * r * under, (z * (1 - 0.16 * j) + 0.1 * j * (1 - k)) * 0.13 * r * under - 0.002);
-  }
-  g.computeVertexNormals(); return g;
-})();
+const OUT = 0.13; // つま先の開き。支点（拇指球）を軸に回すので、接地はずれない
+const ankle = (f: Pose['feet'][0], s: number): Vec => {
+  const x = f.ankle[0] - f.ball[0], z = f.ankle[2] - f.ball[2], a = s * OUT;
+  return [f.ball[0] + x * Math.cos(a) + z * Math.sin(a), f.ankle[1], f.ball[2] - x * Math.sin(a) + z * Math.cos(a)];
+};
 
-const Head: React.FC = () => (
-  <group>
-    <mesh geometry={headGeo} material={MT.skin} castShadow receiveShadow />
-    <mesh geometry={hairGeo} material={MT.hair} castShadow />
-    {[1, -1].map((s) => (
-      <group key={s}>
-        <mesh position={[s * 0.043, -0.002, 0.117]} rotation={[0, s * 0.33, 0]} scale={[0.0115, 0.0165, 0.006]} material={MT.dark}><sphereGeometry args={[1, 20, 16]} /></mesh>
-        <mesh position={[s * 0.043 + 0.004, 0.005, 0.1225]} scale={0.0032} material={MT.white}><sphereGeometry args={[1, 10, 8]} /></mesh>
-        <mesh position={[s * 0.045, 0.031, 0.1145]} rotation={[0, s * 0.36, Math.PI / 2 - s * 0.1]} material={MT.hair}><capsuleGeometry args={[0.0036, 0.024, 6, 10]} /></mesh>
-        <mesh position={[s * 0.117, -0.012, -0.004]} rotation={[0, s * 0.25, 0]} scale={[0.014, 0.03, 0.02]} material={MT.skin} castShadow><sphereGeometry args={[1, 18, 14]} /></mesh>
-      </group>
-    ))}
-    <mesh position={[0, -0.03, 0.128]} scale={[0.0125, 0.013, 0.014]} material={MT.skin}><sphereGeometry args={[1, 18, 14]} /></mesh>
-    <mesh position={[0, -0.062, 0.1135]} rotation={[0.3, 0, Math.PI + 0.3]} material={MT.lip}><torusGeometry args={[0.018, 0.0028, 8, 20, Math.PI - 0.6]} /></mesh>
-  </group>
-);
+export type HumanProps = {
+  pose: Pose; t: number; look?: Partial<Look>; lite?: boolean; seed?: number;
+  // 姿勢。k（0→1）で from（なければ歩き・立ちの腕）から移る
+  act?: ActName; actFrom?: ActName; k?: number;
+  face?: FaceName; faceFrom?: FaceName; faceK?: number;
+  turn?: number; // 顔だけ左右へ向ける（+ が本人の左）
+};
+type Arm = {q1: THREE.Quaternion; q2: THREE.Quaternion; qW: THREE.Quaternion};
+const DOWN = V(0, -1, 0), UP = 0.255, LO = 0.225; // 上腕・前腕
 
-// 手：軽く握った形。手首が原点、指先は -y、手のひらは体の側（side=+1 が左手）
-const Hand: React.FC<{s: number}> = ({s}) => (
-  <group>
-    <mesh position={[0, -0.03, 0]} scale={[0.02, 0.047, 0.031]} material={MT.skin} castShadow><sphereGeometry args={[1, 20, 16]} /></mesh>
-    {[0, 1, 2, 3].map((i) => (
-      <group key={i} position={[0, -0.062 + Math.abs(i - 1.3) * 0.003, 0.0215 - i * 0.0145]} rotation={[0, 0, -s * 0.35]}>
-        <mesh position={[0, -0.014, 0]} material={MT.skin} castShadow><capsuleGeometry args={[0.0082, 0.022, 6, 12]} /></mesh>
-        <group position={[0, -0.029, 0]} rotation={[0, 0, -s * 0.8]}><mesh position={[0, -0.01, 0]} material={MT.skin} castShadow><capsuleGeometry args={[0.0076, 0.018, 6, 12]} /></mesh></group>
-      </group>
-    ))}
-    <mesh position={[-s * 0.008, -0.034, 0.031]} rotation={[-0.5, 0, -s * 0.25]} material={MT.skin} castShadow><capsuleGeometry args={[0.0088, 0.03, 6, 12]} /></mesh>
-  </group>
-);
-
-export const HumanA: React.FC<{pose: Pose; t: number}> = ({pose, t}) => {
-  const B = BODY_A, {feet, hip, go, slope} = pose, sw = pose.swing.map((n) => n * go);
+export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, seed = 0, act, actFrom, k: ak = 1, face, faceFrom, faceK, turn = 0}) => {
+  const L = {...LOOK_A, ...lk}, B = BODY_A, {feet, hip, go, slope} = pose;
+  const MT = {skin: matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
   const parts = React.useMemo(() => {
+    SEG = lite ? 12 : 28; FINE = lite ? 0.35 : 1;
+    const A1 = act ? ACTS[act] : undefined, A0 = actFrom ? ACTS[actFrom] : undefined, k1 = sm(ak), wT = (q: 'trunk' | 'head' | 'bounce' | 'roll') => (A0?.[q] ?? 0) * (1 - k1) + (A1?.[q] ?? 0) * k1;
+    const W1 = L.teen ? 0.92 : 1; // 高校生は肩と胴を少し細く、頭を少し大きく
     const breathe = Math.sin(t * 1.9) * 0.002;
-    const d = cl((sw[0] - sw[1]) / 0.7, -1, 1); // 左足が前なら +
-    // 骨盤と胸。骨盤は前の足の側が前へ、胸はその逆
+    // 動きは腰から始まり、胸・腕・頭の順に少し遅れて伝わる
+    const sig = (dt: number) => {const p = pose.past(dt), a = p.swing[0] * p.go, b = p.swing[1] * p.go; return {d: cl((a - b) / 0.7, -1, 1), a, b, load: cl(p.hip[0] / 0.03, -1, 1) * p.go, vy: ((p.hip[1] - pose.past(dt + 0.04).hip[1]) / 0.04) * p.go};};
+    const s0 = sig(0), s1 = sig(0.06), s2 = sig(0.1), s3 = sig(0.15);
     const up = Math.max(0, slope), dn = Math.max(0, -slope);
-    const load = cl(hip[0] / 0.03, -1, 1);
-    const qP = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04 * go + 0.07 * up, -0.13 * d, -0.035 * load * go, 'YXZ'));
-    const qC = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * go + 0.17 * up + 0.03 * dn, 0.14 * d, 0.02 * load * go, 'YXZ'));
-    const pel = v(hip), qM = qP.clone().slerp(qC, 0.5);
+    // 骨盤は前の足の側が前へ出て、浮いた足の側が少し下がる。胸は遅れて逆へねじれ、乗った足の側へ傾く
+    const qP = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04 * go + 0.07 * up + 0.5 * (pose.trunk ?? 0), -0.17 * s0.d, -0.06 * s0.load, 'YXZ'));
+    const qC = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * go + 0.15 * up + 0.03 * dn + 0.1 * s1.vy * (up + dn) - 0.025 * up + (pose.trunk ?? 0) + wT('trunk'), 0.17 * s1.d, 0.045 * s1.load + wT('roll'), 'YXZ'));
+    const pel = v(hip).add(V(0, -0.028 * wT('bounce') * (0.5 + 0.5 * Math.cos(t * 9)), 0)), qM = qP.clone().slerp(qC, 0.5);
     const waist = pel.clone().add(V(0, 0.1, 0).applyQuaternion(qP)), chest = waist.clone().add(V(0, 0.17, 0).applyQuaternion(qM)), neck = chest.clone().add(V(0, 0.2, 0.0).applyQuaternion(qC));
-    const ring = (c: THREE.Vector3, q: THREE.Quaternion, y: number, rx: number, rz: number, z = 0, pow = 2.3): Ring => ({c: c.clone().add(V(0, y, z).applyQuaternion(q)), a: V(rx, 0, 0).applyQuaternion(q), b: V(0, 0, rz).applyQuaternion(q), pow});
+    const ring = (c: THREE.Vector3, q: THREE.Quaternion, y: number, rx: number, rz: number, z = 0, pow = 2.3): Ring => ({c: c.clone().add(V(0, y, z).applyQuaternion(q)), a: V(rx * W1, 0, 0).applyQuaternion(q), b: V(0, 0, rz * (0.5 + 0.5 * W1)).applyQuaternion(q), pow});
     const tee = tube([
       ring(pel, qP, 0.0, 0.163, 0.114), ring(pel, qP, 0.006, 0.168, 0.119), ring(pel, qP, 0.05, 0.163, 0.115), ring(waist, qP.clone().slerp(qC, 0.25), 0, 0.153, 0.107), ring(waist, qM, 0.08, 0.157, 0.108, 0.002),
       ring(chest, qC, 0, 0.169, 0.114 + breathe, 0.003), ring(chest, qC, 0.06, 0.175, 0.115 + breathe, 0.003), ring(chest, qC, 0.115, 0.168, 0.105, -0.002), ring(chest, qC, 0.15, 0.138, 0.087, -0.007), ring(chest, qC, 0.172, 0.098, 0.07, -0.01), ring(chest, qC, 0.185, 0.068, 0.061, -0.008), ring(chest, qC, 0.18, 0.056, 0.05, -0.008),
     ]);
     const pants = tube([ring(pel, qP, -0.1, 0.06, 0.05, -0.004), ring(pel, qP, -0.085, 0.115, 0.085, -0.004), ring(pel, qP, -0.05, 0.148, 0.104, -0.003), ring(pel, qP, 0, 0.155, 0.107), ring(pel, qP, 0.05, 0.15, 0.103)]);
     // 顔は進む先の足元へ。体のねじれは打ち消す
-    const look = 0.06 + 0.02 * go + 0.1 * up + 0.3 * dn, qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(look, 0, 0));
-    const head = neck.clone().add(V(0, 0.045, 0.004)).add(V(0, 0.135, 0.018).applyQuaternion(qH));
+    const look = 0.06 + 0.02 * go + 0.1 * up + 0.28 * dn - 0.07 * s2.vy * (up + dn) + wT('head'), qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(look, turn + 0.05 * s3.d + 0.03 * Math.sin(t * 0.9) * go, 0.03 * s2.load + 0.6 * wT('roll'), 'YXZ'));
+    const head = neck.clone().add(V(0, 0.045, 0.004)).add(V(0, L.teen ? 0.145 : 0.135, 0.018).applyQuaternion(qH));
     const nk = tube([ring(chest, qC, 0.14, 0.05, 0.05, -0.008), ring(neck, qC, 0.01, 0.047, 0.05, -0.006), {c: head.clone().add(V(0, -0.1, -0.022).applyQuaternion(qH)), a: V(0.047, 0, 0), b: V(0, 0, 0.05).applyQuaternion(qH)}, {c: head.clone().add(V(0, -0.05, -0.015).applyQuaternion(qH)), a: V(0.047, 0, 0), b: V(0, 0, 0.05).applyQuaternion(qH)}]);
     const legs = feet.map((f, i) => {
-      const s = i ? -1 : 1, h = pel.clone().add(V(s * B.hipSide, -B.hipDrop, 0).applyQuaternion(qP)), a = v(f.ankle);
-      const k = v(knee([h.x, h.y, h.z], f.ankle, B.thigh, B.shin, s * 0.1));
+      const s = i ? -1 : 1, ank = ankle(f, s), h = pel.clone().add(V(s * B.hipSide, -B.hipDrop, 0).applyQuaternion(qP)), a = v(ank);
+      const k = v(knee([h.x, h.y, h.z], ank, B.thigh, B.shin, s * 0.14, pose.kneeUp ?? 0));
       const plane = k.clone().sub(h).cross(a.clone().sub(k)), side = plane.lengthSq() > 1e-6 ? plane.normalize() : X.clone();
       if (side.x < 0) side.negate();
       return limb([h, k, a], side, (u) => [ramp(u, [[0, 0.08], [0.2, 0.079], [0.5, 0.06], [0.7, 0.06], [1, 0.057]]), ramp(u, [[0, 0.092], [0.2, 0.09], [0.5, 0.065], [0.66, 0.068], [1, 0.062]])], {to: 1.035, n: 40, dome: [true, false]});
     });
     const arms = [0, 1].map((i) => {
-      const s = i ? -1 : 1, sh = chest.clone().add(V(s * 0.168, 0.118, -0.006).applyQuaternion(qC));
-      const f = (sw[1 - i] - sw[i]) * 0.5; // 反対の足と一緒に前へ
-      const a1 = cl(f, -0.5, 0.55) + 0.03, el = 0.2 + 0.12 * go + 0.55 * cl(f, 0, 0.6) + 0.1 * dn;
-      const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-a1, 0, s * (0.13 + 0.05 * dn), 'ZXY')), q2 = q1.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-el, 0, -s * 0.1)));
-      const e = sh.clone().add(V(0, -0.255, 0).applyQuaternion(q1)), w = e.clone().add(V(0, -0.225, 0).applyQuaternion(q2)), side = X.clone().applyQuaternion(q1);
+      const s = i ? -1 : 1, sh = chest.clone().add(V(s * 0.168 * W1, 0.118, -0.006).applyQuaternion(qC));
+      // 反対の足と一緒に前へ。肩→ひじ→手首の順に遅れ、手首は力を抜いて残る
+      const amp = 1 + 0.12 * Math.sin(t * 2.3 + i * 2), f = (i ? s2.a - s2.b : s2.b - s2.a) * 0.46 * amp, g = (i ? s3.a - s3.b : s3.b - s3.a) * 0.46 * amp;
+      const a1 = cl(f, -0.5, 0.5) + 0.02 - 0.05 * up, el = 0.22 + 0.1 * go + 0.55 * cl(g + 0.08, 0, 0.5) + 0.12 * dn, wr = cl((f - g) * 1.6, -0.35, 0.35) + 0.12;
+      const fq1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-a1, 0, s * (0.13 + 0.05 * dn), 'ZXY')), fq2 = fq1.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-el, 0, -s * 0.1)));
+      const walk: Arm = {q1: fq1, q2: fq2, qW: fq2.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(wr, 0, s * 0.06)))};
+      // 決まった姿勢：手首の場所を胸の座標で決め、ひじは逆算する
+      const target = (A?: (typeof ACTS)[ActName]): Arm => {
+        const h = A?.arms[i]; if (!h) return walk;
+        const m = ([x, y, z]: Vec) => V(x * s, y, z), mv = A!.move ? A!.move(t, i) : [0, 0, 0] as Vec;
+        const inv = qC.clone().invert(), o = sh.clone().sub(chest).applyQuaternion(inv), p = m([h.p[0] * W1 + mv[0], h.p[1] + mv[1], h.p[2] + mv[2]]), d = p.clone().sub(o), len = d.length(), max = (UP + LO) * 0.985;
+        if (len > max) p.copy(o).addScaledVector(d, max / len);
+        const pole = m(h.pole), e = v(knee([o.x, o.y, o.z], [p.x, p.y, p.z], UP, LO, pole.x, pole.y, pole.z));
+        const aim = (dir: THREE.Vector3, ref: THREE.Vector3) => {const y = dir.clone().normalize().negate(), x = ref.clone().addScaledVector(y, -ref.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));};
+        const bendAxis = e.clone().sub(o).cross(p.clone().sub(e)); if (bendAxis.lengthSq() < 1e-8) bendAxis.set(-1, 0, 0);
+        bendAxis.normalize().negate();
+        const y = m(h.f).normalize().negate(), th = m(h.th), z = th.addScaledVector(y, -th.dot(y)).normalize();
+        const qh = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z));
+        return {q1: qC.clone().multiply(aim(e.clone().sub(o), bendAxis)), q2: qC.clone().multiply(aim(p.clone().sub(e), bendAxis)), qW: qC.clone().multiply(qh)};
+      };
+      const from = target(A0), to = target(A1), q1 = from.q1.clone().slerp(to.q1, k1), q2 = from.q2.clone().slerp(to.q2, k1), qW = from.qW.clone().slerp(to.qW, k1);
+      const e = sh.clone().addScaledVector(DOWN.clone().applyQuaternion(q1), UP), w = e.clone().addScaledVector(DOWN.clone().applyQuaternion(q2), LO), side = X.clone().applyQuaternion(q1);
       return {
         skin: limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.042], [0.5, 0.036], [0.62, 0.037], [1, 0.0225]]), ramp(u, [[0, 0.044], [0.5, 0.037], [0.62, 0.04], [1, 0.027]])], {from: 0.24, bend: 0.05, dome: [false, true]}),
-        slv: limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.052], [0.2, 0.056], [0.33, 0.06]]), ramp(u, [[0, 0.062], [0.33, 0.061]])], {to: 0.33, bend: 0.05, n: 14, dome: [true, false]}),
-        w, q: q2, s,
+        slv: L.sleeve === 'long'
+          ? limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.052], [0.2, 0.054], [0.55, 0.046], [0.92, 0.036], [0.97, 0.031]]), ramp(u, [[0, 0.06], [0.2, 0.058], [0.55, 0.049], [0.92, 0.039], [0.97, 0.034]])], {to: 0.97, bend: 0.055, n: 32, dome: [true, false]})
+          : limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.052], [0.2, 0.056], [0.33, 0.06]]), ramp(u, [[0, 0.062], [0.33, 0.061]])], {to: 0.33, bend: 0.05, n: 14, dome: [true, false]}),
+        w, q: qW, s,
       };
     });
     const shoes = feet.map((f, i) => {
       const s = i ? -1 : 1, x = {p: f.ball};
       return {...x, up: shoeRings(f.pitch, f.toePitch, s, () => 0.014, TOP, W), so: shoeRings(f.pitch, f.toePitch, s, () => 0, () => 0.024, (e) => W(e) + 0.0035)};
     });
-    return {tee, pants, nk, legs, arms, shoes, head, qH, qC};
-  }, [pose, t]); // eslint-disable-line
-  React.useEffect(() => () => {[parts.tee, parts.pants, parts.nk, ...parts.legs, ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so])].forEach((g) => g.dispose());}, [parts]);
+    const hood = L.hood ? tube([ring(chest, qC, 0.135, 0.12, 0.085, -0.02), ring(chest, qC, 0.165, 0.125, 0.098, -0.03), ring(chest, qC, 0.2, 0.1, 0.092, -0.03), ring(chest, qC, 0.212, 0.078, 0.074, -0.02), ring(chest, qC, 0.19, 0.06, 0.056, -0.01)], [false, false]) : null;
+    const book = new THREE.Vector3().addVectors(arms[0].w, arms[1].w).multiplyScalar(0.5).add(V(0, 0.035, 0.085).applyQuaternion(qC));
+    return {tee, pants, nk, legs, arms, shoes, head, qH, qC, hood, book, sway: cl(s3.d * 0.5 + s3.load * 0.3, -1, 1), floor: Math.min(...feet.map((f) => f.ball[1]))};
+  }, [pose, t, act, actFrom, ak, turn, lite, JSON.stringify(L)]); // eslint-disable-line
+  React.useEffect(() => () => {[parts.tee, parts.pants, parts.nk, ...parts.legs, ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so]), ...(parts.hood ? [parts.hood] : [])].forEach((g) => g.dispose());}, [parts]);
   return (
     <group>
-      <Mesh g={parts.tee} m={MT.tee} /><Mesh g={parts.pants} m={MT.jean} /><Mesh g={parts.nk} m={MT.skin} />
-      {parts.legs.map((g, i) => <Mesh key={i} g={g} m={i ? MT.jean : MT.jeanD} />)}
+      <Mesh g={parts.tee} m={MT.tee} /><Mesh g={parts.pants} m={MT.jean} /><Mesh g={parts.nk} m={MT.skin} />{parts.hood && <Mesh g={parts.hood} m={MT.tee} />}
+      {parts.legs.map((g, i) => <Mesh key={i} g={g} m={MT.jean} />)}
       {parts.arms.map((a, i) => (
         <group key={i}>
           <Mesh g={a.skin} m={MT.skin} /><Mesh g={a.slv} m={MT.tee} />
-          <group position={a.w} quaternion={a.q}><Hand s={a.s} /></group>
+          <group position={a.w} quaternion={a.q}><Hand s={a.s} skin={MT.skin} lite={lite} shape={act && ak > 0.5 ? ACTS[act].arms[i]?.hand : undefined} />{i === 1 && act === 'phone' && ak > 0.3 && <Phone />}</group>
         </group>
       ))}
-      {parts.shoes.map((s, i) => <group key={i} position={s.p} name={`shoe${i}`}><Mesh g={s.up} m={MT.shoe} /><Mesh g={s.so} m={MT.sole} /></group>)}
-      <group position={parts.head} quaternion={parts.qH}><Head /></group>
+      {parts.shoes.map((s, i) => <group key={i} position={s.p} rotation={[0, (i ? -1 : 1) * OUT, 0]} name={`shoe${i}`}><Mesh g={s.up} m={MT.shoe} /><Mesh g={s.so} m={MT.sole} /></group>)}
+      <group position={parts.head} quaternion={parts.qH} scale={L.teen ? 1.09 : 1}><Head look={L} face={face} faceFrom={faceFrom} faceK={faceK} t={t} seed={seed} lite={lite} sway={parts.sway} /></group>
+      {act === 'readBook' && ak > 0.3 && <group position={parts.book} quaternion={parts.qC}><group rotation={[0.5, 0, 0]}><Book /></group></group>}
+      {act === 'cane' && ak > 0.3 && (() => {const g = parts.arms[1].w.clone().add(V(0, -0.02, 0.07).applyQuaternion(parts.qC)), h = g.y + 0.05 - parts.floor; return (
+        <group>
+          <mesh position={[g.x, parts.floor + h / 2, g.z]} material={matOf('#7a5236')} castShadow><cylinderGeometry args={[0.011, 0.009, h, 12]} /></mesh>
+          <mesh position={[g.x, parts.floor + h, g.z]} rotation={[Math.PI / 2, 0, 0]} material={matOf('#7a5236')} castShadow><capsuleGeometry args={[0.014, 0.09, 6, 12]} /></mesh>
+        </group>);})()}
     </group>
   );
 };
