@@ -12,7 +12,7 @@ const Shot: React.FC<{s: Scene; fx: boolean; n: number}> = ({s, fx, n}) => {
   return (
     <AbsoluteFill>
       <Lit look={s.look} fx={fx} cam={s.cam(u * u * (3 - 2 * u))}><Set /><Move t={f / FPS} /></Lit>
-      <div style={{position: 'absolute', left: 54, top: 40, fontFamily: ZSANS, fontWeight: 700, fontSize: 44, color: '#fff', textShadow: '0 1px 8px rgba(40,25,15,.55)'}}>{n}</div>
+      <div style={{position: 'absolute', left: 44, top: 36, width: 66, height: 66, lineHeight: '64px', textAlign: 'center', borderRadius: 18, background: 'rgba(52,36,26,.55)', fontFamily: ZSANS, fontWeight: 700, fontSize: 44, color: '#fff'}}>{n}</div>
     </AbsoluteFill>
   );
 };

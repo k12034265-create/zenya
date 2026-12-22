@@ -149,15 +149,15 @@ const Beach: React.FC = () => (
     {[[0.4, 1.5, 0.04, '#f7e2d0', 0.3], [-0.78, 1.36, 0.034, '#f2c4ac', 1.4], [-0.92, 1.46, 0.022, '#fbf1de', 2.2]].map(([x, z, s, c, a], i) => <group key={i} position={[x as number, sandY(x as number, z as number) + 0.002, z as number]} rotation={[0.1, a as number, 0]} scale={s as number}>{[-3, -2, -1, 0, 1, 2, 3].map((k) => <group key={k} rotation={[0, k * 0.27, 0]}><Ball at={[0, 0.12, 0.5]} s={[0.15, 0.24 - Math.abs(k) * 0.03, 0.52]} m={matte(c as string)} /></group>)}</group>)}
     <group position={[1.0, sandY(1.0, 0.86) + 0.03, 0.86]} rotation={[0, 0.3, 0]}><Tube id="drift" r={0.036} pts={[[-0.34, 0, 0], [-0.1, 0.012, 0.03], [0.14, 0.004, -0.01], [0.36, 0.02, 0.05]]} m={softWood()} /><Ball r={0.036} at={[-0.34, 0, 0]} s={[0.55, 1, 1]} m={softWood()} /><Ball r={0.036} at={[0.36, 0.02, 0.05]} m={softWood()} /><Ball r={0.017} at={[0.15, 0.14, -0.1]} m={softWood()} /><Tube id="drift2" r={0.017} pts={[[0.02, 0.01, 0], [0.1, 0.08, -0.04], [0.15, 0.14, -0.1]]} m={softWood()} /></group>
     {/* ボトルの下の影と、通りぬけた光 */}
-    <GroundGlow at={[BOT[0] + 0.26, BOT[2] + 0.2]} w={0.66} h={0.27} a={-BROT} y={sandY} color="#5d3a20" o={0.9} /><GroundGlow at={[BOT[0] + 0.2, BOT[2] + 0.085]} w={0.5} h={0.12} a={-BROT} y={sandY} lift={0.007} color="#4a2c18" o={0.9} />
-    <GroundGlow at={[BOT[0] + 0.28, BOT[2] + 0.25]} w={0.42} h={0.055} a={-BROT} y={sandY} lift={0.009} color="#ffe2ac" o={0.6} add />
+    <GroundGlow at={[BOT[0] + 0.26, BOT[2] + 0.2]} w={0.74} h={0.31} a={-BROT} y={sandY} color="#6a4628" o={0.8} /><GroundGlow at={[BOT[0] + 0.2, BOT[2] + 0.085]} w={0.56} h={0.17} a={-BROT} y={sandY} lift={0.007} color="#4a2c18" o={0.9} />
+    <GroundGlow at={[BOT[0] + 0.28, BOT[2] + 0.25]} w={0.34} h={0.07} a={-BROT} y={sandY} lift={0.009} color="#ffe2ac" o={0.3} add />
   </group>
 );
 export const S5: Scene = {
   look: {sun: [-0.36, 0.38, -0.85], sunColor: '#fff0d4', sunK: 4.7, soft: 0.02, box: 3.4, target: [0, 0.1, 0.2], sky: '#e4f1f6', ground: '#e6d2b0', fill: 1.9, ao: 0.85, aoR: 0.12, shade: '#6a4a3a', bg: '#fdeed2', env: {top: '#4d9cc4', mid: '#c9e0e6', low: '#c9a878', panels: [{dir: [0.1, 0.75, 0.65], w: 12, h: 1.3, color: '#ffffff', k: 7}]}},
   cam: (u) => ({pos: mix([0.16, 0.74, 2.95], [0.12, 0.62, 2.55], u), at: [0.1, 0.24, 0.45], fov: 33}),
   Set: React.memo(Beach),
-  Move: ({t}) => <group><Sea t={t} /><group position={[BOT[0], sandY(BOT[0], BOT[2]) + BR - 0.008, BOT[2]]} rotation={[0, BROT, 0.02]}><Bottle t={t} /></group></group>,
+  Move: ({t}) => <group><Sea t={t} /><group position={[BOT[0], sandY(BOT[0], BOT[2]) + BR - 0.02, BOT[2]]} rotation={[0, BROT, -0.06]}><Bottle t={t} /></group></group>,
 };
 
 // ==== 6 夜明け前 ====

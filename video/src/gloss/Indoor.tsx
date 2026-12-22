@@ -13,19 +13,30 @@ const mix = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (
 
 // 窓の穴があいた壁。横 w・高さ h の壁の、下から y0〜y1、左から x0〜x1 が穴。壁の左下が原点、厚みは z
 const HoleWall: React.FC<{w: number; h: number; x0: number; x1: number; y0: number; y1: number; d?: number; m: THREE.Material; frame: THREE.Material}> = ({w, h, x0, x1, y0, y1, d = 0.12, m, frame}) => {
-  // 絵柄は壁全体で1枚につながるよう、場所から決める（横1m・縦0.5mで1回り）
-  const B = (x: number, y: number, a: number, b: number) => {const g = new THREE.BoxGeometry(a + 0.004, b + 0.004, d), q = g.attributes.position, v = g.attributes.uv; for (let i = 0; i < q.count; i++) v.setXY(i, q.getX(i) + x + a / 2, (q.getY(i) + y + b / 2) * 2); return <mesh geometry={g} position={[x + a / 2, y + b / 2, 0]} material={m} castShadow receiveShadow />;};
+  // 継ぎ目に光の筋が出ないよう、穴のあいた1枚の板として作る。絵柄は横1m・縦0.5mで1回り
+  const g = React.useMemo(() => {
+    const q = new THREE.Shape([[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => new THREE.Vector2(x, y)));
+    q.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map(([x, y]) => new THREE.Vector2(x, y))));
+    const e = new THREE.ExtrudeGeometry(q, {depth: d, bevelEnabled: false}).translate(0, 0, -d / 2), v = e.attributes.uv; for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) * 2);
+    return e;
+  }, []); // eslint-disable-line
   const W = x1 - x0, H = y1 - y0, cx = (x0 + x1) / 2, F = (x: number, y: number, a: number, b: number, z = 0.02) => <Box size={[a, b, d + z]} r={0.012} at={[x, y, 0]} m={frame} />;
-  return <group>{B(0, 0, x0, h)}{B(x1, 0, w - x1, h)}{B(x0, 0, W, y0)}{B(x0, y1, W, h - y1)}
+  return <group><mesh geometry={g} material={m} castShadow receiveShadow />
     {F(x0 - 0.01, y0 - 0.03, 0.06, H + 0.06)}{F(x1 + 0.01, y0 - 0.03, 0.06, H + 0.06)}{F(cx, y1 - 0.03, W + 0.08, 0.06)}{F(cx, y0 - 0.04, W + 0.16, 0.05, 0.12)}{F(cx, y0, 0.035, H, -0.05)}{F(cx, y0 + H * 0.52, W, 0.035, -0.05)}</group>;
 };
 // ひだのあるカーテン。上のはしが原点、下へ h
 const Curtain: React.FC<{at: V3; rot?: V3; w: number; h: number; color: string; t?: number}> = ({at, rot, w, h, color, t = 0}) => {
-  const g = React.useMemo(() => new THREE.PlaneGeometry(w, h, 80, 20), [w, h]), m = matte(color, {key: 'cloth'}); m.side = THREE.DoubleSide;
-  const p = g.attributes.position;
-  for (let i = 0; i <= 20; i++) for (let j = 0; j <= 80; j++) {const k = i * 81 + j, u = j / 80, v = i / 20; p.setXYZ(k, (u - 0.5) * w * (1 - 0.1 * Math.sin(v * 3)) + 0.03 * v * Math.sin(t * 1.1), -v * h, (0.032 + 0.018 * v) * Math.sin(u * Math.PI * 14 + 0.6 * Math.sin(v * 2.2)) + 0.05 * v * v * Math.sin(t * 1.1 + u * 2));}
-  p.needsUpdate = true; g.computeVertexNormals();
-  return <group position={at} rotation={rot}><mesh geometry={g} material={m} castShadow receiveShadow /></group>;
+  // 後ろから日が当たる布。光がかすめる向きで計算の影だとムラが出るので、ひだの明暗は形から直接決める
+  const g = React.useMemo(() => {const q = new THREE.PlaneGeometry(w, h, 80, 20); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(q.attributes.position.count * 3), 3)); return q;}, [w, h]);
+  const m = React.useMemo(() => new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}), []);
+  const p = g.attributes.position, k0 = new THREE.Color(color).multiply(new THREE.Color('#b9987c')), k1 = new THREE.Color(color).multiply(new THREE.Color('#f0d4b2')), c = new THREE.Color();
+  for (let i = 0; i <= 20; i++) for (let j = 0; j <= 80; j++) {
+    const k = i * 81 + j, u = j / 80, v = i / 20, ph = u * Math.PI * 14 + 0.6 * Math.sin(v * 2.2);
+    p.setXYZ(k, (u - 0.5) * w * (1 - 0.1 * Math.sin(v * 3)) + 0.03 * v * Math.sin(t * 1.1), -v * h, (0.032 + 0.018 * v) * Math.sin(ph) + 0.05 * v * v * Math.sin(t * 1.1 + u * 2));
+    c.copy(k0).lerp(k1, 0.5 + 0.5 * Math.sin(ph + 0.5)); g.attributes.color.setXYZ(k, c.r, c.g, c.b);
+  }
+  p.needsUpdate = true; g.attributes.color.needsUpdate = true; g.computeVertexNormals();
+  return <group position={at} rotation={rot}><mesh geometry={g} material={m} castShadow userData={{noAO: true}} /></group>;
 };
 // 額に入った家族の絵（粘土の丸い人のかたち）
 const Family: React.FC<{at: V3; w: number; h: number; bg: string; people: [number, number, string, string][]}> = ({at, w, h, bg, people}) => (
@@ -41,8 +52,8 @@ const Room: React.FC = () => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0, 0.6]} material={floorWood()} receiveShadow><planeGeometry args={[7, 6]} /></mesh>
     <mesh position={[1.2, 1.3, -1.76]} material={wall1()} castShadow receiveShadow><boxGeometry args={[7.4, 2.6, 0.12]} /></mesh>
-    <group position={[-2.36, 0, 3.1]} rotation={[0, Math.PI / 2, 0]}><HoleWall w={4.8} h={2.6} x0={1.95} x1={3.7} y0={0.72} y1={2.12} m={wall1b()} frame={white()} /></group>
-    <Blocker at={[-2.4, 4.6, 1]} size={[0.12, 4, 9]} /><Blocker at={[-2.4, 1.3, 5.2]} size={[0.12, 2.6, 4]} />
+    <group position={[-2.36, 0, 3.1]} rotation={[0, Math.PI / 2, 0]}><HoleWall w={4.86} h={2.6} x0={1.95} x1={3.7} y0={0.72} y1={2.12} m={wall1b()} frame={white()} /></group>
+    <Blocker at={[-2.46, 1.3, -1.45]} size={[0.06, 2.6, 1.1]} /><Blocker at={[-2.4, 4.6, 1]} size={[0.12, 4, 9]} /><Blocker at={[-2.4, 1.3, 5.2]} size={[0.12, 2.6, 4]} />
     <Box size={[6.6, 0.12, 0.03]} at={[1.0, 0, -1.685]} m={white()} /><Box size={[0.03, 0.12, 4.6]} at={[-2.285, 0, 0.8]} m={white()} />
     {/* 窓の外 */}
     <Sky top="#a9d3e6" low="#fbeed6" />

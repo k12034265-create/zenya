@@ -103,18 +103,26 @@ const makeEnv = (gl: THREE.WebGLRenderer, e: EnvSpec) => {
 
 // ---- 仕上げの1枚 ----
 const FINAL = new THREE.ShaderMaterial({
-  uniforms: {tC: {value: null}, tA: {value: null}, ao: {value: 1}, tint: {value: new THREE.Color()}, exposure: {value: 1}},
+  uniforms: {tC: {value: null}, tA: {value: null}, ao: {value: 1}, tint: {value: new THREE.Color()}, px: {value: new THREE.Vector2()}, exposure: {value: 1}},
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: /* glsl */ `
-    varying vec2 vUv; uniform sampler2D tC; uniform sampler2D tA; uniform float ao; uniform vec3 tint; uniform float exposure;
+    varying vec2 vUv; uniform sampler2D tC; uniform sampler2D tA; uniform float ao; uniform vec3 tint; uniform float exposure; uniform vec2 px;
+    bool bad(vec3 c){ uvec3 b = floatBitsToUint(c) & 0x7f800000u; return b.r == 0x7f800000u || b.g == 0x7f800000u || b.b == 0x7f800000u; } // Mac では NaN の比較が省かれるので、ビットで見分ける
+    vec3 at(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; return bad(c) ? vec3(-1.0) : max(c, 0.0); }
     vec3 neutral(vec3 c){ // 明るい所だけをなだらかに抑え、パステルの色は変えない（Khronos PBR Neutral の明るい側だけ）
       float p = max(c.r, max(c.g, c.b)); if (p < 0.86) return c;
       float d = 0.14, n = 1.0 - d * d / (p + d - 0.86); c *= n / p;
       float g = 1.0 - 1.0 / (0.15 * (p - n) + 1.0); return mix(c, vec3(n), g);
     }
     void main(){
-      vec3 c = texture2D(tC, vUv).rgb; if (!(dot(c, c) >= 0.0)) c = texture2D(tC, vUv + vec2(0.0016, 0.0028)).rgb; // 計算できなかった点は、となりの色で埋める
-      float q = texture2D(tA, vUv).r; if (!(q >= 0.0)) q = 1.0; float a = mix(1.0, q, ao); a = mix(a, 1.0, smoothstep(1.0, 2.5, max(c.r, max(c.g, c.b)))); // 光っている所には陰をかけない
+      // 1画素だけ計算できなかった点（黒い粒）は、まわりの4点で埋める
+      vec3 c = at(vec2(0.0)), sum = vec3(0.0); float n = 0.0, lo = 1e9;
+      for (int i = 0; i < 4; i++){ vec2 o = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0); vec3 e = at(o); if (e.r >= 0.0){ sum += e; n += 1.0; lo = min(lo, e.r + e.g + e.b); } }
+      if (n > 0.0 && (c.r < 0.0 || c.r + c.g + c.b < 0.4 * lo)) c = sum / n;
+      c = max(c, 0.0);
+      // 陰は3×3でならす。輪郭のギザギザと、細かい布目のちらつきを防ぐ
+      float q = 0.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++){ float e = texture2D(tA, vUv + vec2(x, y) * px).r; if ((floatBitsToUint(e) & 0x7f800000u) == 0x7f800000u) e = 1.0; q += e * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0; }
+      float a = mix(1.0, q, ao); a = mix(a, 1.0, smoothstep(1.0, 2.5, max(c.r, max(c.g, c.b)))); // 光っている所には陰をかけない
       c *= mix(tint, vec3(1.0), a);
       c = neutral(max(c, 0.0) * exposure);
       gl_FragColor = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)), 1.0);
@@ -166,7 +174,7 @@ const Pipe: React.FC<{look: Look; fx: boolean; hold: number; cam: {pos: V3; at: 
       R.ao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 7, radiusExponent: 1.4, rings: 2, samples: 16} as never);
       R.ao.render(gl, R.out, R.color, 0, false);
     }
-    const u = FINAL.uniforms; u.tC.value = R.color.texture; u.tA.value = R.out.texture; u.ao.value = fx ? look.ao : 0; u.tint.value.set(look.shade); u.exposure.value = look.exposure ?? 1;
+    const u = FINAL.uniforms; u.tC.value = R.color.texture; u.tA.value = R.out.texture; u.ao.value = fx ? look.ao : 0; u.tint.value.set(look.shade); u.px.value.set(1 / R.color.width, 1 / R.color.height); u.exposure.value = look.exposure ?? 1;
     gl.setRenderTarget(null); R.quad.render(gl);
     gl.getContext().readPixels(0, 0, 1, 1, gl.getContext().RGBA, gl.getContext().UNSIGNED_BYTE, new Uint8Array(4)); // 描き終わるまで待つ
     continueRender(hold);
