@@ -36,6 +36,7 @@ const plan = makePlan(st, BODY_A, {from: 2, to: 4, step: 0.7});    // 部品の�
 - 立つ `standAt(BODY_A, y, z)(t)`、座る `sitAt(BODY_A, 座面から床まで)(t)`（床を書かなければ足をぶら下げる）、ずり落ちる `slideDown(下りの段, BODY_A, from, to, 秒)(t)`。
 - 姿勢は `act`、前の姿勢からは `actFrom` と `k`（0→1）でつなぐ。`actFrom` を書かなければ歩き・立ちの腕から移る。表情も `face` `faceFrom` `faceK`。
 - スカートは `look={{wear: 'skirt', bottom: '#3f4a63', socks: '#f4f1ea'}}`（`bottom` がスカートの色、`socks` がくつ下の色）。見本の色は `SKIRTS`、見本帳は `Human-skirt` `Human-skirtSit` `Human-skirtStairs` `Human-skirtFlat` `Human-skirtSlide`。
+- 男の子の見本は `BOYS`（6人）。髪型 `spiky` `side` `mush` `crop`、`wear: 'shorts'`、`stripe`（しま模様の色）、`overalls`（色。`bottom` とそろえる）、`glasses: 'round' | 'square'`、`hat: 'cap'` と `hatColor`、`freckles`、`bandaid`、`build`（体の幅 0.9〜1.14）を組み合わせる。女の子にも使える。見本帳は `Human-boys` `Human-boysBack` `Human-boysSit` `Human-boysFlat`。
 - 大勢の時は `lite`。`seed` を変えるとまばたきがずれる。
 
 ## 限界

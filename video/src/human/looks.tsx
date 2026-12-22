@@ -2,14 +2,27 @@
 import React from 'react';
 import * as THREE from 'three';
 
-import {Face2, Face2Kind, Hair2, Hair2Style} from '../Person2';
+import {Face2, Face2Kind, Glasses2, Hair2, Hair2Style, Hat, Hat2} from '../Person2';
 
-// short bob long pony curly はこの人の専用の形。ほかの名前は Person2 の髪型をそのまま使う
-export type HairStyle = Hair2Style;
+// short bob long pony curly spiky side mush（丸いおかっぱ） crop（丸刈り）はこの人の専用の形。ほかの名前は Person2 の髪型をそのまま使う
+export type HairStyle = Hair2Style | 'mush' | 'crop';
 export type FaceName = Face2Kind | 'worry' | 'surprise';
-export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean; wear: 'pants' | 'skirt'; socks: string}; // skirt＝ひざ丈のスカート（色は bottom）とくつ下
+export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean; wear: 'pants' | 'skirt' | 'shorts'; socks: string; // skirt・shorts はくつ下つき（色は bottom と socks）
+  // ここから下は個性を出すための物。書かなければ付かない
+  build?: number; // 体の幅（1＝ふつう、0.9＝細め、1.14＝がっしり）
+  stripe?: string; overalls?: string; // しま模様の色、オーバーオールの色（bottom とそろえる）
+  glasses?: 'round' | 'square'; hat?: Hat; hatColor?: string; freckles?: boolean; bandaid?: boolean};
 export const LOOK_A: Look = {hairStyle: 'short', hair: '#2b2320', skin: '#f2d3b8', top: '#eceae4', bottom: '#4d6f9c', shoe: '#8a5333', sleeve: 'short', hood: false, teen: false, wear: 'pants', socks: '#f4f1ea'};
 
+// 男の子の見本6人。髪型・服・小物・体つきで見分けがつくように
+export const BOYS: Partial<Look>[] = [
+  {hairStyle: 'spiky', hair: '#2b2320', top: '#f1ece0', stripe: '#cf5b4a', bottom: '#4d6f9c', wear: 'shorts', bandaid: true},
+  {hairStyle: 'mush', hair: '#4a3024', top: '#e2b85a', bottom: '#4a5a78', shoe: '#5a4636', sleeve: 'long', glasses: 'round', build: 0.92},
+  {hairStyle: 'crop', hair: '#241d1b', top: '#7f9a6a', bottom: '#5a5048', sleeve: 'long', hood: true, build: 1.14, freckles: true},
+  {hairStyle: 'side', hair: '#6d452b', top: '#8fb4d0', bottom: '#d3c19c', shoe: '#6b4a3a', sleeve: 'long', glasses: 'square', build: 0.95},
+  {hairStyle: 'short', hair: '#3a2820', top: '#e08a4e', bottom: '#3f4a63', hat: 'cap', hatColor: '#3f6aa0', hood: true, sleeve: 'long'},
+  {hairStyle: 'curly', hair: '#33241c', skin: '#b97f5c', top: '#f1ece0', stripe: '#5f93a8', bottom: '#4d6f9c', overalls: '#4d6f9c', sleeve: 'long'},
+];
 // スカートの見本4種
 export const SKIRTS: Partial<Look>[] = [
   {hairStyle: 'bob', hair: '#5a3a28', top: '#7fae8e', bottom: '#d8c7a4', shoe: '#6b4a3a', sleeve: 'long', wear: 'skirt'},
@@ -40,12 +53,17 @@ const HX = HEAD_R, HY = HEAD_R, HZ = HEAD_R, HF = HEAD_R / 0.146;
 // 生え際。角度0＝正面、π＝真後ろ
 const LINE: [number, number][] = [[0, 0.4], [0.8, 0.46], [1.15, 0.2], [1.35, 0.08], [1.75, 0.1], [2.0, -0.38], [3.2, -0.5]];
 const PONY: [number, number][] = [[0, 0.52], [0.8, 0.5], [1.2, 0.24], [1.75, 0.12], [2.1, -0.24], [3.2, -0.36]];
+const SPIKY: [number, number][] = [[0, 0.5], [0.8, 0.5], [1.15, 0.24], [1.35, 0.1], [1.75, 0.1], [2.0, -0.3], [3.2, -0.42]];
+const MUSH: [number, number][] = [[0, 0.3], [0.7, 0.3], [1.15, 0.12], [1.5, -0.1], [2.1, -0.3], [3.2, -0.34]];
+const CROP: [number, number][] = [[0, 0.58], [0.75, 0.56], [1.05, 0.3], [1.35, 0.12], [1.75, 0.08], [2.0, -0.22], [3.2, -0.3]];
 const capGeo = (style: HairStyle, lite: boolean) => geo('cap' + style + lite, () => {
   const g = lite ? new THREE.SphereGeometry(1, 26, 20) : new THREE.SphereGeometry(1, 72, 56), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), az = Math.atan2(x, z), front = sm((Math.cos(az) - 0.1) / 0.7);
-    const line = ramp(Math.abs(az), style === 'pony' ? PONY : LINE) + 0.05 * Math.sin(az * 6 + 0.8) * front, tight = style === 'pony' ? 0.55 : 1;
-    const k = sm((y - line) / 0.16), tuft = 0.02 * Math.sin(az * 9 + y * 5) * k, under = 1 - 0.06 * (1 - k);
+    const wave = style === 'crop' ? 0 : style === 'mush' ? 0.012 * Math.sin(az * 14) : style === 'side' ? 0.24 * Math.sin(az * 1.1 + 0.25) : 0.05 * Math.sin(az * 6 + 0.8);
+    const line = ramp(Math.abs(az), {pony: PONY, spiky: SPIKY, side: SPIKY, mush: MUSH, crop: CROP}[style as string] ?? LINE) + wave * front;
+    const tight = style === 'pony' ? 0.55 : style === 'crop' ? 0.62 : style === 'mush' ? 1.35 : style === 'side' ? 1 + 0.5 * front * sm((x + 0.5) / 0.9) : 1;
+    const k = sm((y - line) / 0.16), tuft = (style === 'crop' || style === 'mush' ? 0.004 : 0.02) * Math.sin(az * 9 + y * 5) * k, under = 1 - 0.06 * (1 - k);
     const r = (0.95 + ((0.14 + tuft) * tight) * k + 0.05 * sm((y - 0.3) / 0.7)) * under;
     p.setXYZ(i, x * HX * r, y * HY * r, z * HZ * r - 0.002);
   }
@@ -71,12 +89,36 @@ const curls = Array.from({length: 74}, (_, i) => {
   return {x: r * Math.sin(az), y, z: r * Math.cos(az), az: Math.abs(Math.atan2(Math.sin(az), Math.cos(az))), s: 0.052 + 0.012 * Math.sin(i * 5.1)};
 }).filter((c) => c.y > ramp(c.az, LINE) + 0.12 && (c.az < 1.2 || c.az > 2.35 || c.y > 0.3));
 
+// つんつんの髪。先を丸めた房を頭の丸みに沿って立てる
+const spikeGeo = (lite: boolean) => geo('spike' + lite, () => new THREE.LatheGeometry([[0.0001, -0.3], [0.8, -0.3], [1, 0], [0.9, 0.3], [0.62, 0.75], [0.32, 1.15], [0.12, 1.33], [0.0001, 1.36]].map(([x, y]) => new THREE.Vector2(x, y)), lite ? 8 : 18));
+const spikes = [[0, 0.72, 0.2], [-0.42, 0.68, 0.15], [0.42, 0.68, 0.15], [-0.66, 0.66, -0.05], [0.66, 0.66, -0.05], [-0.3, 0.95, -0.12], [0.3, 0.95, -0.12], [0, 1, -0.45], [-0.7, 0.5, -0.5], [0.7, 0.5, -0.5], [0, 0.55, -0.85], [-0.45, 0.25, -0.88], [0.45, 0.25, -0.88]].map(([x, y, z], i) => {
+  const d = new THREE.Vector3(x, y, z).normalize(), up = d.clone().add(new THREE.Vector3(0.12, 0.45, z > 0 ? 0.35 : -0.1)).normalize();
+  return {p: d.multiplyScalar(HEAD_R * 1.03), q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), s: 0.068 + 0.008 * Math.sin(i * 4)};
+});
+// 顔の丸みの上の点（a＝左右、b＝上下の角度）に置く
+const OnFace: React.FC<{a: number; b: number; r?: number; children: React.ReactNode}> = ({a, b, r = 1, children}) => <group rotation={[0, a, 0]}><group rotation={[-b, 0, 0]}><group position={[0, 0, HEAD_R * r]}>{children}</group></group></group>;
+
+// 野球帽。つばは前へ出し、目にかからないよう少し上向きにかぶる
+const Cap: React.FC<{color: string}> = ({color}) => {
+  const H = HEAD_R, m = matOf(color, 0.85), dark = matOf('#' + new THREE.Color(color).multiplyScalar(0.6).getHexString(), 0.85);
+  return (
+    <group rotation={[-0.2, 0, 0]}>
+      <mesh material={m} castShadow><sphereGeometry args={[H * 1.13, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.43]} /></mesh>
+      <mesh position={[0, H * 0.3, H * 1.02]} rotation={[0.42, 0, 0]} scale={[H * 0.72, H * 0.05, H * 0.66]} material={dark} castShadow><sphereGeometry args={[1, 32, 14]} /></mesh>
+      <group rotation={[-0.66, 0, 0]}><mesh position={[0, 0, H * 1.12]} scale={[H * 0.2, H * 0.2, H * 0.035]} material={matOf('#f4f1ea', 0.9)}><sphereGeometry args={[1, 24, 14]} /></mesh></group>
+      <mesh position={[0, H * 1.13, 0]} scale={[H * 0.09, H * 0.05, H * 0.09]} material={dark}><sphereGeometry args={[1, 14, 10]} /></mesh>
+    </group>
+  );
+};
+
 const Hair: React.FC<{look: Look; lite: boolean; sway: number}> = ({look, lite, sway}) => {
-  const m = matOf(look.hair, 0.7), st = look.hairStyle;
+  const m = matOf(look.hair, 0.7), st = look.hairStyle, hat = !!look.hat && look.hat !== 'none' && look.hat !== 'headband';
+  if (hat && !['bob', 'long', 'pony'].includes(st)) return <mesh geometry={capGeo('crop', lite)} material={m} castShadow />; // 帽子の下はぺたんこ
   return (
     <group>
-      <mesh geometry={capGeo(st === 'pony' ? 'pony' : 'short', lite)} material={m} castShadow />
+      <mesh geometry={capGeo(['pony', 'spiky', 'side', 'mush', 'crop'].includes(st) ? st : 'short', lite)} material={m} castShadow />
       {st === 'short' && <mesh geometry={ball(lite)} material={m} position={[-0.03, HEAD_R * 1.16, 0.01]} rotation={[0.2, 0, 0.75]} scale={[0.016, 0.055, 0.02]} castShadow />}
+      {st === 'spiky' && spikes.map((c, i) => <mesh key={i} geometry={spikeGeo(lite)} material={m} position={c.p} quaternion={c.q} scale={[c.s, c.s * 1.05, c.s]} castShadow />)}
       {(st === 'bob' || st === 'long') && <mesh geometry={dropGeo(st, lite)} material={m} castShadow />}
       {st === 'curly' && curls.map((c, i) => <mesh key={i} geometry={ball(true)} material={m} position={[c.x * HX * 1.07, c.y * HY * 1.07, c.z * HZ * 1.07]} scale={c.s} castShadow />)}
       {st === 'pony' && (
@@ -92,7 +134,7 @@ const Hair: React.FC<{look: Look; lite: boolean; sway: number}> = ({look, lite, 
 // ---- 顔。目・まゆ・口は Person2 と同じ部品なので、今までの人と同じ顔になる ----
 const KIND = (f: FaceName): Face2Kind => (f === 'worry' ? 'worried' : f === 'surprise' ? 'surprised' : f === 'focus' ? 'thinking' : f);
 const blush = (skin: string) => '#' + new THREE.Color(skin).lerp(new THREE.Color('#e8776a'), 0.32).getHexString(); // ほお
-const OWN: HairStyle[] = ['short', 'bob', 'long', 'pony', 'curly'];
+const OWN: HairStyle[] = ['short', 'bob', 'long', 'pony', 'curly', 'spiky', 'side', 'mush', 'crop'];
 
 export const Head: React.FC<{look: Look; face?: FaceName; faceFrom?: FaceName; faceK?: number; t: number; seed?: number; lite?: boolean; sway?: number; eyes?: [number, number]}> = ({look, face = 'smile', faceFrom, faceK = 1, t, seed = 0, lite = false, sway = 0, eyes}) => {
   const skin = matOf(look.skin, 0.7), H = HEAD_R, bt = (t + seed * 1.37) % 3.7;
@@ -101,7 +143,11 @@ export const Head: React.FC<{look: Look; face?: FaceName; faceFrom?: FaceName; f
   return (
     <group>
       <mesh geometry={ball(lite)} scale={H} material={skin} castShadow receiveShadow />
-      {OWN.includes(look.hairStyle) ? <Hair look={look} lite={lite} sway={sway} /> : <Hair2 style={look.hairStyle} H={H} color={look.hair} />}
+      {OWN.includes(look.hairStyle) ? <Hair look={look} lite={lite} sway={sway} /> : <Hair2 style={look.hairStyle as Hair2Style} H={H} color={look.hair} />}
+      {look.hat && look.hat !== 'none' && (look.hat === 'cap' ? <Cap color={look.hatColor ?? '#3f6aa0'} /> : <group scale={1.03}><Hat2 kind={look.hat} H={H} color={look.hatColor} /></group>)}
+      {look.glasses && <group><Glasses2 H={H * 1.05} kind={look.glasses} />{[1, -1].map((s) => <group key={s} scale={[s, 1, 1]}><mesh rotation={[Math.PI / 2, 0, 0.12]} position={[0, H * 0.02, 0]} material={matOf('#3a3f48', 0.4)}><torusGeometry args={[H * 1.075, H * 0.022, 6, 24, 0.82]} /></mesh></group>)}</group>}
+      {look.freckles && [1, -1].flatMap((s) => [[0.42, -0.2], [0.55, -0.15], [0.52, -0.28]].map(([a, b], i) => <OnFace key={s * (i + 1)} a={s * a} b={b} r={1.025}><mesh geometry={ball(true)} scale={[0.006, 0.006, 0.0025]} material={matOf('#c58a68', 0.95)} /></OnFace>))}
+      {look.bandaid && <OnFace a={-0.62} b={-0.3} r={1.03}><group rotation={[0, 0, 0.45]}><mesh geometry={pill(0.017, 0.045, lite)} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.35]} material={matOf('#8fc3dc', 0.95)} /><mesh position={[0, 0, 0.0035]} material={matOf('#e9f3f7', 0.95)}><boxGeometry args={[0.024, 0.026, 0.006]} /></mesh></group></OnFace>}
       <Face2 kind={kind} H={H} t={t} look={eyes} blink={blink} brow={look.hair} skin={look.skin} />
       {[1, -1].map((s) => <mesh key={s} geometry={ball(lite)} position={[s * H * 0.56, -H * 0.2, H * 0.785]} rotation={[0.2, s * 0.62, 0]} scale={[H * 0.13, H * 0.08, H * 0.03]} material={matOf(blush(look.skin), 0.95)} />)}
       <mesh geometry={ball(lite)} position={[0, -H * 0.12, H]} scale={[H * 0.075, H * 0.06, H * 0.06]} material={skin} />
