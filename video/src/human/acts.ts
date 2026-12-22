@@ -3,7 +3,8 @@
 import type {Vec} from './footplan';
 export type ActName = 'think' | 'headHold' | 'celebrate' | 'lookUp' | 'hips' | 'readBook' | 'phone' | 'point' | 'cane';
 type Arm = {p: Vec; pole: Vec; f: Vec; th: Vec; hand?: 'loose' | 'fist' | 'point' | 'open'};
-type Act = {arms: [Arm | null, Arm | null]; trunk?: number; head?: number; roll?: number; bounce?: number; move?: (t: number, i: number) => Vec};
+// 場面側で毎コマ計算した姿勢を渡すときもこの形
+export type Act = {arms: [Arm | null, Arm | null]; trunk?: number; head?: number; roll?: number; bounce?: number; move?: (t: number, i: number) => Vec};
 const both = (a: Arm): [Arm, Arm] => [a, a];
 export const ACTS: Record<ActName, Act> = {
   think: {arms: [{p: [-0.03, -0.05, 0.2], pole: [1, -0.7, 0.1], f: [-1, 0.05, 0.1], th: [0, 1, 0.2]}, {p: [0.03, 0.1, 0.21], pole: [0.5, -1, 0.2], f: [-0.25, 1, -0.05], th: [-0.6, 0.1, -0.7], hand: 'fist'}], trunk: 0.04, head: 0.12, roll: 0.03},

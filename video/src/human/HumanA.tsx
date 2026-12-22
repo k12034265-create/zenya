@@ -4,7 +4,7 @@ import React from 'react';
 import * as THREE from 'three';
 import {Body, Pose, Vec, knee} from './footplan';
 import {Book, FaceName, HEAD_R, Hand, Head, LOOK_A, Look, Phone, cl, matOf, ramp} from './looks';
-import {ActName, ACTS} from './acts';
+import {Act, ActName, ACTS} from './acts';
 import {Leg, skirtGeo} from './skirt';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -115,11 +115,12 @@ const ankle = (f: Pose['feet'][0], s: number): Vec => {
 export type HumanProps = {
   pose: Pose; t: number; look?: Partial<Look>; lite?: boolean; seed?: number;
   // 姿勢。k（0→1）で from（なければ歩き・立ちの腕）から移る
-  act?: ActName; actFrom?: ActName; k?: number;
+  act?: ActName | Act; actFrom?: ActName | Act; k?: number;
   face?: FaceName; faceFrom?: FaceName; faceK?: number;
   eyes?: [number, number]; // 目線（左右・上下、-1〜1）
   turn?: number; // 顔だけ左右へ向ける（+ が本人の左）
 };
+const actOf = (a?: ActName | Act) => (typeof a === 'string' ? ACTS[a] : a);
 type Arm = {q1: THREE.Quaternion; q2: THREE.Quaternion; qW: THREE.Quaternion};
 const DOWN = V(0, -1, 0), UP = 0.205, LO = 0.185; // 上腕・前腕
 
@@ -128,7 +129,7 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
   const MT = {skin: matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), sock: matOf(L.socks, 0.95), stripe: matOf(L.stripe ?? L.top, 0.9), over: matOf(L.overalls ?? L.bottom, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
   const parts = React.useMemo(() => {
     SEG = lite ? 12 : 28; FINE = lite ? 0.35 : 1;
-    const A1 = act ? ACTS[act] : undefined, A0 = actFrom ? ACTS[actFrom] : undefined, k1 = sm(ak), wT = (q: 'trunk' | 'head' | 'bounce' | 'roll') => (A0?.[q] ?? 0) * (1 - k1) + (A1?.[q] ?? 0) * k1;
+    const A1 = actOf(act), A0 = actOf(actFrom), k1 = sm(ak), wT = (q: 'trunk' | 'head' | 'bounce' | 'roll') => (A0?.[q] ?? 0) * (1 - k1) + (A1?.[q] ?? 0) * k1;
     const W1 = (L.teen ? 0.92 : 1) * (L.build ?? 1); // 高校生は肩と胴を少し細く、頭を少し大きく
     const breathe = Math.sin(t * 1.9) * 0.002;
     // 動きは腰から始まり、胸・腕・頭の順に少し遅れて伝わる
@@ -187,7 +188,7 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
       const fq1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-a1, 0, s * (0.13 + 0.05 * dn), 'ZXY')), fq2 = fq1.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-el, 0, -s * 0.1)));
       const walk: Arm = {q1: fq1, q2: fq2, qW: fq2.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(wr, 0, s * 0.06)))};
       // 決まった姿勢：手首の場所を胸の座標で決め、ひじは逆算する
-      const target = (A?: (typeof ACTS)[ActName]): Arm => {
+      const target = (A?: Act): Arm => {
         const h = A?.arms[i]; if (!h) return walk;
         const m = ([x, y, z]: Vec) => V(x * s, y, z), mv = A!.move ? A!.move(t, i) : [0, 0, 0] as Vec;
         const inv = qC.clone().invert(), o = sh.clone().sub(chest).applyQuaternion(inv), p = m([h.p[0] * W1 + mv[0], h.p[1] + mv[1], h.p[2] + mv[2]]), d = p.clone().sub(o), len = d.length(), max = (UP + LO) * 0.985;
@@ -229,7 +230,7 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
       {parts.arms.map((a, i) => (
         <group key={i}>
           <Mesh g={a.skin} m={MT.skin} /><Mesh g={a.slv} m={MT.tee} />
-          <group position={a.w} quaternion={a.q}><group scale={1.12}><Hand s={a.s} skin={MT.skin} lite={lite} shape={act && ak > 0.5 ? ACTS[act].arms[i]?.hand : undefined} /></group>{i === 1 && act === 'phone' && ak > 0.3 && <Phone />}</group>
+          <group position={a.w} quaternion={a.q}><group scale={1.12}><Hand s={a.s} skin={MT.skin} lite={lite} shape={ak > 0.5 ? actOf(act)?.arms[i]?.hand : undefined} /></group>{i === 1 && act === 'phone' && ak > 0.3 && <Phone />}</group>
         </group>
       ))}
       {parts.shoes.map((s, i) => <group key={i} position={s.p} rotation={[0, (i ? -1 : 1) * OUT, 0]} name={`shoe${i}`}><Mesh g={s.up} m={MT.shoe} /><Mesh g={s.so} m={MT.sole} /></group>)}
