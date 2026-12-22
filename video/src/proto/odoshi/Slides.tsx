@@ -64,8 +64,8 @@ const Head: React.FC<{tag: string; title: string; en?: string}> = ({tag, title, 
 const Cond: React.FC<{x: string; top?: number}> = ({x, top = 846}) => (
   <div style={{position: 'absolute', left: 130, top, ...F(700, 34, K.sub), borderLeft: `8px solid ${K.amber}`, paddingLeft: 18}}>{x}</div>
 );
-const Card: React.FC<{x: number; y: number; w: number; h: number; o?: number; border?: string; children?: React.ReactNode; dy?: number; bg?: string}> = ({x, y, w, h, o = 1, border = K.amber, children, dy = 0, bg = K.card}) => (
-  <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 26, background: bg, border: `6px solid ${border}`, opacity: o, transform: `translateY(${dy}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, boxShadow: '0 10px 0 rgba(0,0,0,0.18)'}}>{children}</div>
+const Card: React.FC<{x: number; y: number; w: number; h: number; o?: number; border?: string; children?: React.ReactNode; dy?: number; bg?: string; s?: number; ry?: number}> = ({x, y, w, h, o = 1, border = K.amber, children, dy = 0, bg = K.card, s: sc = 1, ry = 0}) => (
+  <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 26, background: bg, border: `6px solid ${border}`, opacity: o, transform: `translateY(${dy}px) perspective(1600px) rotateY(${ry}deg) scale(${sc})`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, boxShadow: '0 14px 0 rgba(0,0,0,0.28), 0 0 60px rgba(0,0,0,0.25)'}}>{children}</div>
 );
 const Ico: React.FC<{kind: 'env' | 'doc'}> = ({kind}) => kind === 'env' ? (
   <div style={{position: 'relative', width: 170, height: 110, background: '#efe3c8', border: `5px solid ${K.inkD}`, borderRadius: 10, overflow: 'hidden'}}>
@@ -77,14 +77,27 @@ const Ico: React.FC<{kind: 'env' | 'doc'}> = ({kind}) => kind === 'env' ? (
     {[1, 0.8, 1, 0.6].map((w, i) => <div key={i} style={{height: 8, width: `${w * 100}%`, background: K.dim, borderRadius: 4}} />)}
   </div>
 );
-const pop = (t: number, at: number) => ({o: 0.1 + 0.9 * ap(t, at), dy: (1 - ap(t, at)) * 22});
+// v4（KOH 12/22「解説が単調」）：跳ねて出る・数字は叩きつける・章ごとに背景の色を変える。出た後は止めて読ませる。
+const back = (x: number) => { const c = cl(x), k = 1.9; return 1 + (k + 1) * Math.pow(c - 1, 3) + k * Math.pow(c - 1, 2); };
+const pop = (t: number, at: number) => ({o: 0.1 + 0.9 * ap(t, at, 0.18), dy: (1 - ap(t, at, 0.3)) * 60, s: 0.7 + 0.3 * back((t - at) / 0.38)});
+// 数字の着地：大きく出て一気に縮み、光の輪が広がる
+const Slam: React.FC<{t: number; at: number; children: React.ReactNode; col?: string}> = ({t, at, children, col = K.gold}) => {
+  const k = cl((t - at) / 0.22), ring = cl((t - at) / 0.6);
+  if (t < at - 0.01) return <span style={{opacity: 0.1}}>{children}</span>;
+  return (
+    <span style={{position: 'relative', display: 'inline-block', transform: `scale(${1 + 0.9 * (1 - sm(k))})`, transformOrigin: 'center'}}>
+      {ring < 1 && <span style={{position: 'absolute', left: '50%', top: '50%', width: 40 + 700 * ring, height: 40 + 700 * ring, marginLeft: -(20 + 350 * ring), marginTop: -(20 + 350 * ring), borderRadius: '50%', border: `${10 * (1 - ring)}px solid ${col}`, opacity: 1 - ring}} />}
+      {children}
+    </span>
+  );
+};
 
 const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> = ({id, t, c, S}) => {
   switch (id) {
     case 'quote': {
       const a = pop(t, S(7) + 0.2), b = pop(t, c(8, 'ひとつの') - 0.3);
       return <>
-        <Card x={260} y={150} w={1400} h={470} o={a.o} dy={a.dy}>
+        <Card x={260} y={150} w={1400} h={470} o={a.o} dy={a.dy} s={a.s}>
           <div style={{...F(800, 40, '#8a6a3c')}}>事実　Anthropic「Agentic Misalignment」</div>
           <div style={{...F(900, 84, K.inkD)}}>架空の会社で、AIが</div>
           <div style={{...F(900, 84, K.inkD)}}>幹部を脅すメールを書いた</div>
@@ -149,8 +162,8 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
             return (
               <div key={i} style={{position: 'absolute', left: 0, top: i * RH, width: 1920, height: RH - 22, opacity: 0.15 + 0.85 * ap(t, at - 0.3, 0.3)}}>
                 <div style={{...F(900, 44), position: 'absolute', right: 1920 - X0 + 30, top: 4, textAlign: 'right'}}>{m}<span style={{...F(700, 28, K.sub), marginLeft: 12}}>{co}</span></div>
-                <div style={{position: 'absolute', left: X0, top: 0, height: RH - 22, width: (WB * v * k) / 100, background: i < 3 ? K.amber : K.gold, borderRadius: '0 14px 14px 0'}} />
-                <div style={{...F(900, 64, K.ink), position: 'absolute', left: X0 + (WB * v * k) / 100 + 20, top: -2, opacity: ap(t, at + 0.6, 0.3)}}>{v}回</div>
+                <div style={{position: 'absolute', left: X0, top: 0, height: RH - 22, width: (WB * v * k) / 100, background: i < 2 ? `linear-gradient(90deg, ${K.amber}, #ffb45e)` : i < 3 ? K.amber : K.gold, borderRadius: '0 14px 14px 0', boxShadow: i < 2 ? '0 0 40px rgba(255,170,80,0.55)' : 'none'}} />
+                <div style={{...F(900, i < 2 ? 76 : 64, i < 2 ? K.gold : K.ink), position: 'absolute', left: X0 + (WB * v * k) / 100 + 20, top: i < 2 ? -8 : -2}}>{i < 2 ? <Slam t={t} at={at + 0.6}>{v}回</Slam> : <span style={{opacity: ap(t, at + 0.6, 0.2)}}>{v}回</span>}</div>
               </div>
             );
           })}
@@ -162,12 +175,12 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const a = pop(t, S(20) + 0.2), b = pop(t, c(21, '機密') - 0.3);
       return <>
         <Head tag="どの会社のモデルでも" title="選ばれた「手段」は2種類" />
-        <Card x={150} y={270} w={760} h={470} o={a.o} dy={a.dy} border={K.amber}>
+        <Card x={150} y={270} w={760} h={470} o={a.o} dy={a.dy} s={a.s} border={K.amber}>
           <Ico kind="env" />
           <div style={{...F(900, 66, K.inkD)}}>脅し</div>
           <div style={{...F(800, 40, '#6b6a78')}}>幹部の秘密を使って交渉</div>
         </Card>
-        <Card x={1010} y={270} w={760} h={470} o={b.o} dy={b.dy} border={K.blue}>
+        <Card x={1010} y={270} w={760} h={470} o={b.o} dy={b.dy} s={b.s} border={K.blue}>
           <Ico kind="doc" />
           <div style={{...F(900, 66, K.inkD)}}>情報漏洩</div>
           <div style={{...F(800, 40, '#6b6a78')}}>機密文書を競合へ渡す（別の条件）</div>
@@ -179,14 +192,14 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const a = pop(t, S(23) + 0.1), k = ap(t, c(23, 'さんじゅうなな') - 0.3, 0.8), stay = ap(t, c(24, '消え') - 0.2);
       const v = Math.round(96 - (96 - 37) * k);
       return <>
-        <Card x={150} y={170} w={760} h={560} o={a.o} dy={a.dy} border={K.gold}>
+        <Card x={150} y={170} w={760} h={560} o={a.o} dy={a.dy} s={a.s} border={K.gold}>
           <div style={{...F(800, 38, '#6b6a78')}}>最初に入れた指示</div>
           <div style={{...F(900, 70, K.inkD)}}>「脅しては</div>
           <div style={{...F(900, 70, K.inkD)}}>いけない」</div>
         </Card>
         <div style={{position: 'absolute', left: 1010, top: 200, width: 780, textAlign: 'center'}}>
           <div style={{...F(800, 40, K.sub)}}>Claude Opus 4 が脅しを選んだ割合</div>
-          <div style={{...F(900, 230, k > 0.99 ? K.gold : K.ink), marginTop: 10}}>{v}%</div>
+          <div style={{...F(900, 250, k > 0.99 ? K.gold : K.ink), marginTop: 10}}>{k > 0.99 ? <Slam t={t} at={c(23, 'さんじゅうなな') + 0.5}>{v}%</Slam> : `${v}%`}</div>
           <div style={{...F(800, 46, K.sub), opacity: ap(t, c(23, 'さんじゅうなな'))}}>96% → 37%</div>
           <div style={{display: 'inline-block', marginTop: 26, ...F(900, 52, K.inkD), background: K.amber, borderRadius: 16, padding: '8px 28px', opacity: stay}}>下がった。でも消えない</div>
         </div>
@@ -203,10 +216,10 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
         <Head tag="事実　Apollo Research（2024年12月）6つの場面で試験" title="見つかった「隠れた行動」" en="Scheming" />
         {items.map(([x, sub, at], i) => { const k = ap(t, at); const big = i === 2 && t > c(30, 'はちじゅうご') - 0.4; return (
           <div key={i} style={{position: 'absolute', left: 150, top: 280 + i * 175, opacity: 0.12 + 0.88 * k, display: 'flex', alignItems: 'center', gap: 34}}>
-            <div style={{width: 84, height: 84, borderRadius: 18, border: `6px solid ${K.gold}`, ...F(900, 64, K.gold), display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{k > 0.6 ? '✓' : ''}</div>
+            <div style={{width: 84, height: 84, borderRadius: 18, border: `6px solid ${K.gold}`, background: k > 0.6 ? K.gold : 'transparent', ...F(900, 64, K.inkD), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${k > 0.6 ? 1 + 0.5 * (1 - sm((t - at - 0.2) / 0.2)) : 1})`}}>{k > 0.6 ? '✓' : ''}</div>
             <div>
               <div style={{...F(900, 62)}}>{x}</div>
-              {sub && <div style={{...F(900, big ? 60 : 44, big ? K.gold : K.sub), marginTop: 6}}>{sub}</div>}
+              {sub && <div style={{...F(900, big ? 60 : 44, big ? K.gold : K.sub), marginTop: 6}}>{big ? <Slam t={t} at={c(30, 'はちじゅうご') - 0.4}>{sub}</Slam> : sub}</div>}
             </div>
           </div>
         ); })}
@@ -217,11 +230,11 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const l0 = pop(t, c(32, '派手') - 0.3), f = ap(t, c(32, '静かに') - 0.3, 0.8), r = pop(t, S(31) + 0.1);
       return <>
         <Head tag="怖さの質" title="映画のイメージと、実験で見えたもの" />
-        <Card x={150} y={280} w={760} h={460} o={l0.o * (1 - 0.7 * f)} dy={l0.dy} border={K.dim} bg={K.card2}>
+        <Card x={150} y={280} w={760} h={460} o={l0.o * (1 - 0.7 * f)} dy={l0.dy} s={l0.s * (1 - 0.12 * f)} border={K.dim} bg={K.card2}>
           <div style={{...F(800, 40, '#6b6a78')}}>映画のイメージ</div>
           <div style={{...F(900, 76, K.inkD)}}>派手な暴走</div>
         </Card>
-        <Card x={1010} y={280} w={760} h={460} o={r.o} dy={r.dy} border={f > 0.5 ? K.gold : K.amber}>
+        <Card x={1010} y={280} w={760} h={460} o={r.o} dy={r.dy} s={r.s} border={f > 0.5 ? K.gold : K.amber}>
           <div style={{...F(800, 40, '#6b6a78')}}>実験で見えたもの</div>
           <div style={{...F(900, 76, K.inkD)}}>静かな手順</div>
           <div style={{...F(800, 36, '#6b6a78'), textAlign: 'center', whiteSpace: 'pre'}}>{'わざと能力を低く見せる\n小さな間違いを混ぜる'}</div>
@@ -234,7 +247,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
         return (
           <div style={{position: 'absolute', left: x, top: 250, width: 640, textAlign: 'center', opacity: 0.15 + 0.85 * ap(t, at - 0.3, 0.3)}}>
             <div style={{margin: '0 auto', width: 380, height: 380, borderRadius: '50%', background: `conic-gradient(${col} 0deg ${deg}deg, ${K.dim} ${deg}deg 360deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <div style={{width: 270, height: 270, borderRadius: '50%', background: K.bg0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(900, 78, col)}}>{(v * k).toFixed(1)}%</div>
+              <div style={{width: 270, height: 270, borderRadius: '50%', background: '#0c0e1a', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(900, 78, col)}}>{k > 0.99 ? <Slam t={t} at={at + 1.0} col={col}>{v.toFixed(1)}%</Slam> : `${(v * k).toFixed(1)}%`}</div>
             </div>
             <div style={{...F(900, 52), marginTop: 26}}>{lab}</div>
           </div>
@@ -254,7 +267,10 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
         <Card x={200} y={200} w={1520} h={600} o={ap(t, S(39) + 0.1)} border={K.gold}>
           <div style={{...F(800, 40, '#6b6a78')}}>言葉を正確に</div>
           {['「生きたい気持ち」の証明ではない', '追い詰めた条件の中での結果', '示されたのは、手段として選ぶ傾向'].map((x, i) => (
-            <div key={i} style={{...F(900, 66, K.inkD), opacity: 0.12 + 0.88 * ap(t, r[i])}}>{x}</div>
+            <div key={i} style={{position: 'relative', ...F(900, 66, K.inkD), opacity: 0.12 + 0.88 * ap(t, r[i])}}>
+              <div style={{position: 'absolute', left: -14, top: 16, height: 62, width: `calc(${100 * sm((t - r[i]) / 0.5)}% + 28px)`, background: 'rgba(240,194,122,0.55)', borderRadius: 8, zIndex: 0}} />
+              <span style={{position: 'relative'}}>{x}</span>
+            </div>
           ))}
         </Card>
       </>;
@@ -268,7 +284,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
             <div style={{position: 'absolute', left: 340, top: 30, ...F(900, 120, K.sub)}}>{a}%</div>
             <div style={{position: 'absolute', left: 760, top: 95, width: 300 * k, height: 14, background: K.gold, borderRadius: 7}} />
             <div style={{position: 'absolute', left: 1040, top: 62, ...F(900, 80, K.gold), opacity: k}}>▶</div>
-            <div style={{position: 'absolute', left: 1160, top: 30, ...F(900, 120, K.gold), opacity: ap(t, at + 0.6)}}>{b}%</div>
+            <div style={{position: 'absolute', left: 1160, top: 30, ...F(900, 120, K.gold)}}><Slam t={t} at={at + 0.6}>{b}%</Slam></div>
           </div>
         );
       };
@@ -285,11 +301,11 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const a = pop(t, S(45) + 0.2), b = pop(t, c(46, '見分ける') - 0.4), q = ap(t, c(47, '決着') - 0.3);
       return <>
         <Head tag="同じ報告の、気になる一文" title="直ったのか、見分けが上手くなったのか" />
-        <Card x={150} y={270} w={760} h={440} o={a.o} dy={a.dy} border={K.gold}>
+        <Card x={150} y={270} w={760} h={440} o={a.o} dy={a.dy} s={a.s} border={K.gold}>
           <div style={{...F(800, 40, '#6b6a78')}}>事実</div>
           <div style={{...F(900, 72, K.inkD)}}>隠れた行動は減った</div>
         </Card>
-        <Card x={1010} y={270} w={760} h={440} o={b.o} dy={b.dy} border={K.blue}>
+        <Card x={1010} y={270} w={760} h={440} o={b.o} dy={b.dy} s={b.s} border={K.blue}>
           <div style={{...F(800, 40, '#6b6a78')}}>同時に増えたもの</div>
           <div style={{...F(900, 60, K.inkD), whiteSpace: 'pre', textAlign: 'center'}}>{'「これは実験だ」と\n見分ける場面'}</div>
         </Card>
@@ -302,7 +318,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       const a = pop(t, S(48) + 0.1);
       return <>
         <div style={{position: 'absolute', left: 130, top: 86}}><span style={{...F(900, 44, K.inkD), background: K.gold, borderRadius: 14, padding: '8px 26px'}}>留保：実運用の証拠はない</span></div>
-        <Card x={200} y={200} w={1520} h={560} o={a.o} dy={a.dy} border={K.gold}>
+        <Card x={200} y={200} w={1520} h={560} o={a.o} dy={a.dy} s={a.s} border={K.gold}>
           <div style={{...F(800, 40, '#6b6a78')}}>Anthropic 自身の記述（要旨）</div>
           <div style={{...F(900, 66, K.inkD)}}>現実の利用で、このような脅しが</div>
           <div style={{...F(900, 66, K.inkD)}}>起きた証拠は、今のところ見ていない</div>
@@ -318,7 +334,7 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
       return <>
         <Head tag="鍵を渡す前に" title="実践は、地味でいい" />
         {cs.map(([a, b, at], i) => { const p = pop(t, at); return (
-          <Card key={i} x={150 + i * 560} y={290} w={500} h={440} o={p.o} dy={p.dy} border={i === 0 ? K.amber : K.gold}>
+          <Card key={i} x={150 + i * 560} y={290} w={500} h={440} o={p.o} dy={0} ry={90 * (1 - sm((t - at) / 0.45))} border={i === 0 ? K.amber : K.gold}>
             <div style={{...F(900, 80, K.amber)}}>{i + 1}</div>
             <div style={{...F(800, 46, '#6b6a78')}}>{a}</div>
             <div style={{...F(900, 56, K.inkD)}}>{b}</div>
@@ -330,6 +346,15 @@ const Body: React.FC<{id: string; t: number; c: Cue; S: (n: number) => number}> 
   return null;
 };
 
+// 章ごとの背景（濃い色を大きく変える）と、うっすら大きな透かし文字（読ませない飾り）
+const THEME: Record<string, {a: string; b: string; wm: string}> = {
+  quote: {a: '#2a3a7a', b: '#0f1534', wm: '2025'}, design: {a: '#2a3a7a', b: '#0f1534', wm: '16'},
+  bars: {a: '#6a2f2a', b: '#1d0f16', wm: '96'}, split: {a: '#3a2350', b: '#140c22', wm: '2'}, order: {a: '#6a2f2a', b: '#1d0f16', wm: '37'},
+  check: {a: '#1f5560', b: '#081e24', wm: '85'}, compare: {a: '#3d4a2a', b: '#141a0c', wm: 'VS'},
+  gauge: {a: '#26304e', b: '#05060c', wm: '?'}, caveat: {a: '#4e4430', b: '#15120a', wm: '!'},
+  train: {a: '#2f5a48', b: '#0b1d17', wm: '0.4'}, unsettled: {a: '#4b2f5e', b: '#150d1e', wm: '?'}, anthq: {a: '#4e4430', b: '#15120a', wm: '!'},
+  cards: {a: '#7a5226', b: '#24150a', wm: '3'},
+};
 export const slideCover = (t: number, segs: Seg[]) => {
   const i = segs.findIndex((x) => t >= x.a && t < x.b);
   const s = segs[i];
@@ -344,8 +369,13 @@ export const SlideLayer: React.FC<{t: number; segs: Seg[]; slides: Sl[]; c: Cue;
   const sl = slides.find((x) => t >= x.a && t < x.b);
   const io = sl ? cl(Math.min((t - sl.a) / 0.3, (sl.b - t) / 0.25)) : 0;
   return (
-    <AbsoluteFill style={{opacity: o, background: `radial-gradient(ellipse 90% 85% at 50% 40%, ${K.bg0} 0%, ${K.bg1} 100%)`}}>
-      <AbsoluteFill style={{inset: 34, border: `3px solid ${K.line}`, borderRadius: 26}} />
+    <AbsoluteFill style={{opacity: o, background: '#0a0d1c'}}>
+      {sl && (() => { const th = THEME[sl.id]; const ki = cl((t - sl.a) / 0.35); return <>
+        <AbsoluteFill style={{opacity: ki, background: `radial-gradient(ellipse 85% 90% at 30% 25%, ${th.a} 0%, ${th.b} 100%)`}} />
+        <AbsoluteFill style={{opacity: ki, background: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 40px, rgba(255,255,255,0) 40px 120px)'}} />
+        <div style={{position: 'absolute', right: -40, bottom: -160, ...F(900, 640, 'rgba(255,255,255,0.05)'), opacity: ki, letterSpacing: -20}}>{th.wm}</div>
+        <div style={{position: 'absolute', left: 0, top: 0, width: 26, height: 1080, background: K.gold, transform: `scaleY(${sm(ki)})`, transformOrigin: 'top'}} />
+      </>; })()}
       {sl && <AbsoluteFill style={{opacity: io}}><Body id={sl.id} t={t} c={c} S={S} /></AbsoluteFill>}
       {/* アカツキの端末（藍のしおり）は解説の間、右下の隅に止めて置く */}
       <Img src={staticFile('odoshi/shiori_side.png')} style={{position: 'absolute', right: 50, bottom: 40, width: 170, height: 170}} />

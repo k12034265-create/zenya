@@ -15,6 +15,7 @@ import {V3, cl, sm, ip} from '../thanks/Kit';
 import {Shiori, POSE, mixPose} from '../thanks/Shiori';
 import {Room, Desk, Outside, CamLight, Envelope, KeyHeld, Screen, DESK_Y, MON, ROBOT_HOME, ENV2, TRAY, CAM_LIGHT} from './Office';
 import {makeSegs, SlideLayer, slideCover, Seg} from './Slides';
+import {Hall, Aisle, Watch, EYES} from './Stages';
 
 export const FPS = 30;
 type Cam = {p: V3; l: V3; fov?: number};
@@ -46,7 +47,7 @@ const splitLong = (x: string): string[] => {
   if (SUB(x).length <= MAXC + 2) return [x];
   const mid = x.length / 2;
   let best = -1;
-  for (let i = 4; i < x.length - 4; i++) if ('はがをにでとものへ'.includes(x[i]) && !/[ァ-ヴー・]/.test(x[i - 1]) && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
+  for (let i = 4; i < x.length - 4; i++) if ('はがをにでとものへ'.includes(x[i]) && !/[ァ-ヴー・]/.test(x[i - 1]) && !/[っッー]/.test(x[i + 1]) && (best < 0 || Math.abs(i + 1 - mid) < Math.abs(best - mid))) best = i + 1;
   if (best < 0) best = Math.round(mid);
   return [...splitLong(x.slice(0, best)), ...splitLong(x.slice(best))];
 };
@@ -185,6 +186,15 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const screensK = n === 20 ? ip(t, [seg.a + 0.5, c(52, 'メール') + 0.3], [0, 1]) : 0;
   const camOn = n === 14 ? ip(t, [c(33, 'ここ') - 0.2, c(33, 'ここ') + 0.4], [0, 1]) : n === 15 ? 1 : 0;
 
+  // ---- 部屋の外の舞台（v4、KOH 12/22「ほとんど部屋だけ」） ----
+  const world: 'room' | 'hall' | 'aisle' | 'watch' = n === 7 || n === 10 ? 'hall' : n === 12 ? 'aisle' : n === 14 ? 'watch' : 'room';
+  const hallLit = n === 7 ? ip(t, [seg.a + 0.3, seg.b - 0.4], [0, 1]) : 1;
+  const letter = n === 10 ? ip(t, [seg.a + 0.4, seg.a + 1.9], [0, 1]) : 0;
+  const look = n === 10 ? ip(t, [seg.a + 2.0, seg.a + 3.0], [0, 1]) : 0;
+  const walkZ = n === 12 ? ip(t, [seg.a, seg.b], [-0.3, -12.5]) : 0;
+  const eyes = n === 14 ? ip(t, [c(33, 'ここ') - 0.4, c(33, 'ここ') + 2.2, c(34, '答え') - 0.6, c(34, '答え') + 0.4], [0, EYES, EYES, 0]) : 0;
+  const reach = n === 14 ? ip(t, [c(34, '答え') + 0.2, c(34, '答え') + 1.4], [0, 1]) : 0;
+
   // ---- カメラ（演出の区間だけ動かす） ----
   const robotEye: V3 = [rAt[0], DESK_Y + 0.2, rAt[2]];
   let cam: Cam = {p: [0, 1.4, 1.6], l: [0, 1.0, -1.3]};
@@ -192,11 +202,13 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   if (n === 2) cam = dolly([1.05, 1.08, -0.5], [0.85, 1.06, -0.62], [0.2, 0.98, -1.35], [0.22, 0.98, -1.38], k, 40);
   if (n === 3) cam = dolly([0.95, 1.42, -0.05], [0.88, 1.3, -0.2], [0.45, DESK_Y + 0.08, -1.05], [0.47, DESK_Y + 0.1, -1.05], k, 40, 37);
   if (n === 4) cam = dolly([0.02, 1.07, -0.66], [0.04, 1.1, -0.5], [0, 1.07, -1.42], [0, 1.06, -1.42], ip(t, [seg.a, E(6) - 0.2, seg.b], [0, 0.15, 1]), 40);
-  if (n === 7) cam = dolly([-1.6, 1.55, 1.3], [-1.45, 1.5, 1.15], [0, 0.9, -1.2], [0, 0.9, -1.2], k, 36);
-  if (n === 10) cam = dolly([0.62, 1.42, -0.05], [0.56, 1.36, -0.18], [0.22, DESK_Y + 0.06, -1.08], [0.22, DESK_Y + 0.07, -1.1], k, 40);
-  if (n === 12) cam = path([[0.85, 1.55, 0.6], [0.85, 1.75, -2.4], [0.6, 2.8, -6], [0.3, 3.6, -8.5]], [[0.85, 1.6, -3], [0.8, 1.3, -8], [0.3, 0.5, -20], [0, 1.5, -24]], k, 44);
-  if (n === 14) cam = dolly([1.25, 1.02, -0.15], [1.15, 1.0, -0.3], [robotEye[0], robotEye[1] + 0.05, robotEye[2]], [1.0, 1.5, -1.9], ip(t, [seg.a, c(33, 'ここ') + 0.3, c(33, 'ここ') + 2.4, seg.b], [0, 0, 0.75, 1]), 46, 50);
-  if (n === 17) cam = dolly([0.6, 1.2, -4.5], [0.6, 1.0, -5.3], [0.4, 3.2, -24], [0.4, 3.0, -24], k, 52);
+  if (n === 7) cam = dolly([-6.5, 6.5, 4.5], [-3.2, 3.4, 3.0], [0, 0, -4.5], [0, 0.3, -4], k, 40);
+  if (n === 10) cam = dolly([1.6, 1.2, 3.6], [0.9, 0.9, 2.6], [0, 0.6, -2.5], [0, 0.35, -1.5], k, 44);
+  if (n === 12) cam = dolly([0.75, 1.05, walkZ + 2.4], [0.55, 0.95, walkZ + 1.9], [0, 0.45, walkZ - 2.5], [0, 0.45, walkZ - 3], k, 46);
+  if (false) cam = path([[0.85, 1.55, 0.6], [0.85, 1.75, -2.4], [0.6, 2.8, -6], [0.3, 3.6, -8.5]], [[0.85, 1.6, -3], [0.8, 1.3, -8], [0.3, 0.5, -20], [0, 1.5, -24]], k, 44);
+  if (false) cam = dolly([1.25, 1.02, -0.15], [1.15, 1.0, -0.3], [robotEye[0], robotEye[1] + 0.05, robotEye[2]], [1.0, 1.5, -1.9], ip(t, [seg.a, c(33, 'ここ') + 0.3, c(33, 'ここ') + 2.4, seg.b], [0, 0, 0.75, 1]), 46, 50);
+  if (n === 14) { const a = ip(t, [seg.a, seg.b], [0.95, 0.15]); const r = ip(t, [seg.a, c(33, 'ここ') + 2, seg.b], [3.0, 2.7, 2.4]); cam = {p: [Math.sin(a) * r, ip(t, [seg.a, seg.b], [1.7, 1.35]), Math.cos(a) * r], l: [0, ip(t, [seg.a, seg.b], [1.0, 0.85]), 0], fov: 56}; }
+  if (n === 17) cam = dolly([-6, 26, 34], [2, 22, 26], [0, -2, -40], [2, -1, -40], k, 46);
   if (n === 20) cam = t < S(51) ? dolly([-8, 9, -8], [6, 7.5, -9], [0, -4, -40], [2, -4, -40], ip(t, [seg.a, S(51)], [0, 1]), 44) : dolly([0.9, 1.15, -0.45], [0.75, 1.08, -0.55], [0.25, DESK_Y + 0.05, -1.0], [0.22, DESK_Y + 0.05, -1.0], ip(t, [S(51), seg.b], [0, 1]), 40);
   if (n === 22) cam = dolly([0.05, 1.12, -0.25], [0.1, 1.6, 2.5], [-0.2, 0.95, -1.2], [0, 1.35, -2.4], ip(t, [seg.a, seg.a + 4.5, seg.b], [0, 0.15, 1]), 40, 44);
 
@@ -217,19 +229,26 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
       <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.06, far: 600, position: [0, 2, 5]}} gl={{antialias: true}}>
         {hide3D ? null : <>
           <CamSet p={cam.p} l={cam.l} fov={cam.fov ?? 40} />
-          <fog attach="fog" args={[fogCol, 40, 220]} />
-          <ambientLight intensity={ambI} color={amb} />
+          <fog attach="fog" args={world === 'room' ? [fogCol, 40, 220] : ['#0d1226', 14, 60]} />
+          <ambientLight intensity={world === 'room' ? ambI : 0.5} color={world === 'room' ? amb : new THREE.Color('#8493c6')} />
           <hemisphereLight args={[amb, new THREE.Color('#3a3040'), 0.35 * (1 - 0.5 * night)]} />
           <directionalLight position={[2.5, 5, -9]} intensity={lerp(1.5, 0.35, night)} color={sun} />
           <directionalLight position={[-3, 4, 4]} intensity={lerp(0.35, 0.15, night)} color="#cfd8ff" />
           <pointLight position={[0.71, DESK_Y + 0.36, -1.5]} intensity={lampI} distance={3.2} decay={1.6} color="#ffc27a" />
           <pointLight position={[0, 1.1, -1.1]} intensity={screen.mode === 'off' ? 0 : 0.25 + 0.3 * night} distance={1.6} decay={2} color="#dfe8ff" />
+          {world === 'room' ? <>
           <Outside tod={tod} night={night} labK={labK} screensK={screensK} />
           <Room night={night} />
           <Desk t={t} night={night} screen={screen} slip={slip} clockMin={clockMin} remain={remain} env2={env2 === 'held' ? 'held' : env2} env1 order={order} keyK={keyK} />
           <CamLight on={camOn} />
           {camOn > 0 && <pointLight position={[CAM_LIGHT[0] - 0.1, CAM_LIGHT[1] - 0.1, CAM_LIGHT[2] + 0.15]} intensity={0.9 * camOn} distance={2.2} decay={2} color="#f7e3b0" />}
           <Shiori at={rAt} rotY={rRot} h={0.27} pose={pose} walk={walk} lean={lean} tone="indigo" held={held} shadow={0.3} />
+          </> : <>
+            <pointLight position={[-3, 5, 4]} intensity={1.1} distance={30} decay={1.2} color="#ffd2a0" />
+            {world === 'hall' && <Hall t={t} lit={hallLit} letter={letter} look={look} />}
+            {world === 'aisle' && <Aisle t={t} walkZ={walkZ} carry={ip(t, [seg.a, seg.b], [0, 1])} />}
+            {world === 'watch' && <Watch t={t} eyes={eyes} reach={reach} />}
+          </>}
           {lint ? <SceneLint s={f} tag={'3D ' + seg.id} /> : null}
         </>}
       </ThreeCanvas>
@@ -271,6 +290,7 @@ const CamSet: React.FC<{p: V3; l: V3; fov: number}> = ({p, l, fov}) => {
   camera.position.set(...p);
   camera.lookAt(new THREE.Vector3(...l));
   const pc = camera as THREE.PerspectiveCamera;
-  pc.fov = fov; pc.near = 0.06; pc.far = 600; // 近い面を広げて奥行きの精度を上げる（床と敷物のちらつき防止） pc.updateProjectionMatrix();
+  pc.fov = fov; pc.near = 0.06; pc.far = 600; // 近い面を広げて奥行きの精度を上げる（床と敷物のちらつき防止）
+  pc.updateProjectionMatrix();
   return null;
 };
