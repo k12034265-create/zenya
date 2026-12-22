@@ -130,14 +130,8 @@ const THEME: Record<string, keyof typeof TH> = {
   grid96: 'hot', bars: 'hot', anyco: 'blue', leak: 'plum', order: 'hot', six: 'teal', off: 'teal', copy: 'navy', lie: 'plum', low: 'green', quiet: 'rust',
   gauge: 'ink', eye: 'ink', caveat: 'olive', train0: 'green', train: 'green', seesaw: 'plum', anthq: 'olive', notyet: 'blue', risk: 'ink', do: 'rust',
 };
-export const slideCover = (t: number, segs: Seg[]) => {
-  const i = segs.findIndex((x) => t >= x.a && t < x.b);
-  const s = segs[i];
-  if (!s || s.kind !== '解説') return 0;
-  // 解説が続く境目では紙を溶かさない（間に3Dが一瞬見えないように）。中身の入れ替えは SlideLayer の io で行う
-  const prevK = i > 0 && segs[i - 1].kind === '解説', nextK = i + 1 < segs.length && segs[i + 1].kind === '解説';
-  return cl(Math.min(prevK ? 1 : (t - s.a) / 0.35, nextK ? 1 : (s.b - t) / 0.35));
-};
+// 解説と演出の境目は溶かさず、きっぱり切り替える（溶かすと、間に別の3Dが一瞬見える）
+export const slideCover = (t: number, segs: Seg[]) => (segs.find((x) => t >= x.a && t < x.b)?.kind === '解説' ? 1 : 0);
 export const SlideLayer: React.FC<{t: number; segs: Seg[]; slides: Sl[]; c: Cue; S: (n: number) => number}> = ({t, segs, slides, c, S}) => {
   const o = slideCover(t, segs);
   if (o <= 0) return null;
