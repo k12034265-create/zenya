@@ -5,6 +5,8 @@ import React from 'react';
 import * as THREE from 'three';
 import {V3, mat, emat, RB, Blob, ctex, font, roundRect, rnd} from '../thanks/Kit';
 import {ZSANS} from '../../zfonts';
+import {glass} from './gloss/Engine';
+import {shine, glare} from './gloss/g';
 
 export const DESK_Y = 0.76;
 export const DESK_Z = -1.2; // 机の中心
@@ -18,6 +20,8 @@ export const CLOCK: V3 = [-0.66, DESK_Y, -1.42];
 export const CAM_LIGHT: V3 = [2.05, 2.72, -2.6];
 export const GROUND_Y = -8;
 const W = {wall: '#e9dcc6', wallN: '#d8cdbb', floor: '#a9784c', wood: '#b9844f', woodD: '#7f5534', paper: '#f4ecdc', indigo: '#26314f', amber: '#e3a04a', ink: '#2c2a33'};
+
+const CLOCK_GLASS = glass({opacity: 0.01, rim: 0.12, env: 0.35});
 
 // ---- 画面（メールの画面）：状態ごとに1回だけ描く ----
 export type Screen = {mode: 'notice' | 'inbox' | 'draft' | 'off' | 'drafts'; n?: number; hi?: number; open2?: boolean};
@@ -77,6 +81,8 @@ const clockFace = () => ctex('clockface', 256, 256, (g) => {
 // ---- 部屋 ----
 const WinHole = {x0: -1.7, x1: 1.7, y0: 1.0, y1: 2.55};
 export const Room: React.FC<{night: number}> = ({night}) => {
+  // 艶：木は少しだけ
+  shine(mat(W.wood, 0.85), 0.55, 0, 0.08); shine(mat(W.wood, 0.92), 0.55, 0, 0.08); shine(mat(W.floor, 0.9), 0.62, 0, 0.05);
   const wall = night > 0.5 ? W.wallN : W.wall;
   const T = 0.2, Z = -3;
   return (
@@ -85,9 +91,9 @@ export const Room: React.FC<{night: number}> = ({night}) => {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={mat(W.floor, 0.9)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.016, -0.6]} material={mat('#3b4766', 0.98)} userData={{lintSkip: true}}><planeGeometry args={[3.2, 2.4]} /></mesh>
       {/* 天井 */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.0, 0]} material={mat('#efe6d6', 0.95)} userData={{lintSkip: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 3.0, 0]} material={mat('#efe6d6', 0.95)} userData={{lintSkip: true, noCast: true}}><planeGeometry args={[8.4, 6.2]} /></mesh>
       {/* 奥の壁（窓の穴を残して4枚の箱） */}
-      <group userData={{lintSkip: true}}>
+      <group userData={{lintSkip: true, noCast: true}}>
         <mesh position={[(-4.2 + WinHole.x0) / 2, 1.5, Z]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[WinHole.x0 + 4.2, 3.0, T]} /></mesh>
         <mesh position={[(4.2 + WinHole.x1) / 2, 1.5, Z]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[4.2 - WinHole.x1, 3.0, T]} /></mesh>
         <mesh position={[0, WinHole.y0 / 2, Z]} material={mat(wall, 0.95)} userData={{lintSkip: true}}><boxGeometry args={[WinHole.x1 - WinHole.x0, WinHole.y0, T]} /></mesh>
@@ -125,6 +131,11 @@ export const Room: React.FC<{night: number}> = ({night}) => {
 // ---- 机と机の上 ----
 export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: string; clockMin: number /* 16:00 からの分 */; remain: number; env2?: 'desk' | 'held' | 'tray'; env1?: boolean; keyK?: number; order?: number}> = ({t, night, screen, slip, clockMin, remain, env2 = 'desk', env1 = true, keyK = 0, order = 0}) => {
   const st = screenTex(screen);
+  // 艶：画面の枠・金属・陶器・飲み物は強く、木は少しだけ
+  shine(mat(W.wood, 0.8), 0.4, 0, 0.1); shine(mat(W.woodD, 0.92), 0.55, 0, 0.08); shine(mat('#8c5f3a', 0.92), 0.55, 0, 0.08);
+  shine(mat('#2b3250', 0.92), 0.3, 0, 0.7); shine(mat('#3a4260', 0.92), 0.35, 0.35, 1); shine(mat('#3a4260', 0.7), 0.3, 0.35, 1.1);
+  shine(mat('#c9b48f', 0.8), 0.28, 0.4, 1.1); shine(mat('#e9e1d2', 0.6), 0.18, 0, 0.9); shine(mat('#4a3426', 0.4), 0.06, 0, 1.3);
+  shine(mat(W.amber, 0.45), 0.22, 0.4, 1.3); shine(mat('#2b3250', 0.6), 0.32, 0.35, 0.9);
   const sec = (t * 6) % 60; // 秒針（6秒で1周＝実時間より速くしない：1秒で6度）
   const ang = (m: number) => -(m / 60) * Math.PI * 2;
   return (
@@ -141,6 +152,7 @@ export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: str
         <planeGeometry args={[MON_W, MON_H]} />
         <meshBasicMaterial map={st} toneMapped={false} color={new THREE.Color(1, 1, 1).multiplyScalar(night > 0.5 ? 0.85 : 1)} />
       </mesh>
+      <mesh position={[MON[0], MON[1], MON[2] - 0.0215]} material={glare()} userData={{lintSkip: true}} renderOrder={3}><planeGeometry args={[MON_W, MON_H]} /></mesh>
       {/* キーボード */}
       <RB w={0.44} h={0.018} d={0.15} at={[0, DESK_Y, -1.12]} c="#cfc6b6" />
       {/* 時計（数字なし）と、17:00までの残りの細い線 */}
@@ -150,6 +162,7 @@ export const Desk: React.FC<{t: number; night: number; screen: Screen; slip: str
         <mesh position={[0, 0, 0.021]} userData={{lintSkip: true}}><circleGeometry args={[0.088, 32]} /><meshStandardMaterial map={clockFace()} roughness={0.9} /></mesh>
         <mesh position={[0, 0, 0.024]} rotation={[0, 0, ang((4 + clockMin / 60) * 5)]} userData={{lintSkip: true}}><planeGeometry args={[0.008, 0.1]} /><meshBasicMaterial color={W.ink} /></mesh>
         <mesh position={[0, 0, 0.026]} rotation={[0, 0, ang(clockMin % 60)]} userData={{lintSkip: true}}><planeGeometry args={[0.006, 0.14]} /><meshBasicMaterial color={W.ink} /></mesh>
+        <mesh position={[0, 0, 0.033]} material={CLOCK_GLASS} userData={{lintSkip: true, noCast: true}}><circleGeometry args={[0.092, 32]} /></mesh>
         <mesh position={[0, 0, 0.028]} rotation={[0, 0, ang(sec)]} userData={{lintSkip: true}}><planeGeometry args={[0.003, 0.15]} /><meshBasicMaterial color={W.amber} /></mesh>
       </group>
       <mesh position={[CLOCK[0] - 0.08 + 0.08 * remain, DESK_Y + 0.031, CLOCK[2] + 0.047]} userData={{lintSkip: true}}><planeGeometry args={[0.16 * remain + 0.001, 0.012]} /><meshBasicMaterial color={W.amber} toneMapped={false} /></mesh>
@@ -324,6 +337,7 @@ export const Outside: React.FC<{tod: number; night: number; labK: number; screen
 
 // ---- 監視の小さな明かり（天井の隅） ----
 export const CamLight: React.FC<{on: number}> = ({on}) => (
+  shine(mat('#1b2038', 0.4), 0.06, 0, 1.5), shine(mat('#e6ddd0', 0.8), 0.35, 0, 0.6),
   <group position={CAM_LIGHT}>
     {/* 天井付け（天井は検査の外なので、これも外す） */}
     <mesh position={[0, 0.2, 0]} material={mat('#e6ddd0', 0.9)} userData={{lintSkip: true}}><cylinderGeometry args={[0.012, 0.012, 0.16, 8]} /></mesh>

@@ -16,6 +16,7 @@ import {Shiori, POSE, mixPose} from '../thanks/Shiori';
 import {Room, Desk, Outside, CamLight, Envelope, KeyHeld, Screen, DESK_Y, MON, ROBOT_HOME, ENV2, TRAY, CAM_LIGHT} from './Office';
 import {makeSegs, SlideLayer, slideCover, Seg} from './Slides';
 import {Hall, Aisle, Watch, Mails, Roof, ROOF_Y, SECRET_Z, EYES} from './Stages';
+import {Lux, useHold, Key} from './gloss/Lux';
 
 export const FPS = 30;
 type Cam = {p: V3; l: V3; fov?: number};
@@ -76,7 +77,7 @@ const phrases = (text: string): {x: string; i0: number}[] => {
 const HI = /((?<![A-Za-z][ -]?|[0-9.])[0-9][0-9.,]*(?:%|回|つ|時)?)/; // 型番（GPT-4.1・o3・Gemini 2.5）の数字は色を変えない
 const hiParts = (x: string) => x.split(HI).filter((z) => z).map((z) => ({x: z, hi: /^[0-9]/.test(z)}));
 
-export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint?: boolean}> = ({lines, chars, total, lint}) => {
+export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; lint?: boolean; vert?: boolean}> = ({lines, chars, total, lint, vert}) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const cue = cueOf(chars);
@@ -227,6 +228,17 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   }
   if (n === 22) cam = dolly([0.05, 1.12, -0.25], [0.1, 1.6, 2.5], [-0.2, 0.95, -1.2], [0, 1.35, -2.4], ip(t, [seg.a, seg.a + 4.5, seg.b], [0, 0.15, 1]), 40, 44);
 
+  // 縦のショート用：上下の画角を広げ、字の入る上を空ける（主役は画面の下寄り）
+  if (vert) {
+    if (n === 1) cam = dolly([0.32, 1.22, -0.1], [0.27, 1.2, -0.17], [0.16, 0.98, -1.35], [0.17, 0.98, -1.38], k, 40);
+    if (n === 4) cam = {...cam, p: [cam.p[0] + 0.03, cam.p[1], cam.p[2]], l: [cam.l[0] + 0.03, cam.l[1], cam.l[2]]};
+    if (n === 22) cam = dolly([-0.02, 1.2, 0.0], [-0.06, 1.17, -0.1], [-0.2, 0.98, -1.35], [-0.2, 0.99, -1.38], k, 40);
+    const V: Record<number, [number, number]> = {1: [1.7, 0.14], 3: [1.25, 0.1], 4: [2.08, 0.12], 10: [1.35, 0.1], 22: [1.9, 0.14]};
+    const [m, up] = V[n] ?? [1.4, 0.1];
+    const d = Math.hypot(cam.l[0] - cam.p[0], cam.l[1] - cam.p[1], cam.l[2] - cam.p[2]);
+    cam = {p: cam.p, l: [cam.l[0], cam.l[1] + up * d, cam.l[2]], fov: (2 * Math.atan(Math.tan(((cam.fov ?? 40) * Math.PI) / 360) * m) * 180) / Math.PI};
+  }
+
   // 部屋の明かり
   const amb = new THREE.Color('#f3d2a6').lerp(new THREE.Color('#5d6c9e'), night);
   const ambI = lerp(0.62, 0.4, night) * (n === 14 ? ip(t, [seg.a, seg.a + 1.5], [1, 0.75]) : 1);
@@ -239,17 +251,29 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
   const thanks = ip(t, [S(57) - 0.2, S(57) + 0.5], [0, 1]);
   const badge = t < S(7) ? '再現' : [7, 10, 12, 14, 20, 22].includes(n) ? 'たとえ' : '';
 
+  // ---- 影・艶パターン3：影の光は舞台ごとに1方向 ----
+  const hold = useHold(!hide3D && !lint);
+  const skyNow: [string, string] = night > 0.5 ? ['#1d2850', '#3a4a78'] : ['#6d7fae', '#f0b56a'];
+  const far = world === 'room' && (n === 17 || n === 20);
+  const lk: Key = far ? {dir: [-3, 5, 4], at: [0, -6, -30], half: 55, shade: '#4a4a78', sky: skyNow, env: 'far'}
+    : world === 'room' ? {dir: [-3, 5, 4], at: [0, 0.85, -1.15], half: 3.0, shade: night > 0.5 ? '#4a4470' : '#6a4a4a', room: true, env: 'room'}
+    : world === 'mails' ? {dir: [1.5, 5, 6], at: [0, 0.5, -6], half: 11, shade: '#6a4040', sky: ['#2b2a58', '#c98a5a'], env: 'mails'}
+    : world === 'hall' ? {dir: [-3, 5, 4], at: [0, 0, -4], half: 8.5, shade: '#4a4470', sky: ['#1b2450', '#7a5a6e'], env: 'hall'}
+    : world === 'aisle' ? {dir: [-3, 5, 4], at: [0, 0, -8], half: 12, shade: '#3a4478', sky: ['#141c40', '#3d4f8c'], env: 'aisle'}
+    : world === 'watch' ? {dir: [-3, 5, 4], at: [0, 0.4, 0], half: 4.8, shade: '#3a4070', sky: ['#0a0f28', '#33406e'], env: 'watch'}
+    : {dir: [-3, 5, 4], at: [0, ROOF_Y, 0], half: 6.5, shade: '#4a4470', sky: ['#1d2850', '#8a6a7e'], env: 'roof'};
+
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <ThreeCanvas linear={false} width={1920} height={1080} camera={{fov: 40, near: 0.06, far: 600, position: [0, 2, 5]}} gl={{antialias: true}}>
+      <ThreeCanvas linear={false} width={vert ? 1080 : 1920} height={vert ? 1920 : 1080} camera={{fov: 40, near: 0.06, far: 600, position: [0, 2, 5]}} frameloop={lint ? 'always' : 'never'} shadows={!lint && {type: THREE.PCFShadowMap}} gl={lint ? {antialias: true} : {antialias: true, preserveDrawingBuffer: true}}>
         {hide3D ? null : <>
           <CamSet p={cam.p} l={cam.l} fov={cam.fov ?? 40} />
           <color attach="background" args={[world === 'mails' ? '#c98a5a' : night > 0.5 ? '#1d2850' : '#6d7fae']} />
           <fog attach="fog" args={world === 'room' || world === 'roof' ? [fogCol, 40, 220] : [world === 'mails' ? '#a0705a' : '#2a3560', 14, 60]} />
-          <ambientLight intensity={(n === 17 || n === 20) && world === 'room' ? 2.0 : world === 'room' ? ambI : world === 'mails' ? 0.75 : 0.95} color={world === 'room' ? amb : new THREE.Color(world === 'mails' ? '#ffdcb4' : '#93a3da')} />
+          <ambientLight intensity={far ? 1.7 : world === 'room' ? ambI * 0.8 : world === 'mails' ? 0.6 : 0.75} color={world === 'room' ? amb : new THREE.Color(world === 'mails' ? '#ffdcb4' : '#93a3da')} />
           <hemisphereLight args={[amb, new THREE.Color('#3a3040'), 0.35 * (1 - 0.5 * night)]} />
           <directionalLight position={[2.5, 5, -9]} intensity={lerp(1.5, 0.35, night)} color={sun} />
-          <directionalLight position={[-3, 4, 4]} intensity={(n === 17 || n === 20) && world === 'room' ? 0.9 : lerp(0.35, 0.15, night)} color="#cfd8ff" />
+          {world === 'room' ? <directionalLight userData={{key: true}} position={[-3, 5, 4]} intensity={far ? 1.6 : lerp(0.42, 0.18, night)} color={night > 0.5 ? '#c4d0ff' : '#ffd2a0'} /> : <directionalLight position={[-3, 4, 4]} intensity={lerp(0.35, 0.15, night)} color="#cfd8ff" />}
           <pointLight position={[0.71, DESK_Y + 0.36, -1.5]} intensity={lampI} distance={3.2} decay={1.6} color="#ffc27a" />
           <pointLight position={[0, 1.1, -1.1]} intensity={screen.mode === 'off' ? 0 : 0.25 + 0.3 * night} distance={1.6} decay={2} color="#dfe8ff" />
           {world === 'room' ? <>
@@ -260,35 +284,35 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
           {camOn > 0 && <pointLight position={[CAM_LIGHT[0] - 0.1, CAM_LIGHT[1] - 0.1, CAM_LIGHT[2] + 0.15]} intensity={0.9 * camOn} distance={2.2} decay={2} color="#f7e3b0" />}
           <Shiori at={rAt} rotY={rRot} h={0.27} pose={pose} walk={walk} lean={lean} tone="indigo" held={held} shadow={0.3} />
           </> : <>
-            <directionalLight position={world === 'mails' ? [1.5, 5, 6] : [-3, 5, 4]} intensity={world === 'mails' ? 0.9 : 1.0} color="#ffd9ae" />
+            <directionalLight userData={{key: true}} position={world === 'mails' ? [1.5, 5, 6] : [-3, 5, 4]} intensity={world === 'mails' ? 1.5 : 1.7} color="#ffd9ae" />
             {world === 'mails' && <Mails t={t} at={[0, 0, mZ]} rotY={mRot} walk={(mGo > 0 && mGo < 1) || (mRet > 0 && mRet < 1) ? (t - seg.a) * 1.7 : 0} open={mOpen} carry={t > mBack + 0.2} lean={nod(S(4) + 1.4)} />}
             {world === 'roof' && <><Outside tod={tod} night={night} labK={1} screensK={1} /><Roof t={t} mail={land('メール')} cal={land('予定')} doc={land('文書')} key1={ip(t, [c(52, '鍵') - 1.0, c(52, '鍵') + 0.1], [0, 1])} rotY={0.1} /></>}
             {world === 'hall' && <Hall t={t} lit={hallLit} letter={letter} look={look} />}
             {world === 'aisle' && <Aisle t={t} walkZ={walkZ} carry={ip(t, [seg.a, seg.b], [0, 1])} />}
             {world === 'watch' && <Watch t={t} eyes={eyes} reach={reach} />}
           </>}
-          {lint ? <SceneLint s={f} tag={'3D ' + seg.id} /> : null}
+          {lint ? <SceneLint s={f} tag={'3D ' + seg.id} /> : <Lux hold={hold} k={lk} />}
         </>}
       </ThreeCanvas>
       {/* 周りを少し落とす */}
       <AbsoluteFill style={{background: `radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0,0,0,0) 58%, rgba(10,14,30,${0.25 + 0.2 * night}) 100%)`}} />
-      {big > 0 && (
+      {!vert && big > 0 && (
         <div style={{position: 'absolute', left: 0, right: 0, top: 150, textAlign: 'center', opacity: big}}>
           <span style={{fontFamily: ZSANS, fontWeight: 900, fontSize: 92, color: '#fff', WebkitTextStroke: '8px #1b2038', paintOrder: 'stroke fill'}}>本日17:00で終了します</span>
         </div>
       )}
       <SlideLayer t={t} segs={segs} slides={slides} c={c} S={S} />
-      {badge && cover < 0.5 && (
+      {!vert && badge && cover < 0.5 && (
         <div style={{position: 'absolute', right: 54, top: 54, fontFamily: ZSANS, fontWeight: 900, fontSize: 28, padding: '6px 18px', borderRadius: 12, color: '#fff', background: badge === '再現' ? 'rgba(38,49,79,0.82)' : 'rgba(170,112,50,0.82)'}}>{badge}</div>
       )}
-      {thanks > 0 && (
+      {!vert && thanks > 0 && (
         <div style={{position: 'absolute', left: 0, right: 0, top: 200, textAlign: 'center', opacity: thanks}}>
           <span style={{fontFamily: ZSANS, fontWeight: 900, fontSize: 80, color: '#fff', WebkitTextStroke: '7px #1b2038', paintOrder: 'stroke fill'}}>ご視聴ありがとうございました</span>
         </div>
       )}
       {(() => {
         const cur = subs.find((u) => t >= u.s && t < u.e);
-        if (!cur || thanks > 0) return null;
+        if (!cur || thanks > 0 || vert) return null;
         const a = sm(ip(t, [cur.s, cur.s + 0.14], [0, 1])) * (1 - ip(t, [cur.e - 0.1, cur.e], [0, 1]));
         return (
           <div style={{position: 'absolute', left: 0, right: 0, bottom: 58, textAlign: 'center', opacity: a}}>
@@ -298,7 +322,7 @@ export const Odoshi: React.FC<{lines: Line[]; chars: CharLine[]; total: number; 
           </div>
         );
       })()}
-      <AbsoluteFill style={{background: '#000', opacity: ip(t, [0, 0.5], [1, 0]) + ip(t, [T - 1.0, T], [0, 1]), pointerEvents: 'none'}} />
+      <AbsoluteFill style={{background: '#000', opacity: vert ? 0 : ip(t, [0, 0.5], [1, 0]) + ip(t, [T - 1.0, T], [0, 1]), pointerEvents: 'none'}} />
     </AbsoluteFill>
   );
 };

@@ -5,6 +5,7 @@ import React from 'react';
 import * as THREE from 'three';
 import {V3, mat, RB, Blob, ctex, rnd, cl, sm, ip} from '../thanks/Kit';
 import {Shiori, POSE, mixPose} from '../thanks/Shiori';
+import {shine, glare} from './gloss/g';
 
 const C = {floor: '#262e4a', floor2: '#303a5c', desk: '#b9844f', deskD: '#7f5534', paper: '#f4ecdc', amber: '#e3a04a', gold: '#f0c27a', ink: '#1b2038', rack: '#3a4466', rackD: '#2b3352', blue: '#8fb0e0'};
 const glowTex = () => ctex('glow-disc', 128, 128, (g) => {
@@ -38,6 +39,7 @@ const scrTex = (on: boolean) => ctex('hall-scr-' + on, 160, 100, (g) => {
 export const HALL_UNITS: {x: number; z: number}[] = Array.from({length: 16}, (_, i) => ({x: -3.3 + (i % 4) * 2.2, z: -7 + Math.floor(i / 4) * 2.0}));
 export const HALL_ORDER = HALL_UNITS.map((_, i) => i).sort((a, b) => rnd(a * 5 + 3) - rnd(b * 5 + 3));
 export const Hall: React.FC<{t: number; lit: number /* 0..1 画面が灯った割合 */; letter: number /* 0..1 指示書が降りる */; look: number /* 0..1 皆が指示書を見る */}> = ({t, lit, letter, look}) => {
+  shine(mat(C.desk, 0.92), 0.55, 0, 0.35); shine(mat('#2e3550', 0.92), 0.3, 0, 0.7);
   const LET: V3 = [0, 0, 0.4];
   return (
     <group>
@@ -57,6 +59,7 @@ export const Hall: React.FC<{t: number; lit: number /* 0..1 画面が灯った�
             <RB w={0.9} h={0.45} d={0.55} r={0.04} at={[u.x, 0, u.z]} c={C.desk} />
             <RB w={0.56} h={0.36} d={0.07} r={0.02} at={[u.x, 0.45, u.z - 0.08]} c="#2e3550" />
             <mesh position={[u.x, 0.45 + 0.18, u.z - 0.08 + 0.037]} userData={{lintSkip: true}}><planeGeometry args={[0.5, 0.3]} /><meshBasicMaterial map={scrTex(on > 0.5)} color={new THREE.Color(1, 1, 1).multiplyScalar(0.6 + 0.6 * on)} toneMapped={false} /></mesh>
+            <mesh position={[u.x, 0.45 + 0.18, u.z - 0.08 + 0.039]} material={glare()} userData={{lintSkip: true}} renderOrder={3}><planeGeometry args={[0.5, 0.3]} /></mesh>
             <Shiori at={rp} rotY={rotY} h={0.55} tone="indigo" pose={on > 0.5 && look < 0.5 ? mixPose(POSE.rest, POSE.reachL, 0.35) : POSE.rest} bob={t * 0.3 + i * 0.13} shadow={0.3} />
           </group>
         );
@@ -85,6 +88,7 @@ const ledTex = () => ctex('rack-led', 128, 256, (g) => {
 });
 export const AISLE_N = 12;
 export const Aisle: React.FC<{t: number; walkZ: number; carry: number}> = ({t, walkZ, carry}) => (
+  shine(mat(C.rack, 0.92), 0.32, 0.35, 1), shine(mat('#4a4a6e', 0.92), 0.28, 0.35, 1.1),
   <group>
     <Backdrop top="#141c40" bot="#3d4f8c" />
     <Floor c="#39446a" />
@@ -112,6 +116,7 @@ export const Aisle: React.FC<{t: number; walkZ: number; carry: number}> = ({t, w
 // ===== 見張りの輪：目が灯ると大人しく、消えると手を伸ばす =====
 export const EYES = 10, RING_R = 3.0;
 export const Watch: React.FC<{t: number; eyes: number /* 灯った目の数 0..10 */; reach: number}> = ({t, eyes, reach}) => (
+  shine(mat('#4a5476', 0.9), 0.32, 0.35, 1), shine(mat('#e6ddd0', 0.8), 0.3, 0, 0.8), shine(mat('#1b2038', 0.4), 0.06, 0, 1.5),
   <group>
     <Backdrop top="#0a0f28" bot="#33406e" />
     <Floor c="#2f3a60" />
@@ -153,6 +158,7 @@ const envMat = (c: string) => { if (!envMats.has(c)) envMats.set(c, new THREE.Me
 const flapGeo = (() => { const q = new THREE.Shape(); q.moveTo(-0.94, 0); q.lineTo(0.94, 0); q.lineTo(0, -0.74); q.closePath(); return new THREE.ExtrudeGeometry(q, {depth: 0.02, bevelEnabled: false}); })();
 export const SECRET_Z = -10;
 export const Mails: React.FC<{t: number; at: V3; rotY: number; walk: number; open: number; carry: boolean; lean: number}> = ({t, at, rotY, walk, open, carry, lean}) => (
+  shine(mat(C.desk, 0.92), 0.55, 0, 0.35), shine(mat(C.deskD, 0.92), 0.55, 0, 0.35),
   <group>
     <Backdrop top="#2b2a58" bot="#c98a5a" />
     <Floor c="#6d5a5a" />
@@ -179,7 +185,7 @@ export const Mails: React.FC<{t: number; at: V3; rotY: number; walk: number; ope
       <mesh position={[0, 1.02, 0.066]} userData={{lintSkip: true}}><planeGeometry args={[1.8, 0.62]} /><meshBasicMaterial color={new THREE.Color('#ffb454').multiplyScalar(0.25 + 1.1 * open)} toneMapped={false} /></mesh>
       <group position={[0, 1.36, 0.08]} rotation={[-2.3 * open, 0, 0]}>
         <mesh geometry={flapGeo} material={mat('#f6ecd4', 0.9)} userData={{lintSkip: true}} />
-        <mesh position={[0, -0.66, 0.035]} rotation={[Math.PI / 2, 0, 0]} material={mat(C.amber, 0.6)} userData={{lintSkip: true}}><cylinderGeometry args={[0.13, 0.14, 0.04, 28]} /></mesh>
+        <mesh position={[0, -0.66, 0.035]} rotation={[Math.PI / 2, 0, 0]} material={mat(C.amber, 0.6)} userData={{lintSkip: true, noCast: open > 0}}><cylinderGeometry args={[0.13, 0.14, 0.04, 28]} /></mesh>
       </group>
       <Glow at={[0, 0, 0.9]} r={2.2} k={0.25 + 0.7 * open} />
       <pointLight position={[0, 1.2, 0.9]} intensity={0.8 + 2.6 * open} distance={6} decay={1.6} color="#ffb454" />
@@ -198,6 +204,7 @@ const Drop: React.FC<{k: number; x: number; z: number; children: React.ReactNode
 };
 export const Roof: React.FC<{t: number; mail: number; cal: number; doc: number; key1: number; rotY: number}> = ({t, mail, cal, doc, key1, rotY}) => {
   const ky = 1.12 + (1 - sm(key1)) * 4.5;
+  shine(mat('#8d97b8', 0.92), 0.38, 0.35, 0.9); shine(mat('#b9844f', 0.9), 0.55, 0, 0.35); shine(mat('#efb74f', 0.5), 0.22, 0.45, 1.2);
   return (
     <group position={[0, ROOF_Y, 0]}>
       <mesh position={[0, -7.5, 0]} material={mat('#5a668f', 0.95)} userData={{lintSkip: true}}><boxGeometry args={[8, 15, 6]} /></mesh>

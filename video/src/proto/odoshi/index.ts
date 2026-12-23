@@ -19,5 +19,17 @@ const Root: React.FC = () =>
         const v = await loadVoice('odoshi', FPS, 2.5);
         return {durationInFrames: v.total, props: {...props, ...v}};
       },
-    }));
+    }),
+    React.createElement(Composition, {
+      id: 'OdoshiV',
+      component: Odoshi as any,
+      fps: FPS,
+      width: 1080,
+      height: 1920,
+      durationInFrames: 13000,
+      defaultProps: {lines: [], chars: [], total: 13000, lint: false, vert: true},
+      calculateMetadata: async ({props}: any) => {
+        const v = await loadVoice('odoshi', FPS, 2.5);
+        return {durationInFrames: v.total, props: {...props, ...v}};
+      },}));
 registerRoot(Root);
