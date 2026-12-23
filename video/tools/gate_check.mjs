@@ -33,7 +33,8 @@ const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4']);
 const AUTO_RES = new Set(['C2','P2']);   // 解像度は測る
 const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
 const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
-const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
+// 外部AIの全編チェック。GPTが必須で自動で回す（判断待ちにしない）。Geminiは予備（2026-12-21 KOH）
+const AI_CHECK = new Set(['C4']);
 const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
 
 if (!gateFile || !stage || !STAGES[stage]) {
@@ -159,14 +160,14 @@ for (const id of S.need) {
     if (measured.mtime && fs.statSync(sum).mtimeMs < measured.mtime - 60e3) bad(id, 'precheck の結果が、渡す動画より古い（書き出し直した後に回し直す）');
     if (ng.length === before) extra.push(`幾何0件・揺れ${jn}`);
   }
-  if (GEMINI.has(id)) {
+  if (AI_CHECK.has(id)) {
     const f = files.find((x) => fs.statSync(x).isFile());
-    if (!f) bad(id, 'Geminiの結果ファイル（回のフォルダに保存した物）のパスが無い');
+    if (!f) bad(id, 'GPTの全編チェックの結果ファイル（回のフォルダに保存した物）のパスが無い');
     else {
       const t = fs.readFileSync(f, 'utf8');
-      if (t.length < 200) bad(id, `Geminiの結果ファイルが短すぎる（${t.length}字）。指摘の本文を貼る`);
-      if (!/直した/.test(t)) bad(id, 'Geminiの結果ファイルに「直した所」が無い（指摘／直した所／直さなかった所と理由 を書く）');
-      if (ng.length === before) extra.push(`Gemini=${path.basename(f)}`);
+      if (t.length < 200) bad(id, `GPTの結果ファイルが短すぎる（${t.length}字）。指摘の本文を貼る`);
+      if (!/直した/.test(t)) bad(id, 'GPTの結果ファイルに「直した所」が無い（指摘／直した所／直さなかった所と理由 を書く）');
+      if (ng.length === before) extra.push(`GPT=${path.basename(f)}`);
     }
   }
   if (KOH_OK.has(id) && !/(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}|\d{1,2}月\d{1,2}日)/.test(ev)) bad(id, 'KOHのOKの日時が無い（日時とKOHの言葉を書く）');

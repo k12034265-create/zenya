@@ -1,3 +1,9 @@
 video/lint_result.json
 video/public/se/
+video/public/shop/
+# お店の回の本編（画面の字・語の時刻が台本そのもの。公開前の台本を公開repoに置かない）
+video/src/proto/shop/priv/
 video/public/human/
+# お店の回 v9（台本の文が入る。正本は非公開リポジトリ）
+video/src/proto/shop9/
+video/.t9/
