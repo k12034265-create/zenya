@@ -5,6 +5,8 @@
 // 解像度とBGMは表の自己申告を信じず、動画を測る。precheck の結果は出力フォルダを読んで「問題0件」か確かめる。
 //
 // 使い方（video/ で）:
+//   node tools/gate_check.mjs <台本.md> --stage 台本        … 提出チェックリスト10項目（tools/checklist_check.mjs）
+//   node tools/gate_check.mjs <設計図.md> --stage 設計図    … 同じ10項目＋章ごとに初めて出る事実の表
 //   node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成 --mp4 <本編.mp4>
 //   node tools/gate_check.mjs <見せる前ゲート.md> --stage 公開 --mp4 <ショート.mp4>
 // 結果: 0 = 通過（「ゲート通過」の1行を出し、同じフォルダに ゲート通過_<段階>.txt を書く）／1 = 止める（直す所を出す）
@@ -15,6 +17,7 @@ import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {bgmCheck} from './bgm_level.mjs';
 import {renderCheck} from './render_check.mjs';
+import {checklistCheck, ITEMS} from './checklist_check.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -25,22 +28,45 @@ const mp4 = opt('mp4');
 // 段階ごとの必須項目。表から行を消しても抜けられないよう、ここに固定する。
 // 2026-12-14 KOH「どんどん削ろう」：段階は「完成」「公開」の2つ、機械が測る・読む項目だけ。旧5段階は git の履歴に。
 const STAGES = {
-  '完成': {need: ['C1','C2','C3','C4'], video: [1920, 1080]},
+  '完成': {need: ['C1','C2','C3','C4','C5'], video: [1920, 1080]},
   '公開': {need: ['P0','P1','P2','P3','P4'], video: [1080, 1920]},
 };
-// 「対象外」にできない項目（どの回でも必ずやる）
+// 「対象外」にできない項目（どの回でも必ずやる）。C5 だけは、2026-12-26 より前に設計図のOKが出た回のために理由つきで外せる
 const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4']);
 const AUTO_RES = new Set(['C2','P2']);   // 解像度は測る
 const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
 const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
 const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
 const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
+const CHECKLIST = new Set(['C5']);       // 設計図の提出チェックリストを読み直す
+const DOC_STAGES = new Set(['台本', '設計図']);   // 動画の無い段階。文書そのものを渡す
+const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 
-if (!gateFile || !stage || !STAGES[stage]) {
-  console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画');
+if (!gateFile || !stage || !(STAGES[stage] || DOC_STAGES.has(stage))) {
+  console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画\n        node tools/gate_check.mjs <台本.md か 設計図.md> --stage 台本|設計図');
   process.exit(2);
 }
-if (!fs.existsSync(gateFile)) { console.error(`ゲートのファイルがありません: ${gateFile}`); process.exit(2); }
+if (!fs.existsSync(gateFile)) { console.error(`${DOC_STAGES.has(stage) ? stage : 'ゲート'}のファイルがありません: ${gateFile}`); process.exit(2); }
+
+// --- 台本・設計図：文書の中の提出チェックリストを調べて終わる ---
+if (DOC_STAGES.has(stage)) {
+  const abs = path.resolve(gateFile); const folder = path.dirname(abs);
+  const head = `${stage}（${path.basename(folder)}／${path.basename(abs)}）`;
+  const pass = path.join(folder, `ゲート通過_${stage}.txt`);
+  const r = checklistCheck(abs, stage);
+  if (r.ng.length) {
+    fs.rmSync(pass, {force: true});   // 前の版の「通過」を残さない
+    console.log(`ゲート止め: ${head} チェックリスト ${ITEMS.length}項目中 ${r.ok}項目。直すまで提出しない。`);
+    for (const m of r.ng) console.log('  × ' + m);
+    process.exit(1);
+  }
+  const sha = crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 10);
+  const line = `ゲート通過: ${head} チェックリスト${r.ok}/${ITEMS.length}・○${r.ok - r.weak.length}・△${r.weak.length}` +
+    (r.weak.length ? `（${r.weak.join('／')}）` : '') + `（文書 ${sha}） gate_check ${jstNow()} JST`;
+  fs.writeFileSync(pass, line + '\n');
+  console.log(line);
+  process.exit(0);
+}
 const S = STAGES[stage];
 if (S.video && !mp4) { console.error(`段階「${stage}」は --mp4 が要ります（解像度・BGM・precheck の新しさを測るため）`); process.exit(2); }
 if (mp4 && !fs.existsSync(mp4)) { console.error(`動画がありません: ${mp4}`); process.exit(2); }
@@ -169,6 +195,15 @@ for (const id of S.need) {
       if (ng.length === before) extra.push(`Gemini=${path.basename(f)}`);
     }
   }
+  if (CHECKLIST.has(id)) {
+    const f = files.find((x) => /\.md$/i.test(x));
+    if (!f) bad(id, '設計図（.md）のパスが無い');
+    else {
+      const c = checklistCheck(f, '設計図');
+      for (const m of c.ng) bad(id, `設計図のチェックリスト: ${m}`);
+      if (!c.ng.length) extra.push(`設計図チェック${c.ok}/${ITEMS.length}`);
+    }
+  }
   if (KOH_OK.has(id) && !/(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}|\d{1,2}月\d{1,2}日)/.test(ev)) bad(id, 'KOHのOKの日時が無い（日時とKOHの言葉を書く）');
 
   if (ng.length === before) okCount++;
@@ -179,7 +214,6 @@ if (measured.rc) {
   for (const m of measured.rc.warn) console.log(`  ! ${m}`);
 }
 
-const jst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const head = `${stage}（${path.basename(dir)}）`;
 if (ng.length) {
   console.log(`ゲート止め: ${head} 必須${S.need.length}中 ${okCount}通過・${S.need.length - okCount}未通過。直すまでKOHに見せない。`);
@@ -187,6 +221,6 @@ if (ng.length) {
   process.exit(1);
 }
 const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') + (measured.rc ? `・${measured.rc.info[0]}` : '') +
-  (measured.sha ? `（動画 ${measured.sha}）` : '') + ` gate_check ${jst} JST`;
+  (measured.sha ? `（動画 ${measured.sha}）` : '') + ` gate_check ${jstNow()} JST`;
 fs.writeFileSync(path.join(dir, `ゲート通過_${stage}.txt`), line + '\n');
 console.log(line);
