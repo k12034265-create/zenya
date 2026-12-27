@@ -15,3 +15,4 @@
 - AIの球は `AiNet2`（`video/src/AiNet2.tsx`、`Kit.tsx` からも出している）。公開済みの回は旧 `AiNet` のまま。
 - Blender部品（glTF）：`bl/README.md`。確認は `remotion still src/indexBl.tsx BlCatalog out.png`、読み込みは `video/src/GlbLib.tsx` の `useGlb` と `Inst`。Blender の実行は Mac。1本目の冒頭の街の差し替え（`Part1.tsx` の `USE_BL_CITY`）は KOH が「反映して」と言った時だけ。
 - フォント：ショート・サムネで足す字は `zheavy()`（ヒラギノ角ゴ W9）だけで、Macでしか書き出せない。本編の中の字は `ZSANS`（Noto）。検査は `tools/check_fonts.mjs` と `tools/check_font_log.sh`。
+- 色：これから作る動画は、ありがとうの回の頃・パステル寄り（KOH 2026-12-27）。`video/src/iro.ts` を読みこんで使う（読みこんだ回だけ色が変わる。空は章ごとに変える）。確認は `video/` で `python3 tools/iro_check.py 本編.mp4`。公開済みの回は変えない。
