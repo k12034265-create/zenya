@@ -31,6 +31,7 @@ export type Cloth = {
   gloves?: string; boots?: string; watch?: string;
   sash?: [string, string]; // たすき（地の色、ふちの色）。本人の右の肩から左の腰へ
   armband?: string; // 左の腕章
+  flag?: boolean; // 左の胸に日の丸の布
   pockets?: string; // すその上の、左右のポケット
   puffLegs?: boolean; // 宇宙服の足
 };
@@ -153,6 +154,11 @@ export const dress = (x: Ctx, w: Cloth): Piece[] => {
     [false, true].forEach((back) => ([[-1, 1, c, 0.004, 0], [-1, -0.8, e, 0.002, 0.004], [0.8, 1, e, 0.002, 0.004]] as [number, number, string, number, number][]).forEach(([a, b, col, th, up]) => add(lin(0, 1, m(30)).map((u) => {const [s, q] = path(u, back); return lin(a, b, b - a > 1 ? 6 : 2).map((k) => skin(Math.min(0.44, s + 0.042 * k * (0.55 + 0.45 * u)), F + q + (back ? 1 : -1) * 0.17 * k * (1 - 0.35 * u), lift + 0.008 + up));}), th, col, 0.75)));
   }
   if (w.pocket) add(grid(skin, lin(0.27, 0.205, 4), 5, () => [F - 0.0 + 0.32, F + 0.72].map((a) => Math.PI - a) as [number, number], lift + 0.001), 0.005, w.pocket, 0.9);
+  if (w.flag) {
+    const s0 = 0.262, a0 = F - 0.42, at = (r: number, q: number) => skin(s0 + r * Math.sin(q), a0 + (r * Math.cos(q)) / 0.2, lift + 0.0075);
+    add(grid(skin, lin(s0 + 0.03, s0 - 0.03, 5), 6, () => [a0 - 0.23, a0 + 0.23], lift + 0.001), 0.005, '#fbfaf5', 0.8);
+    add(lin(0.0005, 0.018, 3).map((r) => lin(0, Math.PI * 2, 24).map((q) => at(r, q))), 0.0025, '#d9403a', 0.8);
+  }
   if (w.pen) [0.0, 0.1].forEach((e, i) => add(grid(skin, lin(0.3, 0.23, 3), 2, () => [F - 0.42 - e, F - 0.47 - e], lift + 0.007), 0.007, i ? tint(w.pen!, 0.55) : w.pen!, 0.5));
   if (w.badge) add(grid(skin, lin(0.33, 0.295, 3), 4, () => [F + 0.3, F + 0.62], lift + 0.002), 0.007, w.badge, 0.35);
   if (w.lanyard) {

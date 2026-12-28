@@ -34,7 +34,7 @@ const Fire = ({c = '#e9e6dc'}: {c?: string}) => (
 const Police: React.FC<{c?: string; band?: string; line?: string; brim?: string; mark?: string}> = ({c = '#2f3f6b', band = dk(c, 0.8), line = '#e0b64a', brim = '#1c2338', mark = '#f0c552'}) => (
   <G rotation={[-0.1, 0, 0]}>
     <Lathe c={band} pts={[[1.14, 0.3], [1.19, 0.3], [1.19, 0.62], [1.14, 0.62]]} />
-    <Lathe c={c} pts={[[1.14, 0.6], [1.19, 0.6], [1.46, 0.86], [1.47, 0.93], [1.36, 1.0], [0.9, 1.09], [0, 1.12]]} s={[1, 1, 1.02]} />
+    <Lathe c={c} pts={[[1.14, 0.6], [1.19, 0.6], [1.46, 0.86], [1.47, 0.93], [1.36, 1.01], [0.95, 1.15], [0, 1.21]]} s={[1, 1, 1.02]} />
     <Lathe c={line} r={0.4} pts={[[1.19, 0.33], [1.205, 0.33], [1.205, 0.4], [1.19, 0.4]]} />
     <Ball p={[0, 0.34 * H, 1.1 * H]} s={[0.74 * H, 0.045 * H, 0.42 * H]} rot={[0.34, 0, 0]} c={brim} r={0.3} />
     <G position={[0, 0.66 * H, 1.235 * H]} rotation={[-0.45, 0, 0]}><mesh material={M(mark, 0.35)} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.17 * H, 0.17 * H, 0.05 * H, 5]} /></mesh><Ball p={[0, 0, 0.03 * H]} s={[0.07 * H, 0.07 * H, 0.03 * H]} c="#fff3c4" r={0.4} /></G>
