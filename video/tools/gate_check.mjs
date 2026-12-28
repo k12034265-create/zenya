@@ -8,13 +8,15 @@
 //   node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成 --mp4 <本編.mp4>
 //   node tools/gate_check.mjs <見せる前ゲート.md> --stage 公開 --mp4 <ショート.mp4>
 // 結果: 0 = 通過（「ゲート通過」の1行を出し、同じフォルダに ゲート通過_<段階>.txt を書く）／1 = 止める（直す所を出す）
-// 通過の1行は、KOHに見せる返信の1行目にそのまま貼る。1行が無い物は見せない。
+// 通過の1行は、KOHに見せる返信の1行目にそのまま貼る。1行が無い物は見せない。その下に出る「標準項目」も報告に貼る。
+// 標準項目（影・艶／字幕と台本照合／BGM／効果音／声の間／実名／締め／テンポ／色）は standard_check.mjs が動画と材料から測り、申告と食い違えば止める。
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {bgmCheck} from './bgm_level.mjs';
 import {renderCheck} from './render_check.mjs';
+import * as STD from './standard_check.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : undefined; };
@@ -25,7 +27,7 @@ const mp4 = opt('mp4');
 // 段階ごとの必須項目。表から行を消しても抜けられないよう、ここに固定する。
 // 2026-12-14 KOH「どんどん削ろう」：段階は「完成」「公開」の2つ、機械が測る・読む項目だけ。旧5段階は git の履歴に。
 const STAGES = {
-  '完成': {need: ['C1','C2','C3','C4'], video: [1920, 1080]},
+  '完成': {need: ['C1','C2','C3','C4','S1','S2','S3','S4','S5','S6','S7','S8','S9'], video: [1920, 1080]},
   '公開': {need: ['P0','P1','P2','P3','P4','P5'], video: [1080, 1920]},
 };
 // 「対象外」にできない項目（どの回でも必ずやる）
@@ -39,6 +41,19 @@ const ENDSCREEN = new Set(['P5']);       // 終了画面の「チャンネル登
 // あとから足した行。古いゲート表には無いので、足し方を出す
 const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」と動画を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46%、動画 右下 |'};
 
+// 標準項目（KOH 2026-12-29、全部の回）。判定は「適用した」「適用していない：理由」の2つ。空欄・未確認・測った結果との食い違いは止める
+const STANDARD = {
+  S1: ['影・艶パターン3', '回の画のコードのフォルダ（か .tgz）'],
+  S2: ['字幕（台本照合）', '最後の版の 字幕.srt と、最後の版の 台本.md'],
+  S3: ['BGM（0秒から）', '曲名（パターン記号）'],
+  S4: ['効果音', '最後に混ぜた効果音の表 se.json（[[秒, 番号], …]）'],
+  S5: ['声の間', '元：録ったままの声.wav　使用：本編に入れた声.wav'],
+  S6: ['実名', '画と声に出した人・会社・場所の名前'],
+  S7: ['締めの標準形', '登録の締めの部品'],
+  S8: ['テンポ', '機械が測る'],
+  S9: ['色（パステル寄り）', '機械が測る'],
+};
+const stdRow = (id) => `| ${id} | ${STANDARD[id][0]} | 適用した | ${STANDARD[id][1]} |`;
 if (!gateFile || !stage || !STAGES[stage]) {
   console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画');
   process.exit(2);
@@ -94,6 +109,7 @@ const checkFiles = (id, ev) => {
 // --- 動画を測る ---
 const sh = (cmd, args) => execFileSync(cmd, args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 let measured = {};
+const scan = mp4 && S.need.some((id) => STANDARD[id]) ? STD.scanInBack(path.resolve(mp4)) : null;
 if (mp4) {
   const wh = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', mp4]).trim().split('\n')[0].replace(/x$/, '');
   const dur = Number(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).trim());
@@ -107,9 +123,60 @@ if (mp4) {
   measured = {wh, dur, bgm, mtime: st.mtimeMs, sha, rc};
 }
 
+// --- 標準項目を調べる（完成だけ） ---
+let okCount = 0; const extra = []; const stdLines = [];
+const filesOf = (id, ev) => ev.split(/[\s　、,，（）()「」`：:]+/).filter((p) => /[/.]/.test(p) && (/^[~./]/.test(p) || /\.(srt|json|wav|flac|m4a|mp3|tgz|tar|gz|md|txt|tsx?|jsx?)$/i.test(p))).map((p) => {
+  if (isMac(p)) { bad(id, `Macのパスは証拠にならない（共有フォルダに写して、そのパスを書く）: ${p}`); return null; }
+  const f = resolveP(p); if (!fs.existsSync(f)) { bad(id, `証拠のファイルが無い: ${p}`); return null; } return f;
+}).filter(Boolean);
+const checkStandard = async () => {
+  const ids = S.need.filter((id) => STANDARD[id]); if (!ids.length) return;
+  const gone = ids.filter((id) => !rows.has(id));
+  if (gone.length) bad(gone.join('・'), `標準項目の行がゲート表に無い。「${stage}」の表にこの形で足す（判定は「適用した」か「適用していない：理由」）：\n${gone.map((id) => '      ' + stdRow(id)).join('\n')}`);
+  const V = await scan, A = STD.audioOf(mp4);
+  const srtOf = (id) => { const f = [rows.get(id)?.ev, rows.get('S2')?.ev].flatMap((ev) => (ev ? ev.split(/[\s　、,，（）()]+/) : [])).find((p) => /\.srt$/i.test(p) && fs.existsSync(resolveP(p))); return f ? STD.readSrt(resolveP(f)) : null; };
+  const noSrt = {ok: false, msg: '字幕の .srt が無くて調べられない（S2 の証拠に書く）'};
+  const measure = {
+    S1: (ev) => { const f = filesOf('S1', ev); return f.length ? STD.lookCheck(f) : {ok: false, msg: '回の画のコードの場所が無い'}; },
+    S2: (ev) => {
+      const all = filesOf('S2', ev), f = all.find((x) => /\.srt$/i.test(x)), d = all.find((x) => /\.(md|txt)$/i.test(x)); if (!f || !d) return {ok: false, msg: `最後の版の${f ? '' : '字幕 .srt '}${d ? '' : '台本 .md '}の場所が無い`};
+      const q = STD.readSrt(f), a = STD.subtitles(V, q), b = STD.script(q, d); return {ok: a.ok && b.ok, msg: a.ok === b.ok ? `${a.msg}、${b.msg}` : a.ok ? b.msg : a.msg};
+    },
+    S3: (ev) => { const b = STD.bgmStart(A); return !b.ok ? b : !/パターン\s*[A-HＡ-Ｈ]/.test(ev) || ev.replace(/[（(]?パターン\s*.[）)]?/, '').trim().length < 3 ? {ok: false, msg: '曲名とパターン記号（A〜H）を証拠に書く'} : {ok: true, msg: `${ev}・${b.msg}`}; },
+    S4: (ev) => { const f = filesOf('S4', ev).find((x) => /\.json$/i.test(x)); return f ? STD.sfx(A, STD.readSe(f)) : {ok: false, msg: '最後に混ぜた効果音の表（.json）の場所が無い'}; },
+    S5: (ev) => {
+      const [a, b] = ev.split(/使用|使った声/), o = filesOf('S5', a), u = b ? filesOf('S5', b) : []; if (!o.length || !u.length) return {ok: false, msg: '「元：録ったままの声　使用：本編に入れた声」の2つの場所を書く'};
+      const q = STD.pauses(o, u); return q.ok && (q.dur < V.dur * 0.7 || q.dur > V.dur + 2) ? {ok: false, msg: `使った声が${(q.dur / 60).toFixed(1)}分で、本編の${(V.dur / 60).toFixed(1)}分と合わない`} : q;
+    },
+    S6: (ev) => { const q = srtOf('S6'); if (!q) return noSrt; const n = STD.names(q); return n.ok || /意図[:：]/.test(ev) ? {ok: true, msg: `${ev.slice(0, 60)}・${n.ok ? n.msg : `ぼかした言い方${n.hit}か所は意図どおり`}`} : {ok: false, msg: `${n.msg}。実名にするか、わざとなら証拠に「意図：…」`}; },
+    S7: () => { const q = srtOf('S7'); return q ? STD.ending(q, V.dur) : noSrt; },
+    S8: () => STD.tempo(V),
+    S9: () => STD.color(V),
+  };
+  for (const id of ids) {
+    const r = rows.get(id), name = STANDARD[id][0]; let m = null;
+    const j = (r?.judge ?? '').replace(/[\s　]/g, ''), ev = r?.ev ?? '', before = ng.length;
+    const run = () => { try { return measure[id](ev); } catch (e) { return {ok: false, msg: `測れない（${String(e.message).slice(0, 160)}）`}; } };
+    if (id === 'S8' || id === 'S9') m = run(); // 画面の変化の回数と平均間隔、色の数字は、適用したかどうかによらず必ず報告に出す
+    if (!r) { if (m) stdLines.push(`${name}：${m.msg}`); continue; }
+    if (j === '適用した') {
+      if (!['S7', 'S8', 'S9'].includes(id) && (PLACEHOLDER.test(ev) || ev === STANDARD[id][1])) { bad(id, `${name}の証拠が空か、見本のまま（${STANDARD[id][1]}）`); continue; }
+      m ??= run(); if (!m.ok) { if (ng.length === before) bad(id, `${name}：「適用した」と合わない。${m.msg}${m.bad ? `\n      ${m.bad.join('\n      ')}` : ''}`); continue; }
+      if (ng.length > before) continue;
+      okCount++; stdLines.push(`${name}：適用した（${m.msg}${m.skip?.length ? `、${m.skip.join('、')}` : ''}）`);
+    } else if (/^(適用)?していない/.test(j)) {
+      const why = (r.judge.replace(/^[\s　]*(適用)?していない[\s　:：]*/, '') + ' ' + (ev === STANDARD[id][1] ? '' : ev)).trim();
+      if (why.replace(/\s/g, '').length < 4) { bad(id, `${name}を適用していない理由が無い（「適用していない：理由」と書く）`); continue; }
+      okCount++; stdLines.push(`${name}：適用していない（理由：${why}${m ? `。${m.msg}` : ''}）`);
+    } else bad(id, `${name}の判定が「${r.judge || '空欄'}」。「適用した」か「適用していない：理由」にする（未確認のままでは完成にしない）`);
+  }
+  extra.push(`標準${ids.length}項目 適用${stdLines.filter((l) => l.includes('：適用した')).length}・していない${stdLines.filter((l) => l.includes('：適用していない')).length}`);
+};
+await checkStandard();
+
 // --- 行ごとに調べる ---
-let okCount = 0; const extra = [];
 for (const id of S.need) {
+  if (STANDARD[id]) continue;
   const r = rows.get(id);
   if (!r) { bad(id, ADDED[id] ? `の行がゲート表に無い。「${stage}」の表にこの形で足す： ${ADDED[id]}` : 'の行がゲート表に無い（雛形から消さない）'); continue; }
   const judge = r.judge.replace(/\s/g, '');
@@ -201,5 +268,7 @@ if (ng.length) {
 }
 const line = `ゲート通過: ${head} 必須${okCount}/${S.need.length}○` + (extra.length ? '・' + extra.join('・') : '') + (measured.rc ? `・${measured.rc.info[0]}` : '') +
   (measured.sha ? `（動画 ${measured.sha}）` : '') + ` gate_check ${jst} JST`;
-fs.writeFileSync(path.join(dir, `ゲート通過_${stage}.txt`), line + '\n');
-console.log(line);
+// 標準項目の適用状況は、完成報告にそのまま貼る（KOH 2026-12-29）
+const std = stdLines.length ? `\n標準項目（完成報告に貼る）\n${stdLines.map((l) => '- ' + l).join('\n')}` : '';
+fs.writeFileSync(path.join(dir, `ゲート通過_${stage}.txt`), line + std + '\n');
+console.log(line + std);
