@@ -41,7 +41,7 @@ export const Bar: React.FC<{r: Rig; children: React.ReactNode; roll?: number}> =
 
 // ---- 道具。どれも Held の中（握る所が原点）か、書いてある場所に置く ----
 export const Flask: React.FC<{t: number; c?: string}> = ({t, c = '#4cc4b0'}) => (
-  <group position={[0, -0.035, 0]}>
+  <group position={[0, -0.03, 0]} scale={1.35}>
     <Lat c={glass('#dff3fa', 0.34)} pts={[[0.02, 0.075], [0.026, 0.078], [0.021, 0.07], [0.02, 0.0], [0.062, -0.115], [0.064, -0.13], [0.056, -0.138], [0, -0.138]]} sh={false} />
     <mesh position={[0, 0.076, 0]} rotation={[Math.PI / 2, 0, 0]} material={m('#cfe6ef', 0.2)}><torusGeometry args={[0.0225, 0.0035, 8, 24]} /></mesh>
     <Lat c={c} r={0.35} pts={[[0, -0.133], [0.054, -0.133], [0.059, -0.126], [0.057, -0.112], [0.04, -0.064], [0, -0.064]]} />
@@ -65,6 +65,12 @@ export const ClosedBook: React.FC<{c?: string}> = ({c = '#4f86c0'}) => <group><R
 export const Verdict: React.FC = () => ( // 判決文の二つ折り。読む人が -z 側
   <group>{[1, -1].map((s) => <group key={s} rotation={[0, 0, s * 0.1]}><Bx s={[0.162, 0.008, 0.225]} p={[s * 0.082, 0, 0]} c="#7a3140" /><Bx s={[0.146, 0.005, 0.205]} p={[s * 0.079, 0.0062, 0]} c="#fbf7ec" />{[-3, -2, -1, 0, 1, 2, 3].map((k) => <Bx key={k} s={[0.11, 0.001, 0.005]} p={[s * 0.079, 0.0092, k * 0.024]} c="#a7a095" sh={false} />)}</group>)}<Sp s={[0.02, 0.003, 0.02]} p={[0, -0.006, 0.05]} c="#e2b84f" r={0.4} /></group>);
 export const Nozzle: React.FC = () => <group><Pill a={0.024} h={0.24} p={[0, 0.06, 0]} c="#e0574a" r={0.5} /><Cy a={0.022} b={0.03} h={0.09} p={[0, 0.245, 0]} c="#e8c15a" r={0.35} /><Cy a={0.027} h={0.018} p={[0, 0.29, 0]} c="#c9a03f" r={0.35} /></group>; // Bar の中。+y＝水の出る向き
+// ノズルの後ろから床へ下り、体の右後ろへのびるホース。Bar の外（人の座標）に置く
+export const Hose: React.FC<{r: Rig; c?: string}> = ({r, c = '#c9b48a'}) => {
+  const {a, y} = barOf(r), f = r.floor + 0.03, p = (k: number) => a.clone().addScaledVector(y, -k);
+  const cv = new THREE.CatmullRomCurve3([p(0.06), p(0.13), p(0.2).add(new THREE.Vector3(-0.09, -0.05, 0.05)), new THREE.Vector3(-0.47, f + 0.34, 0.06), new THREE.Vector3(-0.5, f + 0.05, -0.1), new THREE.Vector3(-0.48, f, -0.4), new THREE.Vector3(-0.2, f, -0.8), new THREE.Vector3(-0.3, f, -1.3), new THREE.Vector3(-0.1, f, -2.4), new THREE.Vector3(-0.3, f, -4.5)]);
+  return <group userData={{tool: true}}><mesh material={m(c, 0.85)} castShadow receiveShadow><tubeGeometry args={[cv, 90, 0.026, 10, false]} /></mesh></group>;
+};
 // ノズルの先から出て、弧を描いて落ちる水。Bar の外（人の座標）に置く
 export const Water: React.FC<{r: Rig; v?: number; dur?: number}> = ({r, v = 2.6, dur = 0.72}) => {
   const {a, y} = barOf(r), o = a.clone().addScaledVector(y, 0.3), at = (u: number) => o.clone().addScaledVector(y, v * u).add(new THREE.Vector3(0, -2.6 * u * u, 0)), N = 34;
@@ -80,7 +86,7 @@ export const Drip: React.FC<{r: Rig; i: 0 | 1; up: number; h: number; c: string}
   return <group position={p} userData={{tool: true, fx: true}}><Cy a={0.0045} h={h} p={[0, -h / 2, 0]} c={c} r={0.3} sh={false} /></group>;
 };
 export const Wrench: React.FC = () => ( // 握る所の上に口
-  <group><Rb s={[0.026, 0.2, 0.013]} p={[0, 0.035, 0]} c="#b4bfcc" r={0.35} e={0.012} /><Cy a={0.032} h={0.016} p={[0, 0.145, 0]} rot={[Math.PI / 2, 0, 0]} c="#b4bfcc" r={0.35} />{[1, -1].map((s) => <Rb key={s} s={[0.02, 0.055, 0.017]} p={[s * 0.0225, 0.172, 0]} rot={[0, 0, -s * 0.18]} c="#b4bfcc" r={0.35} e={0.006} />)}</group>);
+  <group><Rb s={[0.026, 0.2, 0.013]} p={[0, 0.035, 0]} c="#b4bfcc" r={0.35} e={0.012} /><Cy a={0.04} h={0.016} p={[0, 0.128, 0]} rot={[Math.PI / 2, 0, 0]} c="#b4bfcc" r={0.35} />{[1, -1].map((s) => <Rb key={s} s={[0.02, 0.055, 0.017]} p={[s * 0.038, 0.176, 0]} rot={[0, 0, -s * 0.1]} c="#b4bfcc" r={0.35} e={0.006} />)}</group>);
 export const Gear: React.FC<{a: number; r?: number; c?: string}> = ({a, r = 0.075, c = '#e8a94a'}) => ( // 平らに置いた歯車
   <group rotation={[0, a, 0]}><Cy a={r} h={0.03} c={c} r={0.45} n={36} />{Array.from({length: 10}, (_, i) => {const q = (i / 10) * Math.PI * 2; return <Bx key={i} s={[0.026, 0.028, 0.03]} p={[Math.cos(q) * (r + 0.01), 0, Math.sin(q) * (r + 0.01)]} rot={[0, -q, 0]} c={c} r={0.45} />;})}<Cy a={0.03} h={0.042} n={6} c="#8d99a8" r={0.35} /></group>);
 export const Parcel: React.FC<{s?: P}> = ({s: [w, h, d] = [0.27, 0.2, 0.2]}) => <group><Rb s={[w, h, d]} c="#d9a86c" r={0.95} e={0.008} /><Bx s={[0.04, h + 0.002, d + 0.002]} c="#f0dcae" r={0.6} /><Rb s={[0.085, 0.055, 0.003]} p={[-w * 0.3, -h * 0.18, d / 2 + 0.001]} c="#fdfbf5" e={0.004} />{[0, 1].map((i) => <Bx key={i} s={[0.06 - i * 0.02, 0.006, 0.001]} p={[-w * 0.3 - i * 0.01, -h * 0.18 + 0.01 - i * 0.017, d / 2 + 0.0034]} c="#6f7d92" sh={false} />)}</group>;
