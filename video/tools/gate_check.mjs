@@ -26,15 +26,18 @@ const mp4 = opt('mp4');
 // 2026-12-14 KOH「どんどん削ろう」：段階は「完成」「公開」の2つ、機械が測る・読む項目だけ。旧5段階は git の履歴に。
 const STAGES = {
   '完成': {need: ['C1','C2','C3','C4'], video: [1920, 1080]},
-  '公開': {need: ['P0','P1','P2','P3','P4'], video: [1080, 1920]},
+  '公開': {need: ['P0','P1','P2','P3','P4','P5'], video: [1080, 1920]},
 };
 // 「対象外」にできない項目（どの回でも必ずやる）
-const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4']);
+const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4','P5']);
 const AUTO_RES = new Set(['C2','P2']);   // 解像度は測る
 const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
 const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
 const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
 const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
+const ENDSCREEN = new Set(['P5']);       // 終了画面の「チャンネル登録」を置く予定（YouTubeの決まり：最後の5〜20秒）
+// あとから足した行。古いゲート表には無いので、足し方を出す
+const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46% |'};
 
 if (!gateFile || !stage || !STAGES[stage]) {
   console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画');
@@ -108,7 +111,7 @@ if (mp4) {
 let okCount = 0; const extra = [];
 for (const id of S.need) {
   const r = rows.get(id);
-  if (!r) { bad(id, 'の行がゲート表に無い（雛形から消さない）'); continue; }
+  if (!r) { bad(id, ADDED[id] ? `の行がゲート表に無い。「${stage}」の表にこの形で足す： ${ADDED[id]}` : 'の行がゲート表に無い（雛形から消さない）'); continue; }
   const judge = r.judge.replace(/\s/g, '');
   const ev = r.ev;
 
@@ -170,6 +173,16 @@ for (const id of S.need) {
     }
   }
   if (KOH_OK.has(id) && !/(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}|\d{1,2}月\d{1,2}日)/.test(ev)) bad(id, 'KOHのOKの日時が無い（日時とKOHの言葉を書く）');
+
+  if (ENDSCREEN.has(id)) {
+    const m = ev.match(/(\d+):(\d{2}(?:\.\d+)?)\s*[〜～~\-–]\s*(\d+):(\d{2}(?:\.\d+)?)/);
+    if (!/登録/.test(ev) || !m) bad(id, `終了画面の「登録」ボタンの始まりと終わりを書く（例：${ADDED[id].split('|')[4].trim()}）`);
+    else {
+      const len = (Number(m[3]) * 60 + Number(m[4])) - (Number(m[1]) * 60 + Number(m[2]));
+      if (len < 5 || len > 20) bad(id, `終了画面が ${len.toFixed(1)}秒（YouTubeの決まりは5〜20秒）`);
+      else extra.push(`終了画面${len.toFixed(0)}秒`);
+    }
+  }
 
   if (ng.length === before) okCount++;
 }
