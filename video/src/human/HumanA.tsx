@@ -6,6 +6,7 @@ import {Body, Pose, Vec, knee} from './footplan';
 import {Book, FaceName, HEAD_R, Hand, Head, LOOK_A, Look, Phone, cl, matOf, ramp} from './looks';
 import {Act, ActName, ACTS} from './acts';
 import {Leg, skirtGeo} from './skirt';
+import {Cloth, dress} from './wear';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const v = (a: Vec) => V(a[0], a[1], a[2]);
@@ -104,7 +105,7 @@ const shoeRings = (pitch: number, toe: number, f: number, lo: (u: number) => num
 const W = (e: number) => ramp(e, [[0, 0.05], [0.25, 0.053], [0.65, 0.064], [1, 0.05]]);
 const TOP = (e: number) => ramp(e, [[0, 0.088], [0.36, 0.098], [0.72, 0.08], [1, 0.058]]);
 
-const Mesh: React.FC<{g: THREE.BufferGeometry; m: THREE.Material}> = ({g, m}) => <mesh geometry={g} material={m} castShadow receiveShadow />;
+const Mesh: React.FC<{g: THREE.BufferGeometry; m: THREE.Material; n?: string}> = ({g, m, n}) => <mesh userData={{part: n}} geometry={g} material={m} castShadow receiveShadow />;
 
 const OUT = 0.13; // つま先の開き。支点（拇指球）を軸に回すので、接地はずれない
 const ankle = (f: Pose['feet'][0], s: number): Vec => {
@@ -119,14 +120,19 @@ export type HumanProps = {
   face?: FaceName; faceFrom?: FaceName; faceK?: number;
   eyes?: [number, number]; // 目線（左右・上下、-1〜1）
   turn?: number; // 顔だけ左右へ向ける（+ が本人の左）
+  cloth?: Cloth; // 仕事着（wear.ts）。書かなければ今までどおり
+  gear?: (r: Rig) => React.ReactNode; // 手に持つ道具・背負う物。毎コマ、手や胸の場所を受け取って描く（gear.tsx）
+  onHead?: React.ReactNode; // 頭に付ける物（頭の中心が原点、半径 HEAD_R）
 };
+export type Spot = {p: THREE.Vector3; q: THREE.Quaternion};
+export type Rig = {hand: [Spot, Spot]; chest: Spot; head: Spot; floor: number; t: number}; // hand は [左手, 右手] の手首
 const actOf = (a?: ActName | Act) => (typeof a === 'string' ? ACTS[a] : a);
 type Arm = {q1: THREE.Quaternion; q2: THREE.Quaternion; qW: THREE.Quaternion};
 const DOWN = V(0, -1, 0), UP = 0.205, LO = 0.185; // 上腕・前腕
 
-export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, seed = 0, act, actFrom, k: ak = 1, face, faceFrom, faceK, eyes, turn = 0}) => {
+export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, seed = 0, act, actFrom, k: ak = 1, face, faceFrom, faceK, eyes, turn = 0, cloth, gear, onHead}) => {
   const L = {...LOOK_A, ...lk}, B = BODY_A, {feet, hip, go, slope} = pose;
-  const MT = {skin: matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), sock: matOf(L.socks, 0.95), stripe: matOf(L.stripe ?? L.top, 0.9), over: matOf(L.overalls ?? L.bottom, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
+  const MT = {skin: matOf(L.skin, 0.7), hand: cloth?.gloves ? matOf(cloth.gloves, 0.8) : matOf(L.skin, 0.7), tee: matOf(L.top, 0.9), jean: matOf(L.bottom, 0.95), sock: matOf(L.socks, 0.95), stripe: matOf(L.stripe ?? L.top, 0.9), over: matOf(L.overalls ?? L.bottom, 0.95), shoe: matOf(L.shoe, 0.6), sole: matOf('#e9dfcd', 0.8)};
   const parts = React.useMemo(() => {
     SEG = lite ? 12 : 28; FINE = lite ? 0.35 : 1;
     const A1 = actOf(act), A0 = actOf(actFrom), k1 = sm(ak), wT = (q: 'trunk' | 'head' | 'bounce' | 'roll') => (A0?.[q] ?? 0) * (1 - k1) + (A1?.[q] ?? 0) * k1;
@@ -208,33 +214,37 @@ export const HumanA: React.FC<HumanProps> = ({pose, t, look: lk, lite = false, s
         slv: L.sleeve === 'long'
           ? limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.06], [0.2, 0.062], [0.55, 0.057], [0.9, 0.052], [0.97, 0.045]]), ramp(u, [[0, 0.066], [0.2, 0.065], [0.55, 0.059], [0.9, 0.054], [0.97, 0.047]])], {to: 0.97, bend: 0.06, n: 32, dome: [true, false]})
           : limb([sh, e, w], side, (u) => [ramp(u, [[0, 0.06], [0.2, 0.064], [0.4, 0.067]]), ramp(u, [[0, 0.067], [0.4, 0.068]])], {to: 0.4, bend: 0.055, n: 14, dome: [true, false]}),
-        w, q: qW, s,
+        w, q: qW, s, j: [sh, e, w] as [THREE.Vector3, THREE.Vector3, THREE.Vector3], side,
       };
     });
+    const wears = cloth ? dress({surf: (h, a, off) => {const n = teeAt(h), k = Math.min(teeR.length - 2, Math.floor(n)), u = n - k, A = teeR[k], b = teeR[k + 1], e = 2 / (A.pow ?? 2), x = Math.cos(a), y = Math.sin(a), ra = A.a.clone().lerp(b.a, u), rb = A.b.clone().lerp(b.b, u); return A.c.clone().lerp(b.c, u).addScaledVector(ra, Math.sign(x) * Math.abs(x) ** e * (1 + off / ra.length())).addScaledVector(rb, Math.sign(y) * Math.abs(y) ** e * (1 + off / rb.length()));},
+      pel, legs: bones, sway: [-0.02 * s2.load, -0.03 * s2.d * Math.sin(pose.phase * Math.PI) + 0.012 * go * Math.sin(t * 5.6)], seat: SEAT_A, lite, limb, arms, longSleeve: L.sleeve === 'long'}, cloth) : [];
     const shoes = feet.map((f, i) => {
       const s = i ? -1 : 1, x = {p: f.ball};
       return {...x, up: shoeRings(f.pitch, f.toePitch, s, () => 0.014, TOP, W), so: shoeRings(f.pitch, f.toePitch, s, () => 0, () => 0.024, (e) => W(e) + 0.0035)};
     });
     const hood = L.hood ? tube([ring(chest, qC, 0.135, 0.14, 0.115, -0.02), ring(chest, qC, 0.165, 0.15, 0.13, -0.03), ring(chest, qC, 0.2, 0.135, 0.125, -0.03), ring(chest, qC, 0.215, 0.105, 0.1, -0.02), ring(chest, qC, 0.19, 0.075, 0.07, -0.01)], [false, false]) : null;
     const book = new THREE.Vector3().addVectors(arms[0].w, arms[1].w).multiplyScalar(0.5).add(V(0, 0.035, 0.085).applyQuaternion(qC));
-    return {tee, stripes, overs, buttons, pants, nk, legs, socks, shorts, skirtG, arms, shoes, head, qH, qC, hood, book, sway: cl(s3.d * 0.5 + s3.load * 0.3, -1, 1), floor: Math.min(...feet.map((f) => f.ball[1]))};
-  }, [pose, t, act, actFrom, ak, turn, lite, JSON.stringify(L)]); // eslint-disable-line
-  React.useEffect(() => () => {[parts.tee, parts.pants, parts.nk, ...parts.stripes, ...parts.overs, ...parts.legs, ...parts.socks, ...parts.shorts, ...(parts.skirtG ? [parts.skirtG] : []), ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so]), ...(parts.hood ? [parts.hood] : [])].forEach((g) => g.dispose());}, [parts]);
+    return {wears, chest, tee, stripes, overs, buttons, pants, nk, legs, socks, shorts, skirtG, arms, shoes, head, qH, qC, hood, book, sway: cl(s3.d * 0.5 + s3.load * 0.3, -1, 1), floor: Math.min(...feet.map((f) => f.ball[1]))};
+  }, [pose, t, act, actFrom, ak, turn, lite, JSON.stringify(L), JSON.stringify(cloth)]); // eslint-disable-line
+  React.useEffect(() => () => {[...parts.wears.map((w) => w.g), parts.tee, parts.pants, parts.nk, ...parts.stripes, ...parts.overs, ...parts.legs, ...parts.socks, ...parts.shorts, ...(parts.skirtG ? [parts.skirtG] : []), ...parts.arms.flatMap((a) => [a.skin, a.slv]), ...parts.shoes.flatMap((s) => [s.up, s.so]), ...(parts.hood ? [parts.hood] : [])].forEach((g) => g.dispose());}, [parts]);
   return (
     <group>
-      <Mesh g={parts.tee} m={MT.tee} />{parts.stripes.map((g, i) => <Mesh key={i} g={g} m={MT.stripe} />)}{parts.overs.map((g, i) => <Mesh key={i} g={g} m={MT.over} />)}
+      <Mesh n="胴" g={parts.tee} m={MT.tee} />{parts.stripes.map((g, i) => <Mesh key={i} g={g} m={MT.stripe} />)}{parts.overs.map((g, i) => <Mesh key={i} g={g} m={MT.over} />)}
       {parts.buttons.map((p, i) => <mesh key={i} position={p} scale={0.012} material={matOf('#e8c15a', 0.5)} castShadow><sphereGeometry args={[1, 14, 10]} /></mesh>)}
-      <Mesh g={parts.pants} m={MT.jean} /><Mesh g={parts.nk} m={MT.skin} />{parts.hood && <Mesh g={parts.hood} m={MT.tee} />}
-      {parts.legs.map((g, i) => <Mesh key={i} g={g} m={L.wear === 'pants' ? MT.jean : MT.skin} />)}
+      {parts.wears.map((w, i) => <Mesh key={'w' + i} n={w.n} g={w.g} m={matOf(w.c, w.r ?? 0.88)} />)}
+      <Mesh n="腰" g={parts.pants} m={MT.jean} /><Mesh g={parts.nk} m={MT.skin} />{parts.hood && <Mesh g={parts.hood} m={MT.tee} />}
+      {parts.legs.map((g, i) => <Mesh key={i} n={'足' + i} g={g} m={L.wear === 'pants' ? MT.jean : MT.skin} />)}
       {parts.socks.map((g, i) => <Mesh key={i} g={g} m={MT.sock} />)}{parts.shorts.map((g, i) => <Mesh key={i} g={g} m={MT.jean} />)}{parts.skirtG && <Mesh g={parts.skirtG} m={MT.jean} />}
       {parts.arms.map((a, i) => (
         <group key={i}>
-          <Mesh g={a.skin} m={MT.skin} /><Mesh g={a.slv} m={MT.tee} />
-          <group position={a.w} quaternion={a.q}><group scale={1.12}><Hand s={a.s} skin={MT.skin} lite={lite} shape={ak > 0.5 ? actOf(act)?.arms[i]?.hand : undefined} /></group>{i === 1 && act === 'phone' && ak > 0.3 && <Phone />}</group>
+          <Mesh n={'腕' + i} g={a.skin} m={L.sleeve === 'long' ? MT.hand : MT.skin} /><Mesh n={'腕' + i} g={a.slv} m={MT.tee} />
+          <group position={a.w} quaternion={a.q} userData={{hand: i + 1}}><group scale={1.12}><Hand s={a.s} skin={MT.hand} lite={lite} shape={ak > 0.5 ? actOf(act)?.arms[i]?.hand : undefined} /></group>{i === 1 && act === 'phone' && ak > 0.3 && <Phone />}</group>
         </group>
       ))}
-      {parts.shoes.map((s, i) => <group key={i} position={s.p} rotation={[0, (i ? -1 : 1) * OUT, 0]} name={`shoe${i}`}><Mesh g={s.up} m={MT.shoe} /><Mesh g={s.so} m={MT.sole} /></group>)}
-      <group position={parts.head} quaternion={parts.qH} ><Head look={L} face={face} faceFrom={faceFrom} faceK={faceK} t={t} seed={seed} lite={lite} sway={parts.sway} eyes={eyes} /></group>
+      {parts.shoes.map((s, i) => <group key={i} position={s.p} rotation={[0, (i ? -1 : 1) * OUT, 0]} name={`shoe${i}`}><Mesh n={'くつ' + i} g={s.up} m={MT.shoe} /><Mesh g={s.so} m={MT.sole} /></group>)}
+      <group position={parts.head} quaternion={parts.qH} ><Head look={L} face={face} faceFrom={faceFrom} faceK={faceK} t={t} seed={seed} lite={lite} sway={parts.sway} eyes={eyes} />{onHead}</group>
+      {gear?.({hand: [{p: parts.arms[0].w, q: parts.arms[0].q}, {p: parts.arms[1].w, q: parts.arms[1].q}], chest: {p: parts.chest, q: parts.qC}, head: {p: parts.head, q: parts.qH}, floor: parts.floor, t})}
       {act === 'readBook' && ak > 0.3 && <group position={parts.book} quaternion={parts.qC}><group rotation={[0.5, 0, 0]}><Book /></group></group>}
       {act === 'cane' && ak > 0.3 && (() => {const g = parts.arms[1].w.clone().add(V(0, -0.02, 0.07).applyQuaternion(parts.qC)), h = g.y + 0.05 - parts.floor; return (
         <group>

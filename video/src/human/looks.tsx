@@ -3,15 +3,17 @@ import React from 'react';
 import * as THREE from 'three';
 
 import {Face2, Face2Kind, Glasses2, Hair2, Hair2Style, Hat, Hat2} from '../Person2';
+import {HAT} from './hats';
 
 // short bob long pony curly spiky side mush（丸いおかっぱ） crop（丸刈り）はこの人の専用の形。ほかの名前は Person2 の髪型をそのまま使う
 export type HairStyle = Hair2Style | 'mush' | 'crop';
+export type JobHat = 'helmet' | 'fire' | 'police' | 'toque' | 'straw' | 'beret' | 'space'; // 仕事の帽子（gear.tsx の HAT）
 export type FaceName = Face2Kind | 'worry' | 'surprise';
 export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean; wear: 'pants' | 'skirt' | 'shorts'; socks: string; // skirt・shorts はくつ下つき（色は bottom と socks）
   // ここから下は個性を出すための物。書かなければ付かない
   build?: number; // 体の幅（1＝ふつう、0.9＝細め、1.14＝がっしり）
   stripe?: string; overalls?: string; // しま模様の色、オーバーオールの色（bottom とそろえる）
-  glasses?: 'round' | 'square'; hat?: Hat; hatColor?: string; freckles?: boolean; bandaid?: boolean};
+  glasses?: 'round' | 'square'; hat?: Hat | JobHat; hatColor?: string; freckles?: boolean; bandaid?: boolean};
 export const LOOK_A: Look = {hairStyle: 'short', hair: '#2b2320', skin: '#f2d3b8', top: '#eceae4', bottom: '#4d6f9c', shoe: '#8a5333', sleeve: 'short', hood: false, teen: false, wear: 'pants', socks: '#f4f1ea'};
 
 // 男の子の見本6人。髪型・服・小物・体つきで見分けがつくように
@@ -144,7 +146,7 @@ export const Head: React.FC<{look: Look; face?: FaceName; faceFrom?: FaceName; f
     <group>
       <mesh geometry={ball(lite)} scale={H} material={skin} castShadow receiveShadow />
       {OWN.includes(look.hairStyle) ? <Hair look={look} lite={lite} sway={sway} /> : <Hair2 style={look.hairStyle as Hair2Style} H={H} color={look.hair} />}
-      {look.hat && look.hat !== 'none' && (look.hat === 'cap' ? <Cap color={look.hatColor ?? '#3f6aa0'} /> : <group scale={1.03}><Hat2 kind={look.hat} H={H} color={look.hatColor} /></group>)}
+      {look.hat && look.hat !== 'none' && (look.hat === 'cap' ? <Cap color={look.hatColor ?? '#3f6aa0'} /> : HAT[look.hat as JobHat] ? HAT[look.hat as JobHat]({c: look.hatColor}) : <group scale={1.03}><Hat2 kind={look.hat as Hat} H={H} color={look.hatColor} /></group>)}
       {look.glasses && <group><Glasses2 H={H * 1.05} kind={look.glasses} />{[1, -1].map((s) => <group key={s} scale={[s, 1, 1]}><mesh rotation={[Math.PI / 2, 0, 0.12]} position={[0, H * 0.02, 0]} material={matOf('#3a3f48', 0.4)}><torusGeometry args={[H * 1.075, H * 0.022, 6, 24, 0.82]} /></mesh></group>)}</group>}
       {look.freckles && [1, -1].flatMap((s) => [[0.42, -0.2], [0.55, -0.15], [0.52, -0.28]].map(([a, b], i) => <OnFace key={s * (i + 1)} a={s * a} b={b} r={1.025}><mesh geometry={ball(true)} scale={[0.006, 0.006, 0.0025]} material={matOf('#c58a68', 0.95)} /></OnFace>))}
       {look.bandaid && <OnFace a={-0.62} b={-0.3} r={1.03}><group rotation={[0, 0, 0.45]}><mesh geometry={pill(0.017, 0.045, lite)} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.35]} material={matOf('#8fc3dc', 0.95)} /><mesh position={[0, 0, 0.0035]} material={matOf('#e9f3f7', 0.95)}><boxGeometry args={[0.024, 0.026, 0.006]} /></mesh></group></OnFace>}
@@ -157,8 +159,8 @@ export const Head: React.FC<{look: Look; face?: FaceName; faceFrom?: FaceName; f
 };
 
 // ---- 手。手首が原点、指先は -y、親指は +z（side=+1 が左手） ----
-export const Hand: React.FC<{s: number; skin: THREE.Material; lite?: boolean; shape?: 'loose' | 'fist' | 'point' | 'open'}> = ({s, skin, lite = false, shape = 'loose'}) => {
-  const c = (i: number): [number, number] => (shape === 'open' ? [0.12, 0.15] : shape === 'fist' || (shape === 'point' && i > 0) ? [1.35, 1.7] : shape === 'point' ? [0.02, 0.03] : [0.5 + i * 0.07, 1 + i * 0.08]);
+export const Hand: React.FC<{s: number; skin: THREE.Material; lite?: boolean; shape?: 'loose' | 'fist' | 'point' | 'open' | 'grip'}> = ({s, skin, lite = false, shape = 'loose'}) => {
+  const c = (i: number): [number, number] => (shape === 'open' ? [0.12, 0.15] : shape === 'grip' ? [1.05, 1.55] : shape === 'fist' || (shape === 'point' && i > 0) ? [1.35, 1.7] : shape === 'point' ? [0.02, 0.03] : [0.5 + i * 0.07, 1 + i * 0.08]);
   return (
     <group>
       <mesh geometry={ball(lite)} position={[0, -0.03, 0]} scale={[0.02, 0.047, 0.031]} material={skin} castShadow />

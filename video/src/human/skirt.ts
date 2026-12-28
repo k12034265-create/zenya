@@ -10,12 +10,13 @@ export type SkirtIn = {
   sway: [number, number]; // 裾の遅れ（左右・前後、m）
   seat: number; // 座る時、腰の中心から座面まで
   len?: number; lite?: boolean;
+  hem?: [number, number]; pleat?: number; // すその広がり（横・前後の半径）と、ひだの深さ。上着やエプロンに使う時に変える
 };
 const TOP = 0.045, GAP = 0.012; // 腰の中心より上の重なり、足と布のすき間
 const D = 0.012; // 裾の厚み
 
 type P2 = [number, number]; // 筋の中の座標：外への距離・高さ
-export const skirtRings = ({pel, legs, rad, sway, seat, len = 0.3, lite}: SkirtIn) => {
+export const skirtRings = ({pel, legs, rad, sway, seat, len = 0.3, lite, hem: wide = [0.266, 0.232], pleat = 0.014}: SkirtIn) => {
   const N = lite ? 7 : 20, S = lite ? 28 : 84, M = lite ? 7 : 14;
   // 両ひざとも上がっている割合（座る・ずり落ちる）
   const up = Math.min(...legs.map(([h, k]) => Math.acos(cl((h.y - k.y) / h.distanceTo(k), -1, 1)))), flat = sm((up / (Math.PI / 2) - 0.45) / 0.4);
@@ -27,7 +28,7 @@ export const skirtRings = ({pel, legs, rad, sway, seat, len = 0.3, lite}: SkirtI
   }
   const cols = Array.from({length: S}, (_, i) => {
     const t = (i / S) * Math.PI * 2, x = Math.cos(t), z = Math.sin(t), oval = (rx: number, rz: number) => 1 / Math.hypot(x / rx, z / rz);
-    const start: P2 = [oval(0.176, 0.14), TOP], hem: P2 = [oval(0.266 - 0.02 * flat, 0.232 - 0.03 * flat) + sway[0] * x + sway[1] * z * (1 - flat), TOP - len];
+    const start: P2 = [oval(0.176, 0.14), TOP], hem: P2 = [oval(wide[0] - 0.02 * flat, wide[1] - 0.03 * flat) + sway[0] * x + sway[1] * z * (1 - flat), TOP - len];
     const pts: P2[] = [[start[0] + (hem[0] - start[0]) * 0.55, TOP - len * 0.5], hem];
     balls.forEach(([bx, by, bz, r]) => {
       const out = bx * x + bz * z, off = Math.abs(bz * x - bx * z);
@@ -59,7 +60,7 @@ export const skirtRings = ({pel, legs, rad, sway, seat, len = 0.3, lite}: SkirtI
     cols.forEach((c, i) => c.forEach((p, n) => {if (n) [0, 1].forEach((k) => {p[k] = old[i][n][k] * 0.5 + (old[(i + 1) % S][n][k] + old[(i + S - 1) % S][n][k]) * 0.25;});}));
   }
   return Array.from({length: N + 1}, (_, n) => {
-    const pts = cols.map((c, i) => {const t = (i / S) * Math.PI * 2, r = c[n][0] + 0.014 * (n / N) * (0.5 + 0.5 * Math.cos(t * 12)); return new THREE.Vector3(pel.x + Math.cos(t) * r, pel.y + c[n][1], pel.z + Math.sin(t) * r);});
+    const pts = cols.map((c, i) => {const t = (i / S) * Math.PI * 2, r = c[n][0] + pleat * (n / N) * (0.5 + 0.5 * Math.cos(t * 12)); return new THREE.Vector3(pel.x + Math.cos(t) * r, pel.y + c[n][1], pel.z + Math.sin(t) * r);});
     return {c: pts.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(S), dir: new THREE.Vector3(0, -1, 0), pts};
   });
 };
