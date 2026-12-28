@@ -35,9 +35,9 @@ const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
 const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
 const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
 const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
-const ENDSCREEN = new Set(['P5']);       // 終了画面の「チャンネル登録」を置く予定（YouTubeの決まり：最後の5〜20秒）
+const ENDSCREEN = new Set(['P5']);       // 終了画面の「チャンネル登録」を置く予定（YouTubeの決まり：最後の5〜20秒、登録ボタンだけでは保存できず動画か再生リストが1つ要る）
 // あとから足した行。古いゲート表には無いので、足し方を出す
-const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46% |'};
+const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」と動画を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46%、動画 右下 |'};
 
 if (!gateFile || !stage || !STAGES[stage]) {
   console.error('使い方: node tools/gate_check.mjs <見せる前ゲート.md> --stage 完成|公開 --mp4 動画');
@@ -176,7 +176,7 @@ for (const id of S.need) {
 
   if (ENDSCREEN.has(id)) {
     const m = ev.match(/(\d+):(\d{2}(?:\.\d+)?)\s*[〜～~\-–]\s*(\d+):(\d{2}(?:\.\d+)?)/);
-    if (!/登録/.test(ev) || !m) bad(id, `終了画面の「登録」ボタンの始まりと終わりを書く（例：${ADDED[id].split('|')[4].trim()}）`);
+    if (!/登録/.test(ev) || !/(動画|再生リスト)/.test(ev) || !m) bad(id, `終了画面の「登録」ボタンの始まりと終わり、いっしょに置く動画（か再生リスト）の場所を書く（例：${ADDED[id].split('|')[4].trim()}）`);
     else {
       const len = (Number(m[3]) * 60 + Number(m[4])) - (Number(m[1]) * 60 + Number(m[2]));
       if (len < 5 || len > 20) bad(id, `終了画面が ${len.toFixed(1)}秒（YouTubeの決まりは5〜20秒）`);
