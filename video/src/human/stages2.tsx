@@ -11,7 +11,8 @@ import {DARK, G, Row, Stage, STEEL, WHITE, WOOD} from './stagekit';
 
 const {PI, sin} = Math;
 const beam = new Map<string, THREE.Material>();
-const light = (c: string, o: number) => {const k = c + o; if (!beam.has(k)) beam.set(k, new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide})); return beam.get(k)!;};
+// 光の筋は足し算で重ねる（重なる順が入れかわっても色が飛ばない）
+const light = (c: string, o: number) => {const k = c + o; if (!beam.has(k)) beam.set(k, new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending})); return beam.get(k)!;};
 const Wheel: React.FC<{x: number; z?: number; r?: number}> = ({x, z = 0.5, r = 0.26}) => <G p={[x, r, z]} r={[PI / 2, 0, 0]}><Cy a={r} h={0.18} c="#3f4658" /><Cy a={r * 0.5} h={0.2} c="#aeb89a" r={0.5} /></G>;
 const Cloud: React.FC<{x: number; y: number; z?: number; s?: number}> = ({x, y, z = -5, s = 1}) => <G p={[x, y, z]} s={s}>{[[0, 0, 0.3], [0.3, -0.04, 0.22], [-0.3, -0.05, 0.22], [0.12, 0.14, 0.22]].map(([a, b, r], i) => <Sp key={i} s={[r, r * 0.8, r * 0.7]} p={[a, b, 0]} c="#ffffff" sh={false} />)}</G>;
 
@@ -50,7 +51,7 @@ export const STAGE2: Record<JobName2, Stage> = {
     <G p={[0.55, 0, -1.1]}>{[[-0.22, 0.13, '#f0766a'], [0.1, 0.13, '#6fa8e0'], [-0.06, 0.383, '#f2c25c']].map(([x, y, c], i) => <Rb key={i} s={[0.25, 0.25, 0.25]} p={[x as number, y as number, 0]} rot={[0, i * 0.2, 0]} c={c as string} e={0.03} />)}<Sp s={0.15} p={[0.36, 0.15, 0.1]} c="#f28a7c" /></G>
     <Row n={2} f={(i) => <G p={[[-0.74, 1.72][i], 0, 0.35]} r={[0, [0.75, -0.75][i], 0]} s={0.62}><HumanA pose={standAt(BODY_A)(t)} t={t} seed={i + 3} act="celebrate" face="happy" look={i ? {hairStyle: 'pony', hair: '#6b452c', top: '#f7c8d0', bottom: '#5f8fd0', wear: 'skirt'} : {hairStyle: 'mush', hair: '#2f2622', top: '#8fcbe0', bottom: '#4a5a78', wear: 'shorts'}} /></G>} /></>},
   singer: {dark: true, sky: S.night, floor: '#5a4f9c', set: (t) => <><Rb s={[3.7, 0.02, 2.2]} p={[0.72, 0.004, -0.2]} c="#7a68c4" e={0.1} />
-    <Row n={5} f={(i) => <G p={[-0.9 + i * 0.8, 2.9, -2.0]} r={[0, 0, 0.32 * sin(t * 1.4 + i * 1.3)]}><Cy a={0.05} b={0.5} h={3.0} p={[0, -1.5, 0]} c={light(['#ff8fb8', '#ffe27a', '#8fe0ff', '#b9a0ff', '#8ff0c0'][i], 0.26)} sh={false} /></G>} />
+    <Row n={5} f={(i) => <G p={[-0.9 + i * 0.8, 2.9, -2.0]} r={[0, 0, 0.32 * sin(t * 1.4 + i * 1.3)]}><Cy a={0.05} b={0.5} h={3.0} p={[0, -1.5, 0]} c={light(['#ff8fb8', '#ffe27a', '#8fe0ff', '#b9a0ff', '#8ff0c0'][i], 0.055)} sh={false} /></G>} />
     {[-1.0, 2.45].map((x, i) => <G key={x} p={[x + (i ? 0 : 0.05), 0, -1.35]} r={[0, i ? -0.3 : 0.3, 0]}><Rb s={[0.6, 1.35, 0.45]} p={[0, 0.68, 0]} c="#3a3f66" e={0.05} />{[[0.38, 0.21], [0.95, 0.15]].map(([y, r], k) => <G key={k} p={[0, y, 0.23]} r={[PI / 2, 0, 0]} s={1 + 0.05 * Math.max(0, sin(t * 10))}><Cy a={r} h={0.03} c="#232743" /><Cy a={r * 0.45} h={0.05} c="#8a7fe0" /></G>)}</G>)}
     <Row n={22} f={(i) => <Sp s={0.014 + 0.012 * Math.abs(sin(t * 3 + i * 1.7))} p={[-3.0 + ((i * 1.618) % 1) * 7.4, 2.0 + ((i * 0.731) % 1) * 1.1, -4]} c={light(i % 2 ? '#fff6d8' : '#ffc8e0', 1)} sh={false} />} />
     <Row n={9} f={(i) => <Sp s={0.05} p={[-0.9 + i * 0.4, 0.04, 0.86]} c={light(Math.floor(t * 4 + i) % 3 ? '#ffd98a' : '#ffffff', 1)} sh={false} />} /></>},
