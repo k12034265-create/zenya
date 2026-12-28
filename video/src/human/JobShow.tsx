@@ -1,4 +1,4 @@
-// 職業18種の見本動画。職業ごとに空の色と舞台を変え、2人が仕事をする。最初と最後は全員
+// 職業の見本動画。職業ごとに空の色と舞台を変え、2人が仕事をする。最初は全員、最後は出てきた人が歩く。from＝何番目の職業から見せるか
 import React from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
@@ -10,15 +10,10 @@ import {makePlan, standAt} from './footplan';
 import {BODY_A} from './HumanA';
 import {Bx, Carton, Cy, Lat, Parcel, Pill, Rb, Sp} from './gear';
 import {JOB_NAMES, JOBS, JobName, Worker} from './jobs';
+import {DARK, G, P3, Row, Stage, STEEL, TWO, WHITE, WOOD} from './stagekit';
+import {STAGE2} from './stages2';
 
-type P3 = [number, number, number];
-type Spot = {p: P3; ry: number; turn?: number; idle?: boolean};
 const {PI, sin, cos} = Math;
-const TWO: [Spot, Spot] = [{p: [0.02, 0, 0], ry: 0.28}, {p: [1.3, 0, -0.1], ry: -0.22}];
-const Row: React.FC<{n: number; f: (i: number) => React.ReactNode}> = ({n, f}) => <>{Array.from({length: n}, (_, i) => <React.Fragment key={i}>{f(i)}</React.Fragment>)}</>;
-const G: React.FC<{p?: P3; r?: P3; s?: number; children: React.ReactNode}> = ({p, r, s = 1, children}) => <group position={p} rotation={r} scale={s}>{children}</group>;
-const WOOD = '#c98d5a', STEEL = '#aab6c6', DARK = '#46526e', WHITE = '#f7f8fa';
-
 const Flame: React.FC<{t: number}> = ({t}) => <>{[[0, 0.3, 0.17, '#f2703c'], [-0.13, 0.21, 0.11, '#f59a3c'], [0.14, 0.2, 0.11, '#f59a3c'], [0.02, 0.2, 0.1, '#ffd45e']].map(([x, h, r, c], i) => {
   const k = 1 + 0.12 * sin(t * 13 + i * 2); return <Lat key={i} c={new THREE.MeshBasicMaterial({color: c as string})} p={[x as number, 0.2, i === 3 ? 0.09 : 0]} rot={[0, 0, 0.06 * sin(t * 9 + i)]} pts={[[0, 0], [(r as number) * 0.8, 0.02], [r as number, (h as number) * 0.3 * k], [(r as number) * 0.55, (h as number) * 0.8 * k], [0, (h as number) * 1.45 * k]]} sh={false} />;})}</>;
 const Easel: React.FC<{seed: number}> = ({seed}) => ( // 描く面が -z。原点は床
@@ -26,9 +21,9 @@ const Easel: React.FC<{seed: number}> = ({seed}) => ( // 描く面が -z。原�
     <Bx s={[0.52, 0.6, 0.025]} p={[0, 0.995, 0]} c="#fbf6ea" /><Bx s={[0.48, 0.24, 0.002]} p={[0, 1.15, -0.0136]} c={seed ? '#f4b48a' : '#8ccbee'} sh={false} /><Bx s={[0.48, 0.2, 0.002]} p={[0, 0.93, -0.0136]} c={seed ? '#7f8fd8' : '#8fcf8a'} sh={false} /><Cy a={0.06} h={0.002} p={[-0.12, 1.17, -0.0155]} rot={[PI / 2, 0, 0]} c={seed ? '#fbe08a' : '#f7c34f'} sh={false} /></G>);
 const EARTH: [number, number, number][] = [[0.2, 0.3, 0.5], [-0.5, 0.1, 0.42], [0.35, -0.45, 0.36], [-0.15, 0.62, 0.3]];
 
-type Stage = {sky: SkyC; floor: string; at?: [Spot, Spot]; set: (t: number) => React.ReactNode};
 const S = SKY_IRO;
 const STAGE: Record<JobName, Stage> = {
+  ...STAGE2,
   researcher: {sky: S.mint, floor: '#9fd8c8', set: (t) => <G p={[0.6, 0, -1.25]}><Rb s={[3.4, 0.07, 0.6]} p={[0, 0.72, 0]} c="#eef3f6" /><Bx s={[3.2, 0.7, 0.5]} p={[0, 0.35, 0]} c="#6fb0b8" />
     <Row n={5} f={(i) => <G p={[-1.35 + i * 0.68, 0.76, 0.05]}><Lat c={['#f0708a', '#f6cf52', '#4c8fd0', '#9b6fc4', '#f28a3c'][i]} r={0.3} pts={[[0, 0], [0.13, 0], [0.135, 0.03], [0.06, 0.2 + 0.01 * sin(t * 3 + i)], [0, 0.2]]} /><Cy a={0.035} b={0.05} h={0.16} p={[0, 0.27, 0]} c="#e4f1f6" r={0.2} /></G>} /></G>},
   engineer: {sky: S.asaPastel, floor: '#8fb4e6', set: (t) => <Row n={4} f={(i) => <G p={[-0.55 + i * 0.86, 0, -1.5]}><Rb s={[0.74, 1.75, 0.5]} p={[0, 0.88, 0]} c="#4b5c8c" e={0.04} /><Row n={6} f={(k) => <G p={[0, 0.3 + k * 0.24, 0.255]}><Rb s={[0.6, 0.17, 0.02]} c="#6377ab" /><Row n={4} f={(q) => <Sp s={0.018} p={[-0.22 + q * 0.07, 0, 0.015]} c={sin(t * 5 + i * 2.1 + k * 1.3 + q * 2.7) > 0 ? '#7ff0c8' : '#3f6f86'} sh={false} />} /></G>} /></G>} />},
@@ -53,7 +48,7 @@ const STAGE: Record<JobName, Stage> = {
   farmer: {sky: S.noon, floor: '#8fca7c', at: [{p: [0.0, 0, 0], ry: 0.62}, {p: [1.22, 0, -0.1], ry: 0.5}], set: () => <><mesh rotation={[-PI / 2, 0, 0]} position={[0.7, 0.004, 0.6]} receiveShadow><planeGeometry args={[4.4, 1.0]} /><meshStandardMaterial color="#a8744e" roughness={1} /></mesh><Row n={5} f={(i) => <G p={[-1.1 + i * 0.95, 0, -1.6]}><Row n={2} f={(k) => <G p={[k * 0.4, 0, -k * 0.7]}><Row n={7} f={(q) => <Sp s={[0.13, 0.05, 0.2]} p={[cos(q * 0.9) * 0.12, 0.12, sin(q * 0.9) * 0.12]} rot={[0.5, -q * 0.9 + PI / 2, 0]} c={q % 2 ? '#5fae4e' : '#7cc45e'} />} /><Sp s={0.14} p={[0, 0.17, 0]} c="#b5df7c" /></G>} /></G>} /></>},
   announcer: {sky: S.yuPastel, floor: '#9a94d8', set: (t) => <G p={[0.7, 1.15, -1.35]}>{[1, -1].map((s) => <Cy key={'l' + s} a={0.022} h={1.2} p={[s * 1.2, -0.55, -0.03]} c="#46526e" />)}<Rb s={[3.1, 1.3, 0.08]} c="#4a5aa0" e={0.06} /><Rb s={[2.96, 1.16, 0.08]} p={[0, 0, 0.01]} c="#6f8fe0" e={0.04} /><Sp s={[0.42, 0.42, 0.03]} p={[0, 0.03, 0.055]} c="#8fdcff" /><Row n={4} f={(i) => <Sp s={[EARTH[i][2] * 0.4, EARTH[i][2] * 0.3, 0.02]} p={[EARTH[i][0] * 0.55, 0.03 + EARTH[i][1] * 0.45, 0.078]} c="#7ccf8a" sh={false} />} /><Row n={3} f={(i) => <Bx s={[0.5 + 0.2 * sin(i * 2 + 1), 0.06, 0.01]} p={[-1.0 - 0.06 * (i % 2), 0.3 - i * 0.14, 0.055]} c="#f4f7ff" sh={false} />} /><Bx s={[2.96, 0.12, 0.01]} p={[0, -0.47, 0.055]} c="#e0705a" sh={false} /><Row n={6} f={(i) => {const x = 1.3 - ((t * 0.35 + i * 0.45) % 2.7); return <Bx s={[0.24, 0.035, 0.01]} p={[x, -0.47, 0.063]} c="#ffe9c8" sh={false} />;}} /></G>},
   painter: {sky: S.pink, floor: '#e0b48a', at: [{p: [-0.22, 0, 0], ry: 1.86, turn: -0.18}, {p: [1.12, 0, -0.15], ry: 1.86, turn: -0.18}], set: () => <Row n={2} f={(i) => {const q = [{x: -0.22, z: 0}, {x: 1.12, z: -0.15}][i], r = 1.86, d = 0.635; return <G p={[q.x + sin(r) * d - cos(r) * -0.08, 0, q.z + cos(r) * d]} r={[0, r, 0]}><Easel seed={i} /></G>;}} />},
-  astronaut: {sky: S.night, floor: '#b9bfd6', set: (t) => <><Sp s={0.75} p={[-2.3, 2.25, -5]} c="#5fa8e8" sh={false} /><Row n={4} f={(i) => <Sp s={[EARTH[i][2] * 0.6, EARTH[i][2] * 0.4, 0.12]} p={[-2.3 + EARTH[i][0] * 0.75, 2.25 + EARTH[i][1] * 0.75, -4.4]} c="#7ccf8a" sh={false} />} /><Row n={26} f={(i) => <Sp s={0.012 + 0.012 * ((i * 0.37) % 1) * (1 + 0.5 * sin(t * 4 + i))} p={[-3.4 + ((i * 1.618) % 1) * 8, 0.9 + ((i * 0.731) % 1) * 2.2, -6]} c="#fff6d8" sh={false} />} /><Row n={5} f={(i) => <mesh position={[-0.9 + i * 0.9, 0.005, -1.3 + (i % 2) * 2.1]} rotation={[-PI / 2, 0, 0]} receiveShadow castShadow><torusGeometry args={[0.2 + (i % 3) * 0.06, 0.035, 8, 32]} /><meshStandardMaterial color="#a4abc6" roughness={1} /></mesh>} /><G p={[0.67, 0, -0.9]}><Cy a={0.015} h={2.1} p={[0, 1.05, 0]} c="#e4e9f0" r={0.35} /><Bx s={[0.5, 0.32, 0.012]} p={[0.26, 1.92, 0]} c="#f28a5c" /><Sp s={[0.09, 0.09, 0.012]} p={[0.26, 1.92, 0.005]} c="#fff4cf" sh={false} /></G></>},
+  astronaut: {dark: true, sky: S.night, floor: '#b9bfd6', set: (t) => <><Sp s={0.75} p={[-2.3, 2.25, -5]} c="#5fa8e8" sh={false} /><Row n={4} f={(i) => <Sp s={[EARTH[i][2] * 0.6, EARTH[i][2] * 0.4, 0.12]} p={[-2.3 + EARTH[i][0] * 0.75, 2.25 + EARTH[i][1] * 0.75, -4.4]} c="#7ccf8a" sh={false} />} /><Row n={26} f={(i) => <Sp s={0.012 + 0.012 * ((i * 0.37) % 1) * (1 + 0.5 * sin(t * 4 + i))} p={[-3.4 + ((i * 1.618) % 1) * 8, 0.9 + ((i * 0.731) % 1) * 2.2, -6]} c="#fff6d8" sh={false} />} /><Row n={5} f={(i) => <mesh position={[-0.9 + i * 0.9, 0.005, -1.3 + (i % 2) * 2.1]} rotation={[-PI / 2, 0, 0]} receiveShadow castShadow><torusGeometry args={[0.2 + (i % 3) * 0.06, 0.035, 8, 32]} /><meshStandardMaterial color="#a4abc6" roughness={1} /></mesh>} /><G p={[0.67, 0, -0.9]}><Cy a={0.015} h={2.1} p={[0, 1.05, 0]} c="#e4e9f0" r={0.35} /><Bx s={[0.5, 0.32, 0.012]} p={[0.26, 1.92, 0]} c="#f28a5c" /><Sp s={[0.09, 0.09, 0.012]} p={[0.26, 1.92, 0.005]} c="#fff4cf" sh={false} /></G></>},
 };
 
 const Cam: React.FC<{p: P3; to: P3; fov: number; shift?: number}> = ({p, to, fov}) => {const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.position.set(...p); c.fov = fov; c.lookAt(...to); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null;};
@@ -83,23 +78,23 @@ const Solo: React.FC<{job: JobName; no: number}> = ({job, no}) => {
     <AbsoluteFill><World sky={s.sky} floor={s.floor} p={[-0.05, 1.3, z]} to={[-0.05, 0.86, 0]}>
       {s.set(t)}
       {(s.at ?? TWO).map((q, i) => <group key={i} position={q.p} rotation={[0, q.ry, 0]}><Worker job={job} v={i as 0 | 1} t={t} start={0.35 + i * 0.9} seed={i} pose={standAt(BODY_A)(t)} turn={q.turn} act={q.idle ? null : undefined} /></group>)}
-    </World><Label ja={JOBS[job].ja} en={JOBS[job].en} no={no} f={f} dark={job === 'astronaut'} /></AbsoluteFill>);
+    </World><Label ja={JOBS[job].ja} en={JOBS[job].en} no={no} f={f} dark={s.dark} /></AbsoluteFill>);
 };
-const All: React.FC = () => { // 最初：18人が並んで仕事をする
-  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps, k = interpolate(f, [0, 12], [0, 1], {extrapolateRight: 'clamp'});
-  return <AbsoluteFill><World sky={S.asaPastel} floor="#8fd8b0" p={[0, 6.2, 18.9 - f * 0.008]} to={[0, 1.3, -0.6]} span={7.5} fov={18} hz={33} fog={[40, 90]}>
-    {JOB_NAMES.map((j, i) => {const row = Math.floor(i / 9), x0 = (i % 9 - 4) * 1.04 - 0.26, x = row ? x0 * 1.136 + 0.59 : x0; /* 後ろの列は、写った時に前の人の間に来る所 */ return <group key={j} position={[x, 0, 0.9 - row * 2.6]} rotation={[0, -x * 0.05, 0]}><Worker job={j} t={t} seed={i} start={i * 0.21} pose={standAt(BODY_A)(t)} tools={j === 'farmer' || j === 'firefighter' ? false : undefined} act={j === 'farmer' || j === 'firefighter' ? null : undefined} /></group>;})}
-  </World><div style={{position: 'absolute', top: 56, width: '100%', textAlign: 'center', fontFamily: ZSANS, fontWeight: 900, fontSize: 92, color: ink, opacity: k}}>職業の人　18種</div></AbsoluteFill>;
+const All: React.FC = () => { // 最初：全員が3列に並んで仕事をする。後ろの列は、写った時に前の人の間に来る所に置く
+  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps, k = interpolate(f, [0, 12], [0, 1], {extrapolateRight: 'clamp'}), N = 10, D = 21;
+  return <AbsoluteFill><World sky={S.asaPastel} floor="#8fd8b0" p={[0, 8.6, D - f * 0.008]} to={[0, 0.9, -1.7]} span={8} fov={18} hz={33} fog={[40, 90]}>
+    {JOB_NAMES.map((j, i) => {const row = Math.floor(i / N), z = 1.0 - row * 2.5, x = ((i % N) - (N - 1) / 2 + (row % 2 ? 0.25 : -0.25)) * 0.98 * ((D - z) / D), still = ['farmer', 'firefighter'].includes(j); return <group key={j} position={[x, 0, z]} rotation={[0, -x * 0.05, 0]}><Worker job={j} t={t} seed={i} start={i * 0.21} pose={standAt(BODY_A)(t)} tools={still ? false : undefined} act={still ? null : undefined} /></group>;})}
+  </World><div style={{position: 'absolute', top: 40, width: '100%', textAlign: 'center', fontFamily: ZSANS, fontWeight: 900, fontSize: 92, color: ink, opacity: k}}>職業の人　{JOB_NAMES.length}種</div></AbsoluteFill>;
 };
 const parade = makePlan({rise: 0, run: 1, n: 1, dir: 1} as any, BODY_A, {walk: 16, stride: 0.42, step: 0.5});
-const Parade: React.FC = () => { // 最後：道具を置いて歩く。前の列は右へ、後ろの列は左へ
-  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps;
+const Parade: React.FC<{list: JobName[]}> = ({list}) => { // 最後：道具を置いて歩く。前の列は右へ、後ろの列は左へ
+  const f = useCurrentFrame(), {fps} = useVideoConfig(), t = f / fps, H = Math.ceil(list.length / 2);
   return <World sky={S.dawn} floor="#a9d8b8" p={[0, 1.7, 10.2]} to={[0, 0.95, -0.2]} hz={35} span={7}>
-    {JOB_NAMES.map((j, i) => {const back = i >= 9, k = i % 9, d = back ? -1 : 1; return <group key={j} position={[d * (0.6 - k * 1.12), 0, back ? -1.9 : 0]} rotation={[0, d * PI / 2, 0]}><Worker job={j} v={back ? 1 : 0} t={t} seed={i} act={null} pose={parade.at(t + 0.7 + (i % 3) * 0.12)} turn={back ? 0.35 : -0.35} /></group>;})}
+    {list.map((j, i) => {const back = i >= H, k = i % H, d = back ? -1 : 1; return <group key={j} position={[d * (0.6 - k * 1.12), 0, back ? -1.9 : 0]} rotation={[0, d * PI / 2, 0]}><Worker job={j} v={back ? 1 : 0} t={t} seed={i} act={null} pose={parade.at(t + 0.7 + (i % 3) * 0.12)} turn={back ? 0.35 : -0.35} /></group>;})}
   </World>;
 };
-export const SHOW_LEN = HEAD + JOB_NAMES.length * SCENE + TAIL;
-export const JobShow: React.FC = () => (
+export const showLen = (from = 0) => HEAD + (JOB_NAMES.length - from) * SCENE + TAIL;
+export const JobShow: React.FC<{from?: number}> = ({from = 0}) => {const list = JOB_NAMES.slice(from), end = HEAD + list.length * SCENE; return (
   <AbsoluteFill><Sequence durationInFrames={HEAD}><All /></Sequence>
-    {JOB_NAMES.map((j, i) => <Sequence key={j} from={HEAD + i * SCENE} durationInFrames={SCENE}><Solo job={j} no={i + 1} /></Sequence>)}
-    <Sequence from={HEAD + JOB_NAMES.length * SCENE} durationInFrames={TAIL}><Parade /></Sequence></AbsoluteFill>);
+    {list.map((j, i) => <Sequence key={j} from={HEAD + i * SCENE} durationInFrames={SCENE}><Solo job={j} no={from + i + 1} /></Sequence>)}
+    <Sequence from={end} durationInFrames={TAIL}><Parade list={list} /></Sequence></AbsoluteFill>);};

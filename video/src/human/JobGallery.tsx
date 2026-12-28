@@ -1,4 +1,4 @@
-// 職業の見本帳。Jobs-0〜2＝6人ずつ（正面）、-v＝2人目の見本、-back＝後ろ、-walk＝歩き、-sit＝座り、Job-名前＝1人を大きく
+// 職業の見本帳。Jobs-0〜4＝6人ずつ（正面）、-v＝2人目の見本、-back＝後ろ、-walk＝歩き、-sit＝座り、Job-名前＝1人を大きく
 import React from 'react';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
@@ -34,7 +34,7 @@ export const JobGallery: React.FC<JobPage> = ({zoom, idle, row = 0, mode = 'fron
   );
 };
 export const JOB_PAGES: [string, JobPage][] = [
-  ...[0, 1, 2].flatMap((row): [string, JobPage][] => [[`Jobs-${row}`, {row}], [`Jobs-${row}v`, {row, v: 1}], [`Jobs-${row}back`, {row, mode: 'back'}], [`Jobs-${row}side`, {row, mode: 'side'}], [`Jobs-${row}walk`, {row, mode: 'walk'}], [`Jobs-${row}sit`, {row, mode: 'sit'}]]),
+  ...[0, 1, 2, 3, 4].flatMap((row): [string, JobPage][] => [[`Jobs-${row}`, {row}], [`Jobs-${row}v`, {row, v: 1}], [`Jobs-${row}back`, {row, mode: 'back'}], [`Jobs-${row}side`, {row, mode: 'side'}], [`Jobs-${row}walk`, {row, mode: 'walk'}], [`Jobs-${row}sit`, {row, mode: 'sit'}]]),
   ...JOB_NAMES.flatMap((job): [string, JobPage][] => [[`Job-${job}`, {job}], [`JobZ-${job}`, {job, zoom: true}], [`JobI-${job}`, {job, zoom: true, idle: true, ry: 0}]]),
 ];
 export {JOBS};

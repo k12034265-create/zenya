@@ -4,10 +4,11 @@ import * as THREE from 'three';
 
 import {Face2, Face2Kind, Glasses2, Hair2, Hair2Style, Hat, Hat2} from '../Person2';
 import {HAT} from './hats';
+import {camoMat} from './camo';
 
 // short bob long pony curly spiky side mush（丸いおかっぱ） crop（丸刈り）はこの人の専用の形。ほかの名前は Person2 の髪型をそのまま使う
 export type HairStyle = Hair2Style | 'mush' | 'crop';
-export type JobHat = 'helmet' | 'fire' | 'police' | 'toque' | 'straw' | 'beret' | 'space'; // 仕事の帽子（gear.tsx の HAT）
+export type JobHat = 'helmet' | 'fire' | 'police' | 'toque' | 'straw' | 'beret' | 'space' | 'field' | 'station' | 'pilot' | 'guard' | 'clean'; // 仕事の帽子（gear.tsx の HAT）
 export type FaceName = Face2Kind | 'worry' | 'surprise';
 export type Look = {hairStyle: HairStyle; hair: string; skin: string; top: string; bottom: string; shoe: string; sleeve: 'short' | 'long'; hood: boolean; teen: boolean; wear: 'pants' | 'skirt' | 'shorts'; socks: string; // skirt・shorts はくつ下つき（色は bottom と socks）
   // ここから下は個性を出すための物。書かなければ付かない
@@ -42,7 +43,7 @@ export const ramp = (u: number, pts: [number, number][]) => {
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 export const matOf = (color: string, roughness = 0.85) => {
   const k = color + roughness;
-  if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({color, roughness, side: THREE.DoubleSide}));
+  if (!mats.has(k)) mats.set(k, color === 'camo' ? camoMat(roughness) : new THREE.MeshStandardMaterial({color, roughness, side: THREE.DoubleSide}));
   return mats.get(k)!;
 };
 const geos = new Map<string, THREE.BufferGeometry>();
