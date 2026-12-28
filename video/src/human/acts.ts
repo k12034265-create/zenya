@@ -2,7 +2,7 @@
 // x は体の外側が +（左右とも同じ書き方）、y が上、z が前。胸の原点はみぞおち、あごは y=0.18、頭の中心は y=0.43（半径 0.255、髪まで入れると横に 0.3）。
 import type {Vec} from './footplan';
 export type ActName = 'think' | 'headHold' | 'celebrate' | 'lookUp' | 'hips' | 'readBook' | 'phone' | 'point' | 'cane';
-type Arm = {p: Vec; pole: Vec; f: Vec; th: Vec; hand?: 'loose' | 'fist' | 'point' | 'open'};
+export type Arm = {p: Vec; pole: Vec; f: Vec; th: Vec; hand?: 'loose' | 'fist' | 'point' | 'open' | 'grip'}; // grip＝棒や取っ手を握る（gear.tsx の Held に物を置く）
 // 場面側で毎コマ計算した姿勢を渡すときもこの形
 export type Act = {arms: [Arm | null, Arm | null]; trunk?: number; head?: number; roll?: number; bounce?: number; move?: (t: number, i: number) => Vec};
 const both = (a: Arm): [Arm, Arm] => [a, a];

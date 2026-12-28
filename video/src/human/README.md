@@ -8,6 +8,7 @@
 - `skirt.ts` スカート。足の位置を決めたあとで布をかけるので、足は突き抜けない
 - `acts.ts` 決まった姿勢9種（think headHold celebrate lookUp hips readBook phone point cane）
 - `Gallery.tsx` 見本帳。`Human-looks` `Human-acts` `Human-faces` `Human-sit` `Human-slide` `Human-lite` `Human-stones` `Human-flat`
+- `jobs.tsx` 職業18種 `Worker`（下の「職業の人」）。`wear.ts` 仕事着、`hats.tsx` 帽子、`gear.tsx` 道具、`JobGallery.tsx` 見本帳、`JobShow.tsx` 舞台つきの見本動画
 - `HumanB.tsx` B案：リグ済みモデル `public/human/b.glb` ＋歩行アニメ。脚だけ footplan に合わせる
 - `StairTest.tsx` 8段の階段と固定カメラ。`Stair-A-up` `Stair-A-down` `Stair-B-up` `Stair-B-down`
 - `probe.ts` 靴の頂点を測る検査（`--props='{"who":"A","dir":"up","probe":true}'` で console に出る）
@@ -38,6 +39,23 @@ const plan = makePlan(st, BODY_A, {from: 2, to: 4, step: 0.7});    // 部品の�
 - スカートは `look={{wear: 'skirt', bottom: '#3f4a63', socks: '#f4f1ea'}}`（`bottom` がスカートの色、`socks` がくつ下の色）。見本の色は `SKIRTS`、見本帳は `Human-skirt` `Human-skirtSit` `Human-skirtStairs` `Human-skirtFlat` `Human-skirtSlide`。
 - 男の子の見本は `BOYS`（6人）。髪型 `spiky` `side` `mush` `crop`、`wear: 'shorts'`、`stripe`（しま模様の色）、`overalls`（色。`bottom` とそろえる）、`glasses: 'round' | 'square'`、`hat: 'cap'` と `hatColor`、`freckles`、`bandaid`、`build`（体の幅 0.9〜1.14）を組み合わせる。女の子にも使える。見本帳は `Human-boys` `Human-boysBack` `Human-boysSit` `Human-boysFlat`。
 - 大勢の時は `lite`。`seed` を変えるとまばたきがずれる。
+
+## 職業の人
+
+```tsx
+<Worker job="researcher" pose={standAt(BODY_A)(t)} t={t} />                  // 仕事着を着て、仕事の動きをする
+<Worker job="doctor" v={1} look={{hair: '#8a8684'}} pose={…} t={t} start={1.2} /> // 2人目の見本。髪・肌・めがねは look で変える
+<Worker job="chef" act={null} pose={plan.at(t)} t={t} />                     // 歩く時。腕は歩きの振り、道具は持たない
+<Worker job="police" act="think" face="focus" pose={…} t={t} />               // ほかの姿勢もそのまま使える
+```
+
+- `job`：`researcher` 研究者、`engineer` AI開発者、`doctor` 医師、`nurse` 看護師、`office` 会社員、`teacher` 先生、`judge` 裁判官、`police` 警察官、`firefighter` 消防士、`builder` 建設作業員、`mechanic` 整備士、`courier` 配達員、`chef` 料理人、`clerk` 店員、`farmer` 農家、`announcer` アナウンサー、`painter` 画家、`astronaut` 宇宙飛行士。
+- `HumanA` の引数は全部そのまま使える（`k` `face` `turn` `eyes` `lite` `seed` など）。`start` は仕事の動きの始まりをずらす秒数。同じ職業を並べる時に変える。
+- 服の色や形は `JOBS[job].cloth`（型は `wear.ts` の `Cloth`）。新しい職業は `JOBS` に1つ足せば、見本帳にも出る。
+- 道具は、仕事の動きの時だけ持つ。`tools={false}` で消し、`tools` でいつも持つ。持つ・消えるの切り替わりは一瞬なので、カットの間か、体で隠れる時に行う。
+- 道具の先が届く所：農家のくわは前へ約1.0（床の高さ）、消防士の水は前へ約2.0で床の近くまで落ち、ホースは後ろへ約4.5のびる（後ろに物や人を置かない）。画家の筆の先は前へ約0.6、高さ約0.95。物を置く時の見本は `JobShow.tsx` の `STAGE`。
+- 見本帳は `Jobs-0`〜`Jobs-2`（6人ずつ。後ろに `v` `back` `side` `walk` `sit` を付けると、2人目・後ろ・横・歩き・座り）、`Job-名前` `JobZ-名前`（大きく）。
+- 座らせる時は、会社員のかばん・看護師の点滴・農家のくわがいすやひざに当たるので、`tools={false}` と別の `act` にする。
 
 ## 限界
 
