@@ -1,16 +1,18 @@
-// 職業18種。HumanA（可愛い3頭身）に、仕事着・帽子・道具・仕事の動きを着せる。体と顔は HumanA のまま。
+// 職業30種（19番からは jobs2.tsx）。HumanA（可愛い3頭身）に、仕事着・帽子・道具・仕事の動きを着せる。体と顔は HumanA のまま。
 // 使い方：<Worker job="researcher" pose={standAt(BODY_A)(t)} t={t} />   見た目を変える時は look={{hairStyle: 'bob'}}、v={1} で2人目の見本
 import React from 'react';
 import * as THREE from 'three';
-import type {Act, Arm} from './acts';
+import {Act, Arm, DOWN, HIP, arm, mix, mixArm, on, sm} from './acting';
+import {JOBS2, JobName2} from './jobs2';
 import {HumanA, HumanProps, Rig} from './HumanA';
 import {FaceName, Look} from './looks';
 import type {Vec} from './footplan';
 import type {Cloth} from './wear';
 import {Goggles, Headphones} from './hats';
-import {Bar, Brush, Briefcase, Cards, Carton, Chest, ChestPanel, Clipboard, ClosedBook, Drawing, DripStand, Flask, Gear, Held, Hoe, Hose, Drip, Laptop, LifePack, Mic, Mid, Nozzle, Palette, Pan, Parcel, Pen, Pointer, Scanner, TestTube, Verdict, Water, Wrench} from './gear';
+import {Bar, Brush, Briefcase, Cards, Carton, Chest, ChestPanel, Clipboard, ClosedBook, Drawing, DripStand, Flask, Gear, Held, Hoe, Hose, Drip, Laptop, LifePack, Mic, Mid, Nozzle, Palette, Pan, Parcel, Pen, Plumb, Pointer, Scanner, TestTube, Verdict, Water, Wrench} from './gear';
 
-export type JobName = 'researcher' | 'engineer' | 'doctor' | 'nurse' | 'office' | 'teacher' | 'judge' | 'police' | 'firefighter' | 'builder' | 'mechanic' | 'courier' | 'chef' | 'clerk' | 'farmer' | 'announcer' | 'painter' | 'astronaut';
+export type JobName = JobName1 | JobName2;
+type JobName1 = 'researcher' | 'engineer' | 'doctor' | 'nurse' | 'office' | 'teacher' | 'judge' | 'police' | 'firefighter' | 'builder' | 'mechanic' | 'courier' | 'chef' | 'clerk' | 'farmer' | 'announcer' | 'painter' | 'astronaut';
 export type Job = {
   ja: string; en: string;
   look: [Partial<Look>, Partial<Look>]; // 見本2人分。服の色は同じで、髪・肌・めがねが違う
@@ -19,15 +21,6 @@ export type Job = {
   gear?: (r: Rig) => React.ReactNode; onHead?: (v: number) => React.ReactNode;
 };
 const {sin, cos, PI} = Math;
-const sm = (u: number) => {const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k);};
-// 周期 per 秒のうち a〜b の間だけ 1 になる（前後 e 秒でなめらかに）
-const on = (t: number, per: number, a: number, b: number, e = 0.35) => {const u = ((t % per) + per) % per; return sm((u - a) / e) * (1 - sm((u - b) / e));};
-const mix = (a: Vec, b: Vec, k: number): Vec => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-const mixArm = (a: Arm, b: Arm, k: number): Arm => ({p: mix(a.p, b.p, k), pole: mix(a.pole, b.pole, k), f: mix(a.f, b.f, k), th: mix(a.th, b.th, k), hand: k > 0.5 ? b.hand : a.hand});
-const arm = (p: Vec, f: Vec, th: Vec, hand: Arm['hand'] = 'grip', pole: Vec = [0.7, -1, -0.1]): Arm => ({p, f, th, hand, pole});
-const DOWN = (hand: Arm['hand'] = 'loose'): Arm => arm([0.225, -0.262, 0.03], [-0.02, -1, 0.05], [-0.15, 0.05, 1], hand, [0.6, 0, -1]);
-const HIP: Arm = arm([0.235, -0.15, 0.03], [-0.75, -0.55, 0.35], [-0.3, 0.2, -1], 'loose', [1, 0.1, -0.5]);
-
 // 整備士：歯車の面を前へ傾け、両手も歯車のまん中を軸に同じだけ回す（1＝場所、0＝向き）
 const TILT = ([x, y, z]: Vec, at: 0 | 1 = 0): Vec => {const b = y + 0.028 * at, c = z - 0.335 * at; return [x, b * cos(0.75) - c * sin(0.75) - 0.028 * at, b * sin(0.75) + c * cos(0.75) + 0.335 * at];};
 // レンチを手前から前へ回し、もどす。at＝レンチの角度、turn＝歯車の角度（もどす間は止まる）
@@ -40,7 +33,7 @@ const wrenchArm = (a: number): Arm => {
 };
 const pourAt = (t: number) => on(t, 3.6, 0.7, 2.3);
 
-export const JOBS: Record<JobName, Job> = {
+const JOBS1: Record<JobName1, Job> = {
   researcher: {ja: '研究者', en: 'Researcher', face: 'smile',
     look: [{hairStyle: 'side', hair: '#4a3024', top: '#8fb8d8', bottom: '#4a5a80', shoe: '#6b4a3a', sleeve: 'long'}, {hairStyle: 'bob', hair: '#2b2320', skin: '#f0c8a4', top: '#e9a78f', bottom: '#4a5a80', shoe: '#6b4a3a', sleeve: 'long'}],
     cloth: {coat: {c: '#f8f8f5', len: 0.27, v: 0.2, open: 0.1, lapel: '#eceef0', sleeve: 'fit', buttons: '#c3cad4'}, collar: '#d9e8f3', pocket: '#eceef0', pen: '#3f6fb5', gloves: '#8fcfe0'},
@@ -132,13 +125,8 @@ export const JOBS: Record<JobName, Job> = {
     act: (t) => ({arms: [arm([0.3, -0.1 + 0.02 * sin(t * 1.3), 0.12], [0.2, -0.8, 0.6], [-0.6, 0.2, 1], 'loose', [1, -0.2, -0.3]), arm([0.5, 0.2 + 0.015 * sin(t * 3.4), 0.14], [0.25 + 0.3 * sin(t * 3.4), 1, 0.1], [-1, 0.1, 0], 'open', [1, -0.8, 0])], head: -0.05, roll: 0.05 * sin(t * 1.7), trunk: -0.02}),
     gear: (r) => <><Chest r={r} p={[0, 0.03, -0.235]}><LifePack /></Chest><Chest r={r} p={[0, -0.035, 0.195]} rot={[-0.04, 0, 0]}><ChestPanel t={r.t} /></Chest></>},
 };
+export const JOBS: Record<JobName, Job> = {...JOBS1, ...JOBS2};
 export const JOB_NAMES = Object.keys(JOBS) as JobName[];
-
-// 手で持っていても、まっすぐ立つ物（点滴のスタンドなど）。floor＝手から床まで
-const Plumb: React.FC<{r: Rig; i: 0 | 1; children: (floor: number) => React.ReactNode}> = ({r, i, children}) => {
-  const q = r.hand[i].q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, 0))), y = new THREE.Vector3((i ? 1 : -1) * 0.03, -0.07, 0).applyQuaternion(r.hand[i].q).add(r.hand[i].p).y;
-  return <group quaternion={q.invert()}>{children(r.floor - y)}</group>;
-};
 
 export type WorkerProps = Omit<HumanProps, 'cloth' | 'gear' | 'act'> & {
   job: JobName; v?: 0 | 1; // 見本の1人目・2人目

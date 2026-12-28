@@ -25,11 +25,12 @@ export const bareLeg = (u: number) => ramp(u, [[0, 0.082], [0.25, 0.076], [0.5, 
 type Ring = {c: THREE.Vector3; a: THREE.Vector3; b: THREE.Vector3; pow?: number}; // 中心・横の半径ベクトル・前の半径ベクトル
 let SEG = 28, FINE = 1; // 軽い版では減らす（組み立ての直前に決める）
 const tube = (rings: Ring[], cap: [boolean, boolean] = [true, true]) => {
-  const pos: number[] = [], idx: number[] = [], S = SEG;
-  rings.forEach((r) => {
+  const pos: number[] = [], idx: number[] = [], uv: number[] = [], S = SEG; // uv は迷彩などの模様用。前と後ろで左右対称
+  rings.forEach((r, n) => {
     for (let i = 0; i < S; i++) {
       const t = (i / S) * Math.PI * 2, e = 2 / (r.pow ?? 2), c = Math.cos(t), s = Math.sin(t);
       const x = Math.sign(c) * Math.abs(c) ** e, y = Math.sign(s) * Math.abs(s) ** e;
+      uv.push(Math.abs((2 * i) / S - 1) * 0.3, (n / rings.length) * 0.55);
       pos.push(r.c.x + r.a.x * x + r.b.x * y, r.c.y + r.a.y * x + r.b.y * y, r.c.z + r.a.z * x + r.b.z * y);
     }
   });
@@ -40,11 +41,11 @@ const tube = (rings: Ring[], cap: [boolean, boolean] = [true, true]) => {
   ([[cap[0], 0], [cap[1], rings.length - 1]] as [boolean, number][]).forEach(([on, k]) => {
     if (!on) return;
     const n = pos.length / 3, c = rings[k].c;
-    pos.push(c.x, c.y, c.z);
+    pos.push(c.x, c.y, c.z); uv.push(0.15, k ? 0.55 : 0);
     for (let i = 0; i < S; i++) {const j = (i + 1) % S; k ? idx.push(n, k * S + j, k * S + i) : idx.push(n, i, j);}
   });
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 };

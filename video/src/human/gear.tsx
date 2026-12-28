@@ -31,6 +31,11 @@ export const Mid: React.FC<{r: Rig; d?: P; rot?: P; children: React.ReactNode}> 
   const c = r.hand[0].p.clone().add(r.hand[1].p).multiplyScalar(0.5).add(new THREE.Vector3(...d).applyQuaternion(r.chest.q));
   return <group position={c} quaternion={r.chest.q} userData={{tool: true}}><group rotation={rot}>{children}</group></group>;
 };
+// 手で持っていても、まっすぐ立つ物（点滴のスタンドなど）。floor＝手から床まで
+export const Plumb: React.FC<{r: Rig; i: 0 | 1; children: (floor: number) => React.ReactNode}> = ({r, i, children}) => {
+  const q = r.hand[i].q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0))), y = new THREE.Vector3((i ? 1 : -1) * 0.03, -0.07, 0).applyQuaternion(r.hand[i].q).add(r.hand[i].p).y;
+  return <group quaternion={q.invert()}>{children(r.floor - y)}</group>;
+};
 const palm = (r: Rig, i: 0 | 1, out = 0.03) => new THREE.Vector3((i ? 1 : -1) * out, -0.07, 0).applyQuaternion(r.hand[i].q).add(r.hand[i].p);
 // 両手で握る棒。右手から左手へ向かう向きが +y、原点は右手、+z は棒の下側（前へ倒すと手前を向く）
 const barOf = (r: Rig) => {const a = palm(r, 1), y = palm(r, 0).sub(a).normalize(), x = new THREE.Vector3(1, 0, 0).applyQuaternion(r.chest.q); x.addScaledVector(y, -x.dot(y)).normalize(); return {a, y, x, z: x.clone().cross(y)};};

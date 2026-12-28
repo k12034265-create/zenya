@@ -2,6 +2,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {JobHat} from './looks';
+import {camoMat} from './camo';
 
 const H = 0.255, ms = new Map<string, THREE.MeshStandardMaterial>();
 const M = (c: string, r = 0.7, o = 1) => {const k = c + r + o; if (!ms.has(k)) ms.set(k, new THREE.MeshStandardMaterial({color: c, roughness: r, side: THREE.DoubleSide, transparent: o < 1, opacity: o, depthWrite: o === 1})); return ms.get(k)!;};
@@ -30,13 +31,13 @@ const Fire = ({c = '#e9e6dc'}: {c?: string}) => (
     {/* 首の後ろをおおう布 */}
     <mesh material={M('#c98a3c', 0.9)} castShadow><cylinderGeometry args={[1.21 * H, 1.3 * H, 0.95 * H, 40, 1, true, Math.PI * 0.58, Math.PI * 0.84]} /></mesh>
   </G>);
-const Police = ({c = '#2f3f6b'}: {c?: string}) => (
+const Police: React.FC<{c?: string; band?: string; line?: string; brim?: string; mark?: string}> = ({c = '#2f3f6b', band = dk(c, 0.8), line = '#e0b64a', brim = '#1c2338', mark = '#f0c552'}) => (
   <G rotation={[-0.1, 0, 0]}>
-    <Lathe c={dk(c, 0.8)} pts={[[1.14, 0.3], [1.19, 0.3], [1.19, 0.62], [1.14, 0.62]]} />
+    <Lathe c={band} pts={[[1.14, 0.3], [1.19, 0.3], [1.19, 0.62], [1.14, 0.62]]} />
     <Lathe c={c} pts={[[1.14, 0.6], [1.19, 0.6], [1.46, 0.86], [1.47, 0.93], [1.36, 1.0], [0.9, 1.09], [0, 1.12]]} s={[1, 1, 1.02]} />
-    <Lathe c="#e0b64a" r={0.4} pts={[[1.19, 0.33], [1.205, 0.33], [1.205, 0.4], [1.19, 0.4]]} />
-    <Ball p={[0, 0.34 * H, 1.1 * H]} s={[0.74 * H, 0.045 * H, 0.42 * H]} rot={[0.34, 0, 0]} c="#1c2338" r={0.3} />
-    <G position={[0, 0.66 * H, 1.235 * H]} rotation={[-0.45, 0, 0]}><mesh material={M('#f0c552', 0.35)} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.17 * H, 0.17 * H, 0.05 * H, 5]} /></mesh><Ball p={[0, 0, 0.03 * H]} s={[0.07 * H, 0.07 * H, 0.03 * H]} c="#fff3c4" r={0.4} /></G>
+    <Lathe c={line} r={0.4} pts={[[1.19, 0.33], [1.205, 0.33], [1.205, 0.4], [1.19, 0.4]]} />
+    <Ball p={[0, 0.34 * H, 1.1 * H]} s={[0.74 * H, 0.045 * H, 0.42 * H]} rot={[0.34, 0, 0]} c={brim} r={0.3} />
+    <G position={[0, 0.66 * H, 1.235 * H]} rotation={[-0.45, 0, 0]}><mesh material={M(mark, 0.35)} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.17 * H, 0.17 * H, 0.05 * H, 5]} /></mesh><Ball p={[0, 0, 0.03 * H]} s={[0.07 * H, 0.07 * H, 0.03 * H]} c="#fff3c4" r={0.4} /></G>
   </G>);
 const Toque = ({c = '#fbfaf5'}: {c?: string}) => (
   <G rotation={[-0.1, 0, 0]}>
@@ -68,7 +69,27 @@ const Space = ({c = '#f6f5f1'}: {c?: string}) => {
       <G position={[0, R * 0.97, -0.2 * H]}><Ball p={[0, 0.02 * H, 0]} s={[0.1 * H, 0.1 * H, 0.1 * H]} c="#e98a45" r={0.4} /></G>
     </G>);
 };
-export const HAT: Record<JobHat, React.FC<{c?: string}>> = {helmet: Helmet, fire: Fire, police: Police, toque: Toque, straw: Straw, beret: Beret, space: Space};
+// 迷彩の布をかぶせた鉄帽。あごひもつき
+let FM: THREE.Material | null = null;
+const Field: React.FC<{c?: string}> = () => {
+  const m = (FM ??= camoMat(0.9, 1.7, 0.55));
+  return (
+    <G rotation={[-0.12, 0, 0]}>
+      <mesh rotation={[0, Math.PI, 0]} material={m} castShadow receiveShadow><latheGeometry args={[[[1.17, 0.12], [1.25, 0.06], [1.28, 0.1], [1.27, 0.24], ...dome(1.25, 0.9, 0.3)].map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x * H), y * H)), 48]} /></mesh>
+      <mesh rotation={[0.12, 0, Math.PI]} position={[0, 0.1 * H, 0.02 * H]} scale={[1, 1.02, 1]} material={M('#5c6a45', 0.9)} castShadow><torusGeometry args={[1.12 * H, 0.04 * H, 8, 40, Math.PI]} /></mesh>
+    </G>);
+};
+const Station = ({c = '#3d5a78'}: {c?: string}) => <Police c={c} band="#c9504a" line="#f0c552" />;
+const Pilot = ({c = '#fbfaf5'}: {c?: string}) => <Police c={c} band="#26304f" line="#f0c552" />;
+const Guard = ({c = '#5f7f9c'}: {c?: string}) => <Police c={c} line="#dfe5ec" brim="#2c3a4c" mark="#dfe5ec" />;
+// 工場の白い布の帽子
+const Clean = ({c = '#fbfcfd'}: {c?: string}) => (
+  <G rotation={[-0.16, 0, 0]}>
+    <Lathe c="#7fb6d6" pts={[[1.13, 0.22], [1.2, 0.22], [1.2, 0.42], [1.13, 0.42]]} />
+    <Lathe c={c} pts={[[1.15, 0.4], [1.27, 0.46], [1.33, 0.62], [1.27, 0.84], [1.02, 1.05], [0.6, 1.17], [0, 1.2]]} />
+    <Ball p={[0, 0.27 * H, 1.13 * H]} s={[0.68 * H, 0.045 * H, 0.34 * H]} rot={[0.3, 0, 0]} c="#7fb6d6" />
+  </G>);
+export const HAT: Record<JobHat, React.FC<{c?: string}>> = {helmet: Helmet, fire: Fire, police: Police, toque: Toque, straw: Straw, beret: Beret, space: Space, field: Field, station: Station, pilot: Pilot, guard: Guard, clean: Clean};
 
 // 帽子ではない、頭に付ける物。HumanA の onHead に渡す
 export const Headphones: React.FC<{c?: string}> = ({c = '#e87f5a'}) => (
@@ -87,3 +108,5 @@ export const Headset: React.FC = () => (
     <mesh position={[0, 0.02 * H, -0.03 * H]} material={M('#3c4356', 0.5)} castShadow><torusGeometry args={[1.21 * H, 0.035 * H, 8, 40, Math.PI]} /></mesh>
     <mesh position={[1.14 * H, -0.05 * H, -0.03 * H]} rotation={[0, 0, Math.PI / 2]} material={M('#3c4356', 0.5)} castShadow><cylinderGeometry args={[0.2 * H, 0.23 * H, 0.14 * H, 24]} /></mesh>
   </G>);
+// 髪に付けるリボン
+export const Bow: React.FC<{c?: string; a?: number}> = ({c = '#e0584a', a = 0.7}) => <G rotation={[0, 0, -a]}><G position={[0, 1.2 * H, 0]}>{[1, -1].map((s) => <Ball key={s} p={[s * 0.24 * H, 0.05 * H, 0]} s={[0.24 * H, 0.17 * H, 0.09 * H]} rot={[0, 0, s * 0.35]} c={c} />)}<Ball p={[0, 0.03 * H, 0]} s={[0.085 * H, 0.095 * H, 0.1 * H]} c={dk(c, 0.82)} /></G></G>;
