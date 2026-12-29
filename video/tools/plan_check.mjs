@@ -2,14 +2,15 @@
 // 企画と台本の表の検査（KOH 2026-12-29：制作開始前・台本段階で直し、完成後の手戻りを減らす）
 // 見るのは書き漏れと、題とサムネの字の重なりだけ。面白いかどうかは測れないので、人（ぷろん・KOH）が読む。
 //
-// 使い方（video/ で）: node tools/plan_check.mjs <企画.md> [<台本.md>]
-//   台本を書く前は 企画.md だけ、台本を見せる前は2つとも渡す
+// 使い方（video/ で）: node tools/plan_check.mjs <企画.md> [<台本.md> [<読み原稿.txt>]]
+//   台本を書く前は 企画.md だけ、台本を見せる前は2つとも、声を頼む前は 読み原稿.txt も渡す
+//   企画.md に「声と音の基準」の行がある回は、台本の「声の設計」も見る（前からある回は止めない）
 // 結果: 0 = 通過（1行を出す。依頼の1行目に貼る）／1 = 止める（直す所を出す）／2 = 使い方の間違い
 import fs from 'node:fs';
 
-const [planFile, scriptFile] = process.argv.slice(2);
-if (!planFile) { console.error('使い方: node tools/plan_check.mjs <企画.md> [<台本.md>]'); process.exit(2); }
-for (const f of [planFile, scriptFile].filter(Boolean)) if (!fs.existsSync(f)) { console.error(`ファイルがありません: ${f}`); process.exit(2); }
+const [planFile, scriptFile, readFile] = process.argv.slice(2);
+if (!planFile) { console.error('使い方: node tools/plan_check.mjs <企画.md> [<台本.md> [<読み原稿.txt>]]'); process.exit(2); }
+for (const f of [planFile, scriptFile, readFile].filter(Boolean)) if (!fs.existsSync(f)) { console.error(`ファイルがありません: ${f}`); process.exit(2); }
 
 const ITEMS = ['自分事化', '意外性', '具体性', '展開力', '独自性'];
 const PASS = 20, LOW = 3, PAIRS = 3, THUMB_MAX = 15, SAME = 0.6;
@@ -67,6 +68,33 @@ if (scriptFile) {
       else if (i === 1 && /(説明|解説|紹介)(する|します)?。?$/.test(v)) ng.push(`台本：章「${r[0]}」の変化が「${v}」。説明は変化ではない。何が起きるかを書く`);
     });
   }
+}
+
+// --- 台本の声の設計（企画.md に「声と音の基準」の行がある回だけ） ---
+if (scriptFile && !empty(line(plan, '声と音の基準'))) {
+  const text = read(scriptFile), rows = table(text, '声の設計');
+  if (!rows?.length) ng.push('台本：「声の設計」が無いか、空');
+  else {
+    if (rows.length < chapters) ng.push(`台本：「声の設計」が${rows.length}章分しか無い（章の表は${chapters}章）`);
+    for (const c of rows) ['語りの温度', '強める句', 'ふつうの間', '特別な間'].forEach((name, i) => { if (empty(c[i + 1])) ng.push(`台本：声の設計「${c[0]}」の「${name}」が空（置かない時は「なし」と書く）`); });
+    if (rows.length > 2 && new Set(rows.map((c) => c[1])).size === 1) warn.push(`声の設計：語りの温度が、${rows.length}章とも「${rows[0][1]}」`);
+  }
+}
+
+// --- 読み原稿：声に出さない注記が混ざっていないか（止める）、話し言葉の単調な所（目安を出すだけ） ---
+if (readFile) {
+  const lines = fs.readFileSync(readFile, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !/^【[^】]*】/.test(l));
+  const NOTE = /^[※#＃*<＜|]|[（(\[［〔][^）)\]］〕]*(強く|弱く|ゆっくり|静かに|間を|間：|秒|ポーズ|無音|SE|BGM|効果音|トーン|囁|ささや)[^）)\]］〕]*[）)\]］〕]/;
+  for (const l of lines) if (NOTE.test(l)) ng.push(`読み原稿：声に出さない注記が混ざっている「${l.slice(0, 30)}」。声のお願い.md へ移す`);
+  const sents = lines.flatMap((l) => l.match(/[^。！？!?]+[。！？!?]?[」』]?/g) ?? []).map((x) => x.replace(/[「」『』\s]/g, '')).filter(Boolean);
+  const bare = (x) => x.replace(/[。！？!?]/g, ''), verb = /(です|ます|ました|ません|でした|でしょう|ください|[うくぐすつぬぶむる]|[いただ]|か|ね|よ|て|で)$/;
+  const runs = (key, min) => { const out = []; for (let i = 0; i < sents.length;) { let j = i + 1; const k = key(sents[i]); while (k && j < sents.length && key(sents[j]) === k) j++; if (k && j - i >= min) out.push([sents[i], j - i, k]); i = j; } return out; };
+  const show = (a) => a.slice(0, 3).map(([x, n]) => `「${x.slice(0, 14)}…」から${n}文`).join('、');
+  const stop = runs((x) => (verb.test(bare(x)) ? '' : '体言止め'), 3), same = runs((x) => bare(x).match(/(ました|ません|でした|でしょう|です|ます)$/)?.[1] ?? '', 4);
+  if (stop.length) warn.push(`体言止めの連続（3文以上）が${stop.length}か所：${show(stop)}`);
+  if (same.length) warn.push(`同じ文の終わりの連続（4文以上）が${same.length}か所：${show(same)}`);
+  const lec = sents.filter((x) => /^(では、|さて、|それでは)|ここで問題です|見ていきましょう|解説します|説明します/.test(x));
+  if (lec.length) warn.push(`講義のつなぎが${lec.length}か所：${lec.slice(0, 3).map((x) => `「${x.slice(0, 14)}」`).join('、')}`);
 }
 
 const what = scriptFile ? '企画と台本の表' : '企画の表';
