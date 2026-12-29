@@ -27,19 +27,24 @@ const mp4 = opt('mp4');
 // 段階ごとの必須項目。表から行を消しても抜けられないよう、ここに固定する。
 // 2026-12-14 KOH「どんどん削ろう」：段階は「完成」「公開」の2つ、機械が測る・読む項目だけ。旧5段階は git の履歴に。
 const STAGES = {
-  '完成': {need: ['C1','C2','C3','C4','S1','S2','S3','S4','S5','S6','S7','S8','S9'], video: [1920, 1080]},
-  '公開': {need: ['P0','P1','P2','P3','P4','P5'], video: [1080, 1920]},
+  '完成': {need: ['C1','C2','C3','C4','C5','S1','S2','S3','S4','S5','S6','S7','S8','S9'], video: [1920, 1080]},
+  '公開': {need: ['P0','P1','P2','P3','P4','P5','P6'], video: [1080, 1920]},
 };
 // 「対象外」にできない項目（どの回でも必ずやる）
-const NO_SKIP = new Set(['C1','C2','C3','C4','P0','P1','P2','P3','P4','P5']);
+const NO_SKIP = new Set(['C1','C2','C3','C4','C5','P0','P1','P2','P3','P4','P5','P6']);
 const AUTO_RES = new Set(['C2','P2']);   // 解像度は測る
 const AUTO_BGM = new Set(['C3','P3']);   // BGMは測る
 const PRECHECK = new Set(['C1','P1']);   // precheck の出力を読む
 const GEMINI = new Set(['C4']);          // Gemini の結果ファイル
 const KOH_OK = new Set(['P0']);          // KOHのOK（日時つき）
 const ENDSCREEN = new Set(['P5']);       // 終了画面の「チャンネル登録」を置く予定（YouTubeの決まり：最後の5〜20秒、登録ボタンだけでは保存できず動画か再生リストが1つ要る）
+// 画の字は日本語か（KOH 2026-12-29：公開した動画に、訳の無い外国語が大きく出ていた）。画の中の字を全部読んだ一覧を読む
+const SCREENTEXT = {C5: 3, P6: 1};       // 何秒おきに見るか（本編3秒、ショート1秒）
+const NOT_JA = /[妳你您們们嗎吗麼么這这說说爱让请谁]|[\uAC00-\uD7AF]/; // 日本語の文に出ない字（中国語・ハングル）
+const TEXT_ROW = 'か（画の中の字を全部読んだ一覧） | ○ | 画の字の一覧.md（「見た間隔：N秒おき」の1行と、時刻・画の字・言語・訳の4列の表。外国語は訳か「固有名詞」を書く） |';
 // あとから足した行。古いゲート表には無いので、足し方を出す
-const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」と動画を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46%、動画 右下 |'};
+const ADDED = {P5: '| P5 | 終了画面の「チャンネル登録」と動画を置く予定 | ○ | 登録ボタン 10:46〜10:52 横50%・縦46%、動画 右下 |',
+  C5: `| C5 | 画の字は日本語${TEXT_ROW}`, P6: `| P6 | ショートとサムネの画の字は日本語${TEXT_ROW}`};
 
 // 標準項目（KOH 2026-12-29、全部の回）。判定は「適用した」「適用していない：理由」の2つ。空欄・未確認・測った結果との食い違いは止める
 const STANDARD = {
@@ -240,6 +245,25 @@ for (const id of S.need) {
     }
   }
   if (KOH_OK.has(id) && !/(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}|\d{1,2}月\d{1,2}日)/.test(ev)) bad(id, 'KOHのOKの日時が無い（日時とKOHの言葉を書く）');
+
+  if (SCREENTEXT[id]) {
+    const f = files.find((x) => fs.statSync(x).isFile());
+    if (!f) bad(id, '画の字の一覧（回のフォルダの .md）のパスが無い');
+    else {
+      const t = fs.readFileSync(f, 'utf8'), step = Number(t.match(/見た間隔[:：]\s*([\d.]+)\s*秒/)?.[1] ?? NaN);
+      if (!(step > 0 && step <= SCREENTEXT[id])) bad(id, `画の字の一覧に「見た間隔：${SCREENTEXT[id]}秒おき」（それより細かくてもよい）の行が無い`);
+      const list = t.split('\n').filter((l) => /^\s*\|/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()))
+        .filter((c) => c.length >= 3 && c[0] !== '時刻' && !/^[-: ]*$/.test(c.join('')));
+      if (!list.length) bad(id, '画の字の一覧に行が無い（| 時刻 | 画の字 | 言語 | 訳 |）');
+      for (const [at, text, lang, tr = ''] of list) {
+        if (!lang) bad(id, `画の字の一覧 ${at}「${text}」の言語が空`);
+        else if (/^日本語$/.test(lang)) { if (NOT_JA.test(text)) bad(id, `画の字の一覧 ${at}「${text}」に、日本語に無い字がある。日本語に直す`); }
+        else if (!tr || PLACEHOLDER.test(tr)) bad(id, `${at} の「${text}」（${lang}）に訳が無い。画の字を日本語にするか、画に訳を付ける`);
+      }
+      if (measured.mtime && fs.statSync(f).mtimeMs < measured.mtime - 60e3) bad(id, '画の字の一覧が、渡す動画より古い（書き出し直した後に読み直す）');
+      if (ng.length === before) extra.push(`画の字${list.length}行`);
+    }
+  }
 
   if (ENDSCREEN.has(id)) {
     const m = ev.match(/(\d+):(\d{2}(?:\.\d+)?)\s*[〜～~\-–]\s*(\d+):(\d{2}(?:\.\d+)?)/);
