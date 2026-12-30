@@ -1,0 +1,25 @@
+{
+ "説明": "効果音の目録。音のファイルは再配布禁止なので、このリポジトリには入れない。番号とファイルの頭（sfxNN）で、効果音のフォルダから探す。字=画面に出る字や数字、動作=画に映っている物の動き",
+ "合計は1分": 5, "動作は1分": 2, "動作は合計の割合": 0.4,
+ "class": {"字": {"less": 10, "gap": 1.5}, "動作": {"less": 14, "gap": 4.0}},
+ "sounds": [
+  {"no": 1, "class": "字", "kinds": ["カード"]},
+  {"no": 4, "class": "字", "kinds": ["数字"]},
+  {"no": 5, "class": "字", "kinds": ["結論"]},
+  {"no": 6, "class": "字", "kinds": ["チェック"]},
+  {"no": 7, "class": "字", "kinds": ["項目"]},
+  {"no": 8, "class": "字", "kinds": ["山場"]},
+  {"no": 9, "class": "字", "kinds": ["問い"]},
+  {"no": 10, "class": "動作", "kinds": ["扉が開く"], "from": "door-open3", "hp": 90},
+  {"no": 11, "class": "動作", "kinds": ["扉が閉まる"], "from": "door-close1", "hp": 70, "align": "山"},
+  {"no": 12, "class": "動作", "kinds": ["引き出しが開く"], "from": "drawer-open1", "hp": 90},
+  {"no": 13, "class": "動作", "kinds": ["引き出しが閉まる"], "from": "drawer-close1", "cut": [0.86, 1.11], "hp": 70, "align": "山"},
+  {"no": 14, "class": "動作", "kinds": ["室内を歩く"], "from": "walk-flooring1", "cut": [4.23, 6.1], "hp": 50},
+  {"no": 15, "class": "動作", "kinds": ["外を歩く"], "from": "walk-asphalt1", "cut": [0.0, 2.5], "hp": 60},
+  {"no": 16, "class": "動作", "kinds": ["紙を広げる", "紙を取る"], "from": "paper-take1", "hp": 100},
+  {"no": 17, "class": "動作", "kinds": ["束を置く"], "from": "book-stack1", "lp": 7000, "align": "山"},
+  {"no": 18, "class": "動作", "kinds": ["ボタンを押す"], "from": "switch1", "hp": 60, "align": "山"},
+  {"no": 19, "class": "動作", "kinds": ["スマホが震える"], "from": "mobile-phone-vibration2", "cut": [0.0, 1.15], "hp": 80},
+  {"no": 20, "class": "動作", "kinds": ["キーボードを打つ"], "from": "keyboard-high-speed2", "cut": [0.0, 1.05], "lp": 6000}
+ ]
+}
