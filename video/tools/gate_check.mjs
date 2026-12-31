@@ -241,6 +241,10 @@ for (const id of S.need) {
       const t = fs.readFileSync(f, 'utf8');
       if (t.length < 200) bad(id, `Geminiの結果ファイルが短すぎる（${t.length}字）。指摘の本文を貼る`);
       if (!/直した/.test(t)) bad(id, 'Geminiの結果ファイルに「直した所」が無い（指摘／直した所／直さなかった所と理由 を書く）');
+      // 3者の答えの原文（まとめだけだと、あとで点数や時刻を確かめられない）。無くても止めずに、知らせる
+      const near = [path.dirname(f), ...pathsIn(t).map((x) => path.dirname(path.resolve(path.dirname(f), x)))];
+      const lost = ['ChatGPT', 'Gemini'].filter((n) => !near.some((d) => fs.existsSync(d) && fs.readdirSync(d).some((x) => new RegExp(`^答え_${n}.*\\.md$`).test(x.normalize('NFC')))));
+      if (lost.length && !/原文なし[：:]\s*\S{4,}/.test(t)) notes.push(`! C4 ${lost.join('と')}の答えの原文（答え_${lost[0]}.md）が見つからない。結果ファイルに原文のパスか「原文なし：理由」を書く`);
       if (ng.length === before) extra.push(`Gemini=${path.basename(f)}`);
     }
   }
@@ -282,6 +286,8 @@ if (measured.rc) {
   for (const m of measured.rc.ng) bad('R', `書き出し: ${m}`);
   for (const m of measured.rc.warn) console.log(`  ! ${m}`);
 }
+
+for (const m of notes) console.log(`  ${m}`);
 
 const jst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const head = `${stage}（${path.basename(dir)}）`;
