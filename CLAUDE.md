@@ -18,3 +18,4 @@
 - 影・艶パターン3：3Dは `video/src/gloss/` の入口（`LitCanvas`、Remotion なしは `stage.ts`）で描く。書かなくても全部入る。回ごとに写さない。`src/proto/` の回は抜けがあると bundle が止まる。使い方は `video/src/gloss/README.md`。
 - フォント：ショート・サムネで足す字は `zheavy()`（ヒラギノ角ゴ W9）だけで、Macでしか書き出せない。本編の中の字は `ZSANS`（Noto）。検査は `tools/check_fonts.mjs` と `tools/check_font_log.sh`。
 - 色：これから作る動画は、ありがとうの回の頃・パステル寄り（KOH 2026-12-27）。`video/src/iro.ts` を読みこんで使う（読みこんだ回だけ色が変わる。空は章ごとに変える）。確認は `video/` で `python3 tools/iro_check.py 本編.mp4`。公開済みの回は変えない。
+- 効果音：新しく始める回は、字と物の動きの表（秒・種類・大事さ）を書き、`video/` で `python3 tools/se/se_mix.py 動きの表.json 声だけ.wav --out 効果音.wav --table se.json` で置く。音選び・音量・数の上限は自動で、出た se.json をゲートの S4 に渡す。環境音は敷かない。目録は `tools/se/library.json`。音のファイルはこのリポジトリに入れない。

@@ -129,11 +129,12 @@ export const bgmStart = (a) => {
 };
 
 const SE_DIRS = [process.env.ZENYA_SE, '/mnt/project-files/assets_audio/se', path.join(process.env.HOME ?? '', 'Movies/超知能/素材/se')];
+const sfxNo = (n) => `sfx${String(n).padStart(2, '0')}`;
 /** 効果音の表。[[秒, 番号], …]・[["sfx04_….mp3", 秒], …]・{"sfx04_….mp3": [秒, …]} のどれでも読む */
 export const readSe = (f) => {
-  const j = JSON.parse(fs.readFileSync(f, 'utf8')), no = (v) => (typeof v === 'number' ? v : +(String(v).match(/sfx0?(\d)/)?.[1] ?? NaN)), flat = (v) => (Array.isArray(v) ? v[0] : v);
+  const j = JSON.parse(fs.readFileSync(f, 'utf8')), no = (v) => (typeof v === 'number' ? v : +(String(v).match(/sfx0*(\d{1,2})(?!\d)/)?.[1] ?? NaN)), flat = (v) => (Array.isArray(v) ? v[0] : v);
   const list = Array.isArray(j) ? j.map((q) => (Array.isArray(q) ? (typeof q[0] === 'string' ? [flat(q[1]), no(q[0])] : [q[0], no(q[1])]) : [q.t ?? q.time ?? q.s, no(q.n ?? q.no ?? q.se ?? q.f)])) : Object.entries(j).map(([k, v]) => [flat(v), no(k)]);
-  const bad = list.filter(([t, n]) => !Number.isFinite(t) || !(n >= 1 && n <= 9)); if (bad.length || !list.length) throw new Error(`効果音の表が読めない（秒と番号1〜9が要る）: ${path.basename(f)}`);
+  const bad = list.filter(([t, n]) => !Number.isFinite(t) || !(Number.isInteger(n) && n >= 1 && n <= 99)); if (bad.length || !list.length) throw new Error(`効果音の表が読めない（秒と番号が要る）: ${path.basename(f)}`);
   return list;
 };
 // S4 効果音：表の時刻に、ライブラリのその音が本当に入っているかを、波形の重ね合わせで探す。数の多い少ないは見ない
@@ -142,7 +143,7 @@ export const sfx = (a, list) => {
   const files = fs.readdirSync(dir), T = {}, L = Math.round(0.12 * SR), half = SR / 2, v = []; let vm;
   for (let k = 0; k + half <= a.length; k += half) v.push(db(rms(a, k, half))); vm = pct(v.filter((x) => x > pct(v, 0.99) - 15), 0.5);
   const R = list.map(([t, n]) => {
-    if (!T[n]) { const f = files.find((x) => x.startsWith(`sfx0${n}`)); if (!f) throw new Error(`sfx0${n} がライブラリに無い`); const x = audioOf(path.join(dir, f)); let pk = 0; for (let k = 0; k < Math.max(1, x.length - 4800); k += 1200) pk = Math.max(pk, rms(x, k, 4800)); T[n] = {x: x.subarray(0, Math.min(x.length, 9600)), pk}; }
+    if (!T[n]) { const f = files.find((x) => x.startsWith(`${sfxNo(n)}_`)); if (!f) throw new Error(`${sfxNo(n)} がライブラリに無い`); const x = audioOf(path.join(dir, f)); let pk = 0; for (let k = 0; k < Math.max(1, x.length - 4800); k += 1200) pk = Math.max(pk, rms(x, k, 4800)); T[n] = {x: x.subarray(0, Math.min(x.length, 9600)), pk}; }
     const {x: s, pk} = T[n], at = Math.round(t * SR) - L; let ss = 0, b = 0, bi = 0; for (const q of s) ss += q * q;
     for (let l = 0; l <= 2 * L; l++) { let c = 0; const o = at + l; if (o < 0 || o + s.length > a.length) continue; for (let i = 0; i < s.length; i++) c += a[o + i] * s[i]; if (Math.abs(c) > Math.abs(b)) { b = c; bi = l; } }
     return {t, n, lag: b ? (bi - L) / SR : NaN, less: vm - db((pk * Math.abs(b)) / ss)};
@@ -150,7 +151,7 @@ export const sfx = (a, list) => {
   // 入っている音は、どれも同じずれ（頭の無音を切ったぶん）で見つかる。無い音は、ずれがばらばらになる
   const lags = R.map((r) => r.lag).filter(Number.isFinite), best = lags.map((c) => [lags.filter((q) => Math.abs(q - c) <= 0.012).length, -Math.abs(c), c]).sort((p, q) => q[0] - p[0] || q[1] - p[1])[0]?.[2] ?? 0;
   const hit = R.filter((r) => Math.abs(r.lag - best) <= 0.012), rate = hit.length / R.length, less = pct(hit.map((r) => r.less), 0.5), m = `${hit.length}/${R.length}か所で音を確認、声より約${less.toFixed(0)}dB小さい`;
-  if (hit.length < 3 && R.length >= 3 || rate < LIMITS.sfxFound) return {ok: false, msg: `効果音の表と動画が合わない（${hit.length}/${R.length}か所だけ確認、無い所の例 ${R.filter((r) => !hit.includes(r)).slice(0, 4).map((r) => `${mmss(r.t)} sfx0${r.n}`).join('・')}）。間引いた後の、最後に混ぜた表を書く`};
+  if (hit.length < 3 && R.length >= 3 || rate < LIMITS.sfxFound) return {ok: false, msg: `効果音の表と動画が合わない（${hit.length}/${R.length}か所だけ確認、無い所の例 ${R.filter((r) => !hit.includes(r)).slice(0, 4).map((r) => `${mmss(r.t)} ${sfxNo(r.n)}`).join('・')}）。間引いた後の、最後に混ぜた表を書く`};
   if (less < LIMITS.sfxDb[0]) return {ok: false, msg: `効果音が大きい（${m}。目安14dB）`};
   if (less > LIMITS.sfxDb[1]) return {ok: false, msg: `効果音が小さくて聞こえない（${m}。目安14dB）`};
   return {ok: true, msg: m};
