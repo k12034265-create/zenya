@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 標準項目（KOH 2026-12-29、全部の回）が本当に入っているかを、できた動画・字幕・コードから測る。
-// gate_check.mjs の「完成」の S1〜S9 が呼ぶ。1つずつ試す時は、この下の関数を呼ぶか、次の形で回す（video/ で）：
+// 影・艶、字幕、BGM、効果音、声の間、実名、締め、テンポ、色を、できた動画・字幕・コードから測る。
+// 止めるかどうかは gate_check.mjs が決める。止めるのは字幕と台本の食い違い・ぼかした言い方だけで、ほかは参考の数字（KOH 2027-01-02）。1つずつ試す時は、この下の関数を呼ぶか、次の形で回す（video/ で）：
 //   node tools/standard_check.mjs 本編.mp4 [--srt 字幕.srt] [--script 台本.md] [--se se.json] [--code 回のコード] [--orig 元の声.wav …] [--used 使った声.wav …]
-// 合格の幅は LIMITS だけに書く。どれも、KOHのOKが出た回を測って決めた幅（カッコの中が実績）。
+// 幅は LIMITS だけに書く。どれも、KOHのOKが出た回を測った値から置いた（カッコの中が実績）。目標ではない。
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn, spawnSync} from 'node:child_process';
@@ -10,7 +10,7 @@ import {Worker} from 'node:worker_threads';
 import {lookCheck} from './look_check.mjs';
 
 export const LIMITS = {
-  tempoMax: 5.0,          // 画面の変化の平均間隔（秒）。目標は3〜5秒ごとか、それより速く
+  tempoMax: 5.0,          // 画面の変化の平均間隔（秒）。守る数字ではない
   subShow: 0.85, subCorr: 0.45, // 字幕の時刻に字が出ている割合と、字の長さとの一致（実績 1.0 と 0.77〜0.95。字幕が無い・ずれている時は 0 前後）
   iroMeyasu: [15, 0.08], iroStop: [30, 0.06], // 色：白っぽい面積（%）と濃さ。目安の外は報告に出すだけ、止めるのは大きく外れた時（実績 7〜18% と .066〜.104。薄いと言われた頃の回は 43% と .052）
   bgmGapDb: -55,          // 頭0.3〜5秒に、これより静かな0.1秒があれば「0秒から鳴っていない」（実績 -47〜-27）
@@ -78,7 +78,7 @@ export const tempo = ({area, dur}, min = 3) => {
   }
   const g = [0, ...ev, dur], gaps = g.slice(1).map((x, i) => [x - g[i], g[i]]).sort((a, b) => b[0] - a[0]), avg = dur / (ev.length + 1);
   const m = `画面の変化${ev.length}回・平均${avg.toFixed(1)}秒ごと（いちばん長い所 ${mmss(gaps[0][1])}から${gaps[0][0].toFixed(0)}秒）`;
-  return {ok: avg <= LIMITS.tempoMax, n: ev.length, avg, msg: avg <= LIMITS.tempoMax ? m : `${m}。標準は平均3〜5秒ごとか、それより速く。長い所：${gaps.slice(0, 4).map(([d, a]) => `${mmss(a)}から${d.toFixed(0)}秒`).join('、')}`};
+  return {ok: avg <= LIMITS.tempoMax, n: ev.length, avg, msg: avg <= LIMITS.tempoMax ? m : `${m}。長い所：${gaps.slice(0, 4).map(([d, a]) => `${mmss(a)}から${d.toFixed(0)}秒`).join('、')}`};
 };
 
 // S9 色（パステル寄り）
@@ -179,7 +179,7 @@ export const names = (srt) => { const h = srt.filter((c) => BOKASHI.test(c.x)); 
 // S7 締めの標準形：最後の30秒に、決まった言葉が全部あるか
 export const ending = (srt, dur) => {
   const t = srt.filter((c) => c.e > dur - 30 && c.e <= dur + 1).map((c) => c.x).join('').replace(/[、。\s！!]/g, ''), lack = ['ご視聴ありがとうございました', 'ボタン', 'ぽちっ', 'チャンネル登録'].filter((k) => !t.includes(k));
-  return lack.length ? {ok: false, msg: `最後の30秒の字幕に「${lack.join('」「')}」が無い（標準の締めは登録の締めの部品）`} : {ok: true, msg: '登録の締めの言葉がそろっている'};
+  return lack.length ? {ok: false, msg: `最後の30秒の字幕に「${lack.join('」「')}」が無い`} : {ok: true, msg: '登録の締めの言葉がそろっている'};
 };
 export {lookCheck};
 

@@ -17,7 +17,8 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length 
 export const LIMITS = {
   blackSec: 1.0,     // これ以上の真っ黒は止める（最後の3秒は除く）
   freezeSec: 8.0,    // これ以上まったく動かない所は止める
-  silenceSec: 3.0,   // これ以上の無音は止める（一瞬の無音の演出は3秒未満）
+  silenceSec: 3.0,   // これ以上の無音は場所を知らせる（長めの無音は演出として使ってよい。KOH 2027-01-02）
+  silenceStop: 6.0,  // これ以上の無音は、音の抜けとして止める
   lufs: [-17, -11],  // 統合ラウドネスの許容（目安 -14）
   avDiff: 0.5,       // 映像と音の長さのずれ（秒）
   voiceGapMax: 24,   // 声とBGMの差がこれより大きい＝BGMが聞こえない（止める）。KOH承認の設計は約20dB
@@ -47,7 +48,7 @@ export function renderCheck(file, {sheet} = {}) {
   fz.forEach((s, i) => ng.push(`止まったまま ${mmss(s)}〜${fe[i] != null ? mmss(fe[i]) : '最後'}`));
   const ss = [...log.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
   const se = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
-  ss.forEach((s, i) => { if (s < dur - 3) ng.push(`無音 ${mmss(s)}〜${se[i] != null ? mmss(se[i]) : '最後'}`); });
+  ss.forEach((s, i) => { if (s < dur - 3) ((se[i] ?? dur) - s >= LIMITS.silenceStop ? ng : warn).push(`無音 ${mmss(s)}〜${se[i] != null ? mmss(se[i]) : '最後'}`); });
   const im = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop();
   const lufs = im ? Number(im[1]) : NaN;
   if (Number.isNaN(lufs)) ng.push('音量（LUFS）が測れない');
